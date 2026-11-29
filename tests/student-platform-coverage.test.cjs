@@ -17,4 +17,7 @@ test('learning path reports real resource counts from the active student catalog
   assert.ok(helper.includes("resources.filter(r=>types.includes(r.type)).length"), 'counts are derived from actual resource entries');
   const learning = source.slice(end, source.indexOf('  function filters(', end));
   assert.ok(learning.includes('+resourceCoverage()+'), 'coverage is visible in the learning path');
+  assert.ok(helper.includes('const missing=categories.filter'), 'zero-resource categories are detected');
+  assert.ok(helper.includes('role="status"'), 'coverage gap notice is accessible to assistive technology');
+  assert.ok(helper.includes('الأعداد لا تشمل ملفات من مسالك أخرى'), 'notice makes clear that other tracks are not used to fill gaps');
 });
