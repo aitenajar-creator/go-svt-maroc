@@ -67,3 +67,26 @@ test('partial cloud failure retains quiz history and offers retry',async({page})
   await page.locator('[data-gs-sync-retry]').click();
   await expect.poll(()=>page.evaluate(()=>StudentAccount.getSyncStatus().phase)).toBe('ready');
 });
+
+
+test('student topbar logout and mobile navigation stay usable at 390px',async({page})=>{
+  await isolate(page);
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/index.html#student-space');
+  await page.locator('#gs-l-email').fill('student@example.invalid');
+  await page.locator('#gs-l-pwd').fill('fixture-password');
+  await page.locator('form[data-form="login"] button[type="submit"]').click();
+  await expect.poll(()=>page.evaluate(()=>window.StudentAccount.getSyncStatus().phase)).toBe('ready');
+  const platform=page.locator('#student-space-content .gs-learning-platform');
+  await expect(platform).toBeVisible();
+  const logout=platform.locator('.sp-topbar [data-sp-action="logout"]');
+  await expect(logout).toBeVisible();
+  await expect(platform.locator('.sp-sidebar-bottom [data-sp-action="logout"]')).toHaveCount(0);
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+  const menu=platform.locator('.sp-mobile-menu');
+  await menu.click();
+  await expect(menu).toHaveAttribute('aria-expanded','true');
+  await platform.locator('.sp-nav [data-sp-route="notes"]').click();
+  await expect(platform.locator('[data-sp-breadcrumb]')).toHaveText('دفتر ملاحظاتي');
+  await expect(menu).toHaveAttribute('aria-expanded','false');
+});
