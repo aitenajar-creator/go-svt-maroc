@@ -39,7 +39,7 @@ for index, item in enumerate(payload["items"], start=1):
     if category not in ALLOWED_CATEGORIES:
         fail(f"{prefix} has unsupported category {category!r}")
     raw_date = item.get("date")
-    if not isinstance(raw_date, str) or not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", raw_date):
+    if not isinstance(raw_date, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", raw_date):
         fail(f'{prefix} date must use YYYY-MM-DD')
     try:
         date.fromisoformat(raw_date)
