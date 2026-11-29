@@ -77,7 +77,13 @@ def main():
                 fail(f"{label}: quiz bank must contain a non-empty questions array")
             if item.get("questions") != len(bank["questions"]):
                 fail(f"{label}: question count metadata mismatch")
-        if item.get("scope") != "shared-skill":
+        scope = item.get("scope")
+        if scope not in {None, "shared-skill"}:
+            fail(f"{label}: unsupported scope {scope}")
+        if scope == "shared-skill":
+            if item.get("level") is not None or item.get("tracks") != []:
+                fail(f"{label}: shared-skill resources must not carry level or track assignments")
+        else:
             level = item.get("level")
             if level not in TRACKS:
                 fail(f"{label}: invalid level {level}")
