@@ -48,7 +48,7 @@
     const section=document.getElementById('student-space');
     if(!store&&!window.GoSVTPlatformPreview&&section&&!section.classList.contains('active'))return true;
     const nextKey=[p.id,p.level,p.track].join('|');container=target;
-    if(nextKey!==key){dispose();key=nextKey;store=window.GoSVTPlatformStore.create(p);view=NAV.some(x=>x[0]===store.local.preferences.view)?store.local.preferences.view:'dashboard';query='';type='all';language='all';completion='all';quizLanguage='all';year='all';examLanguage='all';
+    if(nextKey!==key){dispose();key=nextKey;store=window.GoSVTPlatformStore.create(p);view=NAV.some(x=>x[0]===store.local.preferences.view)?store.local.preferences.view:'dashboard';query='';type='all';language='all';completion='all';quizLanguage='all';year='all';examLanguage='all';planFilter='today';
       exams=window.GoSVTPlatformExams.create(store,{open:openDialog,close:()=>{closeDialog();if(store?.current())navigate('learning');},toast,refresh:schedule,intent:()=>uiRevision});
       store.load();focusTimer=setInterval(tickFocus,1000);
     }else store.state.profile=p;
