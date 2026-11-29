@@ -27,3 +27,10 @@ test('search is accent-insensitive and matches all terms independent of order', 
 test('Arabic and Latin digit forms normalize consistently', () => {
   assert.equal(Domain.normalize('السنة ٢٠٢٥'), Domain.normalize('السنة 2025'));
 });
+
+
+test('search normalization collapses repeated whitespace and line breaks', () => {
+  assert.equal(Domain.normalize('  درس   علمي\n  مهم  '), Domain.normalize('درس علمي مهم'));
+  const resource = { type: 'cours', title: 'التبادلات الغازية اليخضورية' };
+  assert.equal(Domain.matchesSearch(resource, 'التبادلات\n  الغازية'), true);
+});
