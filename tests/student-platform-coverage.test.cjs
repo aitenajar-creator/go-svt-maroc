@@ -1,0 +1,20 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const source = fs.readFileSync(path.join(__dirname, '..', 'student-platform.js'), 'utf8');
+
+test('learning path reports real resource counts from the active student catalog', () => {
+  const start = source.indexOf('  function resourceCoverage(){');
+  const end = source.indexOf('  function learning(){', start);
+  assert.ok(start >= 0 && end > start, 'resource coverage helper exists before the learning view');
+  const helper = source.slice(start, end);
+  assert.ok(helper.includes('const resources=available();'), 'counts use resources already filtered for the active profile');
+  for (const type of ['cours', 'private', 'exercices', 'resumes', 'fiches', 'quiz', 'examens']) {
+    assert.ok(helper.includes("'" + type + "'"), `coverage includes the ${type} resource category`);
+  }
+  assert.ok(helper.includes("resources.filter(r=>types.includes(r.type)).length"), 'counts are derived from actual resource entries');
+  const learning = source.slice(end, source.indexOf('  function filters(', end));
+  assert.ok(learning.includes('+resourceCoverage()+'), 'coverage is visible in the learning path');
+});
