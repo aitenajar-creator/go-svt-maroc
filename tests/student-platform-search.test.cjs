@@ -30,7 +30,7 @@ test('Arabic and Latin digit forms normalize consistently', () => {
 
 
 test('search normalization collapses repeated whitespace and line breaks', () => {
-  assert.equal(Domain.normalize('  درس   علمي\\n  مهم  '), Domain.normalize('درس علمي مهم'));
+  assert.equal(Domain.normalize('  درس   علمي\n  مهم  '), Domain.normalize('درس علمي مهم'));
   const resource = { type: 'cours', title: 'التبادلات الغازية اليخضورية' };
-  assert.equal(Domain.matchesSearch(resource, 'التبادلات\\n  الغازية'), true);
+  assert.equal(Domain.matchesSearch(resource, 'التبادلات\n  الغازية'), true);
 });
