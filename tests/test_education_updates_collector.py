@@ -30,6 +30,25 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
         self.assertEqual(calls[0][2], 1)
         self.assertLessEqual(calls[0][1] - COLLECTOR.time.monotonic(), 15)
 
+    def test_source_sitemap_discovery_runs_before_homepage_request(self):
+        calls = []
+        source = {
+            "name": "وزارة التربية الوطنية",
+            "homepage": "https://www.men.gov.ma/",
+            "categories": ["notes"],
+            "allowed_hosts": ["www.men.gov.ma"],
+        }
+        def fake_sitemaps(homepage, hosts, deadline=None):
+            calls.append("sitemap")
+            return []
+        def fake_homepage(homepage, hosts, deadline=None):
+            calls.append("homepage")
+            raise TimeoutError("slow homepage")
+        with mock.patch.object(COLLECTOR, "discover_sitemaps", side_effect=fake_sitemaps), \
+             mock.patch.object(COLLECTOR, "discover_feeds", side_effect=fake_homepage):
+            COLLECTOR.collect_source(source, COLLECTOR.datetime.now(COLLECTOR.timezone.utc))
+        self.assertEqual(calls, ["sitemap", "homepage"])
+
     def test_sitemap_is_checked_before_robots_and_optional_lookups_are_bounded(self):
         calls = []
         start = COLLECTOR.time.monotonic()
