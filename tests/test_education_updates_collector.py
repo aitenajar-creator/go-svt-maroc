@@ -63,6 +63,21 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
         )
         self.assertEqual(summary, "")
 
+    def test_detail_pages_are_prioritized_and_account_links_are_skipped(self):
+        candidates = [
+            ("https://www.emploi-public.ma/ar/المترشح/تسجيل", "إنشاء حساب", "jobs"),
+            ("https://www.emploi-public.ma/ar/concours/123", "مباراة توظيف", "jobs"),
+            ("https://www.emploi-public.ma/fr/concours/details/456", "Détails", "jobs"),
+        ]
+        ordered = COLLECTOR.prioritize_article_candidates(candidates)
+        self.assertEqual(
+            [item[0] for item in ordered],
+            [
+                "https://www.emploi-public.ma/fr/concours/details/456",
+                "https://www.emploi-public.ma/ar/concours/123",
+            ],
+        )
+
     def test_closing_date_is_not_accepted_as_publication_date(self):
         html = b"""
         <html><head><title>Concours de recrutement</title></head>
