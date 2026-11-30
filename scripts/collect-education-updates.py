@@ -337,10 +337,20 @@ def collect_source(source, now):
             title, summary, published, _ = page_metadata(body, final_url)
             title = title or anchor_title
             category = category_for(title, summary, categories) or hinted_category
-            if (title and summary and published and category and final_url not in seen_urls and
-                now - timedelta(days=MAX_AGE_DAYS) <= published <= now + timedelta(days=1)):
+            in_window = bool(published and now - timedelta(days=MAX_AGE_DAYS) <= published <= now + timedelta(days=1))
+            accepted = bool(title and summary and published and category and in_window and final_url not in seen_urls)
+            if accepted:
                 items.append((title, summary, final_url, published, category))
                 seen_urls.add(final_url)
+            else:
+                missing = []
+                if not title: missing.append("title")
+                if not summary: missing.append("summary")
+                if not published: missing.append("publication_date")
+                if published and not in_window: missing.append("date_outside_90_day_window")
+                if not category: missing.append("category")
+                if final_url in seen_urls: missing.append("duplicate")
+                print(f"INFO article rejected: url={final_url}; title={title[:100]!r}; date={published.isoformat() if published else None}; category={category!r}; missing={','.join(missing)}")
         except Exception as exc:
             print(f"SKIP official article {url}: {exc}")
 
