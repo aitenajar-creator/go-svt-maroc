@@ -535,10 +535,10 @@ def merge_bilingual_items(records):
         ar_item = max(arabic or group, key=lambda x: len(x.get("summary_ar", "")))
         fr_item = max(french or group, key=lambda x: len(x.get("summary_fr", "")))
         item = dict(ar_item)
-        item["title_ar"] = ar_item.get("title_ar") or fr_item.get("title_fr", "")
-        item["summary_ar"] = ar_item.get("summary_ar") or fr_item.get("summary_fr", "")
-        item["title_fr"] = fr_item.get("title_fr") or ar_item.get("title_ar", "")
-        item["summary_fr"] = fr_item.get("summary_fr") or ar_item.get("summary_ar", "")
+        item["title_ar"] = (ar_item.get("title_ar") or "") if arabic else ""
+        item["summary_ar"] = (ar_item.get("summary_ar") or "") if arabic else ""
+        item["title_fr"] = (fr_item.get("title_fr") or "") if french else ""
+        item["summary_fr"] = (fr_item.get("summary_fr") or "") if french else ""
         # Prefer the Arabic detail URL when available; both URLs identify the same notice.
         if arabic:
             item["url"] = ar_item["url"]
@@ -574,8 +574,10 @@ def main():
             language = "ar" if ARABIC_RE.search(title + summary) else "fr"
             # Preserve the source's original wording; never invent translations.
             items.append({
-                "title_ar": title, "title_fr": title,
-                "summary_ar": summary, "summary_fr": summary,
+                "title_ar": title if language == "ar" else "",
+                "title_fr": title if language == "fr" else "",
+                "summary_ar": summary if language == "ar" else "",
+                "summary_fr": summary if language == "fr" else "",
                 "source": source["name"], "category": category,
                 "date": date, "url": url, "original_language": language
             })

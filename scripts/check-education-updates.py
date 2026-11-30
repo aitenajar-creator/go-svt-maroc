@@ -11,7 +11,7 @@ ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(".")
 FEED = ROOT / "education-updates.json"
 SOURCES = ROOT / "education-updates-sources.json"
 ALLOWED_CATEGORIES = {"notes", "jobs", "exams", "training", "school"}
-REQUIRED_TEXT = ("title_ar", "title_fr", "summary_ar", "summary_fr", "source")
+REQUIRED_TEXT = ("source",)
 
 def fail(message):
     print(f"Education updates feed: ERROR: {message}", file=sys.stderr)
@@ -57,9 +57,15 @@ for index, item in enumerate(payload["items"], start=1):
     prefix = f"item #{index}"
     if not isinstance(item, dict):
         fail(f"{prefix} must be an object")
-    for field in REQUIRED_TEXT:
-        if not isinstance(item.get(field), str) or not item[field].strip():
-            fail(f'{prefix} requires non-empty string "{field}"')
+    for field in ("title_ar", "title_fr", "summary_ar", "summary_fr"):
+        if not isinstance(item.get(field, ""), str):
+            fail(f'{prefix} field "{field}" must be a string (empty when untranslated)')
+    if not (item.get("title_ar", "").strip() or item.get("title_fr", "").strip()):
+        fail(f"{prefix} requires a title in at least one language")
+    if not (item.get("summary_ar", "").strip() or item.get("summary_fr", "").strip()):
+        fail(f"{prefix} requires a summary in at least one language")
+    if not isinstance(item.get("source"), str) or not item["source"].strip():
+        fail(f'{prefix} requires non-empty string "source"')
     for field in ("summary_ar", "summary_fr"):
         summary = item[field].casefold()
         if any(marker in summary for marker in (

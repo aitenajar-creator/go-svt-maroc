@@ -223,6 +223,23 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
         self.assertIn("conditions de candidature", merged[0]["summary_fr"])
         self.assertIn("/ar/", merged[0]["url"])
 
+    def test_single_language_item_keeps_untranslated_fields_empty(self):
+        arabic_only = [{
+            "title_ar": "مباراة توظيف أساتذة",
+            "title_fr": "",
+            "summary_ar": "إعلان رسمي عن مباراة توظيف أساتذة مع شروط الترشيح.",
+            "summary_fr": "",
+            "source": "بوابة التشغيل العمومي", "category": "jobs",
+            "date": "2026-11-20",
+            "url": "https://www.emploi-public.ma/ar/تفاصيل/12345678-1234-1234-1234-123456789abc",
+            "original_language": "ar",
+        }]
+        merged = COLLECTOR.merge_bilingual_items(arabic_only)
+        self.assertEqual(len(merged), 1)
+        self.assertEqual(merged[0]["title_fr"], "")
+        self.assertEqual(merged[0]["summary_fr"], "")
+        self.assertEqual(merged[0]["title_ar"], "مباراة توظيف أساتذة")
+
     def test_merge_does_not_combine_different_notice_ids(self):
         records = [
             {"date": "2026-11-20", "source": "Official", "url": "https://example.gov/a/12345678-1234-1234-1234-123456789abc", "original_language": "ar", "title_ar": "A", "summary_ar": "A", "title_fr": "A", "summary_fr": "A"},
