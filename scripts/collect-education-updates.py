@@ -27,6 +27,7 @@ MAX_BYTES = 3_000_000
 REQUEST_TIMEOUT = 20
 REQUEST_ATTEMPTS = 3
 SOURCE_TIME_BUDGET = 100
+HOMEPAGE_TIME_BUDGET = 35
 USER_AGENT = "GOSVTMaroc-EducationUpdatesBot/2.0 (+https://gosvtmaroc.com/)"
 ARABIC_RE = re.compile(r"[\u0600-\u06ff]")
 SPACE_RE = re.compile(r"\s+")
@@ -392,7 +393,8 @@ def collect_source(source, now):
     seen_urls = set()
     deadline = time.monotonic() + SOURCE_TIME_BUDGET
     try:
-        home_body, home_url, feeds = discover_feeds(source["homepage"], hosts, deadline)
+        homepage_deadline = min(deadline, time.monotonic() + HOMEPAGE_TIME_BUDGET)
+        home_body, home_url, feeds = discover_feeds(source["homepage"], hosts, homepage_deadline)
     except Exception as exc:
         # A blocked or slow homepage must not prevent independent robots.txt and
         # sitemap discovery. Some official portals expose their publication index
