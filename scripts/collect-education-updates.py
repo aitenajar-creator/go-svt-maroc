@@ -117,6 +117,29 @@ def category_for(title, summary, allowed):
             return category
     return None
 
+# The public-employment portal aggregates vacancies from many sectors. Keep
+# its jobs feed focused on education roles and education institutions relevant
+# to the Moroccan teaching community.
+EDUCATION_JOB_TERMS = (
+    "وزارة التربية", "وزارة التعليم", "التربية الوطنية", "التعليم الأولي",
+    "الأكاديمية الجهوية", "أكاديميات التربية", "المديرية الإقليمية",
+    "مؤسسة تعليمية", "مؤسسات تعليمية", "مدرسة", "مدارس", "ثانوية",
+    "أستاذ", "أساتذة", "أستاذة", "معلم", "معلمين", "معلمات", "مدرس",
+    "حارس عام", "ملحق تربوي", "مفتش تربوي", "مفتش التعليم",
+    "enseignement", "éducation", "education", "éducatif", "educatif",
+    "académie régionale", "academie regionale", "direction provinciale",
+    "établissement scolaire", "etablissement scolaire", "établissements scolaires",
+    "enseignant", "enseignants", "enseignante", "professeur", "professeurs",
+    "instituteur", "institutrice", "surveillant général", "inspecteur pédagogique",
+)
+
+def is_relevant_candidate(title, summary, category):
+    """Reject non-education vacancies from the cross-sector public-employment portal."""
+    if category != "jobs":
+        return True
+    text = (title + " " + summary).casefold()
+    return any(term.casefold() in text for term in EDUCATION_JOB_TERMS)
+
 class PageParser(HTMLParser):
     def __init__(self, base_url):
         super().__init__(convert_charrefs=True)
@@ -412,7 +435,8 @@ def collect_source(source, now):
             for title, summary, raw_url, published in extract_feed_entries(body):
                 url = urllib.parse.urljoin(final_url, raw_url)
                 category = category_for(title, summary, categories)
-                if (category and safe_official_url(url, hosts) and
+                if (category and is_relevant_candidate(title, summary, category) and
+                    safe_official_url(url, hosts) and
                     now - timedelta(days=MAX_AGE_DAYS) <= published <= now + timedelta(days=1)):
                     items.append((title, summary, url, published, category))
                     seen_urls.add(url)
@@ -450,7 +474,7 @@ def collect_source(source, now):
             title, summary, published, links = page_metadata(body, final_url)
             # Some official portals expose individual notices directly as listing metadata.
             category = category_for(title, summary, categories)
-            if category and published and summary and final_url not in seen_urls:
+            if category and is_relevant_candidate(title, summary, category) and published and summary and final_url not in seen_urls:
                 items.append((title, summary, final_url, published, category))
                 seen_urls.add(final_url)
             listing_category = (category or navigation_category or
@@ -499,7 +523,9 @@ def collect_source(source, now):
             title = title or anchor_title
             category = category_for(title, summary, categories) or hinted_category
             in_window = bool(published and now - timedelta(days=MAX_AGE_DAYS) <= published <= now + timedelta(days=1))
-            accepted = bool(title and summary and published and category and in_window and final_url not in seen_urls)
+            accepted = bool(title and summary and published and category and
+                            is_relevant_candidate(title, summary, category) and
+                            in_window and final_url not in seen_urls)
             if accepted:
                 items.append((title, summary, final_url, published, category))
                 seen_urls.add(final_url)

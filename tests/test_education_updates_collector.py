@@ -13,6 +13,31 @@ SPEC.loader.exec_module(COLLECTOR)
 
 
 class EducationUpdatesExtractionTests(unittest.TestCase):
+    def test_jobs_filter_accepts_moroccan_teaching_and_education_roles(self):
+        examples = (
+            ("مباراة توظيف أساتذة التعليم الثانوي", "وزارة التربية الوطنية تعلن عن شروط الترشيح."),
+            ("Concours de recrutement des professeurs", "Académie régionale d'éducation et de formation."),
+            ("مباراة حارس عام بإحدى الثانويات", "مؤسسة تعليمية تابعة للمديرية الإقليمية."),
+        )
+        for title, summary in examples:
+            with self.subTest(title=title):
+                self.assertTrue(COLLECTOR.is_relevant_candidate(title, summary, "jobs"))
+
+    def test_jobs_filter_rejects_unrelated_public_sector_vacancies(self):
+        examples = (
+            ("مباراة توظيف مهندس في قطاع المعادن", "وزارة الانتقال الطاقي والمعادن."),
+            ("Concours de recrutement d'un ingénieur", "Office national des hydrocarbures."),
+            ("مباراة توظيف متصرف", "وزارة الاستثمار وتقييم السياسات العمومية."),
+        )
+        for title, summary in examples:
+            with self.subTest(title=title):
+                self.assertFalse(COLLECTOR.is_relevant_candidate(title, summary, "jobs"))
+
+    def test_jobs_filter_does_not_change_other_categories(self):
+        self.assertTrue(COLLECTOR.is_relevant_candidate(
+            "Communiqué officiel", "Annonce administrative", "notes"
+        ))
+
     def test_date_parser_accepts_dot_separated_day_first_publication_dates(self):
         for value in ("30.11.2026", "30/11/2026", "30-11-2026"):
             parsed = COLLECTOR.parse_date(value)
