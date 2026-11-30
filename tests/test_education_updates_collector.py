@@ -72,6 +72,26 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
         self.assertIn("conditions détaillées", summary)
         self.assertEqual(published.date().isoformat(), "2026-11-22")
 
+    def test_notice_content_container_outside_main_is_used(self):
+        html = """
+        <html><head><title>Concours de recrutement</title></head>
+        <body>
+          <div class="sidebar"><div>Menu sans rapport avec l'annonce.</div></div>
+          <div id="article-body">
+            <div>Le ministère annonce un concours de recrutement pour les enseignants.</div>
+            <div>Les conditions de candidature sont détaillées dans cet avis officiel.</div>
+          </div>
+          <time datetime="2026-11-23T10:00:00Z"></time>
+        </body></html>
+        """.encode("utf-8")
+        _, summary, published, _ = COLLECTOR.page_metadata(
+            html, "https://www.emploi-public.ma/fr/concours/details/790"
+        )
+        self.assertIn("annonce un concours de recrutement", summary)
+        self.assertIn("conditions de candidature", summary)
+        self.assertNotIn("Menu sans rapport", summary)
+        self.assertEqual(published.date().isoformat(), "2026-11-23")
+
     def test_contact_form_boilerplate_is_rejected(self):
         html = """
         <html><head>
