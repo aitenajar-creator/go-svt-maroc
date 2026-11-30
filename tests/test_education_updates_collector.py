@@ -13,6 +13,24 @@ SPEC.loader.exec_module(COLLECTOR)
 
 
 class EducationUpdatesExtractionTests(unittest.TestCase):
+    def test_date_parser_accepts_dot_separated_day_first_publication_dates(self):
+        for value in ("30.11.2026", "30/11/2026", "30-11-2026"):
+            parsed = COLLECTOR.parse_date(value)
+            self.assertIsNotNone(parsed, value)
+            self.assertEqual(parsed.date().isoformat(), "2026-11-30")
+
+    def test_explicit_publication_label_accepts_dot_date(self):
+        html = """
+        <html><head><title>Annonce officielle</title></head><body>
+        <p>Date de publication : 30.11.2026</p>
+        <p>Le ministère annonce une information officielle aux candidats.</p>
+        </body></html>
+        """.encode("utf-8")
+        _, _, published, _ = COLLECTOR.page_metadata(
+            html, "https://www.emploi-public.ma/fr/annonce/123"
+        )
+        self.assertEqual(published.date().isoformat(), "2026-11-30")
+
     def test_nested_main_and_article_keep_all_article_paragraphs(self):
         html = b"""
         <html><head><title>Concours de recrutement</title></head>
