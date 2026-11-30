@@ -1,6 +1,12 @@
 name: Publish official education updates
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/collect-education-updates.py"
+      - "education-updates-sources.json"
+      - ".github/workflows/publish-education-updates.yml"
   schedule:
     - cron: "17 5 * * *"
   workflow_dispatch:
