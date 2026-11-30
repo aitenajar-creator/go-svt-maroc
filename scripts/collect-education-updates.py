@@ -46,6 +46,15 @@ def clean(value, limit=1800):
     value = html.unescape(re.sub(r"<[^>]+>", " ", value or ""))
     return SPACE_RE.sub(" ", value).strip()[:limit]
 
+def is_boilerplate_summary(value):
+    text = (value or "").casefold()
+    return any(marker in text for marker in (
+        "spark vibe fornet",
+        "هذا النموذج مخصص للأسئلة وطلبات المعلومات والشكايات",
+        "ce formulaire est réservé aux questions, demandes d'informations et réclamations",
+        "this form is reserved for questions, information requests and complaints",
+    ))
+
 def safe_official_url(url, hosts):
     parsed = urllib.parse.urlparse(url)
     return (parsed.scheme == "https" and parsed.hostname in hosts
@@ -168,6 +177,9 @@ def page_metadata(body, url):
                   (parser.title_parts[0] if parser.title_parts else ""), 500)
     summary = clean(meta.get("description") or meta.get("og:description") or
                     meta.get("twitter:description") or " ".join(parser.paragraphs[:3]), 1800)
+    # Reject global contact-form boilerplate accidentally exposed as article metadata.
+    if is_boilerplate_summary(summary):
+        summary = ""
     date_value = (meta.get("article:published_time") or meta.get("datepublished") or
                   meta.get("datecreated") or meta.get("dc.date") or meta.get("pubdate") or
                   meta.get("date") or (parser.times[0] if parser.times else ""))
@@ -375,7 +387,16 @@ def collect_source(source, now):
 def main():
     config = json.loads(REGISTRY.read_text(encoding="utf-8"))
     current = json.loads(OUTPUT.read_text(encoding="utf-8")) if OUTPUT.exists() else {"items": []}
-    items = current.get("items", [])
+    # Drop previously retained records whose descriptions were actually site-wide
+    # contact-form boilerplate, not summaries of the announcements.
+    items = [
+        x for x in current.get("items", [])
+        if isinstance(x, dict) and not is_boilerplate_summary(x.get("summary_ar", ""))
+        and not is_boilerplate_summary(x.get("summary_fr", ""))
+    ]
+    removed = len(current.get("items", [])) - len(items)
+    if removed:
+        print(f"Education updates collector: removed {removed} item(s) with boilerplate summaries")
     seen = {(x.get("date"), x.get("url")) for x in items if isinstance(x, dict)}
     now = datetime.now(timezone.utc)
     added = 0
