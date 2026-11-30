@@ -73,7 +73,10 @@ def parse_date(value):
     if not value:
         return None
     try:
-        result = email.utils.parsedate_to_datetime(value)
+        try:
+            result = email.utils.parsedate_to_datetime(value)
+        except (TypeError, ValueError, OverflowError):
+            result = datetime.fromisoformat(value.replace("Z", "+00:00"))
         if result.tzinfo is None:
             result = result.replace(tzinfo=timezone.utc)
         return result.astimezone(timezone.utc)
