@@ -22,7 +22,7 @@ REGISTRY = ROOT / "education-updates-sources.json"
 OUTPUT = ROOT / "education-updates.json"
 MAX_AGE_DAYS = 90
 MAX_ITEMS_PER_SOURCE = 80
-MAX_PAGES_PER_SOURCE = 8
+MAX_PAGES_PER_SOURCE = 20
 MAX_BYTES = 3_000_000
 REQUEST_TIMEOUT = 8
 REQUEST_ATTEMPTS = 1
@@ -282,6 +282,27 @@ def discover_sitemaps(homepage, hosts, deadline=None):
             print(f"INFO sitemap unavailable {sitemap}: {exc}")
     return list(dict.fromkeys(found))
 
+def prioritize_article_candidates(candidates):
+    """Prefer official notice detail pages and discard account/navigation links."""
+    account_markers = (
+        "/المترشح/", "/المترشحين/", "/candidat/", "/candidats/",
+        "/login", "/connexion", "/register", "/inscription", "/compte",
+    )
+    detail_markers = ("/details/", "/detail/", "/تفاصيل/")
+    detail_labels = ("détails", "details", "تفاصيل")
+    eligible = []
+    for candidate in dict.fromkeys(candidates):
+        url, label, hinted_category = candidate
+        path = urllib.parse.urlparse(url).path.casefold()
+        if any(marker in path for marker in account_markers):
+            continue
+        is_detail = (any(marker in path for marker in detail_markers)
+                     or any(marker in (label or "").casefold() for marker in detail_labels))
+        eligible.append((0 if is_detail else 1, candidate))
+    eligible.sort(key=lambda item: (item[0], item[1][0]))
+    return [candidate for _, candidate in eligible]
+
+
 def collect_source(source, now):
     hosts = set(source["allowed_hosts"])
     categories = source["categories"]
@@ -380,7 +401,7 @@ def collect_source(source, now):
             print(f"SKIP official listing {listing_url}: {exc}")
 
     # Bound network use and inspect article pages for their own publication dates.
-    for url, anchor_title, hinted_category in list(dict.fromkeys(article_candidates))[:MAX_PAGES_PER_SOURCE]:
+    for url, anchor_title, hinted_category in prioritize_article_candidates(article_candidates)[:MAX_PAGES_PER_SOURCE]:
         if time.monotonic() >= deadline:
             print(f"INFO source time budget exhausted during article inspection: {source['name']}")
             break
