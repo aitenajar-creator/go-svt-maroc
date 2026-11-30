@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Validate the bilingual education updates feed without requiring live news entries."""
+"""Validate the education updates feed and its official source registry."""
 import json
 import re
 import sys
 from datetime import date
 from pathlib import Path
-from urllib.parse import urlparse\n\nSOURCES = ROOT / "education-updates-sources.json"
+from urllib.parse import urlparse
 
 ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(".")
 FEED = ROOT / "education-updates.json"
+SOURCES = ROOT / "education-updates-sources.json"
 ALLOWED_CATEGORIES = {"notes", "jobs", "exams", "training", "school"}
 REQUIRED_TEXT = ("title_ar", "title_fr", "summary_ar", "summary_fr", "source")
 
@@ -26,6 +27,30 @@ except (OSError, json.JSONDecodeError) as exc:
 
 if not isinstance(payload, dict) or not isinstance(payload.get("items"), list):
     fail('top-level object must contain an "items" array')
+
+if not SOURCES.is_file():
+    fail("education-updates-sources.json is missing")
+try:
+    source_config = json.loads(SOURCES.read_text(encoding="utf-8"))
+except (OSError, json.JSONDecodeError) as exc:
+    fail(f"invalid official source registry ({exc})")
+
+categories = source_config.get("categories", {})
+if set(categories) != ALLOWED_CATEGORIES:
+    fail("official source registry must define all five education categories")
+for category, config in categories.items():
+    if not isinstance(config.get("sources"), list) or not config["sources"]:
+        fail(f"category {category!r} must have at least one official source")
+    for source in config["sources"]:
+        parsed = urlparse(source.get("url", ""))
+        if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+            fail(f"category {category!r} contains an invalid official source URL")
+
+for source in source_config.get("feeds", []):
+    hosts = source.get("allowed_hosts", [])
+    homepage = urlparse(source.get("homepage", ""))
+    if not hosts or homepage.scheme != "https" or homepage.hostname not in hosts:
+        fail("each automatic feed source must use an HTTPS homepage on its explicit host allowlist")
 
 seen = set()
 for index, item in enumerate(payload["items"], start=1):
@@ -51,7 +76,10 @@ for index, item in enumerate(payload["items"], start=1):
     parsed = urlparse(url)
     if parsed.scheme != "https" or not parsed.netloc or parsed.username or parsed.password:
         fail(f"{prefix} URL must be an absolute HTTPS URL")
-    language = item.get("original_language")\n    if language is not None and language not in {"ar", "fr"}:\n        fail(f"{prefix} original_language must be ar or fr")\n    identity = (raw_date, url)
+    language = item.get("original_language")
+    if language is not None and language not in {"ar", "fr"}:
+        fail(f"{prefix} original_language must be ar or fr")
+    identity = (raw_date, url)
     if identity in seen:
         fail(f"{prefix} duplicates another item with the same date and URL")
     seen.add(identity)
