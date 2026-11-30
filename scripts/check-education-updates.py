@@ -60,6 +60,15 @@ for index, item in enumerate(payload["items"], start=1):
     for field in REQUIRED_TEXT:
         if not isinstance(item.get(field), str) or not item[field].strip():
             fail(f'{prefix} requires non-empty string "{field}"')
+    for field in ("summary_ar", "summary_fr"):
+        summary = item[field].casefold()
+        if any(marker in summary for marker in (
+            "spark vibe fornet",
+            "هذا النموذج مخصص للأسئلة وطلبات المعلومات والشكايات",
+            "ce formulaire est réservé aux questions, demandes d'informations et réclamations",
+            "this form is reserved for questions, information requests and complaints",
+        )):
+            fail(f'{prefix} contains site-wide contact-form boilerplate in "{field}"')
     category = item.get("category")
     if category not in ALLOWED_CATEGORIES:
         fail(f"{prefix} has unsupported category {category!r}")
