@@ -55,7 +55,7 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
         html = b"""
         <html><head>
           <title>Concours de recrutement</title>
-          <meta name="description" content="Ce formulaire est reserve aux questions, demandes d'informations et reclamations">
+          <meta name="description" content="Ce formulaire est réservé aux questions, demandes d'informations et réclamations">
         </head><body><time datetime="2026-11-20"></time></body></html>
         """
         _, summary, _, _ = COLLECTOR.page_metadata(
