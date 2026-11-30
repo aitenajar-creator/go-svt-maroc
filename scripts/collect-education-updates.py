@@ -29,7 +29,7 @@ REQUEST_ATTEMPTS = 2
 USER_AGENT = "GOSVTMaroc-EducationUpdatesBot/2.0 (+https://gosvtmaroc.com/)"
 ARABIC_RE = re.compile(r"[\u0600-\u06ff]")
 SPACE_RE = re.compile(r"\s+")
-DATE_RE = re.compile(r"\b20\d{2}[-/]\d{1,2}[-/]\d{1,2}\b")
+DATE_RE = re.compile(r"\b(?:20\d{2}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-/]\d{1,2}[-/]20\d{2})\b")
 
 KEYWORDS = {
     "notes": ("مذكرة", "مذكرات", "بلاغ", "بلاغات", "مستجدات", "note", "notes", "communiqué", "communiques", "actualités", "actualites"),
