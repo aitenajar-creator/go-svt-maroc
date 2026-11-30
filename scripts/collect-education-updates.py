@@ -22,10 +22,11 @@ REGISTRY = ROOT / "education-updates-sources.json"
 OUTPUT = ROOT / "education-updates.json"
 MAX_AGE_DAYS = 90
 MAX_ITEMS_PER_SOURCE = 80
-MAX_PAGES_PER_SOURCE = 35
+MAX_PAGES_PER_SOURCE = 8
 MAX_BYTES = 3_000_000
-REQUEST_TIMEOUT = 30
-REQUEST_ATTEMPTS = 2
+REQUEST_TIMEOUT = 8
+REQUEST_ATTEMPTS = 1
+SOURCE_TIME_BUDGET = 65
 USER_AGENT = "GOSVTMaroc-EducationUpdatesBot/2.0 (+https://gosvtmaroc.com/)"
 ARABIC_RE = re.compile(r"[\u0600-\u06ff]")
 SPACE_RE = re.compile(r"\s+")
@@ -238,7 +239,7 @@ def discover_feeds(homepage, hosts):
                 feeds.append(candidate)
     return body, final_url, list(dict.fromkeys(feeds))[:5]
 
-def discover_sitemaps(homepage, hosts):
+def discover_sitemaps(homepage, hosts, deadline=None):
     urls = []
     robots = urllib.parse.urljoin(homepage, "/robots.txt")
     try:
@@ -253,6 +254,9 @@ def discover_sitemaps(homepage, hosts):
     urls.append(urllib.parse.urljoin(homepage, "/sitemap.xml"))
     found = []
     for sitemap in dict.fromkeys(urls):
+        if deadline is not None and time.monotonic() >= deadline:
+            print(f"INFO sitemap discovery budget exhausted for {homepage}")
+            break
         try:
             body, _, _ = get(sitemap, hosts)
             root = ET.fromstring(body)
@@ -271,6 +275,7 @@ def collect_source(source, now):
     categories = source["categories"]
     items = []
     seen_urls = set()
+    deadline = time.monotonic() + SOURCE_TIME_BUDGET
     try:
         home_body, home_url, feeds = discover_feeds(source["homepage"], hosts)
     except Exception as exc:
@@ -282,6 +287,9 @@ def collect_source(source, now):
 
     # Prefer official feeds when available.
     for feed_url in feeds:
+        if time.monotonic() >= deadline:
+            print(f"INFO source time budget exhausted before feed inspection: {source['name']}")
+            break
         try:
             body, _, final_url = get(feed_url, hosts)
             for title, summary, raw_url, published in extract_feed_entries(body):
@@ -304,7 +312,7 @@ def collect_source(source, now):
         if safe_official_url(url, hosts) and any(word in signal for word in LISTING_WORDS):
             hint = category_for(label, path, categories)
             candidate_pages.append((url, hint))
-    for url in discover_sitemaps(home_url, hosts):
+    for url in discover_sitemaps(home_url, hosts, deadline):
         candidate_pages.append((url, category_for("", url, categories)))
     # Keep the category context from the homepage navigation: many official
     # portals use generic titles and numeric paths on their listing/detail pages.
@@ -313,10 +321,13 @@ def collect_source(source, now):
         unique_pages.setdefault(url, hint)
         if not unique_pages[url] and hint:
             unique_pages[url] = hint
-    candidate_pages = list(unique_pages.items())[:12]
+    candidate_pages = list(unique_pages.items())[:8]
     article_candidates = []
 
     for listing_url, navigation_category in candidate_pages:
+        if time.monotonic() >= deadline:
+            print(f"INFO source time budget exhausted during listing discovery: {source['name']}")
+            break
         try:
             body, _, final_url = get(listing_url, hosts)
             title, summary, published, links = page_metadata(body, final_url)
@@ -358,6 +369,9 @@ def collect_source(source, now):
 
     # Bound network use and inspect article pages for their own publication dates.
     for url, anchor_title, hinted_category in list(dict.fromkeys(article_candidates))[:MAX_PAGES_PER_SOURCE]:
+        if time.monotonic() >= deadline:
+            print(f"INFO source time budget exhausted during article inspection: {source['name']}")
+            break
         if url in seen_urls:
             continue
         try:
