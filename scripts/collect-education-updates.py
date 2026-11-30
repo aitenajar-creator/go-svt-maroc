@@ -358,32 +358,53 @@ def discover_feeds(homepage, hosts, deadline=None):
     return body, final_url, list(dict.fromkeys(feeds))[:5]
 
 def discover_sitemaps(homepage, hosts, deadline=None):
-    urls = []
-    robots = urllib.parse.urljoin(homepage, "/robots.txt")
-    try:
-        body, _, _ = get(robots, hosts, deadline)
-        for line in body.decode("utf-8", errors="replace").splitlines():
-            if line.lower().startswith("sitemap:"):
-                candidate = line.split(":", 1)[1].strip()
-                if safe_official_url(candidate, hosts):
-                    urls.append(candidate)
-    except Exception as exc:
-        print(f"INFO robots.txt unavailable for {homepage}: {exc}")
-    urls.append(urllib.parse.urljoin(homepage, "/sitemap.xml"))
+    # Probe the conventional sitemap first. robots.txt is optional metadata and
+    # must never consume the source's remaining crawl budget on a slow host.
+    conventional = urllib.parse.urljoin(homepage, "/sitemap.xml")
+    urls = [conventional]
     found = []
-    for sitemap in dict.fromkeys(urls):
+
+    def inspect_sitemap(sitemap, request_deadline):
+        body, _, _ = get(sitemap, hosts, request_deadline)
+        root = ET.fromstring(body)
+        matches = []
+        for node in root.iter():
+            if node.tag.rsplit("}", 1)[-1].lower() == "loc" and node.text:
+                candidate = node.text.strip()
+                path = urllib.parse.urlparse(candidate).path.casefold()
+                if safe_official_url(candidate, hosts) and any(word in path for word in LISTING_WORDS):
+                    matches.append(candidate)
+        return matches
+
+    if deadline is None or time.monotonic() < deadline:
+        try:
+            probe_deadline = min(deadline, time.monotonic() + 8) if deadline is not None else time.monotonic() + 8
+            found.extend(inspect_sitemap(conventional, probe_deadline))
+        except Exception as exc:
+            print(f"INFO sitemap unavailable {conventional}: {exc}")
+
+    # Only consult robots.txt if the conventional sitemap yielded no useful
+    # listing URLs. Cap this optional request separately, including its retries.
+    if not found and (deadline is None or time.monotonic() < deadline):
+        robots = urllib.parse.urljoin(homepage, "/robots.txt")
+        try:
+            robots_deadline = min(deadline, time.monotonic() + 5) if deadline is not None else time.monotonic() + 5
+            body, _, _ = get(robots, hosts, robots_deadline)
+            for line in body.decode("utf-8", errors="replace").splitlines():
+                if line.lower().startswith("sitemap:"):
+                    candidate = line.split(":", 1)[1].strip()
+                    if safe_official_url(candidate, hosts) and candidate not in urls:
+                        urls.append(candidate)
+        except Exception as exc:
+            print(f"INFO robots.txt unavailable for {homepage}: {exc}")
+
+    for sitemap in urls[1:]:
         if deadline is not None and time.monotonic() >= deadline:
             print(f"INFO sitemap discovery budget exhausted for {homepage}")
             break
         try:
-            body, _, _ = get(sitemap, hosts, deadline)
-            root = ET.fromstring(body)
-            for node in root.iter():
-                if node.tag.rsplit("}", 1)[-1].lower() == "loc" and node.text:
-                    candidate = node.text.strip()
-                    path = urllib.parse.urlparse(candidate).path.casefold()
-                    if safe_official_url(candidate, hosts) and any(word in path for word in LISTING_WORDS):
-                        found.append(candidate)
+            probe_deadline = min(deadline, time.monotonic() + 8) if deadline is not None else time.monotonic() + 8
+            found.extend(inspect_sitemap(sitemap, probe_deadline))
         except Exception as exc:
             print(f"INFO sitemap unavailable {sitemap}: {exc}")
     return list(dict.fromkeys(found))
