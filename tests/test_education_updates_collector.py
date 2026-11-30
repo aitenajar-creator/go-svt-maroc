@@ -51,6 +51,27 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
         self.assertIn("Informations officielles", summary)
         self.assertNotIn("Navigation", summary)
 
+
+    def test_semantic_div_content_is_used_when_no_paragraphs_exist(self):
+        html = """
+        <html><head><title>Concours de recrutement</title></head>
+        <body>
+          <main>
+            <div class="notice-content">
+              <div>Le ministère annonce un concours de recrutement pour les enseignants du secondaire.</div>
+              <div>Les candidats doivent consulter les conditions détaillées et les pièces du dossier.</div>
+            </div>
+            <time datetime="2026-11-22T10:00:00Z"></time>
+          </main>
+        </body></html>
+        """.encode("utf-8")
+        _, summary, published, _ = COLLECTOR.page_metadata(
+            html, "https://www.emploi-public.ma/fr/concours/details/789"
+        )
+        self.assertIn("annonce un concours de recrutement", summary)
+        self.assertIn("conditions détaillées", summary)
+        self.assertEqual(published.date().isoformat(), "2026-11-22")
+
     def test_contact_form_boilerplate_is_rejected(self):
         html = """
         <html><head>
