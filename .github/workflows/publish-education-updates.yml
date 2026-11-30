@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: education-updates-publisher
@@ -27,6 +28,8 @@ jobs:
       - name: Validate collected announcements
         run: python3 scripts/check-education-updates.py
       - name: Publish changed feed
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           if git diff --quiet -- education-updates.json; then
             echo "No verified new announcements; nothing to publish."
@@ -37,3 +40,4 @@ jobs:
           git add education-updates.json
           git commit -m "chore: publish verified education updates"
           git push origin HEAD:main
+          gh workflow run pages.yml --ref main
