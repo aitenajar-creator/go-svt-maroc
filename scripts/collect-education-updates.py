@@ -284,7 +284,7 @@ def page_metadata(body, url):
         # Only explicitly labelled publication dates count; closing dates do not.
         visible = clean(" ".join(parser.text_parts), 30000)
         labelled = re.search(
-            r'(?:تاريخ\s+(?:النشر|الإعلان|الإصدار)|نشر\s+بتاريخ|date\s+de\s+publication|publié\s+le|mise\s+en\s+ligne|published\s+on|date\s+posted)\s*[:：-]?\s*((?:20\d{2}[-/]\d{1,2}[-/]\d{1,2})|(?:\d{1,2}[-/]\d{1,2}[-/]20\d{2}))',
+            r'(?:تاريخ\s+(?:النشر|الإعلان|الإصدار)|نشر\s+بتاريخ|date\s+de\s+publication|publié\s+le|mise\s+en\s+ligne|published\s+on|date\s+posted)\s*[:：-]?\s*((?:20\d{2}[-/.]\d{1,2}[-/.]\d{1,2})|(?:\d{1,2}[-/.]\d{1,2}[-/.]20\d{2}))',
             visible, re.I
         )
         if labelled:
