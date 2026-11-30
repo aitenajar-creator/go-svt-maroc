@@ -2,6 +2,7 @@
 """Regression tests for official education notice HTML extraction."""
 import importlib.util
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,6 +14,46 @@ SPEC.loader.exec_module(COLLECTOR)
 
 
 class EducationUpdatesExtractionTests(unittest.TestCase):
+    def test_sitemap_is_checked_before_robots_and_optional_lookups_are_bounded(self):
+        calls = []
+        start = COLLECTOR.time.monotonic()
+        source_deadline = start + 60
+        def fake_get(url, hosts, deadline=None):
+            calls.append((url, deadline))
+            if url.endswith("/sitemap.xml"):
+                raise TimeoutError("slow conventional sitemap")
+            if url.endswith("/robots.txt"):
+                return (b"Sitemap: https://www.men.gov.ma/sitemap-news.xml\n", "text/plain", url)
+            if url.endswith("/sitemap-news.xml"):
+                body = b"""<urlset><url><loc>https://www.men.gov.ma/actualites/communiques</loc></url></urlset>"""
+                return body, "application/xml", url
+            raise AssertionError(url)
+
+        with mock.patch.object(COLLECTOR, "get", side_effect=fake_get):
+            found = COLLECTOR.discover_sitemaps(
+                "https://www.men.gov.ma/", {"www.men.gov.ma"}, source_deadline
+            )
+
+        self.assertEqual(calls[0][0], "https://www.men.gov.ma/sitemap.xml")
+        self.assertEqual(calls[1][0], "https://www.men.gov.ma/robots.txt")
+        self.assertEqual(calls[2][0], "https://www.men.gov.ma/sitemap-news.xml")
+        self.assertLessEqual(calls[0][1] - start, 8.1)
+        self.assertLessEqual(calls[1][1] - start, 13.1)
+        self.assertIn("https://www.men.gov.ma/actualites/communiques", found)
+
+    def test_direct_sitemap_listing_skips_robots_txt(self):
+        def fake_get(url, hosts, deadline=None):
+            self.assertEqual(url, "https://www.men.gov.ma/sitemap.xml")
+            body = b"""<urlset><url><loc>https://www.men.gov.ma/actualites/communiques</loc></url></urlset>"""
+            return body, "application/xml", url
+
+        with mock.patch.object(COLLECTOR, "get", side_effect=fake_get):
+            found = COLLECTOR.discover_sitemaps(
+                "https://www.men.gov.ma/", {"www.men.gov.ma"},
+                COLLECTOR.time.monotonic() + 30
+            )
+        self.assertEqual(found, ["https://www.men.gov.ma/actualites/communiques"])
+
     def test_jobs_filter_accepts_moroccan_teaching_and_education_roles(self):
         examples = (
             ("مباراة توظيف أساتذة التعليم الثانوي", "وزارة التربية الوطنية تعلن عن شروط الترشيح."),
