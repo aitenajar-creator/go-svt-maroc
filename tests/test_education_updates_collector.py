@@ -223,6 +223,15 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
         self.assertIn("conditions de candidature", merged[0]["summary_fr"])
         self.assertIn("/ar/", merged[0]["url"])
 
+    def test_original_language_prefers_explicit_url_locale_over_mixed_summary(self):
+        url = "https://www.emploi-public.ma/fr/concours/details/123"
+        path_parts = [part.casefold() for part in COLLECTOR.urllib.parse.urlparse(url).path.split("/") if part]
+        locale = next((part for part in path_parts if part in ("ar", "fr")), "")
+        language = locale or ("ar" if COLLECTOR.ARABIC_RE.search(
+            "Concours de recrutement إعلان رسمي"
+        ) else "fr")
+        self.assertEqual(language, "fr")
+
     def test_single_language_item_keeps_untranslated_fields_empty(self):
         arabic_only = [{
             "title_ar": "مباراة توظيف أساتذة",

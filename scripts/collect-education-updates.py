@@ -571,7 +571,9 @@ def main():
             date = published.date().isoformat()
             if (date, url) in seen:
                 continue
-            language = "ar" if ARABIC_RE.search(title + summary) else "fr"
+            path_parts = [part.casefold() for part in urllib.parse.urlparse(url).path.split("/") if part]
+            locale = next((part for part in path_parts if part in ("ar", "fr")), "")
+            language = locale or ("ar" if ARABIC_RE.search(title + summary) else "fr")
             # Preserve the source's original wording; never invent translations.
             items.append({
                 "title_ar": title if language == "ar" else "",
