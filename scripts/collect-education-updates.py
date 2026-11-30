@@ -214,7 +214,7 @@ def structured_summary(raw_html):
         elif isinstance(value, list):
             for child in value:
                 visit(child)
-    for match in re.finditer(r"<script\\b[^>]*>(.*?)</script\\s*>", raw_html, re.I | re.S):
+    for match in re.finditer(r"<script\b[^>]*>(.*?)</script\s*>", raw_html, re.I | re.S):
         source = html.unescape(match.group(1)).strip()
         if not source or not (source.startswith("{") or source.startswith("[")):
             continue
