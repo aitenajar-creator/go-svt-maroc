@@ -232,6 +232,24 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
         ) else "fr")
         self.assertEqual(language, "fr")
 
+    def test_mixed_language_page_fields_are_classified_independently(self):
+        record = {
+            "title_ar": "Concours de recrutement : Maître de conférences",
+            "title_fr": "",
+            "summary_ar": "إعلان عن مباراة لتوظيف أربعة أساتذة محاضرين.",
+            "summary_fr": "",
+            "source": "بوابة التشغيل العمومي", "category": "jobs",
+            "date": "2026-11-16",
+            "url": "https://www.emploi-public.ma/fr/concours/details/461e83cd-b47e-4e71-9588-1f1241299320",
+            "original_language": "ar",
+        }
+        merged = COLLECTOR.merge_bilingual_items([record])
+        self.assertEqual(merged[0]["title_ar"], "")
+        self.assertIn("Concours de recrutement", merged[0]["title_fr"])
+        self.assertIn("إعلان عن مباراة", merged[0]["summary_ar"])
+        self.assertEqual(merged[0]["summary_fr"], "")
+        self.assertEqual(merged[0]["original_language"], "fr")
+
     def test_single_language_item_keeps_untranslated_fields_empty(self):
         arabic_only = [{
             "title_ar": "مباراة توظيف أساتذة",

@@ -512,17 +512,34 @@ def collect_source(source, now):
     print(f"SOURCE {source['name']}: {len(items)} verified candidate(s); feeds={len(feeds)}, listing_pages={len(candidate_pages)}")
     return items
 
-def merge_bilingual_items(records):
-    """Merge Arabic/French pages for the same official notice into one feed item.
+def field_language(value):
+    return "ar" if ARABIC_RE.search(value or "") else "fr" if value else ""
 
-    Official portals often expose one notice under separate language URLs but share
-    the same UUID. Keep both source-authored versions without machine translation.
-    """
+
+def normalize_item_languages(item):
+    """Assign each original title/summary to its actual script, not page locale."""
+    for field in ("title", "summary"):
+        arabic_key, french_key = f"{field}_ar", f"{field}_fr"
+        values = [item.get(arabic_key, ""), item.get(french_key, "")]
+        item[arabic_key] = next((v for v in values if v and field_language(v) == "ar"), "")
+        item[french_key] = next((v for v in values if v and field_language(v) == "fr"), "")
+    parts = [p.casefold() for p in urllib.parse.urlparse(item.get("url", "")).path.split("/") if p]
+    locale = next((p for p in parts if p in ("ar", "fr")), "")
+    if locale:
+        item["original_language"] = locale
+    elif item.get("original_language") not in ("ar", "fr"):
+        item["original_language"] = field_language(item.get("title_ar") or item.get("title_fr")) or "fr"
+    return item
+
+
+def merge_bilingual_items(records):
+    """Merge same-notice language URLs while preserving each field's real language."""
     uuid_re = re.compile(
         r"(?i)([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})"
     )
     groups = {}
-    for item in records:
+    for raw_item in records:
+        item = normalize_item_languages(dict(raw_item))
         match = uuid_re.search(urllib.parse.urlparse(item.get("url", "")).path)
         identity = (item.get("date"), item.get("source"),
                     match.group(1).lower() if match else item.get("url"))
@@ -530,25 +547,18 @@ def merge_bilingual_items(records):
 
     merged = []
     for group in groups.values():
-        arabic = [x for x in group if x.get("original_language") == "ar"]
-        french = [x for x in group if x.get("original_language") == "fr"]
-        ar_item = max(arabic or group, key=lambda x: len(x.get("summary_ar", "")))
-        fr_item = max(french or group, key=lambda x: len(x.get("summary_fr", "")))
-        item = dict(ar_item)
-        item["title_ar"] = (ar_item.get("title_ar") or "") if arabic else ""
-        item["summary_ar"] = (ar_item.get("summary_ar") or "") if arabic else ""
-        item["title_fr"] = (fr_item.get("title_fr") or "") if french else ""
-        item["summary_fr"] = (fr_item.get("summary_fr") or "") if french else ""
-        # Prefer the Arabic detail URL when available; both URLs identify the same notice.
-        if arabic:
-            item["url"] = ar_item["url"]
-            item["original_language"] = "ar"
-        elif french:
-            item["url"] = fr_item["url"]
-            item["original_language"] = "fr"
+        item = dict(group[0])
+        for field in ("title", "summary"):
+            for language in ("ar", "fr"):
+                key = f"{field}_{language}"
+                candidates = [x.get(key, "") for x in group if x.get(key)]
+                item[key] = max(candidates, key=len, default="")
+        # Prefer an Arabic URL when it exists, otherwise retain the French URL.
+        preferred = next((x for x in group if x.get("original_language") == "ar"), group[0])
+        item["url"] = preferred.get("url", item.get("url", ""))
+        item["original_language"] = preferred.get("original_language", "fr")
         merged.append(item)
     return merged
-
 
 def main():
     config = json.loads(REGISTRY.read_text(encoding="utf-8"))
@@ -573,13 +583,13 @@ def main():
                 continue
             path_parts = [part.casefold() for part in urllib.parse.urlparse(url).path.split("/") if part]
             locale = next((part for part in path_parts if part in ("ar", "fr")), "")
-            language = locale or ("ar" if ARABIC_RE.search(title + summary) else "fr")
-            # Preserve the source's original wording; never invent translations.
+            language = locale or ("ar" if ARABIC_RE.search(title) else "fr")
+            # Classify title and summary independently: official pages may mix languages.
             items.append({
-                "title_ar": title if language == "ar" else "",
-                "title_fr": title if language == "fr" else "",
-                "summary_ar": summary if language == "ar" else "",
-                "summary_fr": summary if language == "fr" else "",
+                "title_ar": title if ARABIC_RE.search(title) else "",
+                "title_fr": title if title and not ARABIC_RE.search(title) else "",
+                "summary_ar": summary if ARABIC_RE.search(summary) else "",
+                "summary_fr": summary if summary and not ARABIC_RE.search(summary) else "",
                 "source": source["name"], "category": category,
                 "date": date, "url": url, "original_language": language
             })
