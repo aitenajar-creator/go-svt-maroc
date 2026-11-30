@@ -91,6 +91,12 @@ def parse_date(value):
                 return datetime.strptime(match.group(0).replace("/", "-"), "%Y-%m-%d").replace(tzinfo=timezone.utc)
             except ValueError:
                 pass
+        match = re.search(r"\b(\d{1,2})[-/.](\d{1,2})[-/.](20\d{2})\b", value)
+        if match:
+            try:
+                return datetime(int(match.group(3)), int(match.group(2)), int(match.group(1)), tzinfo=timezone.utc)
+            except ValueError:
+                pass
         return None
 
 def category_for(title, summary, allowed):
@@ -110,6 +116,7 @@ class PageParser(HTMLParser):
         self.title_parts = []
         self.h1_parts = []
         self.paragraphs = []
+        self.visible_text = []
         self._capture = None
         self._buf = []
 
@@ -135,6 +142,8 @@ class PageParser(HTMLParser):
             self._buf = []
 
     def handle_data(self, data):
+        if data and data.strip():
+            self.visible_text.append(data.strip())
         if self._capture:
             self._buf.append(data)
 
@@ -163,15 +172,42 @@ def page_metadata(body, url):
                   (parser.title_parts[0] if parser.title_parts else ""), 500)
     summary = clean(meta.get("description") or meta.get("og:description") or
                     meta.get("twitter:description") or " ".join(parser.paragraphs[:3]), 1800)
-    date_value = (meta.get("article:published_time") or meta.get("datepublished") or
-                  meta.get("date") or meta.get("dc.date") or meta.get("pubdate") or
-                  (parser.times[0] if parser.times else ""))
-    if not date_value:
-        # Common JSON-LD datePublished field, without executing page scripts.
-        match = re.search(r'"datePublished"\s*:\s*"([^"]+)"', body.decode("utf-8", errors="replace"), re.I)
+    date_keys = (
+        "article:published_time", "datepublished", "date_published",
+        "publicationdate", "publication_date", "datepublication",
+        "date_publication", "dc.date", "dc.date.issued", "pubdate",
+        "datecreated", "date_created", "date"
+    )
+    date_value = next((meta[key] for key in date_keys if meta.get(key)), "")
+    published = parse_date(date_value)
+    if not published:
+        for value in parser.times:
+            published = parse_date(value)
+            if published:
+                break
+    raw_html = body.decode("utf-8", errors="replace")
+    if not published:
+        match = re.search(
+            r'"(?:datePublished|date_published|publicationDate|datePublication|date_publication)"\s*:\s*"([^"]+)"',
+            raw_html, re.I
+        )
         if match:
-            date_value = match.group(1)
-    return title, summary, parse_date(date_value), parser.links
+            published = parse_date(match.group(1))
+    if not published:
+        visible = clean(" ".join(parser.visible_text), 12000)
+        label = re.search(
+            r"(?:date\s+de\s+publication|publi[ée]\s+le|mise?\s+en\s+ligne\s+le|تاريخ\s+النشر|نشر\s+بتاريخ|بتاريخ\s+النشر)",
+            visible, re.I
+        )
+        if label:
+            window = visible[label.end():label.end() + 100]
+            date_match = re.search(
+                r"(20\d{2}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]20\d{2})",
+                window
+            )
+            if date_match:
+                published = parse_date(date_match.group(0))
+    return title, summary, published, parser.links
 
 def extract_feed_entries(xml_bytes):
     root = ET.fromstring(xml_bytes)
