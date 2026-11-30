@@ -30,7 +30,7 @@ SOURCE_TIME_BUDGET = 65
 USER_AGENT = "GOSVTMaroc-EducationUpdatesBot/2.0 (+https://gosvtmaroc.com/)"
 ARABIC_RE = re.compile(r"[\u0600-\u06ff]")
 SPACE_RE = re.compile(r"\s+")
-DATE_RE = re.compile(r"\b(?:20\d{2}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-/]\d{1,2}[-/]20\d{2})\b")
+DATE_RE = re.compile(r"\b(?:20\d{2}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]20\d{2})\b")
 
 KEYWORDS = {
     "notes": ("مذكرة", "مذكرات", "بلاغ", "بلاغات", "مستجدات", "note", "notes", "communiqué", "communiques", "actualités", "actualites"),
@@ -97,7 +97,7 @@ def parse_date(value):
     except (TypeError, ValueError, OverflowError):
         match = DATE_RE.search(value)
         if match:
-            raw = match.group(0).replace("/", "-")
+            raw = match.group(0).replace("/", "-").replace(".", "-")
             for fmt in ("%Y-%m-%d", "%d-%m-%Y"):
                 try:
                     return datetime.strptime(raw, fmt).replace(tzinfo=timezone.utc)
@@ -284,7 +284,7 @@ def page_metadata(body, url):
         # Only explicitly labelled publication dates count; closing dates do not.
         visible = clean(" ".join(parser.text_parts), 30000)
         labelled = re.search(
-            r'(?:تاريخ\s+(?:النشر|الإعلان|الإصدار)|نشر\s+بتاريخ|date\s+de\s+publication|publié\s+le|mise\s+en\s+ligne|published\s+on|date\s+posted)\s*[:：-]?\s*((?:20\d{2}[-/]\d{1,2}[-/]\d{1,2})|(?:\d{1,2}[-/]\d{1,2}[-/]20\d{2}))',
+            r'(?:تاريخ\s+(?:النشر|الإعلان|الإصدار)|نشر\s+بتاريخ|date\s+de\s+publication|publié\s+le|mise\s+en\s+ligne|published\s+on|date\s+posted)\s*[:：-]?\s*((?:20\d{2}[-/.]\d{1,2}[-/.]\d{1,2})|(?:\d{1,2}[-/.]\d{1,2}[-/.]20\d{2}))',
             visible, re.I
         )
         if labelled:
