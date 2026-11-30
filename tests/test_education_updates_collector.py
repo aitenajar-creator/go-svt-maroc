@@ -128,6 +128,20 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
         self.assertIn("dossier de candidature", summary)
         self.assertEqual(published.date().isoformat(), "2026-11-24")
 
+    def test_jsonld_article_body_is_used_when_visible_summary_is_missing(self):
+        html = """
+        <html><head><title>Concours de recrutement</title>
+        <script type="application/ld+json">
+        {"@type":"JobPosting","description":"Le ministère annonce un concours de recrutement pour les enseignants. Les candidats doivent déposer un dossier selon les conditions officielles.","datePosted":"2026-11-25"}
+        </script></head><body><time datetime="2026-11-25"></time></body></html>
+        """.encode("utf-8")
+        _, summary, published, _ = COLLECTOR.page_metadata(
+            html, "https://www.emploi-public.ma/fr/concours/details/794"
+        )
+        self.assertIn("annonce un concours de recrutement", summary)
+        self.assertIn("conditions officielles", summary)
+        self.assertEqual(published.date().isoformat(), "2026-11-25")
+
     def test_generic_div_navigation_does_not_become_summary(self):
         html = """
         <html><head><title>Concours</title></head>
