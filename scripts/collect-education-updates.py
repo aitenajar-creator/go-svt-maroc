@@ -97,7 +97,7 @@ def parse_date(value):
     except (TypeError, ValueError, OverflowError):
         match = DATE_RE.search(value)
         if match:
-            raw = match.group(0).replace("/", "-")
+            raw = match.group(0).replace("/", "-").replace(".", "-")
             for fmt in ("%Y-%m-%d", "%d-%m-%Y"):
                 try:
                     return datetime.strptime(raw, fmt).replace(tzinfo=timezone.utc)
