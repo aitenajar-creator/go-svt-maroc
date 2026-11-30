@@ -122,12 +122,16 @@ class PageParser(HTMLParser):
         self.title_parts = []
         self.h1_parts = []
         self.paragraphs = []
+        self.article_paragraphs = []
+        self.in_article = False
         self.text_parts = []
         self._capture = None
         self._buf = []
 
     def handle_starttag(self, tag, attrs):
         a = {k.lower(): (v or "") for k, v in attrs}
+        if tag.lower() in ("article", "main"):
+            self.in_article = True
         if tag.lower() == "a" and a.get("href"):
             url = urllib.parse.urljoin(self.base_url, html.unescape(a["href"]).strip())
             self.links.append((clean(a.get("aria-label") or a.get("title") or ""), url))
@@ -160,7 +164,10 @@ class PageParser(HTMLParser):
             if value:
                 if tag == "title": self.title_parts.append(value)
                 elif tag == "h1": self.h1_parts.append(value)
-                elif tag == "p": self.paragraphs.append(value)
+                elif tag == "p":
+                    self.paragraphs.append(value)
+                    if self.in_article:
+                        self.article_paragraphs.append(value)
                 elif tag == "a" and self.links:
                     label, url = self.links[-1]
                     self.links[-1] = (clean(label + " " + value, 500), url)
@@ -168,6 +175,8 @@ class PageParser(HTMLParser):
                     self.times.append(value)
             self._capture = None
             self._buf = []
+        if tag in ("article", "main"):
+            self.in_article = False
 
 def page_metadata(body, url):
     parser = PageParser(url)
@@ -176,8 +185,11 @@ def page_metadata(body, url):
     title = clean(meta.get("og:title") or meta.get("twitter:title") or
                   (parser.h1_parts[0] if parser.h1_parts else "") or
                   (parser.title_parts[0] if parser.title_parts else ""), 500)
+    # Prefer paragraphs inside semantic article/main containers. Many public
+    # portals omit description meta tags but still render the actual notice body.
+    body_paragraphs = parser.article_paragraphs or parser.paragraphs
     summary = clean(meta.get("description") or meta.get("og:description") or
-                    meta.get("twitter:description") or " ".join(parser.paragraphs[:3]), 1800)
+                    meta.get("twitter:description") or " ".join(body_paragraphs[:4]), 1800)
     # Reject global contact-form boilerplate accidentally exposed as article metadata.
     if is_boilerplate_summary(summary):
         summary = ""
