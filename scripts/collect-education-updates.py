@@ -24,10 +24,12 @@ MAX_AGE_DAYS = 90
 MAX_ITEMS_PER_SOURCE = 80
 MAX_PAGES_PER_SOURCE = 20
 MAX_BYTES = 3_000_000
-REQUEST_TIMEOUT = 20
+REQUEST_TIMEOUT = 12
 REQUEST_ATTEMPTS = 3
 SOURCE_TIME_BUDGET = 100
-HOMEPAGE_TIME_BUDGET = 35
+# The homepage is only a discovery hint; do not let a slow landing page
+# consume the time needed for independent feeds and sitemap fallbacks.
+HOMEPAGE_TIME_BUDGET = 15
 USER_AGENT = "GOSVTMaroc-EducationUpdatesBot/2.0 (+https://gosvtmaroc.com/)"
 ARABIC_RE = re.compile(r"[\u0600-\u06ff]")
 SPACE_RE = re.compile(r"\s+")
@@ -62,7 +64,7 @@ def safe_official_url(url, hosts):
     return (parsed.scheme == "https" and parsed.hostname in hosts
             and not parsed.username and not parsed.password)
 
-def get(url, hosts, deadline=None):
+def get(url, hosts, deadline=None, max_attempts=None):
     if not safe_official_url(url, hosts):
         raise ValueError("URL is outside the configured HTTPS source host allowlist")
     request = urllib.request.Request(url, headers={
@@ -70,7 +72,8 @@ def get(url, hosts, deadline=None):
         "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, text/html"
     })
     last_error = None
-    for attempt in range(REQUEST_ATTEMPTS):
+    attempts = REQUEST_ATTEMPTS if max_attempts is None else max(1, int(max_attempts))
+    for attempt in range(attempts):
         remaining = deadline - time.monotonic() if deadline is not None else REQUEST_TIMEOUT
         if remaining <= 0:
             raise TimeoutError("source time budget exhausted before request")
@@ -83,7 +86,7 @@ def get(url, hosts, deadline=None):
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             last_error = exc
             remaining = deadline - time.monotonic() if deadline is not None else REQUEST_TIMEOUT
-            if attempt + 1 < REQUEST_ATTEMPTS and remaining > 0:
+            if attempt + 1 < attempts and remaining > 0:
                 time.sleep(min(2 ** attempt, remaining))
     raise last_error or TimeoutError("source time budget exhausted")
 
@@ -342,7 +345,8 @@ def extract_feed_entries(xml_bytes):
     return entries[:MAX_ITEMS_PER_SOURCE]
 
 def discover_feeds(homepage, hosts, deadline=None):
-    body, _, final_url = get(homepage, hosts, deadline)
+    # One bounded attempt only: feeds and sitemap discovery provide independent fallbacks.
+    body, _, final_url = get(homepage, hosts, deadline, max_attempts=1)
     parser = PageParser(final_url)
     parser.feed(body.decode("utf-8", errors="replace"))
     feeds = []
