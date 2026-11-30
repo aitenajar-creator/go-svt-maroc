@@ -5,7 +5,7 @@ import re
 import sys
 from datetime import date
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urlparse\n\nSOURCES = ROOT / "education-updates-sources.json"
 
 ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(".")
 FEED = ROOT / "education-updates.json"
@@ -51,7 +51,7 @@ for index, item in enumerate(payload["items"], start=1):
     parsed = urlparse(url)
     if parsed.scheme != "https" or not parsed.netloc or parsed.username or parsed.password:
         fail(f"{prefix} URL must be an absolute HTTPS URL")
-    identity = (raw_date, url)
+    language = item.get("original_language")\n    if language is not None and language not in {"ar", "fr"}:\n        fail(f"{prefix} original_language must be ar or fr")\n    identity = (raw_date, url)
     if identity in seen:
         fail(f"{prefix} duplicates another item with the same date and URL")
     seen.add(identity)
