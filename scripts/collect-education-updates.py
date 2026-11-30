@@ -123,7 +123,7 @@ class PageParser(HTMLParser):
         self.h1_parts = []
         self.paragraphs = []
         self.article_paragraphs = []
-        self.in_article = False
+        self.semantic_depth = 0
         self.text_parts = []
         self._capture = None
         self._buf = []
@@ -131,7 +131,7 @@ class PageParser(HTMLParser):
     def handle_starttag(self, tag, attrs):
         a = {k.lower(): (v or "") for k, v in attrs}
         if tag.lower() in ("article", "main"):
-            self.in_article = True
+            self.semantic_depth += 1
         if tag.lower() == "a" and a.get("href"):
             url = urllib.parse.urljoin(self.base_url, html.unescape(a["href"]).strip())
             self.links.append((clean(a.get("aria-label") or a.get("title") or ""), url))
@@ -166,7 +166,7 @@ class PageParser(HTMLParser):
                 elif tag == "h1": self.h1_parts.append(value)
                 elif tag == "p":
                     self.paragraphs.append(value)
-                    if self.in_article:
+                    if self.semantic_depth > 0:
                         self.article_paragraphs.append(value)
                 elif tag == "a" and self.links:
                     label, url = self.links[-1]
@@ -175,8 +175,8 @@ class PageParser(HTMLParser):
                     self.times.append(value)
             self._capture = None
             self._buf = []
-        if tag in ("article", "main"):
-            self.in_article = False
+        if tag in ("article", "main") and self.semantic_depth > 0:
+            self.semantic_depth -= 1
 
 def page_metadata(body, url):
     parser = PageParser(url)
