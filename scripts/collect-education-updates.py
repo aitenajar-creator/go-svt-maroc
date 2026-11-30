@@ -222,9 +222,12 @@ def page_metadata(body, url):
             "accueil", "contact", "faq", "connexion", "inscription",
             "menu", "recherche", "search", "home",
         }
+        # Notice content can be split across many short span/div text nodes.
+        # Filter navigation labels individually, then aggregate fragments before
+        # measuring length so markup segmentation does not discard the notice body.
         fallback_parts = [
             part for part in parser.text_parts
-            if len(clean(part, 500)) >= 28
+            if len(clean(part, 500)) >= 3
             and clean(part, 500).casefold() not in navigation_noise
             and not is_boilerplate_summary(part)
         ]

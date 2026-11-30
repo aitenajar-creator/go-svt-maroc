@@ -110,6 +110,24 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
         self.assertIn("dossier de candidature", summary)
         self.assertEqual(published.date().isoformat(), "2026-11-24")
 
+    def test_fragmented_inline_notice_text_is_aggregated(self):
+        html = """
+        <html><head><title>Concours</title></head><body>
+          <nav><span>Accueil</span><span>Contact</span><span>Recherche</span></nav>
+          <div><span>Le ministère</span><span>annonce un concours</span>
+          <span>de recrutement des enseignants.</span><span>Les candidats</span>
+          <span>doivent déposer leur dossier de candidature</span>
+          <span>selon les conditions de l'avis officiel.</span></div>
+          <time datetime="2026-11-24"></time>
+        </body></html>
+        """.encode("utf-8")
+        _, summary, published, _ = COLLECTOR.page_metadata(
+            html, "https://www.emploi-public.ma/fr/concours/details/793"
+        )
+        self.assertIn("annonce un concours", summary)
+        self.assertIn("dossier de candidature", summary)
+        self.assertEqual(published.date().isoformat(), "2026-11-24")
+
     def test_generic_div_navigation_does_not_become_summary(self):
         html = """
         <html><head><title>Concours</title></head>
