@@ -14,6 +14,22 @@ SPEC.loader.exec_module(COLLECTOR)
 
 
 class EducationUpdatesExtractionTests(unittest.TestCase):
+
+    def test_homepage_discovery_uses_one_attempt_with_a_short_deadline(self):
+        calls = []
+        def fake_get(url, hosts, deadline=None, max_attempts=None):
+            calls.append((url, deadline, max_attempts))
+            raise TimeoutError("homepage unavailable")
+        with mock.patch.object(COLLECTOR, "get", side_effect=fake_get):
+            with self.assertRaises(TimeoutError):
+                COLLECTOR.discover_feeds(
+                    "https://www.men.gov.ma/", {"www.men.gov.ma"},
+                    COLLECTOR.time.monotonic() + 15
+                )
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0][2], 1)
+        self.assertLessEqual(calls[0][1] - COLLECTOR.time.monotonic(), 15)
+
     def test_sitemap_is_checked_before_robots_and_optional_lookups_are_bounded(self):
         calls = []
         start = COLLECTOR.time.monotonic()
