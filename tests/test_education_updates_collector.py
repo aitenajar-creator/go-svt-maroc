@@ -53,7 +53,7 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
 
 
     def test_semantic_div_content_is_used_when_no_paragraphs_exist(self):
-        html = b"""
+        html = """
         <html><head><title>Concours de recrutement</title></head>
         <body>
           <main>
@@ -64,7 +64,7 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
             <time datetime="2026-11-22T10:00:00Z"></time>
           </main>
         </body></html>
-        """
+        """.encode("utf-8")
         _, summary, published, _ = COLLECTOR.page_metadata(
             html, "https://www.emploi-public.ma/fr/concours/details/789"
         )
