@@ -75,7 +75,7 @@ def get(url, hosts):
 def parse_date(value):
     if not value:
         return None
-    value = value.strip()
+    value = value.strip().translate(str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789"))
     try:
         try:
             result = email.utils.parsedate_to_datetime(value)
@@ -87,10 +87,12 @@ def parse_date(value):
     except (TypeError, ValueError, OverflowError):
         match = DATE_RE.search(value)
         if match:
-            try:
-                return datetime.strptime(match.group(0).replace("/", "-"), "%Y-%m-%d").replace(tzinfo=timezone.utc)
-            except ValueError:
-                pass
+            raw = match.group(0).replace("/", "-")
+            for fmt in ("%Y-%m-%d", "%d-%m-%Y"):
+                try:
+                    return datetime.strptime(raw, fmt).replace(tzinfo=timezone.utc)
+                except ValueError:
+                    continue
         return None
 
 def category_for(title, summary, allowed):
@@ -110,6 +112,7 @@ class PageParser(HTMLParser):
         self.title_parts = []
         self.h1_parts = []
         self.paragraphs = []
+        self.text_parts = []
         self._capture = None
         self._buf = []
 
@@ -135,6 +138,8 @@ class PageParser(HTMLParser):
             self._buf = []
 
     def handle_data(self, data):
+        if data and data.strip():
+            self.text_parts.append(data.strip())
         if self._capture:
             self._buf.append(data)
 
@@ -164,13 +169,23 @@ def page_metadata(body, url):
     summary = clean(meta.get("description") or meta.get("og:description") or
                     meta.get("twitter:description") or " ".join(parser.paragraphs[:3]), 1800)
     date_value = (meta.get("article:published_time") or meta.get("datepublished") or
-                  meta.get("date") or meta.get("dc.date") or meta.get("pubdate") or
-                  (parser.times[0] if parser.times else ""))
+                  meta.get("datecreated") or meta.get("dc.date") or meta.get("pubdate") or
+                  meta.get("date") or (parser.times[0] if parser.times else ""))
+    raw_html = body.decode("utf-8", errors="replace")
     if not date_value:
-        # Common JSON-LD datePublished field, without executing page scripts.
-        match = re.search(r'"datePublished"\s*:\s*"([^"]+)"', body.decode("utf-8", errors="replace"), re.I)
+        # Structured metadata used by common government publishing systems.
+        match = re.search(r'"(?:datePublished|datePosted|dateCreated)"\s*:\s*"([^"]+)"', raw_html, re.I)
         if match:
             date_value = match.group(1)
+    if not date_value:
+        # Only explicitly labelled publication dates count; closing dates do not.
+        visible = clean(" ".join(parser.text_parts), 30000)
+        labelled = re.search(
+            r'(?:تاريخ\s+(?:النشر|الإعلان|الإصدار)|نشر\s+بتاريخ|date\s+de\s+publication|publié\s+le|mise\s+en\s+ligne|published\s+on|date\s+posted)\s*[:：-]?\s*((?:20\d{2}[-/]\d{1,2}[-/]\d{1,2})|(?:\d{1,2}[-/]\d{1,2}[-/]20\d{2}))',
+            visible, re.I
+        )
+        if labelled:
+            date_value = labelled.group(1)
     return title, summary, parse_date(date_value), parser.links
 
 def extract_feed_entries(xml_bytes):
