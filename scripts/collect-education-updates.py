@@ -211,6 +211,31 @@ def page_metadata(body, url):
     summary = clean(meta.get("description") or meta.get("og:description") or
                     meta.get("twitter:description") or
                     (" ".join(body_paragraphs[:4]) if body_paragraphs else semantic_text), 1800)
+    # Some official notice pages expose their text only as generic nested elements
+    # (without article/main, paragraphs, or recognizable semantic container names).
+    # Use a cautious fallback from page text only when it contains substantial,
+    # notice-specific wording; filter common navigation labels first.
+    if not summary:
+        navigation_noise = {
+            "الرئيسية", "اتصل بنا", "اطرح سؤالا", "إستطلاع للرأي",
+            "أسئلة متداولة", "الجدول الزمني للمباريات", "تسجيل", "دخول",
+            "accueil", "contact", "faq", "connexion", "inscription",
+            "menu", "recherche", "search", "home",
+        }
+        fallback_parts = [
+            part for part in parser.text_parts
+            if len(clean(part, 500)) >= 28
+            and clean(part, 500).casefold() not in navigation_noise
+            and not is_boilerplate_summary(part)
+        ]
+        fallback_text = clean(" ".join(fallback_parts), 1800)
+        notice_signal = re.search(
+            r"(?:مباراة|توظيف|ترشيح|المترشح|شروط|ملف|منصب|concours|recrutement|candidat|"
+            r"conditions|dossier|poste|examen|épreuve|formation)",
+            fallback_text, re.I
+        )
+        if len(fallback_text) >= 120 and notice_signal:
+            summary = fallback_text
     # Reject global contact-form boilerplate accidentally exposed as article metadata.
     if is_boilerplate_summary(summary):
         summary = ""
