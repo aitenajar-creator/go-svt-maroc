@@ -197,10 +197,40 @@ class PageParser(HTMLParser):
         elif tag in ("article", "main") and self.semantic_depth > 0:
             self.semantic_depth -= 1
 
+def structured_summary(raw_html):
+    """Read explicit summary/body fields from JSON-LD and embedded JSON metadata."""
+    values = []
+    wanted = {"description", "articlebody", "article_body", "summary",
+              "shortdescription", "abstract"}
+    def visit(value):
+        if isinstance(value, dict):
+            for key, child in value.items():
+                if key.casefold() in wanted and isinstance(child, str):
+                    candidate = clean(child, 1800)
+                    if len(candidate) >= 40 and not is_boilerplate_summary(candidate):
+                        values.append(candidate)
+                elif isinstance(child, (dict, list)):
+                    visit(child)
+        elif isinstance(value, list):
+            for child in value:
+                visit(child)
+    for match in re.finditer(r"<script\\b[^>]*>(.*?)</script\\s*>", raw_html, re.I | re.S):
+        source = html.unescape(match.group(1)).strip()
+        if not source or not (source.startswith("{") or source.startswith("[")):
+            continue
+        try:
+            visit(json.loads(source))
+        except (ValueError, TypeError):
+            continue
+    # Prefer the most substantial explicit article description/body, not page-wide text.
+    return max(values, key=len, default="")[:1800]
+
+
 def page_metadata(body, url):
     parser = PageParser(url)
     parser.feed(body.decode("utf-8", errors="replace"))
     meta = parser.meta
+    raw_html = body.decode("utf-8", errors="replace")
     title = clean(meta.get("og:title") or meta.get("twitter:title") or
                   (parser.h1_parts[0] if parser.h1_parts else "") or
                   (parser.title_parts[0] if parser.title_parts else ""), 500)
@@ -209,7 +239,7 @@ def page_metadata(body, url):
     body_paragraphs = parser.article_paragraphs or parser.paragraphs
     semantic_text = clean(" ".join(parser.semantic_text_parts), 1800)
     summary = clean(meta.get("description") or meta.get("og:description") or
-                    meta.get("twitter:description") or
+                    meta.get("twitter:description") or structured_summary(raw_html) or
                     (" ".join(body_paragraphs[:4]) if body_paragraphs else semantic_text), 1800)
     # Some official notice pages expose their text only as generic nested elements
     # (without article/main, paragraphs, or recognizable semantic container names).
@@ -245,7 +275,6 @@ def page_metadata(body, url):
     date_value = (meta.get("article:published_time") or meta.get("datepublished") or
                   meta.get("datecreated") or meta.get("dc.date") or meta.get("pubdate") or
                   meta.get("date") or (parser.times[0] if parser.times else ""))
-    raw_html = body.decode("utf-8", errors="replace")
     if not date_value:
         # Structured metadata used by common government publishing systems.
         match = re.search(r'"(?:datePublished|datePosted|dateCreated)"\s*:\s*"([^"]+)"', raw_html, re.I)
