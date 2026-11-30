@@ -124,6 +124,7 @@ class PageParser(HTMLParser):
         self.paragraphs = []
         self.article_paragraphs = []
         self.semantic_depth = 0
+        self.semantic_text_parts = []
         self.text_parts = []
         self._capture = None
         self._buf = []
@@ -154,6 +155,11 @@ class PageParser(HTMLParser):
     def handle_data(self, data):
         if data and data.strip():
             self.text_parts.append(data.strip())
+            # Some official portals render notice bodies as nested div/span
+            # elements rather than paragraphs. Preserve text inside semantic
+            # content containers so those pages still yield a real summary.
+            if self.semantic_depth > 0:
+                self.semantic_text_parts.append(data.strip())
         if self._capture:
             self._buf.append(data)
 
@@ -188,8 +194,10 @@ def page_metadata(body, url):
     # Prefer paragraphs inside semantic article/main containers. Many public
     # portals omit description meta tags but still render the actual notice body.
     body_paragraphs = parser.article_paragraphs or parser.paragraphs
+    semantic_text = clean(" ".join(parser.semantic_text_parts), 1800)
     summary = clean(meta.get("description") or meta.get("og:description") or
-                    meta.get("twitter:description") or " ".join(body_paragraphs[:4]), 1800)
+                    meta.get("twitter:description") or
+                    (" ".join(body_paragraphs[:4]) if body_paragraphs else semantic_text), 1800)
     # Reject global contact-form boilerplate accidentally exposed as article metadata.
     if is_boilerplate_summary(summary):
         summary = ""
