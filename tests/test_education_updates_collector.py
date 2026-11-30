@@ -92,6 +92,35 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
         self.assertNotIn("Menu sans rapport", summary)
         self.assertEqual(published.date().isoformat(), "2026-11-23")
 
+    def test_generic_div_text_fallback_extracts_notice_summary(self):
+        html = """
+        <html><head><title>Concours de recrutement</title></head>
+        <body>
+          <nav><div>Accueil Contact Menu Recherche</div></nav>
+          <div>Le ministère annonce un concours de recrutement de professeurs
+          pour plusieurs établissements. Les candidats doivent déposer leur
+          dossier de candidature selon les conditions prévues dans l'avis officiel.</div>
+          <time datetime="2026-11-24T10:00:00Z"></time>
+        </body></html>
+        """.encode("utf-8")
+        _, summary, published, _ = COLLECTOR.page_metadata(
+            html, "https://www.emploi-public.ma/fr/concours/details/791"
+        )
+        self.assertIn("annonce un concours de recrutement", summary)
+        self.assertIn("dossier de candidature", summary)
+        self.assertEqual(published.date().isoformat(), "2026-11-24")
+
+    def test_generic_div_navigation_does_not_become_summary(self):
+        html = """
+        <html><head><title>Concours</title></head>
+        <body><div>Accueil Contact Menu Recherche Connexion Inscription</div>
+        <time datetime="2026-11-24"></time></body></html>
+        """.encode("utf-8")
+        _, summary, _, _ = COLLECTOR.page_metadata(
+            html, "https://www.emploi-public.ma/fr/concours/details/792"
+        )
+        self.assertEqual(summary, "")
+
     def test_contact_form_boilerplate_is_rejected(self):
         html = """
         <html><head>
