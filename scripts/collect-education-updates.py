@@ -297,6 +297,16 @@ def collect_source(source, now):
                 seen_urls.add(final_url)
             listing_category = (category or navigation_category or
                                 category_for("", listing_url, categories))
+            eligible_links = sum(
+                1 for _, link_url in links
+                if safe_official_url(link_url, hosts)
+                and link_url != final_url
+                and not urllib.parse.urlparse(link_url).path.casefold().endswith(
+                    (".pdf", ".doc", ".docx", ".xls", ".xlsx", ".zip", ".jpg", ".png")
+                )
+                and urllib.parse.urlparse(link_url).path.casefold() not in ("", "/", "/fr", "/ar", "/en")
+            )
+            print(f"INFO listing {final_url}: title={title[:100]!r}; category={listing_category!r}; links={len(links)}; eligible_same_host_links={eligible_links}")
             for label, url in links:
                 parsed_path = urllib.parse.urlparse(url).path.casefold()
                 signal = (label + " " + parsed_path).casefold()
@@ -306,9 +316,12 @@ def collect_source(source, now):
                 # Official listing pages often label detail links only as "Détails",
                 # with opaque numeric URLs. Inspect a bounded set of same-host links
                 # rather than requiring the category keyword to appear in each URL.
+                # Once a page is positively identified as an official listing page,
+                # inspect its bounded same-host links even when both the label
+                # ("Détails") and URL are opaque. Detail pages must still pass
+                # title, summary, date and category checks before publication.
                 if (safe_official_url(url, hosts) and url != final_url and
-                    not is_document and not is_navigation and
-                    (hinted or any(word in signal for word in LISTING_WORDS))):
+                    not is_document and not is_navigation):
                     article_candidates.append((url, label, hinted))
         except Exception as exc:
             print(f"SKIP official listing {listing_url}: {exc}")
