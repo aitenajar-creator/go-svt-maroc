@@ -125,6 +125,7 @@ class PageParser(HTMLParser):
         self.article_paragraphs = []
         self.semantic_depth = 0
         self.semantic_text_parts = []
+        self.semantic_container_stack = []
         self.text_parts = []
         self._capture = None
         self._buf = []
@@ -133,6 +134,15 @@ class PageParser(HTMLParser):
         a = {k.lower(): (v or "") for k, v in attrs}
         if tag.lower() in ("article", "main"):
             self.semantic_depth += 1
+        elif tag.lower() in ("div", "section"):
+            container_hint = " ".join((a.get("id", ""), a.get("class", ""), a.get("itemprop", ""))).casefold()
+            is_notice_container = bool(re.search(
+                r"(?:article|notice|announcement|content|detail|description|body|concours|avis|contenu|actualit|publication)",
+                container_hint
+            ))
+            self.semantic_container_stack.append(is_notice_container)
+            if is_notice_container:
+                self.semantic_depth += 1
         if tag.lower() == "a" and a.get("href"):
             url = urllib.parse.urljoin(self.base_url, html.unescape(a["href"]).strip())
             self.links.append((clean(a.get("aria-label") or a.get("title") or ""), url))
@@ -181,7 +191,10 @@ class PageParser(HTMLParser):
                     self.times.append(value)
             self._capture = None
             self._buf = []
-        if tag in ("article", "main") and self.semantic_depth > 0:
+        if tag in ("div", "section") and self.semantic_container_stack:
+            if self.semantic_container_stack.pop() and self.semantic_depth > 0:
+                self.semantic_depth -= 1
+        elif tag in ("article", "main") and self.semantic_depth > 0:
             self.semantic_depth -= 1
 
 def page_metadata(body, url):
