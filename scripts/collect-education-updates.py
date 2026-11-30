@@ -440,14 +440,17 @@ def collect_source(source, now):
     items = []
     seen_urls = set()
     deadline = time.monotonic() + SOURCE_TIME_BUDGET
+    # Probe the independent sitemap path before touching the landing page.
+    # Some official homepages stall even with a short socket timeout; sitemap
+    # discovery must retain its own time window and run first.
+    home_body, home_url, feeds = b"", source["homepage"], []
+    sitemap_urls = discover_sitemaps(home_url, hosts, deadline)
+
     try:
-        homepage_deadline = min(deadline, time.monotonic() + HOMEPAGE_TIME_BUDGET)
+        homepage_deadline = min(deadline, time.monotonic() + 8)
         home_body, home_url, feeds = discover_feeds(source["homepage"], hosts, homepage_deadline)
     except Exception as exc:
-        # A blocked or slow homepage must not prevent independent robots.txt and
-        # sitemap discovery. Some official portals expose their publication index
-        # even when the landing page is temporarily unavailable to automated clients.
-        print(f"WARN {source['name']}: official homepage unavailable; trying robots.txt and sitemap fallbacks: {exc}")
+        print(f"WARN {source['name']}: official homepage unavailable; sitemap results retained: {exc}")
         home_body, home_url, feeds = b"", source["homepage"], []
 
     # Prefer official feeds when available.
@@ -478,7 +481,7 @@ def collect_source(source, now):
         if safe_official_url(url, hosts) and any(word in signal for word in LISTING_WORDS):
             hint = category_for(label, path, categories)
             candidate_pages.append((url, hint))
-    for url in discover_sitemaps(home_url, hosts, deadline):
+    for url in sitemap_urls:
         candidate_pages.append((url, category_for("", url, categories)))
     # Keep the category context from the homepage navigation: many official
     # portals use generic titles and numeric paths on their listing/detail pages.
