@@ -274,8 +274,11 @@ def collect_source(source, now):
     try:
         home_body, home_url, feeds = discover_feeds(source["homepage"], hosts)
     except Exception as exc:
-        print(f"SKIP {source['name']}: official homepage unavailable: {exc}")
-        return items
+        # A blocked or slow homepage must not prevent independent robots.txt and
+        # sitemap discovery. Some official portals expose their publication index
+        # even when the landing page is temporarily unavailable to automated clients.
+        print(f"WARN {source['name']}: official homepage unavailable; trying robots.txt and sitemap fallbacks: {exc}")
+        home_body, home_url, feeds = b"", source["homepage"], []
 
     # Prefer official feeds when available.
     for feed_url in feeds:
