@@ -35,8 +35,11 @@ jobs:
       - name: Check source JSON, JavaScript, inline scripts, assets and load order
         run: python3 scripts/check-site.py
 
-      - name: Validate bilingual education updates feed
+      - name: Validate bilingual education updates feed and official source registry
         run: python3 scripts/check-education-updates.py
+
+      - name: Compile the automatic education updates collector
+        run: python3 -m py_compile scripts/collect-education-updates.py
 
       - name: Verify RLS coverage in database migrations
         run: python3 scripts/check-migration-rls.py

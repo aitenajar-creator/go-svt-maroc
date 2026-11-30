@@ -1,0 +1,53 @@
+{
+  "categories": {
+    "notes": {
+      "label_ar": "مذكرات وبلاغات",
+      "label_fr": "Notes et communiqués",
+      "sources": [
+        {"name": "وزارة التربية الوطنية والتعليم الأولي والرياضة", "url": "https://www.men.gov.ma/"}
+      ]
+    },
+    "jobs": {
+      "label_ar": "مباريات وتوظيف",
+      "label_fr": "Concours et recrutement",
+      "sources": [
+        {"name": "بوابة التشغيل العمومي", "url": "https://www.emploi-public.ma/"}
+      ]
+    },
+    "exams": {
+      "label_ar": "امتحانات وتقويم",
+      "label_fr": "Examens et évaluation",
+      "sources": [
+        {"name": "وزارة التربية الوطنية والتعليم الأولي والرياضة", "url": "https://www.men.gov.ma/"}
+      ]
+    },
+    "training": {
+      "label_ar": "تكوين مستمر",
+      "label_fr": "Formation continue",
+      "sources": [
+        {"name": "وزارة التربية الوطنية والتعليم الأولي والرياضة", "url": "https://www.men.gov.ma/"}
+      ]
+    },
+    "school": {
+      "label_ar": "الحياة المدرسية",
+      "label_fr": "Vie scolaire",
+      "sources": [
+        {"name": "وزارة التربية الوطنية والتعليم الأولي والرياضة", "url": "https://www.men.gov.ma/"}
+      ]
+    }
+  },
+  "feeds": [
+    {
+      "name": "وزارة التربية الوطنية والتعليم الأولي والرياضة",
+      "homepage": "https://www.men.gov.ma/",
+      "categories": ["notes", "exams", "training", "school"],
+      "allowed_hosts": ["www.men.gov.ma", "men.gov.ma"]
+    },
+    {
+      "name": "بوابة التشغيل العمومي",
+      "homepage": "https://www.emploi-public.ma/",
+      "categories": ["jobs"],
+      "allowed_hosts": ["www.emploi-public.ma", "emploi-public.ma"]
+    }
+  ]
+}
