@@ -192,5 +192,44 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
         self.assertIsNone(published)
 
 
+    def test_arabic_and_french_notice_pages_merge_by_shared_uuid(self):
+        records = [
+            {
+                "title_ar": "مباراة توظيف أساتذة",
+                "title_fr": "مباراة توظيف أساتذة",
+                "summary_ar": "إعلان رسمي عن مباراة توظيف أساتذة مع شروط الترشيح.",
+                "summary_fr": "إعلان رسمي عن مباراة توظيف أساتذة مع شروط الترشيح.",
+                "source": "بوابة التشغيل العمومي", "category": "jobs",
+                "date": "2026-11-20",
+                "url": "https://www.emploi-public.ma/ar/تفاصيل/12345678-1234-1234-1234-123456789abc",
+                "original_language": "ar",
+            },
+            {
+                "title_ar": "Concours de recrutement des enseignants",
+                "title_fr": "Concours de recrutement des enseignants",
+                "summary_ar": "Avis officiel relatif au concours de recrutement des enseignants et aux conditions de candidature.",
+                "summary_fr": "Avis officiel relatif au concours de recrutement des enseignants et aux conditions de candidature.",
+                "source": "بوابة التشغيل العمومي", "category": "jobs",
+                "date": "2026-11-20",
+                "url": "https://www.emploi-public.ma/fr/concours/details/12345678-1234-1234-1234-123456789abc",
+                "original_language": "fr",
+            },
+        ]
+        merged = COLLECTOR.merge_bilingual_items(records)
+        self.assertEqual(len(merged), 1)
+        self.assertEqual(merged[0]["title_ar"], "مباراة توظيف أساتذة")
+        self.assertEqual(merged[0]["title_fr"], "Concours de recrutement des enseignants")
+        self.assertIn("شروط الترشيح", merged[0]["summary_ar"])
+        self.assertIn("conditions de candidature", merged[0]["summary_fr"])
+        self.assertIn("/ar/", merged[0]["url"])
+
+    def test_merge_does_not_combine_different_notice_ids(self):
+        records = [
+            {"date": "2026-11-20", "source": "Official", "url": "https://example.gov/a/12345678-1234-1234-1234-123456789abc", "original_language": "ar", "title_ar": "A", "summary_ar": "A", "title_fr": "A", "summary_fr": "A"},
+            {"date": "2026-11-20", "source": "Official", "url": "https://example.gov/a/abcdefab-1234-1234-1234-123456789abc", "original_language": "ar", "title_ar": "B", "summary_ar": "B", "title_fr": "B", "summary_fr": "B"},
+        ]
+        self.assertEqual(len(COLLECTOR.merge_bilingual_items(records)), 2)
+
+
 if __name__ == "__main__":
     unittest.main()
