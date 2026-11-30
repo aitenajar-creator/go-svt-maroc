@@ -1,77 +1,70 @@
 #!/usr/bin/env python3
-"""Fetch recent items from RSS/Atom feeds published by explicitly allowlisted Moroccan public portals.
+"""Collect verified Moroccan education announcements from official feeds and official HTML pages.
 
-The collector never crawls arbitrary links. It discovers feed URLs from the official
-homepage's RSS/Atom declarations and accepts entries only from the same allowlisted host.
-If no trustworthy feed is exposed, it leaves the existing feed untouched.
+Only HTTPS URLs on explicitly allowlisted official hosts are accepted. HTML discovery is
+bounded, same-host only, and requires a publication date plus a category match.
 """
 import email.utils
 import html
 import json
 import re
-import sys
 import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
+from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "education-updates-sources.json"
 OUTPUT = ROOT / "education-updates.json"
-MAX_AGE_DAYS = 60
+MAX_AGE_DAYS = 90
 MAX_ITEMS_PER_SOURCE = 80
-USER_AGENT = "GOSVTMaroc-EducationUpdatesBot/1.0 (+https://gosvtmaroc.com/)"
+MAX_PAGES_PER_SOURCE = 35
+MAX_BYTES = 3_000_000
+USER_AGENT = "GOSVTMaroc-EducationUpdatesBot/2.0 (+https://gosvtmaroc.com/)"
 ARABIC_RE = re.compile(r"[\u0600-\u06ff]")
-TAG_RE = re.compile(r"<[^>]+>")
 SPACE_RE = re.compile(r"\s+")
+DATE_RE = re.compile(r"\b20\d{2}[-/]\d{1,2}[-/]\d{1,2}\b")
 
 KEYWORDS = {
-    "notes": ("مذكرة", "مذكرات", "بلاغ", "بلاغات", "note", "notes", "communiqué", "communiques"),
-    "jobs": ("مباراة", "مباريات", "توظيف", "توظيف", "concours", "recrutement", "emploi"),
+    "notes": ("مذكرة", "مذكرات", "بلاغ", "بلاغات", "مستجدات", "note", "notes", "communiqué", "communiques", "actualités", "actualites"),
+    "jobs": ("مباراة", "مباريات", "توظيف", "concours", "recrutement", "emploi", "annonce", "avis"),
     "exams": ("امتحان", "امتحانات", "باكالوريا", "بكالوريا", "examen", "examens", "épreuve", "épreuves"),
-    "training": ("تكوين", "تكوين مستمر", "formation", "formations", "formation continue"),
-    "school": ("الحياة المدرسية", "مدرسية", "مدرسية", "vie scolaire", "scolaire", "école"),
+    "training": ("تكوين", "تكوين مستمر", "formation", "formations", "formation continue", "stage", "stages"),
+    "school": ("الحياة المدرسية", "مدرسية", "vie scolaire", "scolaire", "école", "ecole"),
 }
+LISTING_WORDS = ("actualite", "actualités", "actualites", "news", "communique", "communiqué",
+                 "annonce", "avis", "note", "notes", "concours", "recrutement", "emploi",
+                 "exam", "examen", "formation", "scolaire", "بلاغ", "مذكرة", "مباراة", "إعلان", "اعلان")
 
-def clean(value):
-    value = html.unescape(TAG_RE.sub(" ", value or ""))
-    return SPACE_RE.sub(" ", value).strip()[:1200]
+def clean(value, limit=1800):
+    value = html.unescape(re.sub(r"<[^>]+>", " ", value or ""))
+    return SPACE_RE.sub(" ", value).strip()[:limit]
 
-def get(url, allowed_hosts):
+def safe_official_url(url, hosts):
     parsed = urllib.parse.urlparse(url)
-    if parsed.scheme != "https" or parsed.hostname not in allowed_hosts or parsed.username or parsed.password:
-        raise ValueError("URL is outside the configured HTTPS source host allowlist")
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, text/html"})
-    with urllib.request.urlopen(request, timeout=25) as response:
-        final = urllib.parse.urlparse(response.geturl())
-        if final.scheme != "https" or final.hostname not in allowed_hosts:
-            raise ValueError("Source redirected outside its allowlist")
-        return response.read(3_000_000), response.headers.get_content_type()
+    return (parsed.scheme == "https" and parsed.hostname in hosts
+            and not parsed.username and not parsed.password)
 
-def discover_feeds(homepage, hosts):
-    body, _ = get(homepage, hosts)
-    text = body.decode("utf-8", errors="replace")
-    links = re.findall(r'<link\b[^>]*>', text, flags=re.I)
-    found = []
-    for tag in links:
-        rel = re.search(r'rel=["\']([^"\']+)["\']', tag, re.I)
-        typ = re.search(r'type=["\']([^"\']+)["\']', tag, re.I)
-        href = re.search(r'href=["\']([^"\']+)["\']', tag, re.I)
-        if not (rel and typ and href):
-            continue
-        if "alternate" not in rel.group(1).lower() or not any(x in typ.group(1).lower() for x in ("rss", "atom", "xml")):
-            continue
-        url = urllib.parse.urljoin(homepage, html.unescape(href.group(1)))
-        parsed = urllib.parse.urlparse(url)
-        if parsed.scheme == "https" and parsed.hostname in hosts:
-            found.append(url)
-    return list(dict.fromkeys(found))[:5]
+def get(url, hosts):
+    if not safe_official_url(url, hosts):
+        raise ValueError("URL is outside the configured HTTPS source host allowlist")
+    request = urllib.request.Request(url, headers={
+        "User-Agent": USER_AGENT,
+        "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, text/html"
+    })
+    with urllib.request.urlopen(request, timeout=20) as response:
+        final = urllib.parse.urlparse(response.geturl())
+        if final.scheme != "https" or final.hostname not in hosts:
+            raise ValueError("Redirected outside the official host allowlist")
+        return response.read(MAX_BYTES), response.headers.get_content_type(), response.geturl()
 
 def parse_date(value):
     if not value:
         return None
+    value = value.strip()
     try:
         try:
             result = email.utils.parsedate_to_datetime(value)
@@ -81,26 +74,109 @@ def parse_date(value):
             result = result.replace(tzinfo=timezone.utc)
         return result.astimezone(timezone.utc)
     except (TypeError, ValueError, OverflowError):
+        match = DATE_RE.search(value)
+        if match:
+            try:
+                return datetime.strptime(match.group(0).replace("/", "-"), "%Y-%m-%d").replace(tzinfo=timezone.utc)
+            except ValueError:
+                pass
         return None
 
-def local_name(tag):
-    return tag.rsplit("}", 1)[-1].lower()
+def category_for(title, summary, allowed):
+    text = (title + " " + summary).casefold()
+    for category in allowed:
+        if any(word.casefold() in text for word in KEYWORDS[category]):
+            return category
+    return None
 
-def extract_entries(xml_bytes):
+class PageParser(HTMLParser):
+    def __init__(self, base_url):
+        super().__init__(convert_charrefs=True)
+        self.base_url = base_url
+        self.links = []
+        self.meta = {}
+        self.times = []
+        self.title_parts = []
+        self.h1_parts = []
+        self.paragraphs = []
+        self._capture = None
+        self._buf = []
+
+    def handle_starttag(self, tag, attrs):
+        a = {k.lower(): (v or "") for k, v in attrs}
+        if tag.lower() == "a" and a.get("href"):
+            url = urllib.parse.urljoin(self.base_url, html.unescape(a["href"]).strip())
+            self.links.append((clean(a.get("aria-label") or a.get("title") or ""), url))
+            self._capture = "a"
+            self._buf = []
+        elif tag.lower() == "meta":
+            key = (a.get("property") or a.get("name") or a.get("itemprop") or "").lower()
+            val = a.get("content", "").strip()
+            if key and val:
+                self.meta[key] = val
+        elif tag.lower() == "time":
+            if a.get("datetime"):
+                self.times.append(a["datetime"])
+            self._capture = "time"
+            self._buf = []
+        elif tag.lower() in ("title", "h1", "p"):
+            self._capture = tag.lower()
+            self._buf = []
+
+    def handle_data(self, data):
+        if self._capture:
+            self._buf.append(data)
+
+    def handle_endtag(self, tag):
+        tag = tag.lower()
+        if self._capture == tag:
+            value = clean(" ".join(self._buf))
+            if value:
+                if tag == "title": self.title_parts.append(value)
+                elif tag == "h1": self.h1_parts.append(value)
+                elif tag == "p": self.paragraphs.append(value)
+                elif tag == "a" and self.links:
+                    label, url = self.links[-1]
+                    self.links[-1] = (clean(label + " " + value, 500), url)
+                elif tag == "time" and value:
+                    self.times.append(value)
+            self._capture = None
+            self._buf = []
+
+def page_metadata(body, url):
+    parser = PageParser(url)
+    parser.feed(body.decode("utf-8", errors="replace"))
+    meta = parser.meta
+    title = clean(meta.get("og:title") or meta.get("twitter:title") or
+                  (parser.h1_parts[0] if parser.h1_parts else "") or
+                  (parser.title_parts[0] if parser.title_parts else ""), 500)
+    summary = clean(meta.get("description") or meta.get("og:description") or
+                    meta.get("twitter:description") or " ".join(parser.paragraphs[:3]), 1800)
+    date_value = (meta.get("article:published_time") or meta.get("datepublished") or
+                  meta.get("date") or meta.get("dc.date") or meta.get("pubdate") or
+                  (parser.times[0] if parser.times else ""))
+    if not date_value:
+        # Common JSON-LD datePublished field, without executing page scripts.
+        match = re.search(r'"datePublished"\s*:\s*"([^"]+)"', body.decode("utf-8", errors="replace"), re.I)
+        if match:
+            date_value = match.group(1)
+    return title, summary, parse_date(date_value), parser.links
+
+def extract_feed_entries(xml_bytes):
     root = ET.fromstring(xml_bytes)
     entries = []
     for node in root.iter():
-        if local_name(node.tag) not in ("item", "entry"):
+        if node.tag.rsplit("}", 1)[-1].lower() not in ("item", "entry"):
             continue
         fields = {}
         for child in list(node):
-            name = local_name(child.tag)
+            name = child.tag.rsplit("}", 1)[-1].lower()
             if name in ("title", "description", "summary", "content", "pubdate", "published", "updated", "link", "guid"):
                 if name == "link" and child.attrib.get("href"):
                     fields[name] = child.attrib["href"]
                 elif child.text and name not in fields:
                     fields[name] = child.text
-        title = clean(fields.get("title", ""))
+        title = clean(fields.get("title", ""), 500)
         summary = clean(fields.get("description") or fields.get("summary") or fields.get("content") or "")
         link = fields.get("link") or fields.get("guid") or ""
         published = parse_date(fields.get("pubdate") or fields.get("published") or fields.get("updated"))
@@ -108,12 +184,126 @@ def extract_entries(xml_bytes):
             entries.append((title, summary, link, published))
     return entries[:MAX_ITEMS_PER_SOURCE]
 
-def category_for(title, summary, allowed):
-    text = (title + " " + summary).casefold()
-    for category in allowed:
-        if any(keyword.casefold() in text for keyword in KEYWORDS[category]):
-            return category
-    return None
+def discover_feeds(homepage, hosts):
+    body, _, final_url = get(homepage, hosts)
+    parser = PageParser(final_url)
+    parser.feed(body.decode("utf-8", errors="replace"))
+    feeds = []
+    # Parse feed declarations separately to keep this tolerant of attribute ordering.
+    for tag in re.findall(r"<link\b[^>]*>", body.decode("utf-8", errors="replace"), re.I):
+        rel = re.search(r'rel=["\']([^"\']+)', tag, re.I)
+        typ = re.search(r'type=["\']([^"\']+)', tag, re.I)
+        href = re.search(r'href=["\']([^"\']+)', tag, re.I)
+        if rel and typ and href and "alternate" in rel.group(1).lower() and any(x in typ.group(1).lower() for x in ("rss", "atom", "xml")):
+            candidate = urllib.parse.urljoin(final_url, html.unescape(href.group(1)))
+            if safe_official_url(candidate, hosts):
+                feeds.append(candidate)
+    return body, final_url, list(dict.fromkeys(feeds))[:5]
+
+def discover_sitemaps(homepage, hosts):
+    urls = []
+    robots = urllib.parse.urljoin(homepage, "/robots.txt")
+    try:
+        body, _, _ = get(robots, hosts)
+        for line in body.decode("utf-8", errors="replace").splitlines():
+            if line.lower().startswith("sitemap:"):
+                candidate = line.split(":", 1)[1].strip()
+                if safe_official_url(candidate, hosts):
+                    urls.append(candidate)
+    except Exception as exc:
+        print(f"INFO robots.txt unavailable for {homepage}: {exc}")
+    urls.append(urllib.parse.urljoin(homepage, "/sitemap.xml"))
+    found = []
+    for sitemap in dict.fromkeys(urls):
+        try:
+            body, _, _ = get(sitemap, hosts)
+            root = ET.fromstring(body)
+            for node in root.iter():
+                if node.tag.rsplit("}", 1)[-1].lower() == "loc" and node.text:
+                    candidate = node.text.strip()
+                    path = urllib.parse.urlparse(candidate).path.casefold()
+                    if safe_official_url(candidate, hosts) and any(word in path for word in LISTING_WORDS):
+                        found.append(candidate)
+        except Exception as exc:
+            print(f"INFO sitemap unavailable {sitemap}: {exc}")
+    return list(dict.fromkeys(found))
+
+def collect_source(source, now):
+    hosts = set(source["allowed_hosts"])
+    categories = source["categories"]
+    items = []
+    seen_urls = set()
+    try:
+        home_body, home_url, feeds = discover_feeds(source["homepage"], hosts)
+    except Exception as exc:
+        print(f"SKIP {source['name']}: official homepage unavailable: {exc}")
+        return items
+
+    # Prefer official feeds when available.
+    for feed_url in feeds:
+        try:
+            body, _, final_url = get(feed_url, hosts)
+            for title, summary, raw_url, published in extract_feed_entries(body):
+                url = urllib.parse.urljoin(final_url, raw_url)
+                category = category_for(title, summary, categories)
+                if (category and safe_official_url(url, hosts) and
+                    now - timedelta(days=MAX_AGE_DAYS) <= published <= now + timedelta(days=1)):
+                    items.append((title, summary, url, published, category))
+                    seen_urls.add(url)
+        except Exception as exc:
+            print(f"SKIP official feed {feed_url}: {exc}")
+
+    # HTML fallback: discover official news/listing pages from homepage and sitemap.
+    candidate_pages = []
+    home_parser = PageParser(home_url)
+    home_parser.feed(home_body.decode("utf-8", errors="replace"))
+    for label, url in home_parser.links:
+        path = urllib.parse.urlparse(url).path.casefold()
+        signal = (label + " " + path).casefold()
+        if safe_official_url(url, hosts) and any(word in signal for word in LISTING_WORDS):
+            candidate_pages.append(url)
+    candidate_pages.extend(discover_sitemaps(home_url, hosts))
+    candidate_pages = list(dict.fromkeys(candidate_pages))[:12]
+    article_candidates = []
+
+    for listing_url in candidate_pages:
+        try:
+            body, _, final_url = get(listing_url, hosts)
+            title, summary, published, links = page_metadata(body, final_url)
+            # Some official portals expose individual notices directly as listing metadata.
+            category = category_for(title, summary, categories)
+            if category and published and summary and final_url not in seen_urls:
+                items.append((title, summary, final_url, published, category))
+                seen_urls.add(final_url)
+            for label, url in links:
+                signal = (label + " " + urllib.parse.urlparse(url).path).casefold()
+                category = category_for(label, "", categories)
+                if (safe_official_url(url, hosts) and url != final_url and
+                    (category or any(word in signal for word in LISTING_WORDS))):
+                    article_candidates.append((url, label, category))
+        except Exception as exc:
+            print(f"SKIP official listing {listing_url}: {exc}")
+
+    # Bound network use and inspect article pages for their own publication dates.
+    for url, anchor_title, hinted_category in list(dict.fromkeys(article_candidates))[:MAX_PAGES_PER_SOURCE]:
+        if url in seen_urls:
+            continue
+        try:
+            body, content_type, final_url = get(url, hosts)
+            if "html" not in content_type and not body.lstrip().lower().startswith((b"<!doctype html", b"<html")):
+                continue
+            title, summary, published, _ = page_metadata(body, final_url)
+            title = title or anchor_title
+            category = category_for(title, summary, categories) or hinted_category
+            if (title and summary and published and category and final_url not in seen_urls and
+                now - timedelta(days=MAX_AGE_DAYS) <= published <= now + timedelta(days=1)):
+                items.append((title, summary, final_url, published, category))
+                seen_urls.add(final_url)
+        except Exception as exc:
+            print(f"SKIP official article {url}: {exc}")
+
+    print(f"SOURCE {source['name']}: {len(items)} verified candidate(s); feeds={len(feeds)}, listing_pages={len(candidate_pages)}")
+    return items
 
 def main():
     config = json.loads(REGISTRY.read_text(encoding="utf-8"))
@@ -123,47 +313,21 @@ def main():
     now = datetime.now(timezone.utc)
     added = 0
     for source in config["feeds"]:
-        hosts = set(source["allowed_hosts"])
-        try:
-            feeds = discover_feeds(source["homepage"], hosts)
-        except (OSError, ValueError, urllib.error.URLError, TimeoutError) as exc:
-            print(f"SKIP {source['name']}: cannot inspect official homepage: {exc}")
-            continue
-        if not feeds:
-            print(f"NO RSS/Atom feed declared by {source['homepage']}; no scraping fallback used")
-            continue
-        for feed_url in feeds:
-            try:
-                xml_bytes, _ = get(feed_url, hosts)
-                entries = extract_entries(xml_bytes)
-            except (OSError, ValueError, ET.ParseError, urllib.error.URLError, TimeoutError) as exc:
-                print(f"SKIP feed {feed_url}: {exc}")
+        for title, summary, url, published, category in collect_source(source, now):
+            date = published.date().isoformat()
+            if (date, url) in seen:
                 continue
-            for title, summary, raw_url, published in entries:
-                if published > now + timedelta(days=1) or published < now - timedelta(days=MAX_AGE_DAYS):
-                    continue
-                url = urllib.parse.urljoin(feed_url, raw_url)
-                parsed = urllib.parse.urlparse(url)
-                if parsed.scheme != "https" or parsed.hostname not in hosts or parsed.username or parsed.password:
-                    continue
-                category = category_for(title, summary, source["categories"])
-                if not category:
-                    continue
-                date = published.date().isoformat()
-                if (date, url) in seen:
-                    continue
-                language = "ar" if ARABIC_RE.search(title + summary) else "fr"
-                # Keep the publisher's original wording; do not invent a translation.
-                items.append({
-                    "title_ar": title, "title_fr": title,
-                    "summary_ar": summary, "summary_fr": summary,
-                    "source": source["name"], "category": category,
-                    "date": date, "url": url, "original_language": language
-                })
-                seen.add((date, url))
-                added += 1
+            language = "ar" if ARABIC_RE.search(title + summary) else "fr"
+            # Preserve the source's original wording; never invent translations.
+            items.append({
+                "title_ar": title, "title_fr": title,
+                "summary_ar": summary, "summary_fr": summary,
+                "source": source["name"], "category": category,
+                "date": date, "url": url, "original_language": language
+            })
+            seen.add((date, url))
+            added += 1
     items.sort(key=lambda item: (item.get("date", ""), item.get("url", "")), reverse=True)
-    # Retain a bounded history to keep the static feed small and fast.
     payload = {"items": items[:250]}
     OUTPUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Education updates collector: added {added}; total retained {len(payload['items'])}")
