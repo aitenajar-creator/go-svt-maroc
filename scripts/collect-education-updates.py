@@ -61,7 +61,7 @@ def safe_official_url(url, hosts):
     return (parsed.scheme == "https" and parsed.hostname in hosts
             and not parsed.username and not parsed.password)
 
-def get(url, hosts):
+def get(url, hosts, deadline=None):
     if not safe_official_url(url, hosts):
         raise ValueError("URL is outside the configured HTTPS source host allowlist")
     request = urllib.request.Request(url, headers={
@@ -70,17 +70,21 @@ def get(url, hosts):
     })
     last_error = None
     for attempt in range(REQUEST_ATTEMPTS):
+        remaining = deadline - time.monotonic() if deadline is not None else REQUEST_TIMEOUT
+        if remaining <= 0:
+            raise TimeoutError("source time budget exhausted before request")
         try:
-            with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT) as response:
+            with urllib.request.urlopen(request, timeout=min(REQUEST_TIMEOUT, remaining)) as response:
                 final = urllib.parse.urlparse(response.geturl())
                 if final.scheme != "https" or final.hostname not in hosts:
                     raise ValueError("Redirected outside the official host allowlist")
                 return response.read(MAX_BYTES), response.headers.get_content_type(), response.geturl()
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             last_error = exc
-            if attempt + 1 < REQUEST_ATTEMPTS:
-                time.sleep(2 ** attempt)
-    raise last_error
+            remaining = deadline - time.monotonic() if deadline is not None else REQUEST_TIMEOUT
+            if attempt + 1 < REQUEST_ATTEMPTS and remaining > 0:
+                time.sleep(min(2 ** attempt, remaining))
+    raise last_error or TimeoutError("source time budget exhausted")
 
 def parse_date(value):
     if not value:
@@ -313,8 +317,8 @@ def extract_feed_entries(xml_bytes):
             entries.append((title, summary, link, published))
     return entries[:MAX_ITEMS_PER_SOURCE]
 
-def discover_feeds(homepage, hosts):
-    body, _, final_url = get(homepage, hosts)
+def discover_feeds(homepage, hosts, deadline=None):
+    body, _, final_url = get(homepage, hosts, deadline)
     parser = PageParser(final_url)
     parser.feed(body.decode("utf-8", errors="replace"))
     feeds = []
@@ -333,7 +337,7 @@ def discover_sitemaps(homepage, hosts, deadline=None):
     urls = []
     robots = urllib.parse.urljoin(homepage, "/robots.txt")
     try:
-        body, _, _ = get(robots, hosts)
+        body, _, _ = get(robots, hosts, deadline)
         for line in body.decode("utf-8", errors="replace").splitlines():
             if line.lower().startswith("sitemap:"):
                 candidate = line.split(":", 1)[1].strip()
@@ -348,7 +352,7 @@ def discover_sitemaps(homepage, hosts, deadline=None):
             print(f"INFO sitemap discovery budget exhausted for {homepage}")
             break
         try:
-            body, _, _ = get(sitemap, hosts)
+            body, _, _ = get(sitemap, hosts, deadline)
             root = ET.fromstring(body)
             for node in root.iter():
                 if node.tag.rsplit("}", 1)[-1].lower() == "loc" and node.text:
@@ -388,7 +392,7 @@ def collect_source(source, now):
     seen_urls = set()
     deadline = time.monotonic() + SOURCE_TIME_BUDGET
     try:
-        home_body, home_url, feeds = discover_feeds(source["homepage"], hosts)
+        home_body, home_url, feeds = discover_feeds(source["homepage"], hosts, deadline)
     except Exception as exc:
         # A blocked or slow homepage must not prevent independent robots.txt and
         # sitemap discovery. Some official portals expose their publication index
@@ -402,7 +406,7 @@ def collect_source(source, now):
             print(f"INFO source time budget exhausted before feed inspection: {source['name']}")
             break
         try:
-            body, _, final_url = get(feed_url, hosts)
+            body, _, final_url = get(feed_url, hosts, deadline)
             for title, summary, raw_url, published in extract_feed_entries(body):
                 url = urllib.parse.urljoin(final_url, raw_url)
                 category = category_for(title, summary, categories)
@@ -440,7 +444,7 @@ def collect_source(source, now):
             print(f"INFO source time budget exhausted during listing discovery: {source['name']}")
             break
         try:
-            body, _, final_url = get(listing_url, hosts)
+            body, _, final_url = get(listing_url, hosts, deadline)
             title, summary, published, links = page_metadata(body, final_url)
             # Some official portals expose individual notices directly as listing metadata.
             category = category_for(title, summary, categories)
@@ -486,7 +490,7 @@ def collect_source(source, now):
         if url in seen_urls:
             continue
         try:
-            body, content_type, final_url = get(url, hosts)
+            body, content_type, final_url = get(url, hosts, deadline)
             if "html" not in content_type and not body.lstrip().lower().startswith((b"<!doctype html", b"<html")):
                 continue
             title, summary, published, _ = page_metadata(body, final_url)
