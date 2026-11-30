@@ -272,12 +272,21 @@ def collect_source(source, now):
         path = urllib.parse.urlparse(url).path.casefold()
         signal = (label + " " + path).casefold()
         if safe_official_url(url, hosts) and any(word in signal for word in LISTING_WORDS):
-            candidate_pages.append(url)
-    candidate_pages.extend(discover_sitemaps(home_url, hosts))
-    candidate_pages = list(dict.fromkeys(candidate_pages))[:12]
+            hint = category_for(label, path, categories)
+            candidate_pages.append((url, hint))
+    for url in discover_sitemaps(home_url, hosts):
+        candidate_pages.append((url, category_for("", url, categories)))
+    # Keep the category context from the homepage navigation: many official
+    # portals use generic titles and numeric paths on their listing/detail pages.
+    unique_pages = {}
+    for url, hint in candidate_pages:
+        unique_pages.setdefault(url, hint)
+        if not unique_pages[url] and hint:
+            unique_pages[url] = hint
+    candidate_pages = list(unique_pages.items())[:12]
     article_candidates = []
 
-    for listing_url in candidate_pages:
+    for listing_url, navigation_category in candidate_pages:
         try:
             body, _, final_url = get(listing_url, hosts)
             title, summary, published, links = page_metadata(body, final_url)
@@ -286,7 +295,8 @@ def collect_source(source, now):
             if category and published and summary and final_url not in seen_urls:
                 items.append((title, summary, final_url, published, category))
                 seen_urls.add(final_url)
-            listing_category = category or category_for("", listing_url, categories)
+            listing_category = (category or navigation_category or
+                                category_for("", listing_url, categories))
             for label, url in links:
                 parsed_path = urllib.parse.urlparse(url).path.casefold()
                 signal = (label + " " + parsed_path).casefold()
