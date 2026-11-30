@@ -24,8 +24,8 @@ MAX_AGE_DAYS = 90
 MAX_ITEMS_PER_SOURCE = 80
 MAX_PAGES_PER_SOURCE = 20
 MAX_BYTES = 3_000_000
-REQUEST_TIMEOUT = 8
-REQUEST_ATTEMPTS = 1
+REQUEST_TIMEOUT = 12
+REQUEST_ATTEMPTS = 2
 SOURCE_TIME_BUDGET = 65
 USER_AGENT = "GOSVTMaroc-EducationUpdatesBot/2.0 (+https://gosvtmaroc.com/)"
 ARABIC_RE = re.compile(r"[\u0600-\u06ff]")
@@ -512,6 +512,44 @@ def collect_source(source, now):
     print(f"SOURCE {source['name']}: {len(items)} verified candidate(s); feeds={len(feeds)}, listing_pages={len(candidate_pages)}")
     return items
 
+def merge_bilingual_items(records):
+    """Merge Arabic/French pages for the same official notice into one feed item.
+
+    Official portals often expose one notice under separate language URLs but share
+    the same UUID. Keep both source-authored versions without machine translation.
+    """
+    uuid_re = re.compile(
+        r"(?i)([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})"
+    )
+    groups = {}
+    for item in records:
+        match = uuid_re.search(urllib.parse.urlparse(item.get("url", "")).path)
+        identity = (item.get("date"), item.get("source"),
+                    match.group(1).lower() if match else item.get("url"))
+        groups.setdefault(identity, []).append(item)
+
+    merged = []
+    for group in groups.values():
+        arabic = [x for x in group if x.get("original_language") == "ar"]
+        french = [x for x in group if x.get("original_language") == "fr"]
+        ar_item = max(arabic or group, key=lambda x: len(x.get("summary_ar", "")))
+        fr_item = max(french or group, key=lambda x: len(x.get("summary_fr", "")))
+        item = dict(ar_item)
+        item["title_ar"] = ar_item.get("title_ar") or fr_item.get("title_fr", "")
+        item["summary_ar"] = ar_item.get("summary_ar") or fr_item.get("summary_fr", "")
+        item["title_fr"] = fr_item.get("title_fr") or ar_item.get("title_ar", "")
+        item["summary_fr"] = fr_item.get("summary_fr") or ar_item.get("summary_ar", "")
+        # Prefer the Arabic detail URL when available; both URLs identify the same notice.
+        if arabic:
+            item["url"] = ar_item["url"]
+            item["original_language"] = "ar"
+        elif french:
+            item["url"] = fr_item["url"]
+            item["original_language"] = "fr"
+        merged.append(item)
+    return merged
+
+
 def main():
     config = json.loads(REGISTRY.read_text(encoding="utf-8"))
     current = json.loads(OUTPUT.read_text(encoding="utf-8")) if OUTPUT.exists() else {"items": []}
@@ -543,6 +581,7 @@ def main():
             })
             seen.add((date, url))
             added += 1
+    items = merge_bilingual_items(items)
     items.sort(key=lambda item: (item.get("date", ""), item.get("url", "")), reverse=True)
     payload = {"items": items[:250]}
     OUTPUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
