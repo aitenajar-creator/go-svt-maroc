@@ -52,12 +52,12 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
         self.assertNotIn("Navigation", summary)
 
     def test_contact_form_boilerplate_is_rejected(self):
-        html = b"""
+        html = """
         <html><head>
           <title>Concours de recrutement</title>
           <meta name="description" content="Ce formulaire est réservé aux questions, demandes d'informations et réclamations">
         </head><body><time datetime="2026-11-20"></time></body></html>
-        """
+        """.encode("utf-8")
         _, summary, _, _ = COLLECTOR.page_metadata(
             html, "https://www.emploi-public.ma/annonce/123"
         )
