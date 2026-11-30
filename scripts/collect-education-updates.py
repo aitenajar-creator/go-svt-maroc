@@ -8,6 +8,7 @@ import email.utils
 import html
 import json
 import re
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -23,6 +24,8 @@ MAX_AGE_DAYS = 90
 MAX_ITEMS_PER_SOURCE = 80
 MAX_PAGES_PER_SOURCE = 35
 MAX_BYTES = 3_000_000
+REQUEST_TIMEOUT = 30
+REQUEST_ATTEMPTS = 2
 USER_AGENT = "GOSVTMaroc-EducationUpdatesBot/2.0 (+https://gosvtmaroc.com/)"
 ARABIC_RE = re.compile(r"[\u0600-\u06ff]")
 SPACE_RE = re.compile(r"\s+")
@@ -55,11 +58,19 @@ def get(url, hosts):
         "User-Agent": USER_AGENT,
         "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, text/html"
     })
-    with urllib.request.urlopen(request, timeout=20) as response:
-        final = urllib.parse.urlparse(response.geturl())
-        if final.scheme != "https" or final.hostname not in hosts:
-            raise ValueError("Redirected outside the official host allowlist")
-        return response.read(MAX_BYTES), response.headers.get_content_type(), response.geturl()
+    last_error = None
+    for attempt in range(REQUEST_ATTEMPTS):
+        try:
+            with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT) as response:
+                final = urllib.parse.urlparse(response.geturl())
+                if final.scheme != "https" or final.hostname not in hosts:
+                    raise ValueError("Redirected outside the official host allowlist")
+                return response.read(MAX_BYTES), response.headers.get_content_type(), response.geturl()
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            last_error = exc
+            if attempt + 1 < REQUEST_ATTEMPTS:
+                time.sleep(2 ** attempt)
+    raise last_error
 
 def parse_date(value):
     if not value:
@@ -275,12 +286,20 @@ def collect_source(source, now):
             if category and published and summary and final_url not in seen_urls:
                 items.append((title, summary, final_url, published, category))
                 seen_urls.add(final_url)
+            listing_category = category or category_for("", listing_url, categories)
             for label, url in links:
-                signal = (label + " " + urllib.parse.urlparse(url).path).casefold()
-                category = category_for(label, "", categories)
+                parsed_path = urllib.parse.urlparse(url).path.casefold()
+                signal = (label + " " + parsed_path).casefold()
+                hinted = category_for(label, "", categories) or listing_category
+                is_document = parsed_path.endswith((".pdf", ".doc", ".docx", ".xls", ".xlsx", ".zip", ".jpg", ".png"))
+                is_navigation = parsed_path in ("", "/", "/fr", "/ar", "/en")
+                # Official listing pages often label detail links only as "Détails",
+                # with opaque numeric URLs. Inspect a bounded set of same-host links
+                # rather than requiring the category keyword to appear in each URL.
                 if (safe_official_url(url, hosts) and url != final_url and
-                    (category or any(word in signal for word in LISTING_WORDS))):
-                    article_candidates.append((url, label, category))
+                    not is_document and not is_navigation and
+                    (hinted or any(word in signal for word in LISTING_WORDS))):
+                    article_candidates.append((url, label, hinted))
         except Exception as exc:
             print(f"SKIP official listing {listing_url}: {exc}")
 
