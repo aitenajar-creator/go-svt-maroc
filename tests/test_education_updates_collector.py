@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Regression tests for official education notice HTML extraction."""
+import importlib.util
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location(
+    "collect_education_updates", ROOT / "scripts" / "collect-education-updates.py"
+)
+COLLECTOR = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(COLLECTOR)
+
+
+class EducationUpdatesExtractionTests(unittest.TestCase):
+    def test_nested_main_and_article_keep_all_article_paragraphs(self):
+        html = b"""
+        <html><head><title>Concours de recrutement</title></head>
+        <body>
+          <main>
+            <p>Introduction officielle au concours de recrutement.</p>
+            <article>
+              <p>Le ministere annonce un concours de recrutement pour les enseignants.</p>
+            </article>
+            <p>Les conditions de candidature sont precisees dans cet avis officiel.</p>
+            <time datetime="2026-11-20T09:00:00Z"></time>
+          </main>
+        </body></html>
+        """
+        title, summary, published, _ = COLLECTOR.page_metadata(
+            html, "https://www.emploi-public.ma/annonce/123"
+        )
+        self.assertEqual(title, "Concours de recrutement")
+        self.assertIn("Introduction officielle", summary)
+        self.assertIn("annonce un concours", summary)
+        self.assertIn("conditions de candidature", summary)
+        self.assertEqual(published.date().isoformat(), "2026-11-20")
+
+    def test_article_paragraphs_are_preferred_over_unrelated_page_paragraphs(self):
+        html = b"""
+        <html><head><title>Examen national</title></head>
+        <body>
+          <p>Navigation et contenu lateral sans rapport.</p>
+          <main><p>Informations officielles sur les examens nationaux.</p></main>
+          <time datetime="2026-11-21"></time>
+        </body></html>
+        """
+        _, summary, _, _ = COLLECTOR.page_metadata(
+            html, "https://www.men.gov.ma/actualites/examen"
+        )
+        self.assertIn("Informations officielles", summary)
+        self.assertNotIn("Navigation", summary)
+
+    def test_contact_form_boilerplate_is_rejected(self):
+        html = """
+        <html><head>
+          <title>Concours de recrutement</title>
+          <meta name="description" content="Ce formulaire est réservé aux questions, demandes d'informations et réclamations">
+        </head><body><time datetime="2026-11-20"></time></body></html>
+        """.encode("utf-8")
+        _, summary, _, _ = COLLECTOR.page_metadata(
+            html, "https://www.emploi-public.ma/annonce/123"
+        )
+        self.assertEqual(summary, "")
+
+    def test_closing_date_is_not_accepted_as_publication_date(self):
+        html = b"""
+        <html><head><title>Concours de recrutement</title></head>
+        <body><p>Annonce officielle d'un concours de recrutement.</p>
+        <p>Date limite de candidature: 2026-11-25</p></body></html>
+        """
+        _, _, published, _ = COLLECTOR.page_metadata(
+            html, "https://www.emploi-public.ma/annonce/123"
+        )
+        self.assertIsNone(published)
+
+
+if __name__ == "__main__":
+    unittest.main()
