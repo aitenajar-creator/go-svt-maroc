@@ -7,7 +7,7 @@ import re
 import sys
 from datetime import date, timedelta
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urlunparse
 
 ROOT = Path(__file__).resolve().parents[1]
 FEED = ROOT / "education-updates.json"
@@ -19,6 +19,16 @@ spec = importlib.util.spec_from_file_location(
 )
 collector = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(collector)
+
+
+def canonical_notice_url(url):
+    """Normalize harmless URL differences for duplicate detection."""
+    parsed = urlparse(url.strip())
+    host = (parsed.hostname or "").lower()
+    port = parsed.port
+    netloc = host if not port or port == 443 else f"{host}:{port}"
+    path = parsed.path.rstrip("/") or "/"
+    return urlunparse((parsed.scheme.lower(), netloc, path, "", parsed.query, ""))
 
 
 def required(name):
@@ -74,9 +84,13 @@ def main():
         raise ValueError("This vacancy does not contain verified Moroccan school-sector context")
 
     payload = json.loads(FEED.read_text(encoding="utf-8")) if FEED.exists() else {"items": []}
-    if any(item.get("url") == url or (item.get("date") == raw_date and item.get("url") == url)
-           for item in payload.get("items", [])):
-        raise ValueError("This official announcement is already present in the feed")
+    candidate_url = canonical_notice_url(url)
+    if any(
+        canonical_notice_url(item.get("url", "")) == candidate_url
+        for item in payload.get("items", [])
+        if item.get("url")
+    ):
+        raise ValueError("This official announcement is already present in the feed (URL duplicate)
 
     source_name = matching_sources[0]["name"] if matching_sources else "مصدر رسمي"
     payload.setdefault("items", []).append({
