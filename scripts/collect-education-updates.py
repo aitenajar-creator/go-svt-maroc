@@ -678,6 +678,11 @@ def main():
         x for x in current.get("items", [])
         if isinstance(x, dict) and not is_boilerplate_summary(x.get("summary_ar", ""))
         and not is_boilerplate_summary(x.get("summary_fr", ""))
+        and (x.get("category") != "jobs" or is_relevant_candidate(
+            x.get("title_ar", "") or x.get("title_fr", ""),
+            x.get("summary_ar", "") or x.get("summary_fr", ""),
+            "jobs"
+        ))
     ]
     removed = len(current.get("items", [])) - len(items)
     if removed:
