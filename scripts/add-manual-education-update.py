@@ -90,7 +90,7 @@ def main():
         for item in payload.get("items", [])
         if item.get("url")
     ):
-        raise ValueError("This official announcement is already present in the feed (URL duplicate)
+        raise ValueError("This official announcement is already present in the feed (URL duplicate)")
 
     source_name = matching_sources[0]["name"] if matching_sources else "مصدر رسمي"
     payload.setdefault("items", []).append({
