@@ -64,6 +64,28 @@ def safe_official_url(url, hosts):
     return (parsed.scheme == "https" and parsed.hostname in hosts
             and not parsed.username and not parsed.password)
 
+def read_bounded_response(response, deadline=None):
+    """Read in bounded chunks and re-check the source deadline during the body."""
+    chunks = []
+    total = 0
+    while total < MAX_BYTES:
+        remaining = deadline - time.monotonic() if deadline is not None else REQUEST_TIMEOUT
+        if remaining <= 0:
+            raise TimeoutError("source time budget exhausted while reading response")
+        # urllib's timeout is an inactivity timeout. Refresh the underlying
+        # socket timeout before every chunk so a slow streaming body cannot
+        # silently overrun the collector's overall source budget.
+        sock = getattr(getattr(getattr(response, "fp", None), "raw", None), "_sock", None)
+        if sock is not None:
+            sock.settimeout(min(REQUEST_TIMEOUT, remaining))
+        chunk = response.read(min(65536, MAX_BYTES - total))
+        if not chunk:
+            break
+        chunks.append(chunk)
+        total += len(chunk)
+    return b"".join(chunks)
+
+
 def get(url, hosts, deadline=None, max_attempts=None):
     if not safe_official_url(url, hosts):
         raise ValueError("URL is outside the configured HTTPS source host allowlist")
@@ -82,7 +104,8 @@ def get(url, hosts, deadline=None, max_attempts=None):
                 final = urllib.parse.urlparse(response.geturl())
                 if final.scheme != "https" or final.hostname not in hosts:
                     raise ValueError("Redirected outside the official host allowlist")
-                return response.read(MAX_BYTES), response.headers.get_content_type(), response.geturl()
+                body = read_bounded_response(response, deadline)
+                return body, response.headers.get_content_type(), response.geturl()
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             last_error = exc
             remaining = deadline - time.monotonic() if deadline is not None else REQUEST_TIMEOUT
@@ -369,7 +392,7 @@ def discover_sitemaps(homepage, hosts, deadline=None):
     found = []
 
     def inspect_sitemap(sitemap, request_deadline):
-        body, _, _ = get(sitemap, hosts, request_deadline)
+        body, _, _ = get(sitemap, hosts, request_deadline, max_attempts=1)
         root = ET.fromstring(body)
         matches = []
         for node in root.iter():

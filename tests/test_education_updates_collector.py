@@ -15,6 +15,30 @@ SPEC.loader.exec_module(COLLECTOR)
 
 class EducationUpdatesExtractionTests(unittest.TestCase):
 
+    def test_response_body_is_read_in_bounded_chunks(self):
+        class FakeResponse:
+            def __init__(self):
+                self.parts = [b"first", b"second", b""]
+                self.requested = []
+            def read(self, size):
+                self.requested.append(size)
+                return self.parts.pop(0)
+
+        response = FakeResponse()
+        body = COLLECTOR.read_bounded_response(response, COLLECTOR.time.monotonic() + 10)
+        self.assertEqual(body, b"firstsecond")
+        self.assertEqual(len(response.requested), 3)
+        self.assertTrue(all(0 < size <= 65536 for size in response.requested))
+
+    def test_response_body_read_stops_when_source_deadline_expires(self):
+        class FakeResponse:
+            def read(self, size):
+                return b"partial"
+
+        with mock.patch.object(COLLECTOR.time, "monotonic", side_effect=[0, 2]):
+            with self.assertRaisesRegex(TimeoutError, "while reading response"):
+                COLLECTOR.read_bounded_response(FakeResponse(), deadline=1)
+
     def test_homepage_discovery_uses_one_attempt_with_a_short_deadline(self):
         calls = []
         def fake_get(url, hosts, deadline=None, max_attempts=None):
@@ -53,7 +77,7 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
         calls = []
         start = COLLECTOR.time.monotonic()
         source_deadline = start + 60
-        def fake_get(url, hosts, deadline=None):
+        def fake_get(url, hosts, deadline=None, max_attempts=None):
             calls.append((url, deadline))
             if url.endswith("/sitemap.xml"):
                 raise TimeoutError("slow conventional sitemap")
@@ -77,7 +101,7 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
         self.assertIn("https://www.men.gov.ma/actualites/communiques", found)
 
     def test_direct_sitemap_listing_skips_robots_txt(self):
-        def fake_get(url, hosts, deadline=None):
+        def fake_get(url, hosts, deadline=None, max_attempts=None):
             self.assertEqual(url, "https://www.men.gov.ma/sitemap.xml")
             body = b"""<urlset><url><loc>https://www.men.gov.ma/actualites/communiques</loc></url></urlset>"""
             return body, "application/xml", url
