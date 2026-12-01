@@ -38,8 +38,8 @@ jobs:
       - name: Validate bilingual education updates feed and official source registry
         run: python3 scripts/check-education-updates.py
 
-      - name: Compile the automatic education updates collector
-        run: python3 -m py_compile scripts/collect-education-updates.py
+      - name: Compile automatic and manual education update publishers
+        run: python3 -m py_compile scripts/collect-education-updates.py scripts/add-manual-education-update.py
 
       - name: Test official education notice extraction
         run: python3 -m unittest discover -s tests -p 'test_education_updates_collector.py' -v

@@ -1,0 +1,88 @@
+name: Publish manually verified education announcement
+
+on:
+  workflow_dispatch:
+    inputs:
+      category:
+        description: "Announcement category"
+        required: true
+        type: choice
+        options:
+          - notes
+          - jobs
+          - exams
+          - training
+          - school
+      published_date:
+        description: "Official publication date (YYYY-MM-DD)"
+        required: true
+        type: string
+      official_url:
+        description: "Direct HTTPS URL of the official announcement"
+        required: true
+        type: string
+      title_ar:
+        description: "Arabic title (leave empty if unavailable)"
+        required: false
+        type: string
+      title_fr:
+        description: "French title (leave empty if unavailable)"
+        required: false
+        type: string
+      summary_ar:
+        description: "Arabic summary (leave empty if unavailable)"
+        required: false
+        type: string
+      summary_fr:
+        description: "French summary (leave empty if unavailable)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: education-updates-publisher
+  cancel-in-progress: false
+
+jobs:
+  publish-reviewed-announcement:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Add and validate the official announcement
+        env:
+          CATEGORY: ${{ inputs.category }}
+          PUBLISHED_DATE: ${{ inputs.published_date }}
+          OFFICIAL_URL: ${{ inputs.official_url }}
+          TITLE_AR: ${{ inputs.title_ar }}
+          TITLE_FR: ${{ inputs.title_fr }}
+          SUMMARY_AR: ${{ inputs.summary_ar }}
+          SUMMARY_FR: ${{ inputs.summary_fr }}
+        run: |
+          python3 scripts/add-manual-education-update.py
+          python3 scripts/check-education-updates.py
+
+      - name: Commit and publish the verified announcement
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- education-updates.json; then
+            echo "No feed change was produced."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add education-updates.json
+          git commit -m "chore: publish manually verified education announcement"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
+          gh workflow run pages.yml --ref main
