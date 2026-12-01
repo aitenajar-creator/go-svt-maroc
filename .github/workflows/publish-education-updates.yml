@@ -29,6 +29,22 @@ jobs:
         with:
           ref: main
           fetch-depth: 1
+      - name: Diagnose official source network path
+        run: |
+          python3 - <<'PY'
+          import socket, time
+          for host in ("www.men.gov.ma", "www.emploi-public.ma", "github.com"):
+              started = time.monotonic()
+              try:
+                  answers = sorted({item[4][0] for item in socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)})
+                  print(f"DNS {host}: {answers}; elapsed={time.monotonic()-started:.2f}s")
+              except Exception as exc:
+                  print(f"DNS FAILED {host}: {type(exc).__name__}: {exc}; elapsed={time.monotonic()-started:.2f}s")
+          PY
+          for url in https://www.men.gov.ma/ https://www.emploi-public.ma/ https://github.com/; do
+            echo "HTTP probe: $url"
+            curl -I -L --connect-timeout 5 --max-time 12 "$url" || true
+          done
       - name: Collect recent official RSS and Atom announcements
         run: python3 scripts/collect-education-updates.py
       - name: Validate collected announcements
