@@ -46,11 +46,21 @@ for category, config in categories.items():
         if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
             fail(f"category {category!r} contains an invalid official source URL")
 
+category_hosts = {category: set() for category in ALLOWED_CATEGORIES}
+category_source_names = {
+    category: {source.get("name", "").strip() for source in config["sources"]}
+    for category, config in categories.items()
+}
 for source in source_config.get("feeds", []):
     hosts = source.get("allowed_hosts", [])
     homepage = urlparse(source.get("homepage", ""))
     if not hosts or homepage.scheme != "https" or homepage.hostname not in hosts:
         fail("each automatic feed source must use an HTTPS homepage on its explicit host allowlist")
+    for category in source.get("categories", []):
+        if category not in ALLOWED_CATEGORIES:
+            fail(f"automatic feed source declares unsupported category {category!r}")
+        category_hosts[category].update(hosts)
+        category_source_names[category].add(source.get("name", "").strip())
 
 seen = set()
 for index, item in enumerate(payload["items"], start=1):
@@ -89,8 +99,14 @@ for index, item in enumerate(payload["items"], start=1):
     if not isinstance(url, str):
         fail(f'{prefix} requires an https "url"')
     parsed = urlparse(url)
-    if parsed.scheme != "https" or not parsed.netloc or parsed.username or parsed.password:
+    if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
         fail(f"{prefix} URL must be an absolute HTTPS URL")
+    if not parsed.path.rstrip("/"):
+        fail(f"{prefix} URL must point to a direct announcement page, not a homepage")
+    if parsed.hostname not in category_hosts[category]:
+        fail(f"{prefix} URL host is not allowlisted for category {category!r}")
+    if item["source"].strip() not in category_source_names[category]:
+        fail(f"{prefix} source name is not registered for category {category!r}")
     language = item.get("original_language")
     if language is not None and language not in {"ar", "fr"}:
         fail(f"{prefix} original_language must be ar or fr")
