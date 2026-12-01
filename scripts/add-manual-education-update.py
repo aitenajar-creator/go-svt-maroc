@@ -92,7 +92,7 @@ def main():
     })
     payload["items"].sort(key=lambda item: (item.get("date", ""), item.get("url", "")), reverse=True)
     payload["items"] = payload["items"][:250]
-    FEED.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    FEED.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Added one manually reviewed {category} announcement from {source_name}")
 
 
