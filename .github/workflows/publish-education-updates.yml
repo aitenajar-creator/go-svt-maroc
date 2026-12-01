@@ -41,9 +41,9 @@ jobs:
               except Exception as exc:
                   print(f"DNS FAILED {host}: {type(exc).__name__}: {exc}; elapsed={time.monotonic()-started:.2f}s")
           PY
-          for url in https://www.men.gov.ma/ https://www.emploi-public.ma/ https://github.com/; do
-            echo "HTTP probe: $url"
-            curl -I -L --connect-timeout 5 --max-time 12 "$url" || true
+          for url in https://www.men.gov.ma/ https://men.gov.ma/ http://www.men.gov.ma/ https://www.emploi-public.ma/ https://emploi-public.ma/ http://www.emploi-public.ma/ https://github.com/; do
+            echo "HTTP probe (IPv4): $url"
+            curl -4 -I -L --connect-timeout 4 --max-time 8 "$url" || true
           done
       - name: Collect recent official RSS and Atom announcements
         run: python3 scripts/collect-education-updates.py
