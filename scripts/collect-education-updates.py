@@ -96,6 +96,7 @@ def get(url, hosts, deadline=None, max_attempts=None):
     last_error = None
     attempts = REQUEST_ATTEMPTS if max_attempts is None else max(1, int(max_attempts))
     for attempt in range(attempts):
+        request_started = time.monotonic()
         remaining = deadline - time.monotonic() if deadline is not None else REQUEST_TIMEOUT
         if remaining <= 0:
             raise TimeoutError("source time budget exhausted before request")
@@ -107,6 +108,8 @@ def get(url, hosts, deadline=None, max_attempts=None):
                 body = read_bounded_response(response, deadline)
                 return body, response.headers.get_content_type(), response.geturl()
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            elapsed = time.monotonic() - request_started
+            print(f"INFO request failed: url={url}; attempt={attempt + 1}/{attempts}; elapsed={elapsed:.2f}s; error={type(exc).__name__}: {exc}")
             last_error = exc
             remaining = deadline - time.monotonic() if deadline is not None else REQUEST_TIMEOUT
             if attempt + 1 < attempts and remaining > 0:
@@ -416,7 +419,7 @@ def discover_sitemaps(homepage, hosts, deadline=None):
         robots = urllib.parse.urljoin(homepage, "/robots.txt")
         try:
             robots_deadline = min(deadline, time.monotonic() + 5) if deadline is not None else time.monotonic() + 5
-            body, _, _ = get(robots, hosts, robots_deadline)
+            body, _, _ = get(robots, hosts, robots_deadline, max_attempts=1)
             for line in body.decode("utf-8", errors="replace").splitlines():
                 if line.lower().startswith("sitemap:"):
                     candidate = line.split(":", 1)[1].strip()
