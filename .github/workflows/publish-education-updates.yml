@@ -20,38 +20,6 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  diagnose-windows-runner:
-    runs-on: windows-latest
-    timeout-minutes: 4
-    steps:
-      - name: Diagnose official source connectivity from Windows runner
-        shell: pwsh
-        run: |
-          @'
-          import socket, time
-          for host in ("www.men.gov.ma", "www.emploi-public.ma", "github.com"):
-              started = time.monotonic()
-              try:
-                  answers = sorted({item[4][0] for item in socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)})
-                  print(f"DNS {host}: {answers}; elapsed={time.monotonic()-started:.2f}s")
-              except Exception as exc:
-                  print(f"DNS FAILED {host}: {type(exc).__name__}: {exc}; elapsed={time.monotonic()-started:.2f}s")
-          '@ | python -
-          $urls = @(
-            "https://www.men.gov.ma/",
-            "https://men.gov.ma/",
-            "http://www.men.gov.ma/",
-            "https://www.emploi-public.ma/",
-            "https://emploi-public.ma/",
-            "http://www.emploi-public.ma/",
-            "https://github.com/"
-          )
-          foreach ($url in $urls) {
-            Write-Host "HTTP probe (Windows runner): $url"
-            curl.exe -4 -I -L --connect-timeout 5 --max-time 10 $url
-            Write-Host "curl exit code: $LASTEXITCODE"
-          }
-
   collect-and-publish:
     runs-on: ubuntu-latest
     timeout-minutes: 8
@@ -61,22 +29,6 @@ jobs:
         with:
           ref: main
           fetch-depth: 1
-      - name: Diagnose official source network path
-        run: |
-          python3 - <<'PY'
-          import socket, time
-          for host in ("www.men.gov.ma", "www.emploi-public.ma", "github.com"):
-              started = time.monotonic()
-              try:
-                  answers = sorted({item[4][0] for item in socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)})
-                  print(f"DNS {host}: {answers}; elapsed={time.monotonic()-started:.2f}s")
-              except Exception as exc:
-                  print(f"DNS FAILED {host}: {type(exc).__name__}: {exc}; elapsed={time.monotonic()-started:.2f}s")
-          PY
-          for url in https://www.men.gov.ma/ https://men.gov.ma/ http://www.men.gov.ma/ https://www.emploi-public.ma/ https://emploi-public.ma/ http://www.emploi-public.ma/ https://github.com/; do
-            echo "HTTP probe (IPv4): $url"
-            curl -4 -I -L --connect-timeout 4 --max-time 8 "$url" || true
-          done
       - name: Collect recent official RSS and Atom announcements
         run: python3 scripts/collect-education-updates.py
       - name: Validate collected announcements
