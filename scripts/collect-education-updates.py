@@ -38,9 +38,9 @@ DATE_RE = re.compile(r"\b(?:20\d{2}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[
 KEYWORDS = {
     "notes": ("مذكرة", "مذكرات", "بلاغ", "بلاغات", "مستجدات", "note", "notes", "communiqué", "communiques", "actualités", "actualites"),
     "jobs": ("مباراة", "مباريات", "توظيف", "concours", "recrutement", "emploi", "annonce", "avis"),
-    "exams": ("امتحان", "امتحانات", "باكالوريا", "بكالوريا", "examen", "examens", "épreuve", "épreuves"),
-    "training": ("تكوين", "تكوين مستمر", "formation", "formations", "formation continue", "stage", "stages"),
-    "school": ("الحياة المدرسية", "مدرسية", "vie scolaire", "scolaire", "école", "ecole"),
+    "exams": ("امتحان", "امتحانات", "باكالوريا", "بكالوريا", "تقويم", "التقويم", "تقويم تربوي", "التقويم التربوي", "امتحانات إشهادية", "examen", "examens", "épreuve", "épreuves", "évaluation", "evaluations"),
+    "training": ("تكوين", "تكوين مستمر", "التكوين المستمر", "تدريب", "تداريب", "formation", "formations", "formation continue", "stage", "stages"),
+    "school": ("الحياة المدرسية", "أنشطة الحياة المدرسية", "مشروع المؤسسة", "الأندية التربوية", "الأندية المدرسية", "مدرسية", "vie scolaire", "scolaire", "projet d'établissement", "club scolaire", "école", "ecole"),
 }
 LISTING_WORDS = ("actualite", "actualités", "actualites", "news", "communique", "communiqué",
                  "annonce", "avis", "note", "notes", "concours", "recrutement", "emploi",
@@ -141,7 +141,12 @@ def parse_date(value):
 
 def category_for(title, summary, allowed):
     text = (title + " " + summary).casefold()
-    for category in allowed:
+    # Specific educational subjects must win over generic bulletin words such
+    # as "مستجدات" or "annonce" that can appear in any category.
+    priority = ("exams", "training", "school", "jobs", "notes")
+    ordered = [category for category in priority if category in allowed]
+    ordered.extend(category for category in allowed if category not in ordered)
+    for category in ordered:
         if any(word.casefold() in text for word in KEYWORDS[category]):
             return category
     return None
