@@ -452,5 +452,19 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
         self.assertEqual(len(COLLECTOR.merge_bilingual_items(records)), 2)
 
 
+    def test_retained_jobs_feed_contains_only_school_sector_recruitment(self):
+        feed_path = COLLECTOR.ROOT / "education-updates.json"
+        payload = __import__("json").loads(feed_path.read_text(encoding="utf-8"))
+        for item in payload.get("items", []):
+            if item.get("category") == "jobs":
+                title = item.get("title_ar", "") or item.get("title_fr", "")
+                summary = item.get("summary_ar", "") or item.get("summary_fr", "")
+                self.assertTrue(
+                    COLLECTOR.is_relevant_candidate(title, summary, "jobs"),
+                    f"Unrelated job announcement retained: {title}",
+                )
+
+
+
 if __name__ == "__main__":
     unittest.main()
