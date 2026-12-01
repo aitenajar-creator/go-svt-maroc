@@ -12,7 +12,7 @@ from urllib.parse import urlparse
 ROOT = Path(__file__).resolve().parents[1]
 FEED = ROOT / "education-updates.json"
 REGISTRY = ROOT / "education-updates-sources.json"
-ARABIC_RE = re.compile(r"[\\u0600-\\u06ff]")
+ARABIC_RE = re.compile(r"[\u0600-\u06ff]")
 
 spec = importlib.util.spec_from_file_location(
     "education_collector", ROOT / "scripts" / "collect-education-updates.py"
