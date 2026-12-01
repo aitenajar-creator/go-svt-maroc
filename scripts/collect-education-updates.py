@@ -149,25 +149,43 @@ def category_for(title, summary, allowed):
 # The public-employment portal aggregates vacancies from many sectors. Keep
 # its jobs feed focused on education roles and education institutions relevant
 # to the Moroccan teaching community.
-EDUCATION_JOB_TERMS = (
-    "وزارة التربية", "وزارة التعليم", "التربية الوطنية", "التعليم الأولي",
-    "الأكاديمية الجهوية", "أكاديميات التربية", "المديرية الإقليمية",
-    "مؤسسة تعليمية", "مؤسسات تعليمية", "مدرسة", "مدارس", "ثانوية",
-    "أستاذ", "أساتذة", "أستاذة", "معلم", "معلمين", "معلمات", "مدرس",
-    "حارس عام", "ملحق تربوي", "مفتش تربوي", "مفتش التعليم",
-    "enseignement", "éducation", "education", "éducatif", "educatif",
-    "académie régionale", "academie regionale", "direction provinciale",
-    "établissement scolaire", "etablissement scolaire", "établissements scolaires",
-    "enseignant", "enseignants", "enseignante", "professeur", "professeurs",
-    "instituteur", "institutrice", "surveillant général", "inspecteur pédagogique",
+# Keep the jobs category specific to Morocco's school education system.
+# Generic "professeur/enseignant/education" terms are insufficient: the
+# employment portal also publishes university and unrelated higher-ed vacancies.
+SCHOOL_CONTEXT_TERMS = (
+    "وزارة التربية الوطنية", "وزارة التعليم", "التربية الوطنية",
+    "الأكاديمية الجهوية", "أكاديمية التربية", "المديرية الإقليمية",
+    "التعليم الابتدائي", "التعليم الثانوي", "التعليم الإعدادي", "التعليم التأهيلي",
+    "التعليم الأولي", "الثانويات", "الثانوية", "المدارس", "مدرسة", "مؤسسة تعليمية",
+    "أستاذ التعليم", "أساتذة التعليم", "حارس عام", "ملحق تربوي", "مفتش تربوي",
+    "enseignement primaire", "enseignement secondaire", "enseignement collégial",
+    "enseignement qualifiant", "enseignement préscolaire", "éducation nationale",
+    "académie régionale", "académie d'éducation", "direction provinciale",
+    "établissement scolaire", "établissements scolaires", "école primaire",
+    "collège", "lycée", "professeur des écoles", "enseignant du primaire",
+    "enseignant du secondaire", "surveillant général", "inspecteur pédagogique",
+)
+HIGHER_ED_TERMS = (
+    "enseignement supérieur", "université", "universite", "universitaire",
+    "universitaires", "faculté", "faculte", "maître de conférences",
+    "maitre de conferences", "professeur universitaire", "école supérieure",
+    "ecole superieure", "institut supérieur", "institut superieur",
+    "école nationale de commerce", "encg", "est ",
 )
 
+
 def is_relevant_candidate(title, summary, category):
-    """Reject non-education vacancies from the cross-sector public-employment portal."""
+    """Keep new job candidates scoped to school education, not higher education."""
     if category != "jobs":
         return True
     text = (title + " " + summary).casefold()
-    return any(term.casefold() in text for term in EDUCATION_JOB_TERMS)
+    has_school_context = any(term.casefold() in text for term in SCHOOL_CONTEXT_TERMS)
+    has_higher_ed_context = any(term.casefold() in text for term in HIGHER_ED_TERMS)
+    # Explicit school-system context takes precedence; otherwise higher-ed
+    # mentions are rejected and generic teacher/professor titles are not enough.
+    if has_higher_ed_context and not has_school_context:
+        return False
+    return has_school_context
 
 class PageParser(HTMLParser):
     def __init__(self, base_url):
