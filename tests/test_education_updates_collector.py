@@ -113,6 +113,19 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
             )
         self.assertEqual(found, ["https://www.men.gov.ma/actualites/communiques"])
 
+    def test_category_classifier_covers_evaluation_training_and_school_life_terms(self):
+        examples = (
+            ("إعلان عن التقويم التربوي", "مستجدات التقويم"),
+            ("امتحانات إشهادية", "مواعيد الامتحانات"),
+            ("التكوين المستمر للأطر التربوية", "دورة تكوينية"),
+            ("أنشطة الحياة المدرسية", "الأندية التربوية ومشروع المؤسسة"),
+            ("Projet d'établissement scolaire", "Vie scolaire et clubs scolaires"),
+        )
+        expected = ("exams", "exams", "training", "school", "school")
+        for (title, summary), category in zip(examples, expected):
+            with self.subTest(title=title):
+                self.assertEqual(COLLECTOR.category_for(title, summary, ["notes", "exams", "training", "school"]), category)
+
     def test_jobs_filter_accepts_moroccan_teaching_and_education_roles(self):
         examples = (
             ("مباراة توظيف أساتذة التعليم الثانوي", "وزارة التربية الوطنية تعلن عن شروط الترشيح."),
