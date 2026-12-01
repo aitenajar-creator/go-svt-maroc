@@ -141,7 +141,12 @@ def parse_date(value):
 
 def category_for(title, summary, allowed):
     text = (title + " " + summary).casefold()
-    for category in allowed:
+    # Specific educational subjects must win over generic bulletin words such
+    # as "مستجدات" or "annonce" that can appear in any category.
+    priority = ("exams", "training", "school", "jobs", "notes")
+    ordered = [category for category in priority if category in allowed]
+    ordered.extend(category for category in allowed if category not in ordered)
+    for category in ordered:
         if any(word.casefold() in text for word in KEYWORDS[category]):
             return category
     return None
