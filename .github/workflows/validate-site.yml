@@ -43,6 +43,8 @@ jobs:
 
       - name: Test official education notice extraction
         run: python3 -m unittest discover -s tests -p 'test_education_updates_collector.py' -v
+      - name: Test education updates page empty-state guidance
+        run: python3 -m unittest discover -s tests -p 'test_education_updates_page.py' -v
 
       - name: Verify RLS coverage in database migrations
         run: python3 scripts/check-migration-rls.py
