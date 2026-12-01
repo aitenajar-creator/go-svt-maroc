@@ -133,6 +133,27 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
             with self.subTest(title=title):
                 self.assertFalse(COLLECTOR.is_relevant_candidate(title, summary, "jobs"))
 
+    def test_jobs_filter_rejects_university_and_higher_education_posts(self):
+        examples = (
+            ("Concours de recrutement d'un professeur universitaire", "Faculté de médecine."),
+            ("مباراة توظيف أستاذ محاضر", "جامعة و كلية."),
+            ("Recrutement de professeurs à l'EST", "École supérieure universitaire."),
+            ("Concours de recrutement d'un enseignant", "Université et enseignement supérieur."),
+        )
+        for title, summary in examples:
+            with self.subTest(title=title):
+                self.assertFalse(COLLECTOR.is_relevant_candidate(title, summary, "jobs"))
+
+    def test_jobs_filter_requires_school_specific_context_for_generic_titles(self):
+        examples = (
+            ("Concours de recrutement des professeurs", "Annonce de postes à pourvoir."),
+            ("مباراة توظيف أساتذة", "إعلان عن مناصب شاغرة."),
+            ("Concours de recrutement d'enseignants", "Avis de recrutement."),
+        )
+        for title, summary in examples:
+            with self.subTest(title=title):
+                self.assertFalse(COLLECTOR.is_relevant_candidate(title, summary, "jobs"))
+
     def test_jobs_filter_does_not_change_other_categories(self):
         self.assertTrue(COLLECTOR.is_relevant_candidate(
             "Communiqué officiel", "Annonce administrative", "notes"
