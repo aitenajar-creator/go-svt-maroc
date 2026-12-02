@@ -105,7 +105,7 @@ module.exports = function installLearningFixture() {
     return { data: null, error: error('unknown_rpc:' + name) };
   }
   class Query {
-    constructor(table) { this.table = table; this.filters = []; this.single = false; this.mutation = null; this.payload = null; }
+    constructor(table) { this.table = table; this.filters = []; this.mutation = null; this.payload = null; }
     select() { return this; }
     eq(k, v) { this.filters.push(row => row[k] === v); return this; }
     in(k, values) { this.filters.push(row => values.includes(row[k])); return this; }
