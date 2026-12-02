@@ -95,6 +95,7 @@ test('admin can select a reviewed JSON package and choose one assessment locally
  assert.match(script,/file\.text\(\)/);
  assert.match(script,/validateImportedPackage\(pack\)/);
  assert.match(script,/loadImportedAssessment\(Number\(event\.target\.value\)\)/);
+ assert.match(script,/if\(event\.target\.value===''\)return/);
 });
 
 test('package import rejects non-review packages and validates every question before populating the form',()=>{
