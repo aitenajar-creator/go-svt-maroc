@@ -27,6 +27,8 @@ module.exports = function installLearningFixture() {
         : null;
   }
   function rowsFor(table) {
+    // Each page has its own fixture instance; refresh shared context storage before reads.
+    db = read();
     if (table === 'profiles') return profileRow() ? [profileRow()] : [];
     if (table === 'student_academic_profiles') return user?.id === STUDENT.id
       ? [{ student_id: STUDENT.id, study_level: window.__learningFixtureTrackMismatch ? '2BAC' : '2BAC', study_track: window.__learningFixtureTrackMismatch ? '2BACSP' : '2BACSVT' }]
@@ -45,6 +47,8 @@ module.exports = function installLearningFixture() {
     return valid;
   }
   function rpc(name, args) {
+    // Keep admin and learner tabs on the same isolated browser-context state.
+    db = read();
     if (!user) return { data: null, error: error('not_authenticated') };
     if (name === 'gosvt_platform_save_assessment') {
       if (user.id !== ADMIN.id || args.p_expected_user !== ADMIN.id) return { data: null, error: error('not_authorized') };
