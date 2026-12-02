@@ -431,5 +431,25 @@
         }
       ]
     }
-  ]
+  ],
+  "review_metadata": {
+    "answer_key_audit": {
+      "source_convention": "The source quiz files store correct answers in the 1-based `reponse` field; this review package stores zero-based `answer` indices required by learning_questions.",
+      "matched_reused_questions": 23,
+      "mismatches": 0,
+      "method": "Compared each reused prompt and verified that source choices[reponse - 1] equals package options[answer].",
+      "note": "Nine additional questions were authored or substantively reformulated and checked separately for internal answer-index validity."
+    },
+    "source_banks": [
+      "quiz/arabe/2BAC/2BACSVT/plateforme-energie.json",
+      "quiz/francais/2BAC/2BACSVT/eleves-ait-enajar-cours-2bacsvt-francais-unite-1-chap1-consomation-d-energie.json",
+      "quiz/francais/2BAC/2BACSVT/eleves-cours-2bacsvt-francais-unite-1-chap-2-role-de-muscle-strie.json",
+      "quiz/francais/2BAC/2BACSVT/respiration-fermentation.json"
+    ],
+    "scientific_review_points": [
+      "Ca2+ binds troponin; the resulting conformational change moves tropomyosin and exposes myosin-binding sites on actin.",
+      "Net ATP from alcoholic fermentation is attributed to glycolysis; pyruvate fermentation regenerates NAD+.",
+      "Perfect tetanus is described by sufficiently frequent stimulation causing fusion of mechanical responses without observable relaxation."
+    ]
+  }
 }
