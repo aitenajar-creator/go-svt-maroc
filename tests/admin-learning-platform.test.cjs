@@ -88,3 +88,32 @@ test('clearing an admin session restores form controls for the next verified ses
  assert.match(handler,/querySelectorAll\('button'\)\.forEach\(button=>\{button\.disabled=false;\}\)/);
  assert.match(handler,/learning-results-export'\)\.disabled=true/);
 });
+
+test('admin can select a reviewed JSON package and choose one assessment locally',()=>{
+ assert.match(html,/id="learning-assessment-package"/);
+ assert.match(html,/id="learning-assessment-package-choice"/);
+ assert.match(script,/file\.text\(\)/);
+ assert.match(script,/validateImportedPackage\(pack\)/);
+ assert.match(script,/loadImportedAssessment\(Number\(event\.target\.value\)\)/);
+ assert.match(script,/if\(event\.target\.value===''\)return/);
+});
+
+test('package import rejects non-review packages and validates every question before populating the form',()=>{
+ assert.match(script,/pack\.status!=='review_draft_not_published'/);
+ assert.match(script,/pack\.target\?\.study_level!=='2BAC'/);
+ assert.match(script,/pack\.target\.study_tracks\.includes\('2BACSVT'\)/);
+ assert.match(script,/q\.answer<0\|\|q\.answer>=q\.options\.length/);
+ assert.match(script,/q\.explanation\.trim\(\)\.length<5/);
+});
+
+test('imported assessments populate a fresh unpublished draft without saving or publishing automatically',()=>{
+ const start=script.indexOf('function loadImportedAssessment(index)');
+ const end=script.indexOf('function clearSession()',start);
+ const handler=script.slice(start,end);
+ assert.match(handler,/learning-assessment-id'\)\.value=''/);
+ assert.match(handler,/learning-assessment-revision'\)\.value=''/);
+ assert.match(handler,/learning-assessment-reviewed'\)\.checked=false/);
+ assert.match(handler,/learning-assessment-json'\)\.value=JSON\.stringify/);
+ assert.doesNotMatch(handler,/client\.rpc|submit\(|data-assessment-publish/);
+ assert.match(handler,/لم يتم الحفظ أو النشر/);
+});

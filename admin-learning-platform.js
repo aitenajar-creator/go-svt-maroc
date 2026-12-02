@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id);
 const panel=$('learning-platform-admin-panel');
 if(!client||!panel)return;
 const tracks={TC:['TCS','TCL'],'1BAC':['1BACSE','1BACSM','1BACL'],'2BAC':['2BACSVT','2BACSP','2BACSM']};
-let activeUser=null, generation=0, resources=[], assessments=[], results=[];
+let activeUser=null, generation=0, resources=[], assessments=[], results=[], importedAssessmentPackage=[];
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function msg(id,text,error=false){const el=$(id);if(el){el.textContent=text;el.className='message '+(error?'error':'muted');}}
 function setTracks(containerId,level,selected=[]){
@@ -21,6 +21,28 @@ function resetAssessment(){
  $('learning-assessment-form').reset();$('learning-assessment-id').value='';$('learning-assessment-revision').value='';
  $('learning-assessment-duration').value='30';$('learning-assessment-json').value='[]';
  setTracks('learning-assessment-tracks','TC',['TCS','TCL']);
+}
+function validateImportedPackage(pack){
+ if(!pack||pack.schema_version!==1||pack.status!=='review_draft_not_published'||pack.target?.study_level!=='2BAC'||!Array.isArray(pack.target?.study_tracks)||!pack.target.study_tracks.includes('2BACSVT')||!Array.isArray(pack.assessments)||!pack.assessments.length)throw new Error('ملف الحزمة غير معتمد أو لا يطابق صيغة مسودات 2BACSVT.');
+ pack.assessments.forEach((a,index)=>{
+  if(!a||typeof a.title!=='string'||a.title.trim().length<3||a.study_level!=='2BAC'||!Array.isArray(a.study_tracks)||!a.study_tracks.includes('2BACSVT')||!Number.isInteger(a.duration_minutes)||a.duration_minutes<5||a.duration_minutes>180||!Array.isArray(a.questions)||a.questions.length<3||a.questions.length>60)throw new Error('بيانات الاختبار رقم '+(index+1)+' غير صالحة.');
+  a.questions.forEach((q,i)=>{
+   if(!q||typeof q.prompt!=='string'||q.prompt.trim().length<5||typeof q.explanation!=='string'||q.explanation.trim().length<5||!Array.isArray(q.options)||q.options.length<2||q.options.length>6||q.options.some(o=>typeof o!=='string'||!o.trim())||!Number.isInteger(q.answer)||q.answer<0||q.answer>=q.options.length||!Number.isInteger(q.points)||q.points<1||q.points>5)throw new Error('السؤال '+(i+1)+' في الاختبار '+(index+1)+' غير صالح.');
+  });
+ });
+}
+function loadImportedAssessment(index){
+ const a=importedAssessmentPackage[index];if(!a)return;
+ $('learning-assessment-id').value='';$('learning-assessment-revision').value='';
+ $('learning-assessment-title').value=a.title;
+ $('learning-assessment-description').value=a.description||'مسودة مستوردة للمراجعة التربوية قبل النشر.';
+ $('learning-assessment-level').value='2BAC';
+ $('learning-assessment-duration').value=a.duration_minutes;
+ setTracks('learning-assessment-tracks','2BAC',['2BACSVT']);
+ $('learning-assessment-json').value=JSON.stringify(a.questions,null,2);
+ $('learning-assessment-reviewed').checked=false;
+ msg('learning-assessment-import-status','تم تحميل الاختبار في النموذج كمسودة محلية. راجع الأسئلة ثم استخدم «حفظ كمسودة» عند التأكد؛ لم يتم الحفظ أو النشر.');
+ $('learning-assessment-form').scrollIntoView({behavior:'smooth',block:'center'});
 }
 function clearSession(){
  generation++;activeUser=null;resources=[];assessments=[];results=[];
@@ -82,6 +104,17 @@ function validSourceUrl(value){
  try{if(value.startsWith('/'))return /^\/(cours|exercices|examens|fiches|resumes|lesson-reader\.html)(\/|$)/.test(value);
  const u=new URL(value);return u.protocol==='https:';}catch(_){return false;}
 }
+$('learning-assessment-package').addEventListener('change',async event=>{
+  const file=event.target.files?.[0];importedAssessmentPackage=[];$('learning-assessment-package-choice').innerHTML='<option value="">اختر اختباراً</option>';$('learning-assessment-package-choice').disabled=true;
+  if(!file){msg('learning-assessment-import-status','لم يتم اختيار ملف.');return;}
+  try{
+   const pack=JSON.parse(await file.text());validateImportedPackage(pack);importedAssessmentPackage=pack.assessments;
+   $('learning-assessment-package-choice').innerHTML='<option value="">اختر اختباراً لتحميله</option>'+importedAssessmentPackage.map((a,i)=>'<option value="'+i+'">'+esc(a.title)+'</option>').join('');
+   $('learning-assessment-package-choice').disabled=false;
+   msg('learning-assessment-import-status','تم التحقق من الحزمة محلياً: '+importedAssessmentPackage.length+' اختبارات. اختر أحدها لتحميله في النموذج.');
+  }catch(error){importedAssessmentPackage=[];msg('learning-assessment-import-status','تعذر استيراد الحزمة: '+(error.message||String(error)),true);}
+});
+$('learning-assessment-package-choice').addEventListener('change',event=>{if(event.target.value==='')return;loadImportedAssessment(Number(event.target.value));});
 $('learning-resource-level').addEventListener('change',()=>setTracks('learning-resource-tracks',$('learning-resource-level').value));
 $('learning-assessment-level').addEventListener('change',()=>setTracks('learning-assessment-tracks',$('learning-assessment-level').value));
 $('learning-resource-reset').addEventListener('click',resetResource);
