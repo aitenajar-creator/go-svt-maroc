@@ -38,7 +38,10 @@ async function createPublishedAssessment(page, track = '2BACSVT') {
   await page.locator('#learning-assessment-title').fill('اختبار تكاملي تجريبي');
   await page.locator('#learning-assessment-description').fill('اختبار آلي معزول لمسار التقييم.');
   await page.locator('#learning-assessment-level').selectOption('2BAC');
-  await page.locator('#learning-assessment-tracks input').uncheck();
+  const trackBoxes = page.locator('#learning-assessment-tracks input');
+  for (let i = 0; i < await trackBoxes.count(); i++) {
+    if (await trackBoxes.nth(i).isChecked()) await trackBoxes.nth(i).uncheck();
+  }
   await page.locator('#learning-assessment-tracks input[value="' + track + '"]').check();
   await page.locator('#learning-assessment-duration').fill('10');
   await page.locator('#learning-assessment-json').fill(JSON.stringify(questions));
