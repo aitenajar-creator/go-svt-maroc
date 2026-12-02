@@ -117,3 +117,26 @@ test('imported assessments populate a fresh unpublished draft without saving or 
  assert.doesNotMatch(handler,/client\.rpc|submit\(|data-assessment-publish/);
  assert.match(handler,/لم يتم الحفظ أو النشر/);
 });
+
+
+test('assessment package import enforces file size, field bounds and the 2BACSVT draft target',()=>{
+ assert.match(script,/file\.size>2\*1024\*1024/);
+ assert.match(script,/a\.title\.length>180/);
+ assert.match(script,/a\.description\.length>2000/);
+ assert.match(script,/q\.prompt\.length>4000/);
+ assert.match(script,/q\.explanation\.length>3000/);
+ assert.match(script,/o\.length>2000/);
+ assert.match(script,/a\.is_published===true/);
+ assert.match(script,/a\.study_tracks\.some\(track=>!allowedTracks\.includes\(track\)\)/);
+});
+
+test('assessment package import is discarded when the verified admin session changes during file reading',()=>{
+ const start=script.indexOf("$('learning-assessment-package').addEventListener('change'");
+ const end=script.indexOf("$('learning-assessment-package-choice').addEventListener",start);
+ const handler=script.slice(start,end);
+ assert.match(handler,/importGeneration=generation,importUser=activeUser/);
+ assert.match(handler,/await file\.text\(\)/);
+ assert.match(handler,/!current\(importGeneration\)\|\|activeUser!==importUser/);
+ assert.match(script,/function clearSession\(\)[\s\S]*?importedAssessmentPackage=\[\]/);
+ assert.match(script,/learning-assessment-package'\)\)\$\('learning-assessment-package'\)\.value=''/);
+});
