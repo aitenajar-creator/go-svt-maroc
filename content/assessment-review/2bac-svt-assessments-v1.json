@@ -1,0 +1,435 @@
+{
+  "schema_version": 1,
+  "status": "review_draft_not_published",
+  "target": {
+    "study_level": "2BAC",
+    "study_tracks": [
+      "2BACSVT"
+    ]
+  },
+  "notes": [
+    "Contenu préparé للمراجعة؛ لم يُرسل إلى Supabase ولم يُنشر للتلاميذ.",
+    "تم اختيار بنك عربي للطاقة، وبنك فرنسي للتنفس والتخمر، وبنك فرنسي للعضلة لتقليل التكرار.",
+    "تم تصحيح سؤال دور Ca2+ وفق آلية التروبونين والتروبوميوزين.",
+    "تمت مراجعة صياغة أسئلة الاستنتاج التجريبي لتجنب استنتاج كمية ATP مباشرة من استهلاك O2 أو CO2."
+  ],
+  "assessments": [
+    {
+      "title": "تقويم: التنفس والتخمر وتحويل الطاقة",
+      "description": "اختبار باللغة العربية حول التحلل السكري والتنفس والتخمر ودور ATP. يتضمن أسئلة مفاهيمية وتطبيقاً على نتائج تجريبية.",
+      "study_level": "2BAC",
+      "study_tracks": [
+        "2BACSVT"
+      ],
+      "duration_minutes": 20,
+      "questions": [
+        {
+          "prompt": "أين يحدث انحلال الكليكوز عند الخلية حقيقية النواة؟",
+          "options": [
+            "في السيتوزول",
+            "في جوف النواة",
+            "في المصفوفة الميتوكوندرية فقط",
+            "داخل الريبوسومات"
+          ],
+          "answer": 0,
+          "explanation": "تجري تفاعلات انحلال الكليكوز في السيتوزول. أما دورة كريبس والسلسلة التنفسية فترتبطان بالميتوكوندريا عند حقيقيات النواة.",
+          "points": 1
+        },
+        {
+          "prompt": "ما دور الأكسجين في نهاية السلسلة التنفسية؟",
+          "options": [
+            "تحويل كل ATP إلى كليكوز",
+            "العمل كمستقبل نهائي للإلكترونات",
+            "هدم الغشاء الداخلي",
+            "إنتاج البروتينات مباشرة"
+          ],
+          "answer": 1,
+          "explanation": "يستقبل الأكسجين الإلكترونات في نهاية السلسلة، ويتفاعل مع البروتونات لتكوين الماء.",
+          "points": 1
+        },
+        {
+          "prompt": "أين تتموضع معقدات السلسلة التنفسية عند حقيقيات النواة؟",
+          "options": [
+            "في الغشاء البلازمي وحده",
+            "في الجدار الخلوي",
+            "في الغشاء الداخلي للميتوكوندريا",
+            "داخل الصبغيات"
+          ],
+          "answer": 2,
+          "explanation": "يضم الغشاء الداخلي الميتوكوندري معقدات نقل الإلكترونات وإنزيم ATP synthase، وترتبط به عملية الفسفرة التأكسدية.",
+          "points": 1
+        },
+        {
+          "prompt": "ما أهمية تجدد +NAD أثناء التخمر؟",
+          "options": [
+            "السماح باستمرار انحلال الكليكوز",
+            "إيقاف جميع تفاعلات الأكسدة والاختزال",
+            "تحويل الخلية إلى ميتوكوندريا",
+            "الاستغناء عن الإنزيمات"
+          ],
+          "answer": 0,
+          "explanation": "يُختزل NAD+ أثناء انحلال الكليكوز. وإعادة أكسدة NADH خلال التخمر تجدد NAD+ الضروري لاستمرار هذا المسار.",
+          "points": 1
+        },
+        {
+          "prompt": "إذا قيس استهلاك الأكسجين في معلق خلوي، فماذا يمثل القياس مباشرة؟",
+          "options": [
+            "كمية ADN الموجودة",
+            "عدد الجينات بالضرورة",
+            "كمية ATP الدقيقة دون أي افتراض",
+            "تغير كمية الأكسجين خلال الزمن"
+          ],
+          "answer": 3,
+          "explanation": "القياس المباشر هو تغير كمية الأكسجين. ربطه بإنتاج ATP يحتاج إلى معرفة الشروط والمسارات والمردود، ولا يُستنتج مقدار ATP الدقيق من القياس وحده.",
+          "points": 1
+        },
+        {
+          "prompt": "أي وصف أدق لدور ATP؟",
+          "options": [
+            "إنزيم لهضم الأغذية",
+            "جزيئة تقرن تحرير الطاقة بتفاعلات وأنشطة خلوية تحتاج إليها",
+            "مورثة تحمل جميع الصفات",
+            "فضلة لا تستعملها الخلية"
+          ],
+          "answer": 1,
+          "explanation": "تُقرن تفاعلات استهلاك ATP بعمليات تحتاج طاقة مثل النقل النشط وبعض مراحل التقلص العضلي؛ ويُجدد ATP باستمرار.",
+          "points": 1
+        },
+        {
+          "prompt": "أي عمليتين ترتبطان مباشرة بتحويل الطاقة في العضلة الهيكلية؟",
+          "options": [
+            "تضاعف ADN فقط",
+            "تركيب الجدار السليلوزي",
+            "تفاعلات الأكتين والميوزين واستهلاك ATP",
+            "التركيب الضوئي داخل الليف العضلي"
+          ],
+          "answer": 2,
+          "explanation": "تشارك رؤوس الميوزين في دورات الارتباط بالأكتين والانفصال عنه، وترتبط هذه الدورة باستهلاك ATP وتحويل الطاقة الكيميائية إلى عمل ميكانيكي.",
+          "points": 1
+        },
+        {
+          "prompt": "ما الاستنتاج الصحيح عند مقارنة التنفس والتخمر انطلاقًا من نفس كمية الكليكوز؟",
+          "options": [
+            "يؤدي التنفس الهوائي عادة إلى مردود ATP أكبر",
+            "التخمر لا يتضمن أي تفاعل إنزيمي",
+            "التنفس يحدث فقط عند النباتات",
+            "التخمر يتطلب الأكسجين كمستقبل نهائي دائمًا"
+          ],
+          "answer": 0,
+          "explanation": "يتيح التنفس الهوائي أكسدة أشمل للمادة العضوية واستغلال السلسلة التنفسية، ولذلك يكون مردوده الطاقي أعلى عادة. لا نفترض هنا عددًا ثابتًا من ATP في كل الظروف.",
+          "points": 1
+        },
+        {
+          "prompt": "في تجربة وُضعت خلايا في وسط يحتوي على الكليكوز، وسُجل انخفاض تركيز O₂ مع الزمن. ما الاستنتاج المباشر الأكثر دقة؟",
+          "options": [
+            "أن الخلايا تستهلك الأكسجين خلال نشاطها الأيضي",
+            "أن كمية ATP المنتجة تساوي مباشرة كمية O₂ المستهلكة",
+            "أن التخمر هو المسار الوحيد الجاري",
+            "أن الكليكوز لا يدخل الخلايا"
+          ],
+          "answer": 0,
+          "explanation": "القياس المباشر يثبت استهلاك الأكسجين. تحديد كمية ATP أو المسار الدقيق يتطلب معطيات إضافية حول شروط التجربة والمردود.",
+          "points": 1
+        },
+        {
+          "prompt": "عند مقارنة وسطين متماثلين، أحدهما يسمح بالتنفس الهوائي والآخر يفتقر إلى O₂ وتحدث فيه عملية تخمر، أي نتيجة متوقعة عادة عند استهلاك نفس كمية الكليكوز؟",
+          "options": [
+            "مردود ATP الصافي في التنفس الهوائي أعلى عادة",
+            "التخمر ينتج ATP أكثر لأنه لا يستعمل الميتوكوندريا",
+            "المردود متساوٍ دائماً",
+            "التنفس الهوائي لا ينتج CO₂"
+          ],
+          "answer": 0,
+          "explanation": "التنفس الهوائي يسمح بأكسدة أشمل للمادة العضوية واستغلال الفسفرة التأكسدية، لذلك يكون مردوده الطاقي أعلى عادة من التخمر.",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "title": "Évaluation : respiration cellulaire et fermentation",
+      "description": "Évaluation en français portant sur la glycolyse, le cycle de Krebs, la chaîne respiratoire, la fermentation et l'interprétation de résultats expérimentaux.",
+      "study_level": "2BAC",
+      "study_tracks": [
+        "2BACSVT"
+      ],
+      "duration_minutes": 25,
+      "questions": [
+        {
+          "prompt": "Où se déroule la glycolyse ?",
+          "options": [
+            "Dans la matrice mitochondriale",
+            "Dans le hyaloplasme (cytoplasme)",
+            "Au niveau des crêtes mitochondriales",
+            "Dans le noyau"
+          ],
+          "answer": 1,
+          "explanation": "La glycolyse se déroule dans le hyaloplasme, en présence comme en absence de dioxygène.",
+          "points": 1
+        },
+        {
+          "prompt": "Quel est le bilan net de la glycolyse pour une molécule de glucose ?",
+          "options": [
+            "2 pyruvates + 2 ATP + 2 NADH,H⁺",
+            "2 pyruvates + 4 ATP + 2 FADH₂",
+            "6 CO₂ + 6 H₂O",
+            "2 éthanols + 2 CO₂"
+          ],
+          "answer": 0,
+          "explanation": "La glycolyse produit 4 ATP mais en consomme 2 : le bilan net est de 2 ATP, 2 NADH,H⁺ et 2 molécules d'acide pyruvique.",
+          "points": 1
+        },
+        {
+          "prompt": "Le cycle de Krebs se déroule :",
+          "options": [
+            "Dans le hyaloplasme",
+            "Dans l'espace intermembranaire",
+            "Dans la matrice mitochondriale",
+            "Sur la membrane externe de la mitochondrie"
+          ],
+          "answer": 2,
+          "explanation": "Le cycle de Krebs a lieu dans la matrice mitochondriale ; il libère du CO₂ et produit des coenzymes réduits (NADH,H⁺ et FADH₂).",
+          "points": 1
+        },
+        {
+          "prompt": "Quel est l'accepteur final des électrons de la chaîne respiratoire ?",
+          "options": [
+            "Le NAD⁺",
+            "Le dioxygène O₂",
+            "Le CO₂",
+            "L'acide pyruvique"
+          ],
+          "answer": 1,
+          "explanation": "Le dioxygène est réduit en eau à la fin de la chaîne respiratoire, au niveau de la membrane interne mitochondriale.",
+          "points": 1
+        },
+        {
+          "prompt": "La synthèse d'ATP par l'ATP synthase est rendue possible grâce à :",
+          "options": [
+            "Un gradient de protons H⁺ de part et d'autre de la membrane interne",
+            "La décarboxylation du pyruvate",
+            "La présence de glucose dans la matrice",
+            "La fermentation lactique"
+          ],
+          "answer": 0,
+          "explanation": "Le retour des protons H⁺ de l'espace intermembranaire vers la matrice, à travers l'ATP synthase, fournit l'énergie nécessaire à la phosphorylation de l'ADP en ATP.",
+          "points": 1
+        },
+        {
+          "prompt": "Quels sont les produits de la fermentation alcoolique d'une molécule de glucose ?",
+          "options": [
+            "2 lactates + 2 ATP",
+            "6 CO₂ + 6 H₂O",
+            "2 éthanols + 2 CO₂ + 2 ATP",
+            "2 pyruvates + O₂"
+          ],
+          "answer": 2,
+          "explanation": "En absence de dioxygène, la levure transforme le pyruvate en éthanol et CO₂ ; seuls les 2 ATP de la glycolyse sont produits.",
+          "points": 1
+        },
+        {
+          "prompt": "Pourquoi le rendement énergétique de la fermentation est-il faible par rapport à celui de la respiration ?",
+          "options": [
+            "Parce que la fermentation consomme du dioxygène",
+            "Parce que la dégradation du glucose est incomplète : le produit final contient encore de l'énergie",
+            "Parce que la fermentation se déroule dans la mitochondrie",
+            "Parce que la fermentation ne produit aucun ATP"
+          ],
+          "answer": 1,
+          "explanation": "L'éthanol ou le lactate sont des molécules organiques qui contiennent encore une grande partie de l'énergie chimique du glucose.",
+          "points": 1
+        },
+        {
+          "prompt": "Lors d'un effort musculaire bref et intense, quelle voie régénère l'ATP le plus rapidement ?",
+          "options": [
+            "La respiration cellulaire",
+            "La fermentation lactique",
+            "La voie de la phosphocréatine",
+            "La glycogénogenèse"
+          ],
+          "answer": 2,
+          "explanation": "La phosphocréatine transfère directement son phosphate à l'ADP : c'est la voie anaérobie alactique, la plus rapide mais de très courte durée.",
+          "points": 1
+        },
+        {
+          "prompt": "On mesure simultanément la consommation de glucose et le dégagement de CO₂ dans une suspension de levures en milieu anaérobie. Quelle précaution faut-il prendre avant de conclure à une fermentation alcoolique ?",
+          "options": [
+            "Vérifier les produits formés, notamment l’éthanol, et les conditions expérimentales",
+            "Conclure uniquement à partir de la consommation de glucose",
+            "Supposer que le CO₂ provient nécessairement du cycle de Krebs",
+            "Déduire directement la quantité exacte d’ATP du volume de CO₂"
+          ],
+          "answer": 0,
+          "explanation": "La consommation de glucose et le dégagement de CO₂ ne suffisent pas seuls à caractériser complètement la voie. L’identification des produits et le contrôle des conditions expérimentales renforcent la conclusion.",
+          "points": 1
+        },
+        {
+          "prompt": "Une cellule présente une inhibition de l’ATP synthase mitochondriale. Quel effet immédiat est le plus directement attendu sur la phosphorylation oxydative ?",
+          "options": [
+            "Une diminution de la synthèse d’ATP liée au retour des protons via l’ATP synthase",
+            "Une accélération de la glycolyse dans la matrice mitochondriale",
+            "Une transformation directe du lactate en glucose dans les crêtes",
+            "Une disparition instantanée de toutes les réactions enzymatiques"
+          ],
+          "answer": 0,
+          "explanation": "L’ATP synthase utilise le flux de protons à travers la membrane interne pour phosphoryler l’ADP. Son inhibition réduit directement cette production d’ATP.",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "title": "Évaluation : conversion de l'énergie dans le muscle squelettique",
+      "description": "Évaluation en français sur la secousse musculaire, le sarcomère, les interactions actine-myosine, le rôle du calcium et le renouvellement de l'ATP.",
+      "study_level": "2BAC",
+      "study_tracks": [
+        "2BACSVT"
+      ],
+      "duration_minutes": 25,
+      "questions": [
+        {
+          "prompt": "Quel type de contraction se caractérise par un raccourcissement du muscle tout en maintenant sa tension constante ?",
+          "options": [
+            "Le tétanos parfait",
+            "La contraction isotonique",
+            "La contraction isométrique",
+            "La secousse de fatigue"
+          ],
+          "answer": 1,
+          "explanation": "Une contraction isotonique se déroule à tension approximativement constante tandis que la longueur du muscle varie. La contraction isométrique se caractérise, elle, par une longueur constante et une tension qui augmente.",
+          "points": 1
+        },
+        {
+          "prompt": "Quelles sont les trois phases qui composent une secousse musculaire consécutive à une seule excitation efficace ?",
+          "options": [
+            "Phase initiale, phase retardée, phase de récupération",
+            "Phase isométrique, phase isotonique, phase de fatigue",
+            "Phase de repos, phase d'excitation, phase de tétanos",
+            "Phase de latence, phase de contraction, phase de relâchement"
+          ],
+          "answer": 3,
+          "explanation": "Le cours indique qu'une secousse musculaire est une réponse à une seule excitation efficace et est composée de trois phases : la phase de latence, la phase de contraction et la phase de relâchement.",
+          "points": 1
+        },
+        {
+          "prompt": "Comment obtient-on un tétanos parfait lors d'enregistrements de contractions musculaires par stimulations successives ?",
+          "options": [
+            "Lorsque la deuxième excitation est appliquée après l'achèvement complet de la première secousse",
+            "Lorsque la deuxième excitation est appliquée pendant la phase de contraction de la secousse précédente",
+            "Lorsque le muscle est soumis à une seule excitation d'intensité maximale",
+            "Lorsque la deuxième excitation arrive pendant la phase de relâchement de la secousse précédente"
+          ],
+          "answer": 1,
+          "explanation": "Selon le lexique et le bilan du cours, le tétanos parfait est le résultat de la fusion de plusieurs secousses lorsque l'excitation suivante est appliquée pendant la phase de contraction de la précédente.",
+          "points": 1
+        },
+        {
+          "prompt": "Quelle est la définition exacte de la Rhéobase selon le lexique du cours ?",
+          "options": [
+            "La quantité totale de chaleur dégagée au cours de la contraction",
+            "Le temps qui sépare le moment de l'excitation et le moment de la réponse",
+            "L'intensité maximale supportée par le muscle squelettique",
+            "L'intensité minimale nécessaire pour déclencher une contraction musculaire"
+          ],
+          "answer": 3,
+          "explanation": "D'après le lexique, la rhéobase correspond à l'intensité minimale nécessaire pour déclencher une contraction musculaire.",
+          "points": 1
+        },
+        {
+          "prompt": "Comment se manifeste le dégagement de chaleur au cours de l'activité musculaire d'après les phénomènes thermiques ?",
+          "options": [
+            "En deux étapes : une chaleur initiale au cours de la contraction et une chaleur retardée après la contraction",
+            "De façon continue et uniforme sans lien avec les phases de la secousse",
+            "Uniquement sous forme de chaleur retardée après la relaxation",
+            "Uniquement sous forme de chaleur initiale pendant la phase de latence"
+          ],
+          "answer": 0,
+          "explanation": "Le bilan du cours précise que l'activité musculaire est accompagnée d'un dégagement de chaleur en deux étapes : la chaleur initiale au cours de la contraction et la chaleur retardée après la contraction.",
+          "points": 1
+        },
+        {
+          "prompt": "Que montre la comparaison des échanges sanguins d'un muscle au repos et en activité (Document 8) ?",
+          "options": [
+            "Le muscle en activité consomme moins de dioxygène et rejette moins de dioxyde de carbone",
+            "Le muscle en activité utilise massivement des lipides et des protides",
+            "Les besoins du muscle restent rigoureusement identiques entre le repos et l'activité",
+            "Le muscle en activité consomme davantage de dioxygène et de glucose et rejette plus de dioxyde de carbone"
+          ],
+          "answer": 3,
+          "explanation": "D'après le tableau du document 8, le volume de sang traversant, l'O2 utilisé, le CO2 rejeté et le glucose utilisé augmentent fortement chez le muscle en activité par rapport au muscle au repos.",
+          "points": 1
+        },
+        {
+          "prompt": "Qu'appelle-t-on la plus petite unité structurelle et fonctionnelle du muscle comprise entre deux stries Z successives ?",
+          "options": [
+            "La fibre musculaire",
+            "Le myofilament d'actine",
+            "La myofibrille",
+            "Le sarcomère"
+          ],
+          "answer": 3,
+          "explanation": "Le lexique définit le sarcomère comme étant la zone comprise entre deux stries Z successives, représentant la plus petite unité structurelle et fonctionnelle du muscle.",
+          "points": 1
+        },
+        {
+          "prompt": "Quelles sont les conditions nécessaires pour observer la formation de l'acto-myosine et la contraction musculaire in-vitro (Document 14) ?",
+          "options": [
+            "Actine + Myosine + Troponine + Tropomyosine sans ATP",
+            "Actine + Myosine + ATP + ions Ca2+",
+            "Actine + Myosine + Troponine + Tropomyosine sans ions Ca2+",
+            "Actine + Myosine seules"
+          ],
+          "answer": 1,
+          "explanation": "D'après le tableau du document 14, la formation de l'acto-myosine et la contraction musculaire nécessitent la présence conjointe d'actine, de myosine, d'ATP et d'ions Ca2+.",
+          "points": 1
+        },
+        {
+          "prompt": "Quel est le rôle des ions Ca²⁺ dans le déclenchement de la contraction du muscle squelettique ?",
+          "options": [
+            "Ils se fixent sur la troponine, provoquant le déplacement de la tropomyosine et permettant l’interaction actine-myosine",
+            "Ils remplacent l’ATP comme source directe d’énergie des têtes de myosine",
+            "Ils se fixent sur les stries Z pour raccourcir directement le sarcomère",
+            "Ils empêchent toute formation de ponts actine-myosine"
+          ],
+          "answer": 0,
+          "explanation": "Le Ca²⁺ se fixe sur la troponine. Le changement de conformation qui en résulte déplace la tropomyosine et expose les sites de liaison de la myosine sur l’actine.",
+          "points": 1
+        },
+        {
+          "prompt": "Quelles sont les différentes voies mentionnées dans le cours permettant le renouvellement de l'ATP dans la cellule musculaire ?",
+          "options": [
+            "Uniquement l'oxydation des lipides membranaires",
+            "La respiration, la fermentation ou la voie de la créatine phosphate",
+            "Uniquement la voie de la glycolyse anaérobie",
+            "La photosynthèse et la respiration cellulaire"
+          ],
+          "answer": 1,
+          "explanation": "Le lexique du document 17 définit le renouvellement d'ATP comme une opération se faisant soit par respiration, par fermentation ou par la voie de la créatine phosphate.",
+          "points": 1
+        },
+        {
+          "prompt": "Dans une préparation de fibres musculaires, on supprime le Ca²⁺ du milieu tout en maintenant l’ATP disponible. Quelle conséquence est la plus probable ?",
+          "options": [
+            "La formation efficace des ponts actine-myosine est fortement limitée",
+            "Les têtes de myosine se fixent durablement à l’actine sans régulation",
+            "La fibre réalise une photosynthèse",
+            "Le sarcomère se raccourcit automatiquement"
+          ],
+          "answer": 0,
+          "explanation": "Sans Ca²⁺ fixé à la troponine, la tropomyosine continue de masquer les sites de liaison de la myosine sur l’actine, ce qui limite la formation des ponts.",
+          "points": 1
+        },
+        {
+          "prompt": "Lors d’un effort musculaire, la consommation d’ATP augmente. Pourquoi la cellule doit-elle régénérer continuellement cette molécule ?",
+          "options": [
+            "Parce que les réserves immédiates d’ATP sont limitées et que les cycles de contraction en consomment",
+            "Parce que l’ATP est transformé en ADN après chaque contraction",
+            "Parce que l’ATP ne peut être utilisé qu’une seule fois dans toute la vie cellulaire",
+            "Parce que l’ATP est uniquement un constituant structural du sarcomère"
+          ],
+          "answer": 0,
+          "explanation": "L’ATP est hydrolysé lors du cycle des têtes de myosine et d’autres activités cellulaires. Les réserves disponibles étant limitées, il doit être resynthétisé en continu.",
+          "points": 1
+        }
+      ]
+    }
+  ]
+}
