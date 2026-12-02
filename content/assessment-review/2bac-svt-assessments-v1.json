@@ -215,7 +215,7 @@
           "points": 1
         },
         {
-          "prompt": "Quels sont les produits de la fermentation alcoolique d'une molécule de glucose ?",
+          "prompt": "Quel est le bilan global de la dégradation fermentaire d'une molécule de glucose chez la levure ?",
           "options": [
             "2 lactates + 2 ATP",
             "6 CO₂ + 6 H₂O",
@@ -223,7 +223,7 @@
             "2 pyruvates + O₂"
           ],
           "answer": 2,
-          "explanation": "En absence de dioxygène, la levure transforme le pyruvate en éthanol et CO₂ ; seuls les 2 ATP de la glycolyse sont produits.",
+          "explanation": "Le bilan global associe la glycolyse (qui fournit un gain net de 2 ATP et du pyruvate) à la transformation du pyruvate en éthanol et CO₂. La production nette d'ATP est due à la glycolyse, et non à l'étape de fermentation elle-même.",
           "points": 1
         },
         {
@@ -310,15 +310,15 @@
           "points": 1
         },
         {
-          "prompt": "Comment obtient-on un tétanos parfait lors d'enregistrements de contractions musculaires par stimulations successives ?",
+          "prompt": "Quelle condition permet d'obtenir un tétanos parfait lors de stimulations musculaires répétées ?",
           "options": [
-            "Lorsque la deuxième excitation est appliquée après l'achèvement complet de la première secousse",
-            "Lorsque la deuxième excitation est appliquée pendant la phase de contraction de la secousse précédente",
-            "Lorsque le muscle est soumis à une seule excitation d'intensité maximale",
-            "Lorsque la deuxième excitation arrive pendant la phase de relâchement de la secousse précédente"
+            "La fréquence des stimulations est suffisamment élevée pour que les secousses se fusionnent sans relâchement observable",
+            "La deuxième stimulation survient après le relâchement complet de la première secousse",
+            "Une seule stimulation d'intensité maximale est appliquée",
+            "La fréquence des stimulations diminue progressivement jusqu'à l'arrêt du muscle"
           ],
-          "answer": 1,
-          "explanation": "Selon le lexique et le bilan du cours, le tétanos parfait est le résultat de la fusion de plusieurs secousses lorsque l'excitation suivante est appliquée pendant la phase de contraction de la précédente.",
+          "answer": 0,
+          "explanation": "Le tétanos parfait résulte d'une fréquence de stimulation suffisamment élevée : les réponses mécaniques se fusionnent et le muscle ne présente plus de phases de relâchement distinctes entre elles.",
           "points": 1
         },
         {
