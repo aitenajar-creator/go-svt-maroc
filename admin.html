@@ -232,6 +232,13 @@
     </section>
     <section class="learning-admin-card">
       <h3>اختبار / فرض إلكتروني</h3>
+      <div class="field wide learning-assessment-import">
+        <label for="learning-assessment-import-file">استيراد حزمة اختبارات مراجعة (JSON)</label>
+        <input id="learning-assessment-import-file" type="file" accept=".json,application/json">
+        <div class="learning-admin-actions"><select id="learning-assessment-import-choice" aria-label="اختر اختباراً من الحزمة"><option value="">اختر اختباراً بعد تحميل الحزمة</option></select><button class="quiet-btn" id="learning-assessment-import-load" type="button">تحميل في النموذج</button></div>
+        <small>يتم فحص الحزمة محلياً وتحميل الاختبار المختار في النموذج فقط. لا تُكتب أي بيانات إلى Supabase إلا بعد ضغط «حفظ كمسودة»؛ لا يتم النشر تلقائياً.</small>
+        <p id="learning-assessment-import-message" class="message" role="status"></p>
+      </div>
       <form id="learning-assessment-form" class="upload-grid">
         <input type="hidden" id="learning-assessment-id">
         <input type="hidden" id="learning-assessment-revision">
@@ -260,6 +267,8 @@
 #learning-platform-admin-panel .learning-track-options{display:flex;flex-wrap:wrap;gap:.65rem}
 #learning-platform-admin-panel .learning-track-options label{display:inline-flex;gap:.35rem;align-items:center}
 #learning-platform-admin-panel .learning-admin-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+#learning-platform-admin-panel .learning-assessment-import{padding:.8rem;border:1px dashed #b8cbbd;border-radius:10px;background:#f6faf6}
+#learning-platform-admin-panel .learning-assessment-import select{max-width:100%;min-width:min(100%,18rem)}
 #learning-platform-admin-panel .learning-admin-item{padding:.75rem 0;border-bottom:1px solid #e5ece6}
 #learning-platform-admin-panel .learning-admin-item p{margin:.25rem 0}
 #learning-platform-admin-panel .learning-admin-item small{color:#66786b}
