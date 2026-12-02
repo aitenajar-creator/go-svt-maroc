@@ -12,6 +12,7 @@ module.exports = function installLearningFixture() {
     try { return JSON.parse(localStorage.getItem(KEY)) || fresh(); }
     catch (_) { return fresh(); }
   }
+  window.__learningFixtureTrackMismatch = new URLSearchParams(window.location.search).has('trackMismatch');
   let db = read();
   let user = null;
   const listeners = [];
