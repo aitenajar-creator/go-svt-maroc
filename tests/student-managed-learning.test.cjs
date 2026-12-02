@@ -1,5 +1,6 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
+const vm=require('node:vm');
 const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
@@ -46,11 +47,23 @@ test('student panel is added to the existing dashboard and remains optional',()=
  assert.match(script,/MutationObserver/);
 });
 
-test('assessment countdown is based on server time and a monotonic clock, not device wall time',()=>{
- assert.match(script,/serverTimeAt=Date\.parse\(d\.server_time\)/);
- assert.match(script,/startedMono:performance\.now\(\)/);
+test('assessment countdown compensates for half the measured request round-trip and anchors on response receipt',()=>{
+ const requestStart=script.indexOf('const requestStartedMono=performance.now()');
+ const rpcCall=script.indexOf("await c.rpc('gosvt_platform_start_assessment'");
+ const responseReceipt=script.indexOf('const responseReceivedMono=performance.now()');
+ assert.ok(requestStart>=0 && requestStart<rpcCall && rpcCall<responseReceipt);
+ assert.match(script,/serverTimeAt:serverTimeAt\+roundTrip\/2/);
+ assert.match(script,/startedMono:responseReceivedMono/);
  assert.match(script,/attempt\.serverTimeAt\+\(performance\.now\(\)-attempt\.startedMono\)/);
  assert.doesNotMatch(script,/attempt\.deadline-Date\.now\(\)/);
+ const declaration=script.match(/function estimateServerTiming\([^\n]+/);
+ assert.ok(declaration,'timing estimator must be present as a standalone pure function');
+ const estimate=vm.runInNewContext('('+declaration[0]+')');
+ const result=estimate('2026-12-02T12:00:00.000Z','2026-12-02T12:10:00.000Z',1000,1400);
+ assert.equal(result.serverTimeAt,Date.parse('2026-12-02T12:00:00.000Z')+200);
+ assert.equal(result.deadline,Date.parse('2026-12-02T12:10:00.000Z'));
+ assert.equal(result.startedMono,1400);
+ assert.throws(()=>estimate('invalid','2026-12-02T12:10:00.000Z',1000,1400),/Invalid server timing data/);
 });
 
 test('grading response is discarded after account/session generation changes',()=>{
