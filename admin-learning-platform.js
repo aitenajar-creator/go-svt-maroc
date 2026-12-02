@@ -114,7 +114,7 @@ $('learning-assessment-package').addEventListener('change',async event=>{
    msg('learning-assessment-import-status','تم التحقق من الحزمة محلياً: '+importedAssessmentPackage.length+' اختبارات. اختر أحدها لتحميله في النموذج.');
   }catch(error){importedAssessmentPackage=[];msg('learning-assessment-import-status','تعذر استيراد الحزمة: '+(error.message||String(error)),true);}
 });
-$('learning-assessment-package-choice').addEventListener('change',event=>loadImportedAssessment(Number(event.target.value)));
+$('learning-assessment-package-choice').addEventListener('change',event=>{if(event.target.value==='')return;loadImportedAssessment(Number(event.target.value));});
 $('learning-resource-level').addEventListener('change',()=>setTracks('learning-resource-tracks',$('learning-resource-level').value));
 $('learning-assessment-level').addEventListener('change',()=>setTracks('learning-assessment-tracks',$('learning-assessment-level').value));
 $('learning-resource-reset').addEventListener('click',resetResource);
