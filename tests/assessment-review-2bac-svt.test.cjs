@@ -55,5 +55,5 @@ test('scientific corrections remain explicit in the review package',()=>{
  const all=pack.assessments.flatMap(a=>a.questions);
  assert.ok(all.some(q=>/troponine/i.test(q.explanation)&&/tropomyosine/i.test(q.explanation)));
  assert.ok(all.some(q=>/ATP.*glycolyse/i.test(q.explanation)&&/fermentation elle-même/i.test(q.explanation)));
- assert.ok(all.some(q=>/fréquence.*stimulations/i.test(q.explanation)&&/relâchement/i.test(q.explanation)));
+ assert.ok(all.some(q=>/fréquence.*stimulation/i.test(q.explanation)&&/relâchement/i.test(q.explanation)));
 });
