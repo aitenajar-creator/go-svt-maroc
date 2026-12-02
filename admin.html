@@ -240,6 +240,13 @@
         <div class="field"><label for="learning-assessment-level">المستوى</label><select id="learning-assessment-level"><option>TC</option><option>1BAC</option><option>2BAC</option></select></div>
         <div class="field"><label for="learning-assessment-duration">المدة بالدقائق</label><input id="learning-assessment-duration" type="number" min="5" max="180" value="30" required></div>
         <fieldset class="field wide"><legend>الشعب والمسالك المستهدفة</legend><div id="learning-assessment-tracks" class="learning-track-options"></div></fieldset>
+        <div class="field wide">
+          <label for="learning-assessment-package">استيراد حزمة اختبارات مراجعة (JSON)</label>
+          <input id="learning-assessment-package" type="file" accept=".json,application/json">
+          <label for="learning-assessment-package-choice">الاختبار المراد تحميله في النموذج</label>
+          <select id="learning-assessment-package-choice" disabled><option value="">اختر ملف حزمة أولاً</option></select>
+          <p id="learning-assessment-import-status" class="message muted" role="status">الاستيراد محلي إلى النموذج فقط؛ لا يتم الحفظ أو النشر تلقائياً.</p>
+        </div>
         <div class="field wide"><label for="learning-assessment-json">الأسئلة بصيغة JSON</label><textarea id="learning-assessment-json" rows="15" required spellcheck="false" dir="ltr" placeholder='[{"prompt":"...","options":["...","..."],"answer":0,"explanation":"...","points":1}]'></textarea><small>من 0 إلى 60 سؤالاً للمسودة، ومن 3 إلى 60 سؤالاً للنشر. لكل سؤال اختياران إلى ستة اختيارات.</small></div>
         <label class="field wide"><span><input id="learning-assessment-reviewed" type="checkbox"> أؤكد أنني راجعت الأسئلة والإجابات والتفسيرات تربوياً</span></label>
         <div class="field wide learning-admin-actions"><button class="primary-btn" type="submit" data-assessment-publish="false">حفظ كمسودة</button><button class="quiet-btn" type="submit" data-assessment-publish="true">مراجعة ونشر</button><button class="quiet-btn" id="learning-assessment-reset" type="button">اختبار جديد</button></div>
