@@ -1,3 +1,25 @@
+const { test, expect } = require('@playwright/test');
+const fs = require('node:fs');
+const path = require('node:path');
+const installFixture = require('./learning-platform-fixture.cjs');
+const root = path.resolve(__dirname, '../..');
+
+async function prepare(page) {
+  await page.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin !== 'http://127.0.0.1:8765') {
+      if (url.hostname === 'cdn.jsdelivr.net' && url.pathname.includes('supabase-js')) {
+        return route.fulfill({ contentType: 'application/javascript', body: '' });
+      }
+      return route.abort();
+    }
+    if (url.pathname === '/supabase-config.js') {
+      return route.fulfill({ contentType: 'application/javascript', body: fs.readFileSync(path.join(root, 'supabase-config.js'), 'utf8') });
+    }
+    return route.continue();
+  });
+  await page.addInitScript({ content: '(' + installFixture.toString() + ')();' });
+}
 
 
 test('admin imports a reviewed assessment bundle locally and saves only after explicit draft action', async ({ page }) => {
