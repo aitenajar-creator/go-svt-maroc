@@ -45,3 +45,23 @@ test('student panel is added to the existing dashboard and remains optional',()=
  assert.match(script,/gosvt-managed-learning/);
  assert.match(script,/MutationObserver/);
 });
+
+test('assessment countdown is based on server time and a monotonic clock, not device wall time',()=>{
+ assert.match(script,/serverTimeAt=Date\.parse\(d\.server_time\)/);
+ assert.match(script,/startedMono:performance\.now\(\)/);
+ assert.match(script,/attempt\.serverTimeAt\+\(performance\.now\(\)-attempt\.startedMono\)/);
+ assert.doesNotMatch(script,/attempt\.deadline-Date\.now\(\)/);
+});
+
+test('grading response is discarded after account/session generation changes',()=>{
+ assert.match(script,/const ticket=generation,s=panel\.querySelector\('\.gml-session'\)/);
+ assert.match(script,/ticket!==generation\|\|attempt!==a/);
+ assert.match(script,/verified\.user\.id!==a\.studentId/);
+});
+
+test('student history displays only own submitted attempts and detailed server feedback',()=>{
+ assert.match(script,/from\('learning_attempts'\)\.select\('id,title_snapshot,started_at,submitted_at,score,max_score,feedback'\)/);
+ assert.match(script,/eq\('student_id',studentId\)/);
+ assert.match(script,/renderHistory\(host,data\|\|\[\]\)/);
+ assert.match(script,/gml-history-details/);
+});
