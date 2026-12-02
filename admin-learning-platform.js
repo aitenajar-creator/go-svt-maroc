@@ -88,13 +88,14 @@ $('learning-resource-level').addEventListener('change',()=>setTracks('learning-r
 $('learning-assessment-level').addEventListener('change',()=>setTracks('learning-assessment-tracks',$('learning-assessment-level').value));
 
 $('learning-assessment-import-file').addEventListener('change',async e=>{
- const file=e.target.files?.[0];assessmentImportPackage=null;
+ const file=e.target.files?.[0],importGeneration=generation,importUser=activeUser;assessmentImportPackage=null;
  $('learning-assessment-import-choice').innerHTML='<option value="">اختر اختباراً بعد تحميل الحزمة</option>';
  if(!file)return;
  if(!activeUser){msg('learning-assessment-import-message','يلزم التحقق من حساب المدير أولاً.',true);e.target.value='';return;}
  try{
   if(file.size>2*1024*1024)throw new Error('حجم ملف الحزمة يتجاوز 2 ميغابايت.');
   const pkg=JSON.parse(await file.text());
+  if(!current(importGeneration)||activeUser!==importUser)return;
   if(pkg.status!=='review_draft_not_published'||!pkg.target||pkg.target.study_level!=='2BAC'||!Array.isArray(pkg.target.study_tracks)||!pkg.target.study_tracks.includes('2BACSVT')||!Array.isArray(pkg.assessments)||!pkg.assessments.length)throw new Error('هذه ليست حزمة مسودات مراجعة صالحة أو أنها لا تستهدف 2BACSVT.');
   pkg.assessments.forEach((a,i)=>{
    const allowed=tracks[a.study_level]||[];
@@ -110,8 +111,8 @@ $('learning-assessment-import-file').addEventListener('change',async e=>{
 });
 $('learning-assessment-import-load').addEventListener('click',()=>{
  if(!activeUser||!assessmentImportPackage){msg('learning-assessment-import-message','حمّل حزمة مراجعة صالحة أولاً.',true);return;}
- const index=Number($('learning-assessment-import-choice').value),a=assessmentImportPackage.assessments[index];
- if(!Number.isInteger(index)||!a){msg('learning-assessment-import-message','اختر اختباراً من الحزمة.',true);return;}
+ const rawIndex=$('learning-assessment-import-choice').value,index=Number(rawIndex),a=assessmentImportPackage.assessments[index];
+ if(rawIndex===''||!Number.isInteger(index)||!a){msg('learning-assessment-import-message','اختر اختباراً من الحزمة.',true);return;}
  $('learning-assessment-id').value='';$('learning-assessment-revision').value='';
  $('learning-assessment-title').value=a.title;$('learning-assessment-description').value=a.description||'';
  $('learning-assessment-level').value=a.study_level;setTracks('learning-assessment-tracks',a.study_level,a.study_tracks);
