@@ -481,7 +481,7 @@
       let query = client.from('teacher_community_resources')
         .select('*').eq('status','published').eq('is_shared',true);
       if (category) query = query.eq('category', category);
-      if (resourceScope === 'general') query = query.is('school_level', null);
+      if (typeof resourceScope !== 'undefined' && resourceScope === 'general') query = query.is('school_level', null);
       else if (level) query = query.eq('school_level',level);
       if (stream) query = query.eq('school_stream',stream);
       if (language) query = query.eq('language',language);
