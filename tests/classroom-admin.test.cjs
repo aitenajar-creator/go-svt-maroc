@@ -228,3 +228,15 @@ test('teacher community preview, download, edit and sharing stop on stale sessio
     assert(requestAt>=0&&guardBefore>=0&&guardAfter>requestAt,'resource action must validate its session around '+request);
   }
 });
+
+test('isolated HTML preview preserves fragment links and resolves relative assets',()=>{
+  const community=source('teacher-community.js');
+  const preview=between(community,'  async function previewResource(id)','  let editingResourceId');
+  assert(!preview.includes('documentBase.href'),'preview must not install a base URL that hijacks fragment navigation');
+  assert(preview.includes("raw.startsWith('#')"),'fragment-only URLs must remain unchanged');
+  assert(preview.includes("name === 'href' && raw.trim().startsWith('#')"),'section anchors must be preserved verbatim');
+  assert(preview.includes('new URL(raw, signedUrl.href).href'),'relative resource URLs must resolve against the uploaded HTML URL');
+  assert(preview.includes('rewriteCssUrls'),'relative CSS assets must also be resolved against the uploaded HTML URL');
+  assert(preview.includes("frame.setAttribute('sandbox', '')"),'uploaded HTML must remain in an opaque sandbox');
+});
+
