@@ -883,6 +883,9 @@
       const r = resources.find(x => x.id === id) || await findResource(id);
       if (!communitySessionIsCurrent(session)) { if (downloadTab && !downloadTab.closed) downloadTab.close(); return; }
       if (!r) throw new Error('لم يتم العثور على الملف.');
+      if (!isAdmin && (r.mime_type === 'text/html' || ['html','htm'].includes(fileExt(r.file_name)))) {
+        throw new Error('تنزيل ملفات HTML متاح لمدير المجتمع فقط.');
+      }
       const { data, error } = await client.storage.from('teacher-community').createSignedUrl(r.storage_path, 90, { download: r.file_name });
       if (!communitySessionIsCurrent(session)) { if (downloadTab && !downloadTab.closed) downloadTab.close(); return; }
       if (error) throw error;
