@@ -565,9 +565,10 @@
   function trainingDomainMatches(resource, domain) {
     if (!domain || domain === 'all') return true;
     const config = trainingDomains.find(item => item.id === domain);
-    if (!config || !config.files.length) return false;
-    const name = String(resource.file_name || '');
+    if (!config) return false;
     if (resource.chapter === config.id || resource.theme === config.id) return true;
+    if (!config.files.length) return false;
+    const name = String(resource.file_name || '');
     return config.files.some(prefix => name.startsWith(prefix));
   }
   function mountTrainingDomains() {
