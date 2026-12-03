@@ -19,16 +19,6 @@ Deno.serve(async (req: Request) => {
   const url = Deno.env.get("SUPABASE_URL")!;
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-  const authHeader = req.headers.get("Authorization") || "";
-  if (!authHeader.startsWith("Bearer ")) return reply({ error: "Authentication required" }, 401);
-
-  const userClient = createClient(url, anonKey, {
-    global: { headers: { Authorization: authHeader } },
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  const { data: authData, error: authError } = await userClient.auth.getUser();
-  if (authError || !authData.user) return reply({ error: "Invalid session" }, 401);
-  const actor = authData.user;
   const adminClient = createClient(url, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
@@ -36,6 +26,32 @@ Deno.serve(async (req: Request) => {
   try {
     const body = await req.json();
     const action = String(body.action || "");
+
+    // Public read path: only metadata already present in the approved-public
+    // table can receive a short-lived signed URL. The storage bucket stays private.
+    if (action === "public-url") {
+      const publicResourceId = String(body.public_resource_id || "");
+      if (!publicResourceId) return reply({ error: "Public resource id is required." }, 400);
+      const { data: item, error } = await adminClient.from("teacher_public_resources")
+        .select("public_object_path,file_name").eq("id", publicResourceId).maybeSingle();
+      if (error) throw error;
+      if (!item) return reply({ error: "Published resource not found." }, 404);
+      const download = body.preview === true ? false : item.file_name;
+      const { data, error: signError } = await adminClient.storage.from("teacher-public-library")
+        .createSignedUrl(item.public_object_path, 300, { download });
+      if (signError) throw signError;
+      return reply({ signedUrl: data.signedUrl, expiresIn: 300 });
+    }
+
+    const authHeader = req.headers.get("Authorization") || "";
+    if (!authHeader.startsWith("Bearer ")) return reply({ error: "Authentication required" }, 401);
+    const userClient = createClient(url, anonKey, {
+      global: { headers: { Authorization: authHeader } },
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data: authData, error: authError } = await userClient.auth.getUser();
+    if (authError || !authData.user) return reply({ error: "Invalid session" }, 401);
+    const actor = authData.user;
     const requestId = String(body.request_id || "");
     if (action === "submit") {
       const resourceId = String(body.resource_id || "");
