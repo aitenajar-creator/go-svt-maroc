@@ -213,7 +213,8 @@ test('teacher community preview, download, edit and sharing stop on stale sessio
   const download=between(community,'  async function downloadResource(id)','  async function previewResource(id)');
   const preview=between(community,'  async function previewResource(id)','  let editingResourceId');
   assert.equal((download.match(/downloadTab && !downloadTab.closed\) downloadTab.close\(\); return;/g)||[]).length,2,'stale downloads must close their pending tab');
-  assert.equal((preview.match(/previewTab && !previewTab.closed\) previewTab.close\(\); return;/g)||[]).length,2,'stale previews must close their pending tab');
+  assert.equal((preview.match(/previewTab && !previewTab.closed\) previewTab.close\(\); return;/g)||[]).length,2,'stale previews before signed URL resolution must close their pending tab');
+  assert(preview.includes('if (!communitySessionIsCurrent(session)) { try { if (previewTab && !previewTab.closed) previewTab.close(); } finally { return; } }'),'stale HTML fetches must close their pending preview tab after bytes are requested');
   for(const [start,end,request] of [
     ['async function downloadResource(id)','async function previewResource(id)','createSignedUrl'],
     ['async function previewResource(id)','let editingResourceId','createSignedUrl'],
