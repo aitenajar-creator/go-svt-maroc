@@ -364,3 +364,14 @@ button:disabled {
 .tc-resource-scope-nav button.active{border-color:#176b54;background:#176b54;color:#fff;box-shadow:0 3px 9px #176b5422}
 .tc-resource-scope-nav button:focus-visible{outline:3px solid #d9a94f;outline-offset:2px}
 @media(max-width:560px){.tc-resource-scope-nav{gap:7px;padding:11px}.tc-resource-scope-nav button{flex:1 1 calc(50% - 7px);white-space:normal;line-height:1.6}.tc-resource-scope-nav button:last-child{flex-basis:100%}}
+
+
+/* Stream and language quick navigation for the shared teacher library */
+.tc-resource-facet-nav{display:grid;gap:12px;margin:0 0 18px;padding:14px 16px;border:1px solid #dce9e4;border-radius:16px;background:#f8fbf9}
+.tc-facet-group{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.tc-facet-label{min-width:58px;color:#315c4d;font-size:.88rem;font-weight:800}
+.tc-facet-group button{border:1px solid #d5e4dc;border-radius:999px;background:#fff;color:#35594b;padding:8px 13px;font:inherit;font-size:.86rem;cursor:pointer;transition:background .18s ease,border-color .18s ease,color .18s ease}
+.tc-facet-group button:hover{border-color:#78a995}
+.tc-facet-group button.active{border-color:#176b54;background:#176b54;color:#fff}
+.tc-facet-group button:focus-visible{outline:3px solid #9acdb8;outline-offset:2px}
+@media(max-width:640px){.tc-resource-facet-nav{padding:12px}.tc-facet-group{align-items:flex-start}.tc-facet-label{width:100%;min-width:0}.tc-facet-group button{padding:7px 10px;font-size:.82rem}}
