@@ -366,7 +366,7 @@
       '<div class="tc-resource-actions">' +
       (canFavorite ? '<button type="button" class="tc-favorite-button ' + (favoriteOn ? 'is-active' : '') + '" data-favorite="' + escapeHtml(r.id) + '" aria-pressed="' + String(favoriteOn) + '">' + (favoriteOn ? '★ محفوظة' : '☆ أضف للمفضلة') + '</button>' : '') +
       (['application/pdf','image/jpeg','image/png','image/webp','text/html'].includes(r.mime_type) ? '<button type="button" data-preview="' + escapeHtml(r.id) + '">👁 معاينة</button>' : '') +
-      ((isAdmin || !(r.mime_type === 'text/html' || ['html','htm'].includes(fileExt(r.file_name)))) ? '<button type="button" data-download="' + escapeHtml(r.id) + '">⬇ تحميل</button>' : '') +
+      ((isAdmin || !(r.mime_type === 'text/html' || ['html','htm'].includes(fileExt(r.file_name)))) ? '<button type="button" data-download="' + escapeHtml(r.id) + '">⬇ تحميل</button>' : '<button type="button" data-download="' + escapeHtml(r.id) + '">⬇ تحميل PDF</button>') +
       ((isAdmin || (own && member && member.status === 'approved')) ? '<button type="button" data-edit-resource="' + escapeHtml(r.id) + '">تعديل البيانات</button>' : '') +
       ((own || isAdmin) ? '<button type="button" class="danger" data-delete="' + escapeHtml(r.id) + '">حذف</button>' : '') +
       (own ? '<button type="button" data-publication-withdraw="' + escapeHtml(r.id) + '">سحب طلب النشر العام / إيقاف النشر</button>' : '') +
@@ -871,6 +871,11 @@
     }
   }
   async function downloadResource(id) {
+    // Teachers receive HTML resources as a printable PDF; only admins can fetch
+    // the original HTML file. Start the PDF flow directly in the click gesture.
+    const knownResource = resources.find(x => x.id === id);
+    const isHtmlResource = knownResource && (knownResource.mime_type === 'text/html' || ['html','htm'].includes(fileExt(knownResource.file_name)));
+    if (isHtmlResource && !isAdmin) return previewResource(id, true);
     // Open the tab during the original click gesture; browsers may block window.open
     // when it is called only after the asynchronous signed-URL request completes.
     const downloadTab = window.open('about:blank', '_blank');
@@ -909,7 +914,7 @@
       throw err;
     }
   }
-  async function previewResource(id) {
+  async function previewResource(id, printAsPdf = false) {
     // Open synchronously from the user's click so popup blockers do not reject the preview.
     const previewTab = window.open('about:blank', '_blank');
     if (previewTab) {
@@ -998,6 +1003,17 @@
         previewTab.document.body.style.cssText = 'height:100%;margin:0';
         previewTab.document.title = r.title || 'معاينة الدرس';
         previewTab.document.body.appendChild(frame);
+        if (printAsPdf) {
+          // Use the browser's native print dialog so teachers can save the
+          // rendered document as PDF without receiving the original HTML file.
+          previewTab.document.documentElement.style.cssText = 'height:auto;min-height:100%;margin:0';
+          previewTab.document.body.style.cssText = 'height:auto;min-height:100%;margin:0';
+          frame.style.cssText = 'display:block;width:100%;height:calc(100vh - 24px);min-height:700px;border:0;background:#fff';
+          frame.addEventListener('load', () => {
+            try { frame.contentWindow.focus(); frame.contentWindow.print(); }
+            catch (error) { console.warn('[Teacher community PDF print]', error); }
+          }, { once: true });
+        }
         frame.srcdoc = html;
       } else {
         previewTab.location.replace(data.signedUrl);
