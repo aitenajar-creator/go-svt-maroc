@@ -956,16 +956,33 @@
           if (/<head(?:\s[^>]*)?>/i.test(html)) html = html.replace(/<head(?:\s[^>]*)?>/i, match => match + '<meta charset="utf-8">');
           else html = '<!doctype html><html><head><meta charset="utf-8"></head><body>' + html + '</body></html>';
         }
-        // srcdoc inherits the preview tab's URL as its fallback base. Without an explicit
-        // base, relative navigation links can resolve back to teacher-community.html.
-        // Anchor the uploaded document to its own signed Storage URL while retaining the
-        // opaque sandbox: #section links stay in the document and relative assets/links
-        // resolve beside the uploaded HTML file, not against the community homepage.
+        // Resolve resource URLs against the uploaded HTML file without changing
+        // fragment-only links. A <base> element would make #section links reload the
+        // signed Storage URL, which can fail inside this isolated srcdoc preview.
         const parsedHtml = new DOMParser().parseFromString(html, 'text/html');
         parsedHtml.querySelectorAll('base').forEach(node => node.remove());
-        const documentBase = parsedHtml.createElement('base');
-        documentBase.href = signedUrl.href;
-        parsedHtml.head.prepend(documentBase);
+
+        const resolveUploadedUrl = value => {
+          const raw = (value || '').trim();
+          if (!raw || raw.startsWith('#') || /^(?:data:|blob:|https?:|mailto:|tel:|javascript:)/i.test(raw)) return value;
+          try { return new URL(raw, signedUrl.href).href; }
+          catch (_) { return value; }
+        };
+        parsedHtml.querySelectorAll('[href], [src], [poster], [action], [formaction], [data], [xlink\\:href]').forEach(node => {
+          ['href','src','poster','action','formaction','data','xlink:href'].forEach(name => {
+            if (!node.hasAttribute(name)) return;
+            const raw = node.getAttribute(name);
+            // Keep same-document anchors untouched so native in-document scrolling works.
+            if (name === 'href' && raw.trim().startsWith('#')) return;
+            node.setAttribute(name, resolveUploadedUrl(raw));
+          });
+        });
+        const rewriteCssUrls = css => css.replace(/url\(\s*(['"]?)(?!data:|blob:|https?:|#)([^)'"]+)\1\s*\)/gi,
+          (match, quote, url) => 'url("' + resolveUploadedUrl(url.trim()) + '")');
+        parsedHtml.querySelectorAll('style').forEach(node => { node.textContent = rewriteCssUrls(node.textContent); });
+        parsedHtml.querySelectorAll('[style]').forEach(node => {
+          node.setAttribute('style', rewriteCssUrls(node.getAttribute('style')));
+        });
         html = '<!doctype html>' + parsedHtml.documentElement.outerHTML;
 
         // An opaque-origin sandbox keeps uploaded HTML isolated from the community page.
