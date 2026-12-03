@@ -102,11 +102,4 @@ on conflict (id) do update set
   file_size_limit = 52428800,
   allowed_mime_types = excluded.allowed_mime_types;
 
--- Public resources are read through the public bucket URL. Do not grant
--- anonymous write, update, or delete access to its objects.
-drop policy if exists teacher_public_library_no_anon_mutations on storage.objects;
-create policy teacher_public_library_service_managed
-on storage.objects
-for all to service_role
-using (bucket_id = 'teacher-public-library')
-with check (bucket_id = 'teacher-public-library');
+-- The public bucket is readable by URL; only the service-role Edge Function writes to it.
