@@ -357,6 +357,7 @@
       '<button type="button" data-download="' + escapeHtml(r.id) + '">⬇ تحميل</button>' +
       ((isAdmin || (own && member && member.status === 'approved')) ? '<button type="button" data-edit-resource="' + escapeHtml(r.id) + '">تعديل البيانات</button>' : '') +
       ((own || isAdmin) ? '<button type="button" class="danger" data-delete="' + escapeHtml(r.id) + '">حذف</button>' : '') +
+      (own ? '<button type="button" data-publication-withdraw="' + escapeHtml(r.id) + '">سحب طلب النشر العام / إيقاف النشر</button>' : '') +
       ((isAdmin || (own && member && member.status === 'approved')) ? '<button type="button" data-toggle-share="' + escapeHtml(r.id) + '">' + (r.is_shared ? 'إلغاء المشاركة' : 'مشاركة') + '</button>' : '') +
       '</div></article>';
   }
@@ -1488,7 +1489,7 @@
       const row = {owner_id:user.id,title,description:$('tc-file-description').value.trim(),category:$('tc-file-category').value,...metadata,
         file_name:file.name,mime_type:mimeType,size_bytes:file.size,storage_path:path,
         is_shared:$('tc-file-share').checked,status:'published'};
-      const saved = await client.from('teacher_community_resources').insert(row);
+      const saved = await client.from('teacher_community_resources').insert(row).select('id').single();
       if (!communitySessionIsCurrent(session)) return;
       if (saved.error) {
         const cleanup = await client.storage.from('teacher-community').remove([path]);
@@ -1498,7 +1499,20 @@
         }
         throw saved.error;
       }
+      let publicationNotice = '';
+      if ($('tc-file-public-consent') && $('tc-file-public-consent').checked) {
+        const publication = await client.functions.invoke('teacher-publication', {
+          body: { action: 'submit', resource_id: saved.data.id, consent: true }
+        });
+        if (publication.error || (publication.data && publication.data.error)) {
+          publicationNotice = ' تم حفظ المورد داخل المجتمع، لكن تعذر إرسال طلب النشر العام. يمكنك إعادة المحاولة لاحقاً.';
+          console.warn('[Teacher publication request]', publication.error || publication.data.error);
+        } else {
+          publicationNotice = ' تم إرسال طلب النشر العام، وسيبقى المورد خاصاً بالمجتمع إلى أن توافق الإدارة.';
+        }
+      }
       $('tc-upload-form').reset(); updateSelectedFileHint(); $('tc-upload-dialog').close();
+      if (publicationNotice) window.alert(publicationNotice.trim());
       await Promise.all([loadLibrary(),loadMyResources(),isAdmin ? loadAdminActivity(true) : Promise.resolve()]);
     } catch(err) {
       if (communitySessionIsCurrent(session)) message('tc-upload-message',err.message || 'فشل رفع الملف.');
@@ -1981,7 +1995,7 @@
   }
   async function resourceAction(e) {
     const b=e.target.closest('button'); if(!b || b.disabled)return;
-    if (!b.dataset.preview && !b.dataset.download && !b.dataset.editResource && !b.dataset.delete && !b.dataset.toggleShare && !b.dataset.favorite && !b.dataset.retryMyResources) return;
+    if (!b.dataset.preview && !b.dataset.download && !b.dataset.editResource && !b.dataset.delete && !b.dataset.toggleShare && !b.dataset.favorite && !b.dataset.retryMyResources && !b.dataset.publicationWithdraw) return;
     b.disabled = true;
     try {
       if(b.dataset.retryMyResources) await loadMyResources(true);
@@ -1991,6 +2005,17 @@
       if(b.dataset.delete) await deleteResource(b.dataset.delete);
       if(b.dataset.toggleShare) await toggleShare(b.dataset.toggleShare);
       if(b.dataset.favorite) await toggleFavorite(b.dataset.favorite);
+      if(b.dataset.publicationWithdraw) {
+        const request = await client.from('teacher_publication_requests').select('id,status')
+          .eq('resource_id',b.dataset.publicationWithdraw).maybeSingle();
+        if (request.error) throw request.error;
+        if (!request.data) throw new Error('لا يوجد طلب نشر عام لهذا المورد.');
+        const result = await client.functions.invoke('teacher-publication', {
+          body: { action: 'withdraw', request_id: request.data.id }
+        });
+        if (result.error || (result.data && result.data.error)) throw result.error || new Error(result.data.error);
+        alert('تم سحب الموافقة وإيقاف إتاحة المورد في المكتبة العامة.');
+      }
       if(isAdmin && (b.dataset.editResource || b.dataset.delete || b.dataset.toggleShare)) await loadAdminActivity(true);
     } catch(err) { alert(err.message || 'تعذر تنفيذ العملية.'); }
     finally { if (b.isConnected) b.disabled = false; }
