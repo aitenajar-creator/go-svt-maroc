@@ -366,7 +366,7 @@
       '<div class="tc-resource-actions">' +
       (canFavorite ? '<button type="button" class="tc-favorite-button ' + (favoriteOn ? 'is-active' : '') + '" data-favorite="' + escapeHtml(r.id) + '" aria-pressed="' + String(favoriteOn) + '">' + (favoriteOn ? '★ محفوظة' : '☆ أضف للمفضلة') + '</button>' : '') +
       (['application/pdf','image/jpeg','image/png','image/webp','text/html'].includes(r.mime_type) ? '<button type="button" data-preview="' + escapeHtml(r.id) + '">👁 معاينة</button>' : '') +
-      '<button type="button" data-download="' + escapeHtml(r.id) + '">⬇ تحميل</button>' +
+      ((isAdmin || !(r.mime_type === 'text/html' || ['html','htm'].includes(fileExt(r.file_name)))) ? '<button type="button" data-download="' + escapeHtml(r.id) + '">⬇ تحميل</button>' : '') +
       ((isAdmin || (own && member && member.status === 'approved')) ? '<button type="button" data-edit-resource="' + escapeHtml(r.id) + '">تعديل البيانات</button>' : '') +
       ((own || isAdmin) ? '<button type="button" class="danger" data-delete="' + escapeHtml(r.id) + '">حذف</button>' : '') +
       (own ? '<button type="button" data-publication-withdraw="' + escapeHtml(r.id) + '">سحب طلب النشر العام / إيقاف النشر</button>' : '') +
