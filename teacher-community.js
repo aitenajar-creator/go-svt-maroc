@@ -1632,25 +1632,21 @@
     const button = $('tc-admin-html-import-button');
     if (!isAdmin || !user) { if (status) status.textContent = 'هذه العملية متاحة لمدير المجتمع فقط.'; return; }
     const files = Array.from(input && input.files || []);
-    if (!files.length) { status.textContent = 'اختر ملفات HTML السبعة من مجلد الدروس أولاً.'; return; }
-    const categoryByPrefix = {
-      '01-':'training','02-':'training','03-':'training','04-':'training',
-      '05-':'training','06-':'training','07-':'training'
-    };
-    const expected = new Set([
-      '01-النقل-الديداكتيكي-والنمذجة.html',
-      '02-التخطيط-والتدبير-والتقويم-والدعم.html',
-      '03-النهج-التجريبي-في-تدريس-SVT.html',
-      '04-تدبير-المختبر-والسلامة-المخبرية.html',
-      '05-الخرجات-الميدانية-البيئية.html',
-      '06-تحليل-الممارسة-المهنية-والصفية.html',
-      '07-صعوبات-تعلم-علوم-الحياة-والأرض.html'
-    ]);
-    const invalid = files.filter(file => !expected.has(file.name) || fileExt(file.name) !== 'html' || file.size <= 0 || file.size > MAX_FILE);
-    if (invalid.length) { status.textContent = 'توجد ملفات غير مطابقة للحزمة المعتمدة أو تتجاوز حد 50 MB: ' + invalid.map(file => file.name).join('، '); return; }
-    if (files.length !== expected.size || new Set(files.map(file => file.name)).size !== expected.size) {
-      status.textContent = 'يجب اختيار الدروس السبعة المعتمدة كاملة دون تكرار.'; return;
+    if (!files.length) { status.textContent = 'اختر ملف HTML واحداً على الأقل.'; return; }
+
+    // Accept any HTML filename (.html or .htm); retain the 50 MB per-file safety limit.
+    const invalid = files.filter(file => !['html','htm'].includes(fileExt(file.name)) || file.size <= 0 || file.size > MAX_FILE);
+    if (invalid.length) {
+      status.textContent = 'تعذر قبول الملفات التالية: يجب أن تكون بصيغة HTML أو HTM وألا يتجاوز حجم الملف الواحد 50 MB: ' + invalid.map(file => file.name).join('، ');
+      return;
     }
+    const names = files.map(file => file.name);
+    const duplicateNames = names.filter((name,index) => names.indexOf(name) !== index);
+    if (duplicateNames.length) {
+      status.textContent = 'توجد أسماء مكررة ضمن الملفات المختارة. احتفظ بنسخة واحدة من كل اسم ثم أعد المحاولة: ' + [...new Set(duplicateNames)].join('، ');
+      return;
+    }
+
     const session = captureCommunitySession();
     button.disabled = true;
     status.textContent = 'جارٍ التحقق من الملفات وتجهيز الرفع...';
@@ -1658,43 +1654,43 @@
     try {
       if (!communitySessionIsCurrent(session) || !isAdmin) throw new Error('انتهت جلسة المدير. أعد تسجيل الدخول.');
       const existing = await client.from('teacher_community_resources')
-        .select('file_name').eq('owner_id', user.id).in('file_name', Array.from(expected));
+        .select('file_name').eq('owner_id', user.id).in('file_name', names);
       if (!communitySessionIsCurrent(session)) return;
       if (existing.error) throw existing.error;
       const existingNames = new Set((existing.data || []).map(row => row.file_name));
       const pending = files.filter(file => !existingNames.has(file.name));
       skipped = files.length - pending.length;
+
       for (const file of pending) {
         if (!communitySessionIsCurrent(session) || !isAdmin) throw new Error('تغيرت صلاحية الجلسة أثناء الرفع. أوقفنا العملية بأمان.');
-        const prefix = file.name.slice(0,3);
-        const title = file.name.replace(/^\d{2}-/, '').replace(/\.html$/i, '').replace(/-/g, ' ');
+        const title = file.name.replace(/\.(html|htm)$/i, '').replace(/[-_]+/g, ' ').trim() || 'درس HTML';
         const path = user.id + '/' + crypto.randomUUID() + '.html';
         const upload = await client.storage.from('teacher-community').upload(path, file, {contentType:'text/html; charset=utf-8',upsert:false});
         if (!communitySessionIsCurrent(session)) {
-          if (!upload.error) console.warn('[Teacher community] Admin batch upload completed after session changed; cleanup required:',path);
+          if (!upload.error) console.warn('[Teacher community] Admin HTML import completed after session changed; cleanup required:',path);
           return;
         }
         if (upload.error) throw upload.error;
         const row = {
-          owner_id:user.id, title, description:'درس تربوي بصيغة HTML ضمن حزمة موارد مجتمع الأساتذة.',
-          category:categoryByPrefix[prefix], file_name:file.name, mime_type:'text/html',
+          owner_id:user.id, title, description:'ملف HTML مستورد إلى مكتبة التكوين المستمر.',
+          category:'training', file_name:file.name, mime_type:'text/html',
           size_bytes:file.size, storage_path:path, is_shared:true, status:'published'
         };
         const saved = await client.from('teacher_community_resources').insert(row);
         if (!communitySessionIsCurrent(session)) return;
         if (saved.error) {
           const cleanup = await client.storage.from('teacher-community').remove([path]);
-          if (cleanup.error) console.error('[Teacher community] Batch import cleanup failed:',path,cleanup.error);
+          if (cleanup.error) console.error('[Teacher community] HTML import cleanup failed:',path,cleanup.error);
           throw new Error('تعذر حفظ بيانات ' + file.name + ': ' + saved.error.message);
         }
         uploaded++;
-        status.textContent = 'تم رفع ' + uploaded + ' من ' + pending.length + ' درس...';
+        status.textContent = 'تم رفع ' + uploaded + ' من ' + pending.length + ' ملف HTML...';
       }
       input.value = '';
-      status.textContent = 'اكتمل الاستيراد: ' + uploaded + ' درس جديد، ' + skipped + ' ملفاً سبق رفعه وتُرك دون تكرار.';
+      status.textContent = 'اكتمل الاستيراد: ' + uploaded + ' ملف HTML جديد، ' + skipped + ' ملفاً سبق استيراده بالاسم نفسه وتُرك دون تكرار. أُدرجت الملفات ضمن تصنيف التكوين المستمر.';
       await Promise.all([loadLibrary(true),loadMyResources(true),loadAdmin(true,'resources'),loadAdminActivity(true)]);
     } catch (error) {
-      if (communitySessionIsCurrent(session)) status.textContent = 'توقف الاستيراد بعد رفع ' + uploaded + ' درس. ' + (error.message || 'تعذر إكمال العملية.') + ' يمكنك إعادة المحاولة؛ الملفات السابقة لن تُكرر.';
+      if (communitySessionIsCurrent(session)) status.textContent = 'توقف الاستيراد بعد رفع ' + uploaded + ' ملف. ' + (error.message || 'تعذر إكمال العملية.') + ' يمكنك إعادة المحاولة؛ الملفات السابقة لن تُكرر.';
     } finally {
       if (communitySessionIsCurrent(session)) button.disabled = false;
     }
