@@ -914,7 +914,8 @@
       throw err;
     }
   }
-  async function previewResource(id, printAsPdf = false) {
+  async function previewResource(id) {
+    const printAsPdf = arguments[1] === true;
     // Open synchronously from the user's click so popup blockers do not reject the preview.
     const previewTab = window.open('about:blank', '_blank');
     if (previewTab) {
