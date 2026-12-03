@@ -20,6 +20,7 @@
   let favoriteResourceIds = new Set(), favoriteOffset = 0, favoriteHasMore = false, favoriteLoading = false, favoriteRefreshPending = false, favoriteLoadRequest = 0;
   const pendingFavoriteIds = new Set();
   let uploadInProgress = false;
+  let resourceScope = 'all';
   let sessionGeneration = 0;
   let authorizationKey = null;
 
@@ -480,7 +481,8 @@
       let query = client.from('teacher_community_resources')
         .select('*').eq('status','published').eq('is_shared',true);
       if (category) query = query.eq('category', category);
-      if (level) query = query.eq('school_level',level);
+      if (resourceScope === 'general') query = query.is('school_level', null);
+      else if (level) query = query.eq('school_level',level);
       if (stream) query = query.eq('school_stream',stream);
       if (language) query = query.eq('language',language);
       if (schoolYear) query = query.eq('school_year',schoolYear);
@@ -535,7 +537,7 @@
   }
   function updateLibraryResetVisibility() {
     const active = Boolean(($('tc-search').value || '').trim() || $('tc-category').value ||
-      $('tc-file-type').value || $('tc-level').value || $('tc-stream').value || $('tc-language').value ||
+      $('tc-file-type').value || resourceScope !== 'all' || $('tc-level').value || $('tc-stream').value || $('tc-language').value ||
       ($('tc-school-year-filter').value || '').trim() || $('tc-library-sort').value !== 'newest');
     $('tc-library-reset').hidden = !active;
   }
@@ -1808,6 +1810,21 @@
     $('tc-search').addEventListener('input',()=>{$('tc-search-clear').hidden = !$('tc-search').value;updateLibraryResetVisibility();clearTimeout(librarySearchTimer);librarySearchTimer=setTimeout(()=>loadLibrary(true),300);});
     $('tc-search-clear').addEventListener('click',()=>{clearTimeout(librarySearchTimer);$('tc-search').value='';$('tc-search-clear').hidden=true;updateLibraryResetVisibility();loadLibrary(true);$('tc-search').focus();});
     $('tc-category').addEventListener('change',()=>{updateLibraryResetVisibility();clearTimeout(librarySearchTimer);loadLibrary(true);});
+    const scopeNav = $('tc-resource-scope-nav');
+    if (scopeNav) scopeNav.addEventListener('click', event => {
+      const button = event.target.closest('[data-resource-scope]');
+      if (!button) return;
+      resourceScope = button.dataset.resourceScope || 'all';
+      if (resourceScope === 'tc' || resourceScope === '1bac' || resourceScope === '2bac') $('tc-level').value = resourceScope;
+      else if (resourceScope === 'general' || resourceScope === 'all') $('tc-level').value = '';
+      scopeNav.querySelectorAll('[data-resource-scope]').forEach(item => {
+        const active = item === button;
+        item.classList.toggle('active', active);
+        item.setAttribute('aria-pressed', String(active));
+      });
+      updateLibraryResetVisibility();
+      loadLibrary(true);
+    });
     $('tc-file-type').addEventListener('change',()=>{updateLibraryResetVisibility();clearTimeout(librarySearchTimer);loadLibrary(true);});
     ['tc-level','tc-stream','tc-language'].forEach(id=>$(id).addEventListener('change',()=>{updateLibraryResetVisibility();clearTimeout(librarySearchTimer);loadLibrary(true);}));
     $('tc-school-year-filter').addEventListener('input',()=>{updateLibraryResetVisibility();clearTimeout(librarySearchTimer);librarySearchTimer=setTimeout(()=>loadLibrary(true),350);});
@@ -1815,7 +1832,8 @@
     $('tc-library-reset').addEventListener('click',()=>{
       clearTimeout(librarySearchTimer);
       $('tc-search').value=''; $('tc-search-clear').hidden=true; $('tc-category').value=''; $('tc-file-type').value='';
-      $('tc-level').value=''; $('tc-stream').value=''; $('tc-language').value=''; $('tc-school-year-filter').value=''; $('tc-library-sort').value='newest';
+      $('tc-level').value=''; $('tc-stream').value=''; $('tc-language').value=''; $('tc-school-year-filter').value=''; $('tc-library-sort').value='newest'; resourceScope='all';
+      document.querySelectorAll('[data-resource-scope]').forEach(item => { const active=item.dataset.resourceScope==='all'; item.classList.toggle('active',active); item.setAttribute('aria-pressed',String(active)); });
       updateLibraryResetVisibility(); loadLibrary(true);
     });
     $('tc-resource-grid').addEventListener('click',resourceAction); $('tc-my-resources').addEventListener('click',resourceAction); $('tc-favorites-grid').addEventListener('click',resourceAction);
