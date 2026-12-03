@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="teacher-community.css?v=20261203-general-unassigned1">
+  <link rel="stylesheet" href="teacher-community.css?v=20261203-stream-language1">
 </head>
 <body data-teacher-community="true">
   <header class="tc-header">
@@ -48,6 +48,23 @@
         <button type="button" data-resource-scope="2bac" aria-pressed="false">الثانية باكالوريا</button>
         <button type="button" data-resource-scope="general" aria-pressed="false">موارد عامة</button>
         <button type="button" data-resource-scope="unassigned" aria-pressed="false">غير محددة المستوى</button>
+      </div>
+      <div id="tc-resource-facet-nav" class="tc-resource-facet-nav" aria-label="تصفح الموارد حسب المسلك واللغة">
+        <div class="tc-facet-group" role="group" aria-label="المسلك">
+          <span class="tc-facet-label">المسلك</span>
+          <button type="button" data-resource-stream="" class="active" aria-pressed="true">كل المسالك</button>
+          <button type="button" data-resource-stream="experimental" aria-pressed="false">العلوم التجريبية</button>
+          <button type="button" data-resource-stream="svt" aria-pressed="false">علوم الحياة والأرض</button>
+          <button type="button" data-resource-stream="physics" aria-pressed="false">العلوم الفيزيائية</button>
+          <button type="button" data-resource-stream="math" aria-pressed="false">العلوم الرياضية</button>
+          <button type="button" data-resource-stream="other" aria-pressed="false">مسالك أخرى</button>
+        </div>
+        <div class="tc-facet-group" role="group" aria-label="لغة المورد">
+          <span class="tc-facet-label">اللغة</span>
+          <button type="button" data-resource-language="" class="active" aria-pressed="true">كل اللغات</button>
+          <button type="button" data-resource-language="ar" aria-pressed="false">العربية</button>
+          <button type="button" data-resource-language="fr" aria-pressed="false">الفرنسية</button>
+        </div>
       </div>
       <div class="tc-library-tools"><input id="tc-search" type="search" aria-label="البحث في الموارد المشتركة" placeholder="ابحث عن وثيقة أو موضوع..."><button id="tc-search-clear" class="tc-my-search-clear" type="button" aria-label="مسح عبارة البحث" hidden>مسح البحث</button><select id="tc-level" aria-label="تصفية الموارد حسب المستوى"><option value="">كل المستويات</option><option value="tc">الجذع المشترك</option><option value="1bac">الأولى باكالوريا</option><option value="2bac">الثانية باكالوريا</option></select><select id="tc-stream" aria-label="تصفية الموارد حسب المسلك"><option value="">كل المسالك</option><option value="experimental">العلوم التجريبية</option><option value="svt">علوم الحياة والأرض</option><option value="physics">العلوم الفيزيائية</option><option value="math">العلوم الرياضية</option><option value="other">مسالك أخرى</option></select><select id="tc-language" aria-label="تصفية الموارد حسب اللغة"><option value="">كل اللغات</option><option value="fr">الفرنسية</option><option value="ar">العربية</option></select><input id="tc-school-year-filter" type="search" maxlength="9" aria-label="السنة الدراسية" placeholder="السنة الدراسية 2026-2027"><select id="tc-category" aria-label="تصفية الموارد حسب التصنيف"><option value="">كل التصنيفات</option><option value="curriculum">المناهج والتوجيهات</option><option value="lesson">الدروس والجذاذات</option><option value="presentation">العروض التقديمية</option><option value="assessment">الفروض والتقويم</option><option value="exam">الامتحانات</option><option value="correction">التصحيح</option><option value="planning">التخطيط السنوي</option><option value="professional">وثائق مهنية</option><option value="training">التكوين المستمر</option><option value="other">موارد أخرى</option></select><select id="tc-file-type" aria-label="تصفية الموارد حسب نوع الملف"><option value="">كل أنواع الملفات</option><option value="pdf">PDF</option><option value="word">Word</option><option value="presentation">PowerPoint</option><option value="spreadsheet">Excel</option><option value="image">الصور</option><option value="other">TXT و ZIP</option></select><select id="tc-library-sort" aria-label="ترتيب الموارد"><option value="newest">الأحدث أولاً</option><option value="oldest">الأقدم أولاً</option><option value="title">حسب العنوان</option></select><button id="tc-library-reset" class="tc-filter-reset" type="button" hidden>إعادة ضبط الفلاتر</button></div></div>
       <div id="tc-library-state" class="tc-state" role="status" aria-live="polite" aria-atomic="true">سجّل الدخول إلى مجتمع الأساتذة للاطلاع على الموارد المشتركة.</div>

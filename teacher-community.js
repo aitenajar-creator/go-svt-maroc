@@ -1828,6 +1828,26 @@
       updateLibraryResetVisibility();
       loadLibrary(true);
     });
+    const facetNav = $('tc-resource-facet-nav');
+    if (facetNav) facetNav.addEventListener('click', event => {
+      const streamButton = event.target.closest('[data-resource-stream]');
+      const languageButton = event.target.closest('[data-resource-language]');
+      if (!streamButton && !languageButton) return;
+      if (streamButton) $('tc-stream').value = streamButton.dataset.resourceStream || '';
+      if (languageButton) $('tc-language').value = languageButton.dataset.resourceLanguage || '';
+      facetNav.querySelectorAll('[data-resource-stream]').forEach(item => {
+        const active = item.dataset.resourceStream === $('tc-stream').value;
+        item.classList.toggle('active', active);
+        item.setAttribute('aria-pressed', String(active));
+      });
+      facetNav.querySelectorAll('[data-resource-language]').forEach(item => {
+        const active = item.dataset.resourceLanguage === $('tc-language').value;
+        item.classList.toggle('active', active);
+        item.setAttribute('aria-pressed', String(active));
+      });
+      updateLibraryResetVisibility();
+      loadLibrary(true);
+    });
     $('tc-file-type').addEventListener('change',()=>{updateLibraryResetVisibility();clearTimeout(librarySearchTimer);loadLibrary(true);});
     ['tc-level','tc-stream','tc-language'].forEach(id=>$(id).addEventListener('change',()=>{
       if (id === 'tc-level' && resourceScope !== 'all') {
@@ -1838,6 +1858,21 @@
           item.setAttribute('aria-pressed', String(active));
         });
       }
+      if (id === 'tc-stream' || id === 'tc-language') {
+        const facetNav = $('tc-resource-facet-nav');
+        if (facetNav) {
+          facetNav.querySelectorAll('[data-resource-stream]').forEach(item => {
+            const active = item.dataset.resourceStream === $('tc-stream').value;
+            item.classList.toggle('active', active);
+            item.setAttribute('aria-pressed', String(active));
+          });
+          facetNav.querySelectorAll('[data-resource-language]').forEach(item => {
+            const active = item.dataset.resourceLanguage === $('tc-language').value;
+            item.classList.toggle('active', active);
+            item.setAttribute('aria-pressed', String(active));
+          });
+        }
+      }
       updateLibraryResetVisibility();clearTimeout(librarySearchTimer);loadLibrary(true);
     }));
     $('tc-school-year-filter').addEventListener('input',()=>{updateLibraryResetVisibility();clearTimeout(librarySearchTimer);librarySearchTimer=setTimeout(()=>loadLibrary(true),350);});
@@ -1846,6 +1881,12 @@
       clearTimeout(librarySearchTimer);
       $('tc-search').value=''; $('tc-search-clear').hidden=true; $('tc-category').value=''; $('tc-file-type').value='';
       $('tc-level').value=''; $('tc-stream').value=''; $('tc-language').value=''; $('tc-school-year-filter').value=''; $('tc-library-sort').value='newest'; resourceScope='all';
+      const facetNav = $('tc-resource-facet-nav');
+      if (facetNav) facetNav.querySelectorAll('[data-resource-stream],[data-resource-language]').forEach(item => {
+        const active = item.dataset.resourceStream === '' || item.dataset.resourceLanguage === '';
+        item.classList.toggle('active', active);
+        item.setAttribute('aria-pressed', String(active));
+      });
       document.querySelectorAll('[data-resource-scope]').forEach(item => { const active=item.dataset.resourceScope==='all'; item.classList.toggle('active',active); item.setAttribute('aria-pressed',String(active)); });
       updateLibraryResetVisibility(); loadLibrary(true);
     });
