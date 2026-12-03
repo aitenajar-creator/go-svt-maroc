@@ -966,7 +966,7 @@
         const documentBase = parsedHtml.createElement('base');
         documentBase.href = signedUrl.href;
         parsedHtml.head.prepend(documentBase);
-        html = '<!doctype html>\\n' + parsedHtml.documentElement.outerHTML;
+        html = '<!doctype html>' + parsedHtml.documentElement.outerHTML;
 
         // An opaque-origin sandbox keeps uploaded HTML isolated from the community page.
         const frame = previewTab.document.createElement('iframe');
