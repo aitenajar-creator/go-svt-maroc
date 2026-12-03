@@ -9,7 +9,7 @@
   const resourceStreamLabels = {experimental:'العلوم التجريبية',svt:'علوم الحياة والأرض',physics:'العلوم الفيزيائية',math:'العلوم الرياضية',other:'مسالك أخرى'};
   const resourceLanguageLabels = {fr:'الفرنسية',ar:'العربية'};
   const categories = {
-    curriculum:'المناهج والتوجيهات', lesson:'الدروس والجذاذات', presentation:'العروض التقديمية',
+    curriculum:'المناهج والتوجيهات', lesson:'الدروس', worksheet:'الجذاذات', presentation:'العروض التقديمية',
     assessment:'الفروض والتقويم', exam:'الامتحانات', correction:'التصحيح',
     planning:'التخطيط السنوي', professional:'وثائق مهنية', training:'التكوين المستمر', other:'موارد أخرى'
   };
@@ -1331,7 +1331,7 @@
         if (page.length < pageSize) break;
         if (offset + pageSize >= 10000) throw new Error('تجاوزت النتائج 10000 ملف. ضيّق البحث أو اختر تصنيفاً محدداً ثم أعد التصدير.');
       }
-      const categoryNames = {curriculum:'المناهج والتوجيهات',lesson:'الدروس والجذاذات',presentation:'العروض التقديمية',assessment:'الفروض والتقويم',exam:'الامتحانات',correction:'التصحيح',planning:'التخطيط السنوي',professional:'وثائق مهنية',training:'التكوين المستمر',other:'موارد أخرى'};
+      const categoryNames = {curriculum:'المناهج والتوجيهات',lesson:'الدروس',worksheet:'الجذاذات',presentation:'العروض التقديمية',assessment:'الفروض والتقويم',exam:'الامتحانات',correction:'التصحيح',planning:'التخطيط السنوي',professional:'وثائق مهنية',training:'التكوين المستمر',other:'موارد أخرى'};
       const lines = [['العنوان','الوصف','التصنيف','اسم الملف','نوع الملف','الحجم بالبايت','حالة النشر','المشاركة','تاريخ الإضافة','آخر تحديث','معرّف المورد'],
         ...rows.map(row => [row.title,row.description,categoryNames[row.category] || row.category,row.file_name,row.mime_type,row.size_bytes,
           row.status === 'hidden' ? 'مخفي' : 'منشور',row.is_shared ? 'مشترك' : 'خاص',row.created_at,row.updated_at,row.id])];
@@ -1597,7 +1597,7 @@
     }
     if (lower.startsWith('exercices/')) return 'assessment';
     if (lower.startsWith('cours/')) return 'lesson';
-    if (lower.startsWith('fiches/')) return 'lesson';
+    if (lower.startsWith('fiches/')) return 'worksheet';
     if (lower.startsWith('documents/')) {
       if (/programme|curriculum|orientation|منهاج|توجيه/.test(nameLower)) return 'curriculum';
       if (/planning|planification|distribution|تخطيط|توزيع/.test(nameLower)) return 'planning';
