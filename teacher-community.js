@@ -481,8 +481,11 @@
       let query = client.from('teacher_community_resources')
         .select('*').eq('status','published').eq('is_shared',true);
       if (category) query = query.eq('category', category);
-      if (typeof resourceScope !== 'undefined' && resourceScope === 'general') query = query.is('school_level', null);
-      else if (level) query = query.eq('school_level',level);
+      if (typeof resourceScope !== 'undefined' && resourceScope === 'general') {
+        query = query.is('school_level', null).in('category', ['curriculum','presentation','planning','professional','training','other']);
+      } else if (typeof resourceScope !== 'undefined' && resourceScope === 'unassigned') {
+        query = query.is('school_level', null).in('category', ['lesson','assessment','exam','correction']);
+      } else if (level) query = query.eq('school_level',level);
       if (stream) query = query.eq('school_stream',stream);
       if (language) query = query.eq('language',language);
       if (schoolYear) query = query.eq('school_year',schoolYear);
@@ -1816,7 +1819,7 @@
       if (!button) return;
       resourceScope = button.dataset.resourceScope || 'all';
       if (resourceScope === 'tc' || resourceScope === '1bac' || resourceScope === '2bac') $('tc-level').value = resourceScope;
-      else if (resourceScope === 'general' || resourceScope === 'all') $('tc-level').value = '';
+      else if (resourceScope === 'general' || resourceScope === 'unassigned' || resourceScope === 'all') $('tc-level').value = '';
       scopeNav.querySelectorAll('[data-resource-scope]').forEach(item => {
         const active = item === button;
         item.classList.toggle('active', active);
@@ -1827,7 +1830,7 @@
     });
     $('tc-file-type').addEventListener('change',()=>{updateLibraryResetVisibility();clearTimeout(librarySearchTimer);loadLibrary(true);});
     ['tc-level','tc-stream','tc-language'].forEach(id=>$(id).addEventListener('change',()=>{
-      if (id === 'tc-level' && resourceScope !== 'general') {
+      if (id === 'tc-level' && resourceScope !== 'all') {
         resourceScope = 'all';
         document.querySelectorAll('[data-resource-scope]').forEach(item => {
           const active = item.dataset.resourceScope === 'all';
