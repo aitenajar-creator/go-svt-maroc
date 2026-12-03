@@ -599,7 +599,7 @@
       <div class="training-domain-group">
         <h3>📚 جميع دروس التكوين المستمر</h3>
         <div class="training-domain-buttons">
-          <button type="button" data-training-domain="all" aria-pressed="true"><span class="training-domain-icon">📚</span><span class="training-domain-copy"><strong>جميع الدروس</strong><small>عرض الدروس السبعة المنشورة</small></span><span class="training-domain-count" data-training-count="all">7 دروس</span></button>
+          <button type="button" data-training-domain="all" aria-pressed="true"><span class="training-domain-icon">📚</span><span class="training-domain-copy"><strong>جميع الدروس</strong><small>عرض جميع الدروس المنشورة</small></span><span class="training-domain-count" data-training-count="all">7 دروس</span></button>
         </div>
       </div>
       ${['ديداكتيك علوم الحياة والأرض','علوم التربية','الوضعية المهنية'].map(group => `
