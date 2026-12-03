@@ -815,17 +815,35 @@
         throw new Error('منع المتصفح فتح نافذة المعاينة. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.');
       }
       if (r.mime_type === 'text/html') {
-        // Render untrusted lesson HTML in a sandboxed frame: scripts, forms and popups stay disabled.
+        // Fetch bytes and decode explicitly so Arabic lesson text is not dependent on browser defaults.
+        const response = await fetch(data.signedUrl, {cache:'no-store', credentials:'omit'});
+        if (!communitySessionIsCurrent(session)) { if (previewTab && !previewTab.closed) previewTab.close(); return; }
+        if (!response.ok) throw new Error('تعذر تحميل محتوى الدرس للمعاينة (' + response.status + ').');
+        const bytes = await response.arrayBuffer();
+        const sample = new TextDecoder('ascii').decode(bytes.slice(0, Math.min(bytes.byteLength, 8192)));
+        const headerCharset = (response.headers.get('content-type') || '').match(/charset\\s*=\\s*["']?([^;"'\\s]+)/i);
+        const metaCharset = sample.match(/<meta[^>]+charset\\s*=\\s*["']?([^\\s"'/>]+)/i);
+        const bom = new Uint8Array(bytes.slice(0, 3));
+        let charset = headerCharset && headerCharset[1] || metaCharset && metaCharset[1] || 'utf-8';
+        if (bom.length === 3 && bom[0] === 0xEF && bom[1] === 0xBB && bom[2] === 0xBF) charset = 'utf-8';
+        let html;
+        try { html = new TextDecoder(charset).decode(bytes); }
+        catch (_) { html = new TextDecoder('utf-8').decode(bytes); }
+        if (!/<meta[^>]+charset\\s*=/i.test(html)) {
+          if (/<head(?:\\s[^>]*)?>/i.test(html)) html = html.replace(/<head(?:\\s[^>]*)?>/i, match => match + '<meta charset="utf-8">');
+          else html = '<!doctype html><html><head><meta charset="utf-8"></head><body>' + html + '</body></html>';
+        }
+        // An opaque-origin sandbox keeps uploaded HTML isolated from the community page.
         const frame = previewTab.document.createElement('iframe');
         frame.title = r.title || 'معاينة الدرس';
-        frame.setAttribute('sandbox', 'allow-same-origin');
+        frame.setAttribute('sandbox', '');
         frame.setAttribute('referrerpolicy', 'no-referrer');
         frame.style.cssText = 'display:block;width:100%;height:100%;border:0;background:#fff';
         previewTab.document.documentElement.style.cssText = 'height:100%;margin:0';
         previewTab.document.body.style.cssText = 'height:100%;margin:0';
         previewTab.document.title = r.title || 'معاينة الدرس';
         previewTab.document.body.appendChild(frame);
-        frame.src = data.signedUrl;
+        frame.srcdoc = html;
       } else {
         previewTab.location.replace(data.signedUrl);
       }
@@ -1517,7 +1535,7 @@
         const prefix = file.name.slice(0,3);
         const title = file.name.replace(/^\d{2}-/, '').replace(/\.html$/i, '').replace(/-/g, ' ');
         const path = user.id + '/' + crypto.randomUUID() + '.html';
-        const upload = await client.storage.from('teacher-community').upload(path, file, {contentType:'text/html',upsert:false});
+        const upload = await client.storage.from('teacher-community').upload(path, file, {contentType:'text/html; charset=utf-8',upsert:false});
         if (!communitySessionIsCurrent(session)) {
           if (!upload.error) console.warn('[Teacher community] Admin batch upload completed after session changed; cleanup required:',path);
           return;
