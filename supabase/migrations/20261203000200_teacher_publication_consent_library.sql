@@ -82,7 +82,7 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values (
   'teacher-public-library',
   'teacher-public-library',
-  true,
+  false,
   52428800,
   array[
     'application/pdf',
@@ -98,8 +98,8 @@ values (
   ]
 )
 on conflict (id) do update set
-  public = true,
+  public = false,
   file_size_limit = 52428800,
   allowed_mime_types = excluded.allowed_mime_types;
 
--- The public bucket is readable by URL; only the service-role Edge Function writes to it.
+-- Keep the publication bucket private; public downloads use short-lived signed URLs.
