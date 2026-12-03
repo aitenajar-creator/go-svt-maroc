@@ -956,6 +956,18 @@
           if (/<head(?:\s[^>]*)?>/i.test(html)) html = html.replace(/<head(?:\s[^>]*)?>/i, match => match + '<meta charset="utf-8">');
           else html = '<!doctype html><html><head><meta charset="utf-8"></head><body>' + html + '</body></html>';
         }
+        // srcdoc inherits the preview tab's URL as its fallback base. Without an explicit
+        // base, relative navigation links can resolve back to teacher-community.html.
+        // Anchor the uploaded document to its own signed Storage URL while retaining the
+        // opaque sandbox: #section links stay in the document and relative assets/links
+        // resolve beside the uploaded HTML file, not against the community homepage.
+        const parsedHtml = new DOMParser().parseFromString(html, 'text/html');
+        parsedHtml.querySelectorAll('base').forEach(node => node.remove());
+        const documentBase = parsedHtml.createElement('base');
+        documentBase.href = signedUrl.href;
+        parsedHtml.head.prepend(documentBase);
+        html = '<!doctype html>\\n' + parsedHtml.documentElement.outerHTML;
+
         // An opaque-origin sandbox keeps uploaded HTML isolated from the community page.
         const frame = previewTab.document.createElement('iframe');
         frame.title = r.title || 'معاينة الدرس';
