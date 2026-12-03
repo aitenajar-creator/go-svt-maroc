@@ -977,7 +977,7 @@
             node.setAttribute(name, resolveUploadedUrl(raw));
           });
         });
-        const rewriteCssUrls = css => css.replace(/url\\(\\s*(['"]?)(?!data:|blob:|https?:|#)([^)'"]+)\\1\\s*\\)/gi,
+        const rewriteCssUrls = css => css.replace(/url\(\s*(['"]?)(?!data:|blob:|https?:|#)([^)'"]+)\1\s*\)/gi,
           (match, quote, url) => 'url("' + resolveUploadedUrl(url.trim()) + '")');
         parsedHtml.querySelectorAll('style').forEach(node => { node.textContent = rewriteCssUrls(node.textContent); });
         parsedHtml.querySelectorAll('[style]').forEach(node => {
