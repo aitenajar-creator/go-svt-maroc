@@ -1500,8 +1500,8 @@
     const files = Array.from(input && input.files || []);
     if (!files.length) { status.textContent = 'اختر ملفات HTML السبعة من مجلد الدروس أولاً.'; return; }
     const categoryByPrefix = {
-      '01-':'training','02-':'planning','03-':'training','04-':'professional',
-      '05-':'lesson','06-':'professional','07-':'training'
+      '01-':'training','02-':'training','03-':'training','04-':'training',
+      '05-':'training','06-':'training','07-':'training'
     };
     const expected = new Set([
       '01-النقل-الديداكتيكي-والنمذجة.html',
@@ -1561,6 +1561,141 @@
       await Promise.all([loadLibrary(true),loadMyResources(true),loadAdmin(true,'resources'),loadAdminActivity(true)]);
     } catch (error) {
       if (communitySessionIsCurrent(session)) status.textContent = 'توقف الاستيراد بعد رفع ' + uploaded + ' درس. ' + (error.message || 'تعذر إكمال العملية.') + ' يمكنك إعادة المحاولة؛ الملفات السابقة لن تُكرر.';
+    } finally {
+      if (communitySessionIsCurrent(session)) button.disabled = false;
+    }
+  }
+
+  function classifySiteResource(path) {
+    const lower = path.toLocaleLowerCase();
+    const name = path.split('/').pop() || path;
+    const nameLower = name.toLocaleLowerCase();
+    if (lower.startsWith('examens/')) {
+      return /(^|\/)correction(\/|$)|corrig[eé]|correction|تصحيح/.test(lower) ? 'correction' : 'exam';
+    }
+    if (lower.startsWith('exercices/')) return 'assessment';
+    if (lower.startsWith('cours/')) return 'lesson';
+    if (lower.startsWith('fiches/')) return 'lesson';
+    if (lower.startsWith('documents/')) {
+      if (/programme|curriculum|orientation|منهاج|توجيه/.test(nameLower)) return 'curriculum';
+      if (/planning|planification|distribution|تخطيط|توزيع/.test(nameLower)) return 'planning';
+      return 'professional';
+    }
+    return 'other';
+  }
+  function siteResourceFacets(path) {
+    const lower = path.toLocaleLowerCase();
+    let school_level = null, school_stream = null, language = null;
+    if (/(^|\/)tc(\/|$)|tcs/.test(lower)) school_level = 'tc';
+    else if (/(^|\/)1bac(\/|$)|1bacse|1bacsm|1bacl/.test(lower)) school_level = '1bac';
+    else if (/(^|\/)2bac(\/|$)|2bac(svt|sp|sm)/.test(lower)) school_level = '2bac';
+    if (/2bacsvt|2bac svt/.test(lower)) school_stream = 'svt';
+    else if (/2bacsp|2bac sp|sciences-physiques/.test(lower)) school_stream = 'physics';
+    else if (/2bacsm|2bac sm|sciences-maths/.test(lower)) school_stream = 'math';
+    else if (/1bacse|1bacsm|tcs/.test(lower)) school_stream = 'experimental';
+    if (/(^|\/)arabe(\/|$)|[\u0600-\u06ff]/.test(path)) language = 'ar';
+    else if (/(^|\/)francais(\/|$)/.test(lower)) language = 'fr';
+    return { school_level, school_stream, language };
+  }
+  function flattenSiteManifest(tree) {
+    const found = [];
+    function visit(node, prefix) {
+      if (!node || typeof node !== 'object') return;
+      for (const file of Array.isArray(node.__files) ? node.__files : []) {
+        const path = prefix ? prefix + '/' + file : file;
+        if (/\.webmanifest$/i.test(file)) continue;
+        const ext = fileExt(file);
+        if (!allowed.has(ext)) continue;
+        found.push(path);
+      }
+      Object.keys(node).filter(key => key !== '__files').forEach(key => visit(node[key], prefix ? prefix + '/' + key : key));
+    }
+    visit(tree, '');
+    const seen = new Set();
+    return found.filter(path => {
+      // The manifest repeats the same five TCS PDFs inside chapter folders and at the level root.
+      const canonical = path.replace(/\/Chapitre\s+\d+\//i, '/');
+      if (seen.has(canonical)) return false;
+      seen.add(canonical);
+      return true;
+    });
+  }
+  function siteMime(ext) {
+    return ({pdf:'application/pdf',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      ppt:'application/vnd.ms-powerpoint',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+      xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      odt:'application/vnd.oasis.opendocument.text',odp:'application/vnd.oasis.opendocument.presentation',
+      jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',txt:'text/plain',zip:'application/zip',html:'text/html'})[ext] || 'application/octet-stream';
+  }
+  async function handleAdminSiteResourcesImport() {
+    const status = $('tc-admin-site-import-status');
+    const button = $('tc-admin-site-import-button');
+    if (!isAdmin || !user) { if (status) status.textContent = 'هذه العملية متاحة لمدير المجتمع فقط.'; return; }
+    if (!window.confirm('سيتم نسخ موارد الموقع المنشورة إلى المكتبة الخاصة لمجتمع الأساتذة، مع الاحتفاظ بنسخ الموقع الأصلية. هل تريد المتابعة؟')) return;
+    const session = captureCommunitySession();
+    button.disabled = true;
+    let uploaded = 0, skipped = 0, failed = [];
+    try {
+      status.textContent = 'جارٍ قراءة فهرس موارد الموقع...';
+      const manifestUrl = new URL('manifest.json', location.origin + location.pathname.replace(/[^/]*$/, '')).href;
+      if (new URL(manifestUrl).origin !== location.origin) throw new Error('مصدر الفهرس غير موثوق.');
+      const manifestResponse = await fetch(manifestUrl, {cache:'no-store', credentials:'same-origin'});
+      if (!manifestResponse.ok) throw new Error('تعذر قراءة فهرس الموقع (' + manifestResponse.status + ').');
+      const manifest = await manifestResponse.json();
+      const paths = flattenSiteManifest(manifest.tree);
+      if (!paths.length) throw new Error('لم يعثر الفهرس على موارد قابلة للاستيراد.');
+      if (!communitySessionIsCurrent(session) || !isAdmin) throw new Error('انتهت جلسة المدير.');
+      const existingResult = await client.from('teacher_community_resources').select('description')
+        .eq('owner_id', user.id).like('description', 'مصدر الموقع: %');
+      if (!communitySessionIsCurrent(session)) return;
+      if (existingResult.error) throw existingResult.error;
+      const existingSources = new Set((existingResult.data || []).map(row => (row.description || '').replace(/^مصدر الموقع: /, '')));
+      const pending = paths.filter(path => !existingSources.has(path));
+      skipped = paths.length - pending.length;
+      status.textContent = 'عُثر على ' + paths.length + ' مورداً فريداً؛ الجديد ' + pending.length + '، والمتجاوز لوجود نسخة ' + skipped + '.';
+      for (let index = 0; index < pending.length; index++) {
+        if (!communitySessionIsCurrent(session) || !isAdmin) throw new Error('تغيرت جلسة المدير أو صلاحياته أثناء الاستيراد.');
+        const path = pending[index];
+        try {
+          const encodedPath = path.split('/').map(encodeURIComponent).join('/');
+          const sourceUrl = new URL(encodedPath, location.origin + location.pathname.replace(/[^/]*$/, '')).href;
+          if (new URL(sourceUrl).origin !== location.origin) throw new Error('تم رفض مصدر خارج نطاق الموقع.');
+          const response = await fetch(sourceUrl, {cache:'no-store', credentials:'same-origin'});
+          if (!response.ok) throw new Error('تعذر جلب الملف (' + response.status + ').');
+          const blob = await response.blob();
+          if (!blob.size || blob.size > MAX_FILE) throw new Error('الملف فارغ أو يتجاوز حد 50 MB.');
+          const fileName = path.split('/').pop();
+          const ext = fileExt(fileName);
+          const mimeType = siteMime(ext);
+          const title = fileName.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim().slice(0,180) || fileName;
+          const description = 'مصدر الموقع: ' + path;
+          const storagePath = user.id + '/' + crypto.randomUUID() + '.' + ext;
+          const upload = await client.storage.from('teacher-community').upload(storagePath, blob, {contentType:mimeType,upsert:false});
+          if (!communitySessionIsCurrent(session)) {
+            if (!upload.error) console.warn('[Teacher community] Site import upload completed after session changed; cleanup required:',storagePath);
+            return;
+          }
+          if (upload.error) throw upload.error;
+          const row = {owner_id:user.id,title,description,category:classifySiteResource(path),...siteResourceFacets(path),
+            file_name:fileName,mime_type:mimeType,size_bytes:blob.size,storage_path:storagePath,is_shared:true,status:'published'};
+          const saved = await client.from('teacher_community_resources').insert(row);
+          if (!communitySessionIsCurrent(session)) return;
+          if (saved.error) {
+            const cleanup = await client.storage.from('teacher-community').remove([storagePath]);
+            if (cleanup.error) console.error('[Teacher community] Site import cleanup failed:',storagePath,cleanup.error);
+            throw saved.error;
+          }
+          uploaded++;
+        } catch (error) {
+          failed.push({path,error:error.message || 'فشل غير محدد'});
+        }
+        status.textContent = 'تقدم الاستيراد: ' + (index + 1) + '/' + pending.length + ' · أضيف ' + uploaded + ' · تعذر ' + failed.length + ' · تخطي ' + skipped;
+      }
+      const summary = 'انتهى الاستيراد: أضيف ' + uploaded + ' مورداً، تم تجاوز ' + skipped + ' مكرراً.';
+      status.textContent = failed.length ? summary + ' تعذر استيراد ' + failed.length + ' ملفاً: ' + failed.slice(0,8).map(item => item.path.split('/').pop() + ' (' + item.error + ')').join('؛ ') : summary;
+      await Promise.all([loadLibrary(true),loadMyResources(true),loadAdmin(true,'resources'),loadAdminActivity(true)]);
+    } catch (error) {
+      if (communitySessionIsCurrent(session)) status.textContent = 'توقف الاستيراد بعد إضافة ' + uploaded + ' مورداً. ' + (error.message || 'تعذر إكمال العملية.') + ' يمكنك إعادة المحاولة دون تكرار الملفات التي أضيفت.';
     } finally {
       if (communitySessionIsCurrent(session)) button.disabled = false;
     }
@@ -1648,6 +1783,7 @@
     $('tc-upload-open').addEventListener('click',()=>{if(!user)openAuth('login');else if(isAdmin || member?.status==='approved')$('tc-upload-dialog').showModal();else alert('طلب عضويتك قيد المراجعة.');});
     $('tc-upload-form').addEventListener('submit',handleUpload);
     if ($('tc-admin-html-import-button')) $('tc-admin-html-import-button').addEventListener('click',handleAdminHtmlBatchUpload);
+    if ($('tc-admin-site-import-button')) $('tc-admin-site-import-button').addEventListener('click',handleAdminSiteResourcesImport);
     $('tc-edit-form').addEventListener('submit',handleEditResource);
     $('tc-edit-dialog').addEventListener('cancel',e=>{if(editInProgress)e.preventDefault();});
     $('tc-upload-dialog').addEventListener('cancel',e=>{if(uploadInProgress)e.preventDefault();});
