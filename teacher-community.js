@@ -1826,7 +1826,17 @@
       loadLibrary(true);
     });
     $('tc-file-type').addEventListener('change',()=>{updateLibraryResetVisibility();clearTimeout(librarySearchTimer);loadLibrary(true);});
-    ['tc-level','tc-stream','tc-language'].forEach(id=>$(id).addEventListener('change',()=>{updateLibraryResetVisibility();clearTimeout(librarySearchTimer);loadLibrary(true);}));
+    ['tc-level','tc-stream','tc-language'].forEach(id=>$(id).addEventListener('change',()=>{
+      if (id === 'tc-level' && resourceScope !== 'general') {
+        resourceScope = 'all';
+        document.querySelectorAll('[data-resource-scope]').forEach(item => {
+          const active = item.dataset.resourceScope === 'all';
+          item.classList.toggle('active', active);
+          item.setAttribute('aria-pressed', String(active));
+        });
+      }
+      updateLibraryResetVisibility();clearTimeout(librarySearchTimer);loadLibrary(true);
+    }));
     $('tc-school-year-filter').addEventListener('input',()=>{updateLibraryResetVisibility();clearTimeout(librarySearchTimer);librarySearchTimer=setTimeout(()=>loadLibrary(true),350);});
     $('tc-library-sort').addEventListener('change',()=>{updateLibraryResetVisibility();clearTimeout(librarySearchTimer);loadLibrary(true);});
     $('tc-library-reset').addEventListener('click',()=>{
