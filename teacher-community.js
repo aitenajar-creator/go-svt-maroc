@@ -1926,7 +1926,15 @@
   async function init() {
     wire();
     const requestedCategory = new URLSearchParams(window.location.search).get('category');
-    if (requestedCategory) {
+    const validCategory = Object.prototype.hasOwnProperty.call(categories, requestedCategory);
+    if (!validCategory) {
+      document.body.classList.add('tc-category-index');
+      const indexStyle = document.createElement('style');
+      indexStyle.id = 'tc-category-index-style';
+      indexStyle.textContent = 'body.tc-category-index #library{display:none!important}';
+      document.head.appendChild(indexStyle);
+    }
+    if (validCategory) {
       document.body.classList.add('tc-standalone-category');
       const style = document.createElement('style');
       style.id = 'tc-standalone-category-style';
