@@ -38,9 +38,9 @@ Deno.serve(async (req: Request) => {
       if (!item) return reply({ error: "Published resource not found." }, 404);
       const download = body.preview === true ? false : item.file_name;
       const { data, error: signError } = await adminClient.storage.from("teacher-public-library")
-        .createSignedUrl(item.public_object_path, 300, { download });
+        .createSignedUrl(item.public_object_path, 60, { download });
       if (signError) throw signError;
-      return reply({ signedUrl: data.signedUrl, expiresIn: 300 });
+      return reply({ signedUrl: data.signedUrl, expiresIn: 60 });
     }
 
     const authHeader = req.headers.get("Authorization") || "";
