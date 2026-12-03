@@ -347,7 +347,7 @@
     return [
       resourceLevelLabels[resource.school_level], resourceStreamLabels[resource.school_stream],
       resourceLanguageLabels[resource.language], resource.school_year,
-      resource.chapter, resource.theme
+      (trainingDomains.find(domain => domain.id === resource.chapter)?.title || resource.chapter), resource.theme
     ].filter(Boolean).map(value => '<span class="tc-resource-facet">' + escapeHtml(value) + '</span>').join('');
   }
   function resourceCard(r, own) {
@@ -565,7 +565,9 @@
   function trainingDomainMatches(resource, domain) {
     if (!domain || domain === 'all') return true;
     const config = trainingDomains.find(item => item.id === domain);
-    if (!config || !config.files.length) return false;
+    if (!config) return false;
+    if (resource.chapter === config.id || resource.theme === config.id) return true;
+    if (!config.files.length) return false;
     const name = String(resource.file_name || '');
     return config.files.some(prefix => name.startsWith(prefix));
   }
@@ -1626,6 +1628,43 @@
     }
   }
 
+  function analyzeTrainingHtml(html, fileName) {
+    const doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
+    doc.querySelectorAll('script,style,noscript,svg').forEach(node => node.remove());
+    const bodyText = (doc.body ? doc.body.textContent : '').replace(/\s+/g,' ').trim();
+    const arabicCount = (bodyText.match(/[\u0600-\u06FF]/g) || []).length;
+    const latinCount = (bodyText.match(/[A-Za-zÀ-ÿ]/g) || []).length;
+    const declaredLanguage = String(doc.documentElement.lang || '').toLowerCase();
+    const language = /^(ar|ara)(-|$)/.test(declaredLanguage) || arabicCount > Math.max(20, latinCount * 0.12) ? 'ar'
+      : (/^(fr|fra|fre)(-|$)/.test(declaredLanguage) || latinCount > 20 ? 'fr' : null);
+    const arabicHeading = Array.from(doc.querySelectorAll('h1,h2,h3,[role="heading"]'))
+      .map(node => (node.textContent || '').replace(/\s+/g,' ').trim())
+      .find(value => value.length >= 4 && /[\u0600-\u06FF]/.test(value));
+    const documentTitle = (doc.querySelector('meta[property="og:title"]')?.content || doc.querySelector('title')?.textContent || '')
+      .replace(/\s+/g,' ').trim();
+    const fileBase = String(fileName || '').replace(/\.(html?|HTML?)$/i,'').replace(/[-_]+/g,' ').trim();
+    const title = (arabicHeading || (/[\u0600-\u06FF]/.test(documentTitle) ? documentTitle : '') ||
+      (/[\u0600-\u06FF]/.test(fileBase) ? fileBase : 'وثيقة التكوين المستمر')).slice(0,180);
+    const source = (fileBase + ' ' + bodyText.slice(0,18000)).toLocaleLowerCase();
+    const rules = [
+      {id:'didactic-planning',terms:['تخطيط التعلمات','التخطيط السنوي','التخطيط','planification','planifier']},
+      {id:'didactic-management',terms:['تدبير التعلمات','تدبير التعلم','التدبير','gestion des apprentissages','gestion de classe']},
+      {id:'didactic-assessment',terms:['تقويم التعلمات','تقويم التعلم','دعم التعلمات','الدعم والمعالجة','évaluation des apprentissages','remédiation']},
+      {id:'edu-psychology',terms:['سيكولوجيا التربية','علم النفس التربوي','علم نفس الطفل','psychologie de l’éducation',"psychologie de l'education"]},
+      {id:'edu-sociology',terms:['سوسيولوجيا التربية','سوسيولوجيا','سيسيوسيكولوجيا','sociologie de l’éducation',"sociologie de l'education"]},
+      {id:'edu-assessment',terms:['التقويم والدعم التربويان','التقويم التربوي','الدعم التربوي','évaluation et soutien']},
+      {id:'professional-practice',terms:['الممارسات المهنية','تنمية الممارسات','الحياة المهنية','pratiques professionnelles','développement professionnel']},
+      {id:'institution',terms:['المؤسسة التعليمية','الحياة المدرسية','مجالس المؤسسة','آليات اشتغال المؤسسة','établissement scolaire','conseil d’établissement']},
+      {id:'communication',terms:['التواصل التربوي','العلاقات التربوية','العلاقات الإدارية','التواصل الإداري','communication pédagogique','relations éducatives']}
+    ];
+    let domain = null, bestScore = 0;
+    for (const rule of rules) {
+      const score = rule.terms.reduce((total,term) => total + (source.includes(term.toLocaleLowerCase()) ? Math.max(1,term.length/8) : 0),0);
+      if (score > bestScore) { domain = rule; bestScore = score; }
+    }
+    return {title,language,domain:bestScore >= 1.5 ? domain : null};
+  }
+
   async function handleAdminHtmlBatchUpload() {
     const input = $('tc-admin-html-files');
     const status = $('tc-admin-html-import-status');
@@ -1663,7 +1702,8 @@
 
       for (const file of pending) {
         if (!communitySessionIsCurrent(session) || !isAdmin) throw new Error('تغيرت صلاحية الجلسة أثناء الرفع. أوقفنا العملية بأمان.');
-        const title = file.name.replace(/\.(html|htm)$/i, '').replace(/[-_]+/g, ' ').trim() || 'درس HTML';
+        const analysis = analyzeTrainingHtml(await file.text(), file.name);
+        const title = analysis.title;
         const path = user.id + '/' + crypto.randomUUID() + '.html';
         const upload = await client.storage.from('teacher-community').upload(path, file, {contentType:'text/html; charset=utf-8',upsert:false});
         if (!communitySessionIsCurrent(session)) {
@@ -1674,6 +1714,7 @@
         const row = {
           owner_id:user.id, title, description:'ملف HTML مستورد إلى مكتبة التكوين المستمر.',
           category:'training', file_name:file.name, mime_type:'text/html',
+          language:analysis.language, chapter:analysis.domain ? analysis.domain.id : null,
           size_bytes:file.size, storage_path:path, is_shared:true, status:'published'
         };
         const saved = await client.from('teacher_community_resources').insert(row);
@@ -1691,6 +1732,48 @@
       await Promise.all([loadLibrary(true),loadMyResources(true),loadAdmin(true,'resources'),loadAdminActivity(true)]);
     } catch (error) {
       if (communitySessionIsCurrent(session)) status.textContent = 'توقف الاستيراد بعد رفع ' + uploaded + ' ملف. ' + (error.message || 'تعذر إكمال العملية.') + ' يمكنك إعادة المحاولة؛ الملفات السابقة لن تُكرر.';
+    } finally {
+      if (communitySessionIsCurrent(session)) button.disabled = false;
+    }
+  }
+
+  async function handleAdminHtmlReclassify() {
+    const status = $('tc-admin-html-import-status');
+    const button = $('tc-admin-html-reclassify-button');
+    if (!isAdmin || !user) { if (status) status.textContent = 'هذه العملية متاحة لمدير المجتمع فقط.'; return; }
+    const session = captureCommunitySession();
+    button.disabled = true;
+    let updated = 0, failed = [];
+    try {
+      const result = await client.from('teacher_community_resources')
+        .select('id,file_name,storage_path')
+        .eq('owner_id',user.id).eq('mime_type','text/html');
+      if (result.error) throw result.error;
+      const rows = result.data || [];
+      if (!rows.length) { status.textContent = 'لا توجد ملفات HTML سابقة لإعادة تصنيفها.'; return; }
+      for (const row of rows) {
+        if (!communitySessionIsCurrent(session) || !isAdmin) throw new Error('انتهت جلسة المدير.');
+        try {
+          const download = await client.storage.from('teacher-community').download(row.storage_path);
+          if (download.error) throw download.error;
+          const analysis = analyzeTrainingHtml(await download.data.text(),row.file_name);
+          const saved = await client.from('teacher_community_resources').update({
+            title:analysis.title, category:'training', language:analysis.language,
+            chapter:analysis.domain ? analysis.domain.id : null
+          }).eq('id',row.id);
+          if (saved.error) throw saved.error;
+          updated++;
+          status.textContent = 'جارٍ تحديث بيانات الملفات: ' + updated + ' من ' + rows.length + '...';
+        } catch (error) {
+          failed.push(row.file_name + ': ' + (error.message || 'خطأ غير معروف'));
+        }
+      }
+      if (!communitySessionIsCurrent(session)) return;
+      status.textContent = 'اكتملت إعادة المعالجة: تم تحديث ' + updated + ' من ' + rows.length +
+        ' ملفاً.' + (failed.length ? ' تعذر تحديث ' + failed.length + ' ملف: ' + failed.slice(0,3).join('؛ ') : '');
+      await Promise.all([loadLibrary(true),loadMyResources(true),loadAdmin(true,'resources'),loadAdminActivity(true)]);
+    } catch (error) {
+      if (communitySessionIsCurrent(session)) status.textContent = 'تعذرت إعادة معالجة الملفات: ' + (error.message || 'خطأ غير معروف');
     } finally {
       if (communitySessionIsCurrent(session)) button.disabled = false;
     }
@@ -1913,6 +1996,7 @@
     $('tc-upload-open').addEventListener('click',()=>{if(!user)openAuth('login');else if(isAdmin || member?.status==='approved')$('tc-upload-dialog').showModal();else alert('طلب عضويتك قيد المراجعة.');});
     $('tc-upload-form').addEventListener('submit',handleUpload);
     if ($('tc-admin-html-import-button')) $('tc-admin-html-import-button').addEventListener('click',handleAdminHtmlBatchUpload);
+    if ($('tc-admin-html-reclassify-button')) $('tc-admin-html-reclassify-button').addEventListener('click',handleAdminHtmlReclassify);
     if ($('tc-admin-site-import-button')) $('tc-admin-site-import-button').addEventListener('click',handleAdminSiteResourcesImport);
     $('tc-edit-form').addEventListener('submit',handleEditResource);
     $('tc-edit-dialog').addEventListener('cancel',e=>{if(editInProgress)e.preventDefault();});
