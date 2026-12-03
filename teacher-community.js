@@ -425,9 +425,26 @@
     }
   }
 
+  async function loadCategoryCounts(session) {
+    try {
+      const { data, error } = await client.from('teacher_community_resources')
+        .select('category').eq('status','published').eq('is_shared',true).limit(2000);
+      if (error || !communitySessionIsCurrent(session)) return;
+      const counts = {};
+      (data || []).forEach(row => { counts[row.category] = (counts[row.category] || 0) + 1; });
+      document.querySelectorAll('[data-category-count]').forEach(node => {
+        const category = node.dataset.categoryCount;
+        node.textContent = String(counts[category] || 0) + ' مورد';
+      });
+    } catch (error) {
+      console.warn('[Teacher community category counts]', error);
+    }
+  }
+
   async function loadLibrary(reset = true) {
     if (!user || !(isAdmin || (member && member.status === 'approved'))) return;
     const session = captureCommunitySession();
+    if (reset) void loadCategoryCounts(session);
     if (libraryLoading) {
       // Queue a fresh query when search/category changes during an active request.
       // Ignore duplicate pagination clicks so the same range is never appended twice.

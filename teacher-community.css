@@ -351,3 +351,7 @@ button:disabled {
 .tc-profile-visibility span{display:grid;gap:5px}
 .tc-profile-visibility strong{color:#145a48}
 .tc-profile-visibility small{color:#52665f;line-height:1.7}
+
+/* Live resource counts on category cards */
+.tc-cat-count{display:inline-flex;align-items:center;justify-content:center;justify-self:start;margin-top:10px;padding:4px 10px;border:1px solid #dcebe4;border-radius:999px;background:#f1f8f4;color:#176b54;font-size:.78rem;font-weight:800;line-height:1.5}
+.tc-cat-card{align-content:start}
