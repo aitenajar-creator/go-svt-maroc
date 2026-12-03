@@ -817,7 +817,7 @@
       if (r.mime_type === 'text/html') {
         // Fetch bytes and decode explicitly so Arabic lesson text is not dependent on browser defaults.
         const response = await fetch(data.signedUrl, {cache:'no-store', credentials:'omit'});
-        if (!communitySessionIsCurrent(session)) { if (previewTab && !previewTab.closed) previewTab.close(); return; }
+        if (!communitySessionIsCurrent(session)) { try { if (previewTab && !previewTab.closed) previewTab.close(); } finally { return; } }
         if (!response.ok) throw new Error('تعذر تحميل محتوى الدرس للمعاينة (' + response.status + ').');
         const bytes = await response.arrayBuffer();
         const sample = new TextDecoder('ascii').decode(bytes.slice(0, Math.min(bytes.byteLength, 8192)));
