@@ -77,7 +77,16 @@
       </div>
       <div id="tc-directory-panel" role="tabpanel" tabindex="0" aria-labelledby="tc-tab-directory" aria-hidden="true" hidden><section class="tc-directory-section"><div class="tc-directory-heading"><div><span class="tc-kicker">ENSEIGNANTS · PROFILS PARTAGÉS</span><h3>دليل الأساتذة</h3><p>تعرّف على اهتمامات وخبرات زملائك في مجتمع الأساتذة.</p></div><input id="tc-directory-search" type="search" placeholder="ابحث بالاسم أو التخصص أو الاهتمامات..." aria-label="البحث في دليل الأساتذة"></div><p id="tc-directory-state" class="tc-state" role="status" aria-live="polite">يتم عرض الملفات التي اختار أصحابها نشرها فقط.</p><div id="tc-directory-grid" class="tc-directory-grid"></div><p id="tc-directory-empty" class="tc-state" hidden></p></section></div>
       <div id="tc-pending-panel" role="tabpanel" tabindex="0" aria-labelledby="tc-tab-pending" aria-hidden="true" hidden><div id="tc-membership-status" class="tc-state"></div></div>
-      <div id="tc-admin-panel" role="tabpanel" tabindex="0" aria-labelledby="tc-admin-tab" aria-hidden="true" hidden><div class="tc-admin-grid"><div><h3>طلبات الانضمام</h3><div id="tc-admin-members"></div><button id="tc-admin-members-more" class="tc-ghost tc-load-more" type="button" hidden>تحميل المزيد من الأعضاء</button></div><div><h3>إدارة الموارد</h3><div class="tc-admin-resource-tools">
+      <div id="tc-admin-panel" role="tabpanel" tabindex="0" aria-labelledby="tc-admin-tab" aria-hidden="true" hidden>
+        <section class="tc-admin-html-import" aria-labelledby="tc-admin-html-import-title" style="margin:0 0 24px;padding:18px;border:1px solid #cfe3d8;border-radius:16px;background:#f3f8f5">
+          <h3 id="tc-admin-html-import-title">استيراد حزمة دروس HTML المعتمدة</h3>
+          <p>اختر ملفات HTML السبعة بعد فك ضغط الحزمة. يتحقق النظام من أسماء الملفات، ويرفعها إلى المخزن الخاص، ثم يسجلها تلقائياً في التصنيفات المحددة. هذه الأداة متاحة لمدير المجتمع فقط.</p>
+          <label for="tc-admin-html-files">ملفات الدروس السبعة (HTML)</label>
+          <input id="tc-admin-html-files" type="file" accept=".html,text/html" multiple>
+          <button id="tc-admin-html-import-button" class="tc-primary" type="button" style="margin-top:12px">رفع الدروس السبعة إلى المكتبة الخاصة</button>
+          <p id="tc-admin-html-import-status" class="tc-message" role="status" aria-live="polite"></p>
+        </section>
+        <div class="tc-admin-grid"><div><h3>طلبات الانضمام</h3><div id="tc-admin-members"></div><button id="tc-admin-members-more" class="tc-ghost tc-load-more" type="button" hidden>تحميل المزيد من الأعضاء</button></div><div><h3>إدارة الموارد</h3><div class="tc-admin-resource-tools">
         <label class="tc-sr-only" for="tc-admin-resource-search">البحث في جميع الموارد</label>
         <input id="tc-admin-resource-search" type="search" placeholder="ابحث بالعنوان أو الوصف أو اسم الملف..." autocomplete="off">
         <label class="tc-sr-only" for="tc-admin-resource-status">حالة المورد</label>
