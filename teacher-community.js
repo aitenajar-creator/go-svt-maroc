@@ -13,8 +13,8 @@
     assessment:'الفروض والتقويم', exam:'الامتحانات', correction:'التصحيح',
     planning:'التخطيط السنوي', professional:'وثائق مهنية', training:'التكوين المستمر', other:'موارد أخرى'
   };
-  const icons = {pdf:'📕',doc:'📘',docx:'📘',ppt:'📊',pptx:'📊',xls:'📗',xlsx:'📗',odt:'📘',odp:'📊',jpg:'🖼️',jpeg:'🖼️',png:'🖼️',webp:'🖼️',zip:'🗜️',txt:'📄'};
-  const allowed = new Set(['pdf','doc','docx','ppt','pptx','xls','xlsx','odt','odp','jpg','jpeg','png','webp','txt','zip']);
+  const icons = {pdf:'📕',doc:'📘',docx:'📘',ppt:'📊',pptx:'📊',xls:'📗',xlsx:'📗',odt:'📘',odp:'📊',jpg:'🖼️',jpeg:'🖼️',png:'🖼️',webp:'🖼️',zip:'🗜️',txt:'📄',html:'🌐'};
+  const allowed = new Set(['pdf','doc','docx','ppt','pptx','xls','xlsx','odt','odp','jpg','jpeg','png','webp','txt','zip','html']);
   const MAX_FILE = 50 * 1024 * 1024;
   let client = null, user = null, member = null, isAdmin = false, authView = 'login', resources = [];
   let favoriteResourceIds = new Set(), favoriteOffset = 0, favoriteHasMore = false, favoriteLoading = false, favoriteRefreshPending = false, favoriteLoadRequest = 0;
@@ -68,7 +68,7 @@
     const file = input.files && input.files[0];
     hint.classList.remove('tc-file-hint-error', 'tc-file-hint-valid');
     if (!file) {
-      hint.textContent = 'PDF وWord وPowerPoint وExcel وغيرها · الحد الأقصى 50 MB';
+      hint.textContent = 'HTML وPDF وWord وPowerPoint وExcel وغيرها · الحد الأقصى 50 MB';
       return;
     }
     const ext = fileExt(file.name);
@@ -292,7 +292,7 @@
     // Prefer the allow-listed extension mapping over browser-provided MIME.
     // Some browsers/operating systems report application/octet-stream for valid files.
     const byExtension = {
-      pdf:'application/pdf', doc:'application/msword',
+      pdf:'application/pdf', html:'text/html', doc:'application/msword',
       docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
       ppt:'application/vnd.ms-powerpoint',
       pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',
@@ -352,7 +352,7 @@
       (resourceMetadataLabel(r) ? '<div class="tc-resource-facets">' + resourceMetadataLabel(r) + '</div>' : '') +
       '<div class="tc-resource-actions">' +
       (canFavorite ? '<button type="button" class="tc-favorite-button ' + (favoriteOn ? 'is-active' : '') + '" data-favorite="' + escapeHtml(r.id) + '" aria-pressed="' + String(favoriteOn) + '">' + (favoriteOn ? '★ محفوظة' : '☆ أضف للمفضلة') + '</button>' : '') +
-      (['application/pdf','image/jpeg','image/png','image/webp'].includes(r.mime_type) ? '<button type="button" data-preview="' + escapeHtml(r.id) + '">👁 معاينة</button>' : '') +
+      (['application/pdf','image/jpeg','image/png','image/webp','text/html'].includes(r.mime_type) ? '<button type="button" data-preview="' + escapeHtml(r.id) + '">👁 معاينة</button>' : '') +
       '<button type="button" data-download="' + escapeHtml(r.id) + '">⬇ تحميل</button>' +
       ((isAdmin || (own && member && member.status === 'approved')) ? '<button type="button" data-edit-resource="' + escapeHtml(r.id) + '">تعديل البيانات</button>' : '') +
       ((own || isAdmin) ? '<button type="button" class="danger" data-delete="' + escapeHtml(r.id) + '">حذف</button>' : '') +
@@ -795,9 +795,9 @@
       const r = resources.find(x => x.id === id) || await findResource(id);
       if (!communitySessionIsCurrent(session)) { if (previewTab && !previewTab.closed) previewTab.close(); return; }
       if (!r) throw new Error('لم يتم العثور على الملف.');
-      const previewableTypes = ['application/pdf','image/jpeg','image/png','image/webp'];
+      const previewableTypes = ['application/pdf','image/jpeg','image/png','image/webp','text/html'];
       if (!previewableTypes.includes(r.mime_type)) {
-        throw new Error('المعاينة متاحة حالياً لملفات PDF والصور فقط.');
+        throw new Error('المعاينة متاحة حالياً لملفات PDF والصور وHTML فقط.');
       }
       const { data, error } = await client.storage.from('teacher-community').createSignedUrl(r.storage_path, 90);
       if (!communitySessionIsCurrent(session)) { if (previewTab && !previewTab.closed) previewTab.close(); return; }
@@ -814,7 +814,21 @@
       if (!previewTab || previewTab.closed) {
         throw new Error('منع المتصفح فتح نافذة المعاينة. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.');
       }
-      previewTab.location.replace(data.signedUrl);
+      if (r.mime_type === 'text/html') {
+        // Render untrusted lesson HTML in a sandboxed frame: scripts, forms and popups stay disabled.
+        const frame = previewTab.document.createElement('iframe');
+        frame.title = r.title || 'معاينة الدرس';
+        frame.setAttribute('sandbox', 'allow-same-origin');
+        frame.setAttribute('referrerpolicy', 'no-referrer');
+        frame.style.cssText = 'display:block;width:100%;height:100%;border:0;background:#fff';
+        previewTab.document.documentElement.style.cssText = 'height:100%;margin:0';
+        previewTab.document.body.style.cssText = 'height:100%;margin:0';
+        previewTab.document.title = r.title || 'معاينة الدرس';
+        previewTab.document.body.appendChild(frame);
+        frame.src = data.signedUrl;
+      } else {
+        previewTab.location.replace(data.signedUrl);
+      }
     } catch (err) {
       if (previewTab && !previewTab.closed) previewTab.close();
       throw err;
