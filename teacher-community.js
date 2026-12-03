@@ -1643,7 +1643,7 @@
       .replace(/\s+/g,' ').trim();
     const fileBase = String(fileName || '').replace(/\.(html?|HTML?)$/i,'').replace(/[-_]+/g,' ').trim();
     const title = (arabicHeading || (/[\u0600-\u06FF]/.test(documentTitle) ? documentTitle : '') ||
-      (/[ \u0600-\u06FF]/.test(fileBase) ? fileBase : 'وثيقة التكوين المستمر')).slice(0,180);
+      (/[\u0600-\u06FF]/.test(fileBase) ? fileBase : 'وثيقة التكوين المستمر')).slice(0,180);
     const source = (fileBase + ' ' + bodyText.slice(0,18000)).toLocaleLowerCase();
     const rules = [
       {id:'didactic-planning',terms:['تخطيط التعلمات','التخطيط السنوي','التخطيط','planification','planifier']},
