@@ -481,9 +481,9 @@
       let query = client.from('teacher_community_resources')
         .select('*').eq('status','published').eq('is_shared',true);
       if (category) query = query.eq('category', category);
-      if (resourceScope === 'general') {
+      if (typeof resourceScope !== 'undefined' && resourceScope === 'general') {
         query = query.is('school_level', null).in('category', ['curriculum','presentation','planning','professional','training','other']);
-      } else if (resourceScope === 'unassigned') {
+      } else if (typeof resourceScope !== 'undefined' && resourceScope === 'unassigned') {
         query = query.is('school_level', null).in('category', ['lesson','assessment','exam','correction']);
       } else if (level) query = query.eq('school_level',level);
       if (stream) query = query.eq('school_stream',stream);
