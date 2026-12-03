@@ -13,6 +13,18 @@
     assessment:'الفروض والتقويم', exam:'الامتحانات', correction:'التصحيح',
     planning:'التخطيط السنوي', professional:'وثائق مهنية', training:'التكوين المستمر', other:'موارد أخرى'
   };
+  const trainingDomains = [
+    {id:'didactic-planning',title:'تخطيط التعلمات',group:'ديداكتيك علوم الحياة والأرض',icon:'🧭',files:['01-','02-','05-']},
+    {id:'didactic-management',title:'تدبير التعلمات',group:'ديداكتيك علوم الحياة والأرض',icon:'🧪',files:['02-','03-','04-']},
+    {id:'didactic-assessment',title:'تقويم التعلمات والدعم',group:'ديداكتيك علوم الحياة والأرض',icon:'📊',files:['02-','07-']},
+    {id:'edu-psychology',title:'سيكولوجيا التربية',group:'علوم التربية',icon:'🧠',files:['07-']},
+    {id:'edu-sociology',title:'سوسيولوجيا التربية وسيسيوسيكولوجيا التربية',group:'علوم التربية',icon:'👥',files:[]},
+    {id:'edu-assessment',title:'التقويم والدعم التربويان',group:'علوم التربية',icon:'📝',files:['02-','07-']},
+    {id:'professional-practice',title:'تنظيم وتنمية الممارسات المهنية',group:'الوضعية المهنية',icon:'🎓',files:['06-']},
+    {id:'institution',title:'آليات اشتغال المؤسسة التعليمية',group:'الوضعية المهنية',icon:'🏫',files:['04-','05-']},
+    {id:'communication',title:'التواصل والعلاقات التربوية والإدارية',group:'الوضعية المهنية',icon:'🤝',files:['06-']}
+  ];
+  let activeTrainingDomain = 'all';
   const icons = {pdf:'📕',doc:'📘',docx:'📘',ppt:'📊',pptx:'📊',xls:'📗',xlsx:'📗',odt:'📘',odp:'📊',jpg:'🖼️',jpeg:'🖼️',png:'🖼️',webp:'🖼️',zip:'🗜️',txt:'📄',html:'🌐'};
   const allowed = new Set(['pdf','doc','docx','ppt','pptx','xls','xlsx','odt','odp','jpg','jpeg','png','webp','txt','zip','html']);
   const MAX_FILE = 50 * 1024 * 1024;
@@ -550,15 +562,101 @@
       $('tc-my-filter').value !== 'all' || $('tc-my-sort').value !== 'newest');
     $('tc-my-reset').hidden = !active;
   }
+  function trainingDomainMatches(resource, domain) {
+    if (!domain || domain === 'all') return true;
+    const config = trainingDomains.find(item => item.id === domain);
+    if (!config || !config.files.length) return false;
+    const name = String(resource.file_name || '');
+    return config.files.some(prefix => name.startsWith(prefix));
+  }
+  function mountTrainingDomains() {
+    if (new URLSearchParams(window.location.search).get('category') !== 'training') return;
+    const library = $('library');
+    if (!library || $('tc-training-domain-nav')) return;
+    const heading = library.querySelector('.tc-section-heading h2');
+    const intro = library.querySelector('.tc-section-heading p');
+    if (heading) heading.textContent = 'التكوين المستمر';
+    if (intro) intro.textContent = 'اختر مجال التكوين لعرض الدروس المرتبطة به. تبقى موارد التكوين المستمر مستقلة عن باقي تصنيفات المكتبة.';
+    const nav = document.createElement('section');
+    nav.id = 'tc-training-domain-nav';
+    nav.setAttribute('aria-label','تصنيفات دروس التكوين المستمر');
+    nav.innerHTML = `
+      <style>
+        #tc-training-domain-nav{margin:18px 0 22px;padding:18px;border:1px solid #dce9e2;border-radius:18px;background:linear-gradient(145deg,#f7fbf8,#eef7f1)}
+        #tc-training-domain-nav .training-domain-group{margin:0 0 16px}
+        #tc-training-domain-nav .training-domain-group:last-child{margin-bottom:0}
+        #tc-training-domain-nav h3{margin:0 0 10px;color:#155743;font-size:1rem}
+        #tc-training-domain-nav .training-domain-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+        #tc-training-domain-nav button{display:flex;align-items:center;gap:10px;text-align:right;min-height:62px;padding:11px 13px;border:1px solid #d5e5dc;border-radius:13px;background:#fff;color:#155743;cursor:pointer;font:inherit}
+        #tc-training-domain-nav button[aria-pressed="true"]{border-color:#176b54;background:#e4f3e9;box-shadow:inset 0 0 0 1px #176b54}
+        #tc-training-domain-nav .training-domain-icon{font-size:1.45rem}
+        #tc-training-domain-nav .training-domain-copy{display:flex;flex:1;flex-direction:column;gap:4px}
+        #tc-training-domain-nav .training-domain-copy strong{font-size:.92rem}
+        #tc-training-domain-nav .training-domain-copy small{color:#668174;font-size:.78rem}
+        #tc-training-domain-nav .training-domain-count{white-space:nowrap;border-radius:20px;background:#edf4ef;padding:4px 8px;font-size:.75rem}
+        @media(max-width:560px){#tc-training-domain-nav{padding:12px}#tc-training-domain-nav .training-domain-buttons{grid-template-columns:1fr}}
+      </style>
+      <div class="training-domain-group">
+        <h3>📚 جميع دروس التكوين المستمر</h3>
+        <div class="training-domain-buttons">
+          <button type="button" data-training-domain="all" aria-pressed="true"><span class="training-domain-icon">📚</span><span class="training-domain-copy"><strong>جميع الدروس</strong><small>عرض الدروس السبعة المنشورة</small></span><span class="training-domain-count" data-training-count="all">7 دروس</span></button>
+        </div>
+      </div>
+      ${['ديداكتيك علوم الحياة والأرض','علوم التربية','الوضعية المهنية'].map(group => `
+        <div class="training-domain-group">
+          <h3>${group}</h3>
+          <div class="training-domain-buttons">
+            ${trainingDomains.filter(item => item.group === group).map(item => `
+              <button type="button" data-training-domain="${item.id}" aria-pressed="false">
+                <span class="training-domain-icon">${item.icon}</span>
+                <span class="training-domain-copy"><strong>${item.title}</strong><small>عرض دروس هذا المجال</small></span>
+                <span class="training-domain-count" data-training-count="${item.id}">—</span>
+              </button>`).join('')}
+          </div>
+        </div>`).join('')}
+    `;
+    const results = $('tc-library-results-summary');
+    library.insertBefore(nav, results || $('tc-resource-grid'));
+    nav.addEventListener('click', event => {
+      const button = event.target.closest('[data-training-domain]');
+      if (!button) return;
+      activeTrainingDomain = button.dataset.trainingDomain || 'all';
+      nav.querySelectorAll('[data-training-domain]').forEach(item => {
+        item.setAttribute('aria-pressed',String(item === button));
+      });
+      renderLibrary();
+    });
+  }
+  function updateTrainingDomainCounts() {
+    const nav = $('tc-training-domain-nav');
+    if (!nav) return;
+    const all = resources.length;
+    const allCount = nav.querySelector('[data-training-count="all"]');
+    if (allCount) allCount.textContent = all + ' دروس';
+    trainingDomains.forEach(domain => {
+      const count = resources.filter(resource => trainingDomainMatches(resource,domain.id)).length;
+      const node = nav.querySelector('[data-training-count="' + domain.id + '"]');
+      if (node) node.textContent = count + ' دروس';
+    });
+  }
   function renderLibrary() {
-    $('tc-library-state').hidden = resources.length > 0;
-    $('tc-library-state').textContent = resources.length ? '' : 'لا توجد موارد مطابقة. جرّب تغيير كلمات البحث أو التصنيف.';
+    const isTrainingPage = new URLSearchParams(window.location.search).get('category') === 'training';
+    const visibleResources = isTrainingPage
+      ? resources.filter(resource => trainingDomainMatches(resource,activeTrainingDomain))
+      : resources;
+    updateTrainingDomainCounts();
+    $('tc-library-state').hidden = visibleResources.length > 0;
+    $('tc-library-state').textContent = visibleResources.length
+      ? ''
+      : (isTrainingPage && activeTrainingDomain !== 'all'
+        ? 'لا يوجد درس منشور مخصص لهذا المجال ضمن الموارد الحالية. ستظهر الدروس هنا عند إضافتها إلى التكوين المستمر.'
+        : 'لا توجد موارد مطابقة. جرّب تغيير كلمات البحث أو التصنيف.');
     const summary = $('tc-library-results-summary');
     if (summary) {
-      summary.hidden = resources.length === 0;
-      summary.textContent = resources.length ? 'الموارد المعروضة: ' + resources.length : '';
+      summary.hidden = visibleResources.length === 0;
+      summary.textContent = visibleResources.length ? 'الدروس المعروضة في هذا المجال: ' + visibleResources.length : '';
     }
-    $('tc-resource-grid').innerHTML = resources.map(r => resourceCard(r, r.owner_id === user.id)).join('');
+    $('tc-resource-grid').innerHTML = visibleResources.map(r => resourceCard(r, r.owner_id === user.id)).join('');
   }
   function syncFavoriteButtons(resourceId) {
     const active = favoriteResourceIds.has(resourceId);
@@ -2058,6 +2156,7 @@
       const library = document.getElementById('library');
       if (library) library.insertBefore(back, library.firstChild);
     }
+    if (requestedCategory === 'training') mountTrainingDomains();
     const categorySelect = $('tc-category');
     if (requestedCategory && categorySelect && Array.from(categorySelect.options).some(option => option.value === requestedCategory)) categorySelect.value = requestedCategory;
     if (!config || !config.url || !config.publishableKey || !window.supabase || !window.supabase.createClient) {
