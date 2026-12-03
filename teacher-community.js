@@ -1642,7 +1642,7 @@
     const documentTitle = (doc.querySelector('meta[property="og:title"]')?.content || doc.querySelector('title')?.textContent || '')
       .replace(/\s+/g,' ').trim();
     const fileBase = String(fileName || '').replace(/\.(html?|HTML?)$/i,'').replace(/[-_]+/g,' ').trim();
-    const title = (arabicHeading || (/[ \u0600-\u06FF]/.test(documentTitle) ? documentTitle : '') ||
+    const title = (arabicHeading || (/[\u0600-\u06FF]/.test(documentTitle) ? documentTitle : '') ||
       (/[ \u0600-\u06FF]/.test(fileBase) ? fileBase : 'وثيقة التكوين المستمر')).slice(0,180);
     const source = (fileBase + ' ' + bodyText.slice(0,18000)).toLocaleLowerCase();
     const rules = [
@@ -1731,6 +1731,48 @@
       await Promise.all([loadLibrary(true),loadMyResources(true),loadAdmin(true,'resources'),loadAdminActivity(true)]);
     } catch (error) {
       if (communitySessionIsCurrent(session)) status.textContent = 'توقف الاستيراد بعد رفع ' + uploaded + ' ملف. ' + (error.message || 'تعذر إكمال العملية.') + ' يمكنك إعادة المحاولة؛ الملفات السابقة لن تُكرر.';
+    } finally {
+      if (communitySessionIsCurrent(session)) button.disabled = false;
+    }
+  }
+
+  async function handleAdminHtmlReclassify() {
+    const status = $('tc-admin-html-import-status');
+    const button = $('tc-admin-html-reclassify-button');
+    if (!isAdmin || !user) { if (status) status.textContent = 'هذه العملية متاحة لمدير المجتمع فقط.'; return; }
+    const session = captureCommunitySession();
+    button.disabled = true;
+    let updated = 0, failed = [];
+    try {
+      const result = await client.from('teacher_community_resources')
+        .select('id,file_name,storage_path')
+        .eq('owner_id',user.id).eq('mime_type','text/html');
+      if (result.error) throw result.error;
+      const rows = result.data || [];
+      if (!rows.length) { status.textContent = 'لا توجد ملفات HTML سابقة لإعادة تصنيفها.'; return; }
+      for (const row of rows) {
+        if (!communitySessionIsCurrent(session) || !isAdmin) throw new Error('انتهت جلسة المدير.');
+        try {
+          const download = await client.storage.from('teacher-community').download(row.storage_path);
+          if (download.error) throw download.error;
+          const analysis = analyzeTrainingHtml(await download.data.text(),row.file_name);
+          const saved = await client.from('teacher_community_resources').update({
+            title:analysis.title, category:'training', language:analysis.language,
+            chapter:analysis.domain ? analysis.domain.id : null
+          }).eq('id',row.id);
+          if (saved.error) throw saved.error;
+          updated++;
+          status.textContent = 'جارٍ تحديث بيانات الملفات: ' + updated + ' من ' + rows.length + '...';
+        } catch (error) {
+          failed.push(row.file_name + ': ' + (error.message || 'خطأ غير معروف'));
+        }
+      }
+      if (!communitySessionIsCurrent(session)) return;
+      status.textContent = 'اكتملت إعادة المعالجة: تم تحديث ' + updated + ' من ' + rows.length +
+        ' ملفاً.' + (failed.length ? ' تعذر تحديث ' + failed.length + ' ملف: ' + failed.slice(0,3).join('؛ ') : '');
+      await Promise.all([loadLibrary(true),loadMyResources(true),loadAdmin(true,'resources'),loadAdminActivity(true)]);
+    } catch (error) {
+      if (communitySessionIsCurrent(session)) status.textContent = 'تعذرت إعادة معالجة الملفات: ' + (error.message || 'خطأ غير معروف');
     } finally {
       if (communitySessionIsCurrent(session)) button.disabled = false;
     }
@@ -1953,6 +1995,7 @@
     $('tc-upload-open').addEventListener('click',()=>{if(!user)openAuth('login');else if(isAdmin || member?.status==='approved')$('tc-upload-dialog').showModal();else alert('طلب عضويتك قيد المراجعة.');});
     $('tc-upload-form').addEventListener('submit',handleUpload);
     if ($('tc-admin-html-import-button')) $('tc-admin-html-import-button').addEventListener('click',handleAdminHtmlBatchUpload);
+    if ($('tc-admin-html-reclassify-button')) $('tc-admin-html-reclassify-button').addEventListener('click',handleAdminHtmlReclassify);
     if ($('tc-admin-site-import-button')) $('tc-admin-site-import-button').addEventListener('click',handleAdminSiteResourcesImport);
     $('tc-edit-form').addEventListener('submit',handleEditResource);
     $('tc-edit-dialog').addEventListener('cancel',e=>{if(editInProgress)e.preventDefault();});
