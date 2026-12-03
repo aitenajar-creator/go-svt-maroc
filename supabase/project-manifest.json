@@ -71,7 +71,8 @@
         "20261127000100_teacher_community_professional_profiles.sql",
         "20261127000200_teacher_community_public_directory.sql",
         "20261127160000_teacher_community_resource_metadata_and_favorites.sql",
-        "20261203000100_split_teacher_lessons_worksheets.sql"
+        "20261203000100_split_teacher_lessons_worksheets.sql",
+        "20261203000200_teacher_publication_consent_library.sql"
       ]
     }
   }
