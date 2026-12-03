@@ -87,6 +87,7 @@ Deno.serve(async (req: Request) => {
     if (adminCheck !== true) return reply({ error: "Administrator permission required." }, 403);
 
     if (action === "reject") {
+      if (publication.status !== "pending") return reply({ error: "Only pending requests can be rejected." }, 409);
       const { error } = await adminClient.from("teacher_publication_requests").update({
         status: "rejected", review_note: String(body.note || "").slice(0, 1000),
         reviewed_at: new Date().toISOString(), reviewer_id: actor.id,
@@ -122,14 +123,15 @@ Deno.serve(async (req: Request) => {
       await adminClient.storage.from("teacher-public-library").remove([publicPath]);
       throw publicSaveError;
     }
-    const { error: updateError } = await adminClient.from("teacher_publication_requests").update({
+    const { data: updateData, error: updateError } = await adminClient.from("teacher_publication_requests").update({
       status: "approved", review_note: "", reviewed_at: new Date().toISOString(),
       reviewer_id: actor.id, public_object_path: publicPath, updated_at: new Date().toISOString(),
-    }).eq("id", requestId);
-    if (updateError) {
+    }).eq("id", requestId).eq("status", "pending").select("id").maybeSingle();
+    if (updateError || !updateData) {
       await adminClient.from("teacher_public_resources").delete().eq("source_resource_id", resource.id);
       await adminClient.storage.from("teacher-public-library").remove([publicPath]);
-      throw updateError;
+      if (updateError) throw updateError;
+      return reply({ error: "The request changed while it was being reviewed. Please refresh." }, 409);
     }
     return reply({ status: "approved" });
   } catch (error) {
