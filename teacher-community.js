@@ -821,16 +821,16 @@
         if (!response.ok) throw new Error('تعذر تحميل محتوى الدرس للمعاينة (' + response.status + ').');
         const bytes = await response.arrayBuffer();
         const sample = new TextDecoder('ascii').decode(bytes.slice(0, Math.min(bytes.byteLength, 8192)));
-        const headerCharset = (response.headers.get('content-type') || '').match(/charset\\s*=\\s*["']?([^;"'\\s]+)/i);
-        const metaCharset = sample.match(/<meta[^>]+charset\\s*=\\s*["']?([^\\s"'/>]+)/i);
+        const headerCharset = (response.headers.get('content-type') || '').match(/charset\s*=\s*["']?([^;"'\s]+)/i);
+        const metaCharset = sample.match(/<meta[^>]+charset\s*=\s*["']?([^\s"'/>]+)/i);
         const bom = new Uint8Array(bytes.slice(0, 3));
         let charset = headerCharset && headerCharset[1] || metaCharset && metaCharset[1] || 'utf-8';
         if (bom.length === 3 && bom[0] === 0xEF && bom[1] === 0xBB && bom[2] === 0xBF) charset = 'utf-8';
         let html;
         try { html = new TextDecoder(charset).decode(bytes); }
         catch (_) { html = new TextDecoder('utf-8').decode(bytes); }
-        if (!/<meta[^>]+charset\\s*=/i.test(html)) {
-          if (/<head(?:\\s[^>]*)?>/i.test(html)) html = html.replace(/<head(?:\\s[^>]*)?>/i, match => match + '<meta charset="utf-8">');
+        if (!/<meta[^>]+charset\s*=/i.test(html)) {
+          if (/<head(?:\s[^>]*)?>/i.test(html)) html = html.replace(/<head(?:\s[^>]*)?>/i, match => match + '<meta charset="utf-8">');
           else html = '<!doctype html><html><head><meta charset="utf-8"></head><body>' + html + '</body></html>';
         }
         // An opaque-origin sandbox keeps uploaded HTML isolated from the community page.
