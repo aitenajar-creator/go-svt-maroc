@@ -237,6 +237,7 @@ test('isolated HTML preview preserves fragment links and resolves relative asset
   assert(preview.includes("name === 'href' && raw.trim().startsWith('#')"),'section anchors must be preserved verbatim');
   assert(preview.includes('new URL(raw, signedUrl.href).href'),'relative resource URLs must resolve against the uploaded HTML URL');
   assert(preview.includes('rewriteCssUrls'),'relative CSS assets must also be resolved against the uploaded HTML URL');
+  assert(preview.includes(String.raw`css.replace(/url\(\s*`),'CSS url() rewriting must use a valid expression for relative asset paths');
   assert(preview.includes("frame.setAttribute('sandbox', '')"),'uploaded HTML must remain in an opaque sandbox');
 });
 
