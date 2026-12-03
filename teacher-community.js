@@ -1488,7 +1488,7 @@
       const row = {owner_id:user.id,title,description:$('tc-file-description').value.trim(),category:$('tc-file-category').value,...metadata,
         file_name:file.name,mime_type:mimeType,size_bytes:file.size,storage_path:path,
         is_shared:$('tc-file-share').checked,status:'published'};
-      const saved = await client.from('teacher_community_resources').insert(row);
+      const saved = await client.from('teacher_community_resources').insert(row).select('id').single();
       if (!communitySessionIsCurrent(session)) return;
       if (saved.error) {
         const cleanup = await client.storage.from('teacher-community').remove([path]);
@@ -1498,7 +1498,20 @@
         }
         throw saved.error;
       }
+      let publicationNotice = '';
+      if ($('tc-file-public-consent') && $('tc-file-public-consent').checked) {
+        const publication = await client.functions.invoke('teacher-publication', {
+          body: { action: 'submit', resource_id: saved.data.id, consent: true }
+        });
+        if (publication.error || (publication.data && publication.data.error)) {
+          publicationNotice = ' تم حفظ المورد داخل المجتمع، لكن تعذر إرسال طلب النشر العام. يمكنك إعادة المحاولة لاحقاً.';
+          console.warn('[Teacher publication request]', publication.error || publication.data.error);
+        } else {
+          publicationNotice = ' تم إرسال طلب النشر العام، وسيبقى المورد خاصاً بالمجتمع إلى أن توافق الإدارة.';
+        }
+      }
       $('tc-upload-form').reset(); updateSelectedFileHint(); $('tc-upload-dialog').close();
+      if (publicationNotice) window.alert(publicationNotice.trim());
       await Promise.all([loadLibrary(),loadMyResources(),isAdmin ? loadAdminActivity(true) : Promise.resolve()]);
     } catch(err) {
       if (communitySessionIsCurrent(session)) message('tc-upload-message',err.message || 'فشل رفع الملف.');
