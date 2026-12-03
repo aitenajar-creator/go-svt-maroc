@@ -1663,7 +1663,7 @@
 
       for (const file of pending) {
         if (!communitySessionIsCurrent(session) || !isAdmin) throw new Error('تغيرت صلاحية الجلسة أثناء الرفع. أوقفنا العملية بأمان.');
-        const title = file.name.replace(/\\.(html|htm)$/i, '').replace(/[-_]+/g, ' ').trim() || 'درس HTML';
+        const title = file.name.replace(/\.(html|htm)$/i, '').replace(/[-_]+/g, ' ').trim() || 'درس HTML';
         const path = user.id + '/' + crypto.randomUUID() + '.html';
         const upload = await client.storage.from('teacher-community').upload(path, file, {contentType:'text/html; charset=utf-8',upsert:false});
         if (!communitySessionIsCurrent(session)) {
