@@ -14,15 +14,16 @@
     planning:'التخطيط السنوي', professional:'وثائق مهنية', training:'التكوين المستمر', other:'موارد أخرى'
   };
   const trainingDomains = [
-    {id:'didactic-planning',title:'تخطيط التعلمات',group:'ديداكتيك علوم الحياة والأرض',icon:'🧭',files:['01-','02-','05-']},
-    {id:'didactic-management',title:'تدبير التعلمات',group:'ديداكتيك علوم الحياة والأرض',icon:'🧪',files:['02-','03-','04-']},
-    {id:'didactic-assessment',title:'تقويم التعلمات والدعم',group:'ديداكتيك علوم الحياة والأرض',icon:'📊',files:['02-','07-']},
-    {id:'edu-psychology',title:'سيكولوجيا التربية',group:'علوم التربية',icon:'🧠',files:['07-']},
+    {id:'didactic-foundations',title:'أسس ديداكتيك SVT: النقل والنمذجة والإبستيمولوجيا',group:'ديداكتيك علوم الحياة والأرض',icon:'🧬',files:['01-']},
+    {id:'didactic-planning',title:'تخطيط التعلمات والسيناريوهات',group:'ديداكتيك علوم الحياة والأرض',icon:'🧭',files:['02-']},
+    {id:'didactic-management',title:'تدبير التعلمات والطرائق والنهج العلمي',group:'ديداكتيك علوم الحياة والأرض',icon:'🧪',files:['03-']},
+    {id:'didactic-assessment',title:'تقويم التعلمات وصعوبات التعلم والدعم',group:'ديداكتيك علوم الحياة والأرض',icon:'📊',files:['07-']},
+    {id:'edu-psychology',title:'سيكولوجيا التربية والتعلم',group:'علوم التربية',icon:'🧠',files:[]},
     {id:'edu-sociology',title:'سوسيولوجيا التربية وسيسيوسيكولوجيا التربية',group:'علوم التربية',icon:'👥',files:[]},
-    {id:'edu-assessment',title:'التقويم والدعم التربويان',group:'علوم التربية',icon:'📝',files:['02-','07-']},
-    {id:'professional-practice',title:'تنظيم وتنمية الممارسات المهنية',group:'الوضعية المهنية',icon:'🎓',files:['06-']},
-    {id:'institution',title:'آليات اشتغال المؤسسة التعليمية',group:'الوضعية المهنية',icon:'🏫',files:['04-','05-']},
-    {id:'communication',title:'التواصل والعلاقات التربوية والإدارية',group:'الوضعية المهنية',icon:'🤝',files:['06-']}
+    {id:'edu-assessment',title:'التقويم والدعم التربويان',group:'علوم التربية',icon:'📝',files:[]},
+    {id:'professional-practice',title:'الكفايات وتحليل الممارسة المهنية',group:'الوضعية المهنية',icon:'🎓',files:['06-']},
+    {id:'institution',title:'الحياة المدرسية وآليات اشتغال المؤسسة',group:'الوضعية المهنية',icon:'🏫',files:['04-','05-']},
+    {id:'communication',title:'التواصل والعلاقات التربوية والإدارية',group:'الوضعية المهنية',icon:'🤝',files:[]}
   ];
   let activeTrainingDomain = 'all';
   const icons = {pdf:'📕',doc:'📘',docx:'📘',ppt:'📊',pptx:'📊',xls:'📗',xlsx:'📗',odt:'📘',odp:'📊',jpg:'🖼️',jpeg:'🖼️',png:'🖼️',webp:'🖼️',zip:'🗜️',txt:'📄',html:'🌐'};
@@ -566,7 +567,7 @@
     if (!domain || domain === 'all') return true;
     const config = trainingDomains.find(item => item.id === domain);
     if (!config) return false;
-    if (resource.chapter === config.id || resource.theme === config.id) return true;
+    if (resource.chapter === config.id || resource.theme === config.group) return true;
     if (!config.files.length) return false;
     const name = String(resource.file_name || '');
     return config.files.some(prefix => name.startsWith(prefix));
