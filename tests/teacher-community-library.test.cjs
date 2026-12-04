@@ -243,3 +243,13 @@ test('stale favorites loading from a prior account cannot unlock a newer account
   await newRequest;
   assert.equal(b.context.favoriteLoading,false);
 });
+
+
+test('continuing education domains classify the new HTML lessons by the three professional areas', () => {
+  const app = source('teacher-community.js');
+  assert.match(app, /id:'didactic-foundations'.*group:'ديداكتيك علوم الحياة والأرض'/);
+  assert.match(app, /id:'edu-psychology'.*group:'علوم التربية'/);
+  assert.match(app, /id:'professional-practice'.*group:'الوضعية المهنية'/);
+  assert.match(app, /resource\.theme === config\.group/);
+  assert.match(app, /id:'institution'.*group:'الوضعية المهنية'/);
+});
