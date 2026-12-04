@@ -1739,14 +1739,15 @@
       (/[\u0600-\u06FF]/.test(fileBase) ? fileBase : 'وثيقة التكوين المستمر')).slice(0,180);
     const source = (fileBase + ' ' + bodyText.slice(0,18000)).toLocaleLowerCase();
     const rules = [
-      {id:'didactic-planning',terms:['تخطيط التعلمات','التخطيط السنوي','التخطيط','planification','planifier']},
-      {id:'didactic-management',terms:['تدبير التعلمات','تدبير التعلم','التدبير','gestion des apprentissages','gestion de classe']},
-      {id:'didactic-assessment',terms:['تقويم التعلمات','تقويم التعلم','دعم التعلمات','الدعم والمعالجة','évaluation des apprentissages','remédiation']},
+      {id:'didactic-foundations',terms:['النقل الديداكتيكي','النمذجة','الإبستيمولوجيا','الهدف العائق','التمثلات','transposition didactique','epistemologie','modélisation']},
+      {id:'didactic-planning',terms:['تخطيط التعلمات','التخطيط السنوي','التخطيط','السيناريو البيداغوجي','planification','planifier','scénario pédagogique']},
+      {id:'didactic-management',terms:['تدبير التعلمات','تدبير التعلم','النهج التجريبي','طرائق التدريس النشيطة','العمل بالمجموعات','الوثائق المدرسية','تكنولوجيا المعلومات والاتصالات','التدبير','gestion des apprentissages','gestion de classe']},
+      {id:'didactic-assessment',terms:['تقويم التعلمات','تقويم التعلم','صعوبات التعلم','صعوبات تعلم','الدعم والمعالجة','التمثلات','évaluation des apprentissages','remédiation']},
       {id:'edu-psychology',terms:['سيكولوجيا التربية','علم النفس التربوي','علم نفس الطفل','psychologie de l’éducation',"psychologie de l'education"]},
       {id:'edu-sociology',terms:['سوسيولوجيا التربية','سوسيولوجيا','سيسيوسيكولوجيا','sociologie de l’éducation',"sociologie de l'education"]},
       {id:'edu-assessment',terms:['التقويم والدعم التربويان','التقويم التربوي','الدعم التربوي','évaluation et soutien']},
-      {id:'professional-practice',terms:['الممارسات المهنية','تنمية الممارسات','الحياة المهنية','pratiques professionnelles','développement professionnel']},
-      {id:'institution',terms:['المؤسسة التعليمية','الحياة المدرسية','مجالس المؤسسة','آليات اشتغال المؤسسة','établissement scolaire','conseil d’établissement']},
+      {id:'professional-practice',terms:['الكفايات المهنية للمدرس','الكفايات المهنية','تحليل الممارسة المهنية','تحليل الممارسة','الممارسات المهنية','تنمية الممارسات','الحياة المهنية','pratiques professionnelles','développement professionnel']},
+      {id:'institution',terms:['المؤسسة التعليمية','الحياة المدرسية','مجالس المؤسسة','آليات اشتغال المؤسسة','تدبير المختبر','السلامة المخبرية','الخرجات الميدانية','التربية البيئية','établissement scolaire','conseil d’établissement']},
       {id:'communication',terms:['التواصل التربوي','العلاقات التربوية','العلاقات الإدارية','التواصل الإداري','communication pédagogique','relations éducatives']}
     ];
     let domain = null, bestScore = 0;
@@ -1875,6 +1876,7 @@
     const lower = path.toLocaleLowerCase();
     const name = path.split('/').pop() || path;
     const nameLower = name.toLocaleLowerCase();
+    if (lower.startsWith('training/')) return 'training';
     if (lower.startsWith('examens/')) {
       return /(^|\/)correction(\/|$)|corrig[eé]|correction|تصحيح/.test(lower) ? 'correction' : 'exam';
     }
@@ -1981,7 +1983,15 @@
             return;
           }
           if (upload.error) throw upload.error;
-          const row = {owner_id:user.id,title,description,category:classifySiteResource(path),...siteResourceFacets(path),
+          const trainingAnalysis = path.startsWith('training/') && ext === 'html'
+            ? analyzeTrainingHtml(await blob.text(),fileName) : null;
+          const trainingGroup = trainingAnalysis?.domain
+            ? (trainingAnalysis.domain.id.startsWith('didactic-') ? 'ديداكتيك علوم الحياة والأرض'
+              : trainingAnalysis.domain.id.startsWith('edu-') ? 'علوم التربية' : 'الوضعية المهنية')
+            : null;
+          const row = {owner_id:user.id,title:trainingAnalysis?.title || title,description,
+            category:trainingAnalysis ? 'training' : classifySiteResource(path),...siteResourceFacets(path),
+            ...(trainingAnalysis ? {chapter:trainingAnalysis.domain?.id || null,theme:trainingGroup} : {}),
             file_name:fileName,mime_type:mimeType,size_bytes:blob.size,storage_path:storagePath,is_shared:true,status:'published'};
           const saved = await client.from('teacher_community_resources').insert(row);
           if (!communitySessionIsCurrent(session)) return;
