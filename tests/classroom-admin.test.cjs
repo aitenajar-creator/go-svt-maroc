@@ -240,6 +240,7 @@ test('isolated HTML preview preserves fragment links and resolves relative asset
   assert(preview.includes(String.raw`css.replace(/url\(\s*`),'CSS url() rewriting must use a valid expression for relative asset paths');
   assert(preview.includes("frame.setAttribute('sandbox', printAsPdf ? 'allow-same-origin' : '')"),'PDF rendering may read the iframe DOM but uploaded scripts must remain disabled');
   assert(preview.includes('html2pdf().set('),'teacher HTML downloads must generate a PDF file directly');
+  assert(preview.includes('margin: 10,'),'PDF export must use a scalar margin to avoid html2pdf margin-array validation errors');
   assert(preview.includes("converter.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'"),'PDF converter version must be pinned');
   assert(!preview.includes('contentWindow.print()'),'teacher PDF export must not stop at the browser print preview');
 });

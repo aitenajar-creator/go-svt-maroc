@@ -1038,7 +1038,7 @@
               const baseName = String(r.file_name || r.title || 'lesson').replace(/\.(?:html?)$/i, '');
               const filename = (baseName.replace(/[\\/:*?"<>|]+/g, '-').trim().slice(0, 120) || 'lesson') + '.pdf';
               await previewTab.html2pdf().set({
-                margin: [10, 10, 12, 10],
+                margin: 10,
                 filename,
                 image: { type: 'jpeg', quality: 0.96 },
                 html2canvas: { scale: 2, useCORS: true, allowTaint: false, backgroundColor: '#ffffff', logging: false },
