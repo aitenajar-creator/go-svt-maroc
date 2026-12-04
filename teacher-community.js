@@ -997,7 +997,7 @@
         // An opaque-origin sandbox keeps uploaded HTML isolated from the community page.
         const frame = previewTab.document.createElement('iframe');
         frame.title = r.title || 'معاينة الدرس';
-        frame.setAttribute('sandbox', '');
+        frame.setAttribute('sandbox', 'allow-modals');
         frame.setAttribute('referrerpolicy', 'no-referrer');
         frame.style.cssText = 'display:block;width:100%;height:100%;border:0;background:#fff';
         previewTab.document.documentElement.style.cssText = 'height:100%;margin:0';
