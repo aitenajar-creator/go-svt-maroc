@@ -250,6 +250,6 @@ test('continuing education domains classify the new HTML lessons by the three pr
   assert.match(app, /id:'didactic-foundations'.*group:'ديداكتيك علوم الحياة والأرض'/);
   assert.match(app, /id:'edu-psychology'.*group:'علوم التربية'/);
   assert.match(app, /id:'professional-practice'.*group:'الوضعية المهنية'/);
-  assert.match(app, /resource\.theme === config\.group/);
+  assert.match(app, /resource\.chapter === config\.id/);
   assert.match(app, /id:'institution'.*group:'الوضعية المهنية'/);
 });
