@@ -567,7 +567,7 @@
     if (!domain || domain === 'all') return true;
     const config = trainingDomains.find(item => item.id === domain);
     if (!config) return false;
-    if (resource.chapter === config.id || resource.theme === config.group) return true;
+    if (resource.chapter === config.id) return true;
     if (!config.files.length) return false;
     const name = String(resource.file_name || '');
     return config.files.some(prefix => name.startsWith(prefix));
@@ -1741,7 +1741,7 @@
     const rules = [
       {id:'didactic-foundations',terms:['النقل الديداكتيكي','النمذجة','الإبستيمولوجيا','الهدف العائق','التمثلات','transposition didactique','epistemologie','modélisation']},
       {id:'didactic-planning',terms:['تخطيط التعلمات','التخطيط السنوي','التخطيط','السيناريو البيداغوجي','planification','planifier','scénario pédagogique']},
-      {id:'didactic-management',terms:['تدبير التعلمات','تدبير التعلم','النهج التجريبي','طرائق التدريس النشيطة','العمل بالمجموعات','الوثائق المدرسية','تكنولوجيا المعلومات والاتصالات','التدبير','gestion des apprentissages','gestion de classe']},
+      {id:'didactic-management',terms:['تدبير التعلمات','تدبير التعلم','النهج التجريبي','طرائق التدريس النشيطة','العمل بالمجموعات','الوضعية-المسألة','النهوج العلمية','الوثائق المدرسية','تكنولوجيا المعلومات والاتصالات','التدبير','gestion des apprentissages','gestion de classe']},
       {id:'didactic-assessment',terms:['تقويم التعلمات','تقويم التعلم','صعوبات التعلم','صعوبات تعلم','الدعم والمعالجة','التمثلات','évaluation des apprentissages','remédiation']},
       {id:'edu-psychology',terms:['سيكولوجيا التربية','علم النفس التربوي','علم نفس الطفل','psychologie de l’éducation',"psychologie de l'education"]},
       {id:'edu-sociology',terms:['سوسيولوجيا التربية','سوسيولوجيا','سيسيوسيكولوجيا','sociologie de l’éducation',"sociologie de l'education"]},
