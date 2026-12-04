@@ -997,7 +997,10 @@
         // An opaque-origin sandbox keeps uploaded HTML isolated from the community page.
         const frame = previewTab.document.createElement('iframe');
         frame.title = r.title || 'معاينة الدرس';
-        frame.setAttribute('sandbox', 'allow-modals');
+        // Keep uploaded HTML script-disabled. For PDF export, allow same-origin
+        // access only so the parent tab can render the document with html2pdf;
+        // the sandbox deliberately does not grant allow-scripts.
+        frame.setAttribute('sandbox', printAsPdf ? 'allow-same-origin' : '');
         frame.setAttribute('referrerpolicy', 'no-referrer');
         frame.style.cssText = 'display:block;width:100%;height:100%;border:0;background:#fff';
         previewTab.document.documentElement.style.cssText = 'height:100%;margin:0';
@@ -1005,14 +1008,53 @@
         previewTab.document.title = r.title || 'معاينة الدرس';
         previewTab.document.body.appendChild(frame);
         if (printAsPdf) {
-          // Use the browser's native print dialog so teachers can save the
-          // rendered document as PDF without receiving the original HTML file.
-          previewTab.document.documentElement.style.cssText = 'height:auto;min-height:100%;margin:0';
-          previewTab.document.body.style.cssText = 'height:auto;min-height:100%;margin:0';
-          frame.style.cssText = 'display:block;width:100%;height:calc(100vh - 24px);min-height:700px;border:0;background:#fff';
-          frame.addEventListener('load', () => {
-            try { frame.contentWindow.focus(); frame.contentWindow.print(); }
-            catch (error) { console.warn('[Teacher community PDF print]', error); }
+          previewTab.document.body.style.cssText = 'height:100%;margin:0;background:#f4f7f5';
+          frame.style.cssText = 'display:block;width:100%;height:100vh;border:0;background:#fff';
+          frame.addEventListener('load', async () => {
+            try {
+              // Load a pinned client-side converter. The uploaded document remains
+              // isolated in a script-disabled iframe; only its DOM is read for rendering.
+              const converter = previewTab.document.createElement('script');
+              converter.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+              converter.async = true;
+              await new Promise((resolve, reject) => {
+                converter.onload = resolve;
+                converter.onerror = () => reject(new Error('تعذر تحميل أداة تحويل HTML إلى PDF. تحقق من الاتصال ثم أعد المحاولة.'));
+                previewTab.document.head.appendChild(converter);
+              });
+              const documentToExport = frame.contentDocument;
+              if (!documentToExport || !documentToExport.body || typeof previewTab.html2pdf !== 'function') {
+                throw new Error('تعذر تجهيز محتوى الدرس للتحويل إلى PDF.');
+              }
+              if (documentToExport.fonts && documentToExport.fonts.ready) {
+                await Promise.race([documentToExport.fonts.ready, new Promise(resolve => setTimeout(resolve, 10000))]);
+              }
+              const images = Array.from(documentToExport.images || []);
+              await Promise.all(images.map(image => image.complete ? Promise.resolve() : new Promise(resolve => {
+                image.addEventListener('load', resolve, { once: true });
+                image.addEventListener('error', resolve, { once: true });
+                setTimeout(resolve, 10000);
+              })));
+              const baseName = String(r.file_name || r.title || 'lesson').replace(/\.(?:html?)$/i, '');
+              const filename = (baseName.replace(/[\\/:*?"<>|]+/g, '-').trim().slice(0, 120) || 'lesson') + '.pdf';
+              await previewTab.html2pdf().set({
+                margin: [10, 10, 12, 10],
+                filename,
+                image: { type: 'jpeg', quality: 0.96 },
+                html2canvas: { scale: 2, useCORS: true, allowTaint: false, backgroundColor: '#ffffff', logging: false },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak: { mode: ['css', 'legacy'] }
+              }).from(documentToExport.body).save();
+              previewTab.document.title = 'تم تنزيل PDF';
+            } catch (error) {
+              console.error('[Teacher community HTML to PDF]', error);
+              previewTab.document.body.replaceChildren();
+              const notice = previewTab.document.createElement('p');
+              notice.dir = 'rtl';
+              notice.style.cssText = 'max-width:680px;margin:3rem auto;padding:1.5rem;background:#fff;border-radius:12px;font:16px/1.8 Cairo,Arial,sans-serif;color:#7f1d1d';
+              notice.textContent = error && error.message ? error.message : 'تعذر تحويل هذا الملف إلى PDF. قد تكون بعض الصور أو الموارد الخارجية غير متاحة للتحويل.';
+              previewTab.document.body.appendChild(notice);
+            }
           }, { once: true });
         }
         frame.srcdoc = html;
