@@ -1035,8 +1035,8 @@
                 image.addEventListener('error', resolve, { once: true });
                 setTimeout(resolve, 10000);
               })));
-              const baseName = String(r.file_name || r.title || 'lesson').replace(/\\.(?:html?)$/i, '');
-              const filename = (baseName.replace(/[\\\\/:*?"<>|]+/g, '-').trim().slice(0, 120) || 'lesson') + '.pdf';
+              const baseName = String(r.file_name || r.title || 'lesson').replace(/\.(?:html?)$/i, '');
+              const filename = (baseName.replace(/[\\/:*?"<>|]+/g, '-').trim().slice(0, 120) || 'lesson') + '.pdf';
               await previewTab.html2pdf().set({
                 margin: [10, 10, 12, 10],
                 filename,
