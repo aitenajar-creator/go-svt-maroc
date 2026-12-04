@@ -1728,14 +1728,20 @@
     const declaredLanguage = String(doc.documentElement.lang || '').toLowerCase();
     const language = /^(ar|ara)(-|$)/.test(declaredLanguage) || arabicCount > Math.max(20, latinCount * 0.12) ? 'ar'
       : (/^(fr|fra|fre)(-|$)/.test(declaredLanguage) || latinCount > 20 ? 'fr' : null);
-    const arabicHeading = Array.from(doc.querySelectorAll('h1,h2,h3,[role="heading"]'))
-      .map(node => (node.textContent || '').replace(/\s+/g,' ').trim())
-      .find(value => value.length >= 4 && /[\u0600-\u06FF]/.test(value));
+    const isArabic = value => /[\u0600-\u06FF]/.test(String(value || ''));
+    const headingCandidates = Array.from(doc.querySelectorAll('h1,h2,h3,[role="heading"]'))
+      .map(node => ({value:(node.textContent || '').replace(/\s+/g,' ').trim(), level:node.tagName === 'H1' ? 1 : node.tagName === 'H2' ? 2 : 3}))
+      .filter(item => item.value.length >= 4);
+    const matchingHeading = headingCandidates
+      .filter(item => language === 'ar' ? isArabic(item.value) : language === 'fr' ? !isArabic(item.value) : true)
+      .sort((a,b) => a.level - b.level)[0]?.value || '';
     const documentTitle = (doc.querySelector('meta[property="og:title"]')?.content || doc.querySelector('title')?.textContent || '')
       .replace(/\s+/g,' ').trim();
     const fileBase = String(fileName || '').replace(/\.(html?|HTML?)$/i,'').replace(/[-_]+/g,' ').trim();
-    const title = (arabicHeading || (/[\u0600-\u06FF]/.test(documentTitle) ? documentTitle : '') ||
-      (/[\u0600-\u06FF]/.test(fileBase) ? fileBase : 'وثيقة التكوين المستمر')).slice(0,180);
+    const sameLanguage = value => language === 'ar' ? isArabic(value) : language === 'fr' ? !isArabic(value) : true;
+    const fallbackTitle = language === 'fr' ? 'Ressource de formation continue' : 'وثيقة التكوين المستمر';
+    const title = (matchingHeading || (sameLanguage(documentTitle) ? documentTitle : '') ||
+      (sameLanguage(fileBase) ? fileBase : fallbackTitle)).slice(0,180);
     const source = (fileBase + ' ' + bodyText.slice(0,18000)).toLocaleLowerCase();
     const rules = [
       {id:'didactic-planning',terms:['تخطيط التعلمات','التخطيط السنوي','التخطيط','planification','planifier']},
