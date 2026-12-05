@@ -585,7 +585,10 @@
     // general school-level, stream, language, category and file-type filters.
     ['tc-resource-scope-nav','tc-resource-facet-nav','tc-level','tc-stream','tc-language','tc-category','tc-file-type'].forEach(id => {
       const control = $(id);
-      if (control) control.hidden = true;
+      if (control) {
+        control.hidden = true;
+        control.style.display = 'none';
+      }
     });
     // Keep the training category fixed and prevent stale general filters.
     $('tc-category').value = 'training';
