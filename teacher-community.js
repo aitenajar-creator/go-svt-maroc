@@ -580,6 +580,20 @@
     const intro = library.querySelector('.tc-section-heading p');
     if (heading) heading.textContent = 'التكوين المستمر';
     if (intro) intro.textContent = 'اختر مجال التكوين لعرض الدروس المرتبطة به. تبقى موارد التكوين المستمر مستقلة عن باقي تصنيفات المكتبة.';
+
+    // The training library has its own domain navigation; hide only the
+    // general school-level, stream, language, category and file-type filters.
+    ['tc-resource-scope-nav','tc-resource-facet-nav','tc-level','tc-stream','tc-language','tc-category','tc-file-type'].forEach(id => {
+      const control = $(id);
+      if (control) control.hidden = true;
+    });
+    // Keep the training category fixed and prevent stale general filters.
+    $('tc-category').value = 'training';
+    ['tc-level','tc-stream','tc-language','tc-file-type'].forEach(id => {
+      const control = $(id);
+      if (control) control.value = '';
+    });
+    resourceScope = 'all';
     const nav = document.createElement('section');
     nav.id = 'tc-training-domain-nav';
     nav.setAttribute('aria-label','تصنيفات دروس التكوين المستمر');
