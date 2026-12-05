@@ -13,7 +13,7 @@ function resetAll(){$('#quiz').reset();graded=false;marked.clear();for(let i=0;i
 $$('fieldset.q').forEach((el,i)=>{let x=document.createElement('div');x.className='q-tools';x.innerHTML='<span>السؤال '+(i+1)+' من '+total+'</span><button type="button" class="mark-btn" data-mark="'+i+'">☆ علّم للمراجعة</button>';el.querySelector('legend').after(x)});update();
 </script><script>
 (function(){
- const KEY='gosvt-study-lab-didactics-v1';
+ const KEY='gosvt-study-lab-didactics-bank-v1';
  const questions=[...document.querySelectorAll('fieldset.q')],modal=document.getElementById('studyModal'),body=document.getElementById('studyModalBody'),xpNode=document.getElementById('studyXP');
  const data=i=>JSON.parse(document.getElementById('d'+i).textContent);
  const xpKey=KEY+'-xp';let xp=Number(localStorage.getItem(xpKey)||0),flashOrder=[],flashPos=0,flashRevealed=false,challenge=[];
