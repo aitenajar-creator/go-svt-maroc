@@ -2,7 +2,7 @@
 const total=25;let graded=false;let activeQuestion=0;let marked=new Set();
 const $=s=>document.querySelector(s);
 const $$=s=>Array.from(document.querySelectorAll(s));
-function question(i){return $('fieldset.q').find(q=>q.querySelector('input[name="q'+i+'"]'));}
+function question(i){return $$('fieldset.q').find(q=>q.querySelector('input[name="q'+i+'"]'));}
 function selected(i){return $('input[name="q'+i+'"]:checked');}
 function data(i){return JSON.parse($('#d'+i).textContent);}
 function renderNavigator(){const nav=$('#navigator');nav.innerHTML='';for(let i=0;i<total;i++){const q=question(i),b=document.createElement('button');b.type='button';b.className='nav-dot'+(selected(i)?' done':'')+(marked.has(i)?' marked':'')+(i===activeQuestion?' active':'');b.textContent=i+1;b.title='الانتقال إلى السؤال '+(i+1);b.onclick=()=>{activeQuestion=i;q.scrollIntoView({behavior:'smooth',block:'start'});renderNavigator();};nav.appendChild(b);}}
@@ -17,7 +17,7 @@ function grade(){let score=0,answered=0;const wrongQuestions=[];for(let i=0;i<to
 function showWrong(){$('#filter').value='wrong';applyFilter();$('#quiz').scrollIntoView({behavior:'smooth'});}
 function showMarked(){$('#filter').value='marked';applyFilter();$('#quiz').scrollIntoView({behavior:'smooth'});}
 function resetAll(){$('#quiz').reset();marked.clear();graded=false;activeQuestion=0;for(let i=0;i<total;i++){const q=question(i);q.classList.remove('good','bad');q.hidden=false;$('#e'+i).style.display='none';q.querySelectorAll('.choice').forEach(l=>l.classList.remove('correct-choice','wrong-choice'));const b=q.querySelector('[data-mark]');if(b){b.classList.remove('on');b.textContent='☆ علّم للمراجعة';}}$('#result').hidden=true;$('#score').textContent='—';$('#filter').value='all';update();window.scrollTo({top:0,behavior:'smooth'});}
-$('fieldset.q').forEach((q,i)=>{const tools=document.createElement('div');tools.className='q-tools';tools.innerHTML='<span class="muted">السؤال '+(i+1)+' من 25</span><button type="button" class="mark-btn" data-mark="'+i+'">☆ علّم للمراجعة</button>';q.querySelector('legend').after(tools);});
+$$('fieldset.q').forEach((q,i)=>{const tools=document.createElement('div');tools.className='q-tools';tools.innerHTML='<span class="muted">السؤال '+(i+1)+' من 25</span><button type="button" class="mark-btn" data-mark="'+i+'">☆ علّم للمراجعة</button>';q.querySelector('legend').after(tools);});
 update();
 
 function saveAttempt(entry){try{const key='gosvt-professional-bank-results-v1';const history=JSON.parse(localStorage.getItem(key)||'[]');history.push(entry);localStorage.setItem(key,JSON.stringify(history.slice(-300)));}catch(err){console.warn('تعذر حفظ نتيجة المحاولة محلياً',err);}}
