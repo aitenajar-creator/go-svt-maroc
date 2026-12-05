@@ -15,7 +15,7 @@ $$('fieldset.q').forEach((el,i)=>{let x=document.createElement('div');x.classNam
 let secondsLeft=90*60;const clockNode=document.getElementById('clock');function tickMock(){if(!clockNode)return;const mm=Math.floor(secondsLeft/60),ss=secondsLeft%60;clockNode.textContent=String(mm).padStart(2,'0')+':'+String(ss).padStart(2,'0');if(secondsLeft<=0){clearInterval(mockTimer);if(!graded){grade();const note=document.createElement('p');note.textContent='انتهى الزمن وتم تسليم المحاولة تلقائياً.';document.getElementById('result').prepend(note);}}else secondsLeft--;}tickMock();const mockTimer=setInterval(tickMock,1000);
 </script><script>
 (function(){
- const KEY='gosvt-study-lab-didactics-v1';
+ const KEY='gosvt-study-lab-education-mock-v1';
  const questions=[...document.querySelectorAll('fieldset.q')],modal=document.getElementById('studyModal'),body=document.getElementById('studyModalBody'),xpNode=document.getElementById('studyXP');
  const data=i=>JSON.parse(document.getElementById('d'+i).textContent);
  const xpKey=KEY+'-xp';let xp=Number(localStorage.getItem(xpKey)||0),flashOrder=[],flashPos=0,flashRevealed=false,challenge=[];
