@@ -1,0 +1,69 @@
+name: Sync private professional training
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate required secret
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "::error::Missing repository secret SUPABASE_SERVICE_ROLE_KEY"
+            exit 1
+          fi
+
+      - name: Upload training HTML to private Supabase Storage
+        env:
+          SUPABASE_URL: https://faztvkeyrxvmjzzfuyiu.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          count=0
+          while IFS= read -r -d '' file; do
+            name="${file#training/}"
+            echo "Uploading $name"
+            curl --fail-with-body --silent --show-error \
+              --request POST \
+              "$SUPABASE_URL/storage/v1/object/professional-training/$name" \
+              --header "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+              --header "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+              --header "Content-Type: text/html; charset=utf-8" \
+              --header "x-upsert: true" \
+              --data-binary "@$file"
+            count=$((count + 1))
+          done < <(find training -maxdepth 1 -type f -name '*.html' -print0 | sort -z)
+
+          if [ "$count" -ne 68 ]; then
+            echo "::error::Expected 68 HTML files; uploaded $count"
+            exit 1
+          fi
+          echo "Uploaded $count HTML files."
+
+      - name: Verify every uploaded object
+        env:
+          SUPABASE_URL: https://faztvkeyrxvmjzzfuyiu.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          count=0
+          while IFS= read -r -d '' file; do
+            name="${file#training/}"
+            curl --fail-with-body --silent --show-error --head \
+              "$SUPABASE_URL/storage/v1/object/authenticated/professional-training/$name" \
+              --header "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+              --header "apikey: $SUPABASE_SERVICE_ROLE_KEY" >/dev/null
+            count=$((count + 1))
+          done < <(find training -maxdepth 1 -type f -name '*.html' -print0 | sort -z)
+          echo "Verified $count private objects."
