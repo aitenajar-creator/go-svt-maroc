@@ -37,7 +37,7 @@
     });
     doc.querySelectorAll('base').forEach(function (base) { base.remove(); });
     const base = doc.createElement('base');
-    base.href = '/training/';
+    base.href = window.location.href.split('#')[0].split('?')[0];
     doc.head.prepend(base);
     doc.documentElement.classList.remove('training-auth-pending');
     document.open();
