@@ -22,6 +22,7 @@ body{margin:0;background:#f5f7f3;font-family:'Cairo',Tahoma,Arial,sans-serif}
 .pexam-topbar .sp-topbar-search{max-width:370px;margin-right:auto}
 .pexam-topbar .sp-topbar-search input{font-family:'Cairo',sans-serif}
 .pexam-content{max-width:1450px}
+.pexam-empty-state{margin:18px 0;padding:18px 20px;border:1px dashed #bdc9b2;border-radius:14px;background:#fbfcf8;color:#53634f;font-size:13px;text-align:center}.pexam-empty-state[hidden]{display:none}
 .pexam-hero{background:#f1f2e6;border-color:#e7e9d8;min-height:245px}
 .pexam-hero .sp-hero-visual{display:grid;place-items:center;background:radial-gradient(circle at 52% 45%,#e3e9d0 0 22%,transparent 23%),linear-gradient(145deg,#eef1e2,#e3ead6)}
 .pexam-hero-art{width:min(78%,330px);aspect-ratio:1;display:grid;place-items:center;position:relative}
@@ -86,6 +87,7 @@ body{margin:0;background:#f5f7f3;font-family:'Cairo',Tahoma,Arial,sans-serif}
 <a class="sp-button primary" href="../training/exam-center.html">مركز الاختبارات ↗</a>
 </div>
 <main class="sp-content pexam-content" id="overview">
+<p class="pexam-empty-state" id="pexam-empty-state" role="status" aria-live="polite" hidden>لا توجد موارد مطابقة لعبارة البحث. جرّب كلمة أخرى مثل «الديداكتيك» أو «المجالس» أو «المحاكاة».</p>
 <div class="sp-welcome-line"><div><h1>فضاء التحضير لامتحان الكفاءة المهنية</h1><p>كل موارد المراجعة والتكوين في مساحة واحدة، منظمة حسب مجالات الاستعداد.</p></div><div class="sp-level-chip"><span>✦</span>مسار الثانوي التأهيلي · SVT</div></div>
 <section class="sp-hero pexam-hero">
 <div class="sp-hero-copy"><div class="sp-eyebrow"><span></span>مسار المراجعة المهنية</div><h2>استعد بثقة، <em>محوراً بعد محور</em></h2><p>ابدأ من المفاهيم الأساسية، عزز مكتسباتك بالتدريب، ثم انتقل إلى المحاكاة والتطبيق على الوضعيات المهنية.</p><div class="sp-hero-actions"><a class="sp-button primary" href="#didactics">ابدأ المراجعة <span>←</span></a><a class="sp-button" href="../training/exam-center.html">تصفح الاختبارات</a></div></div>
@@ -142,7 +144,7 @@ body{margin:0;background:#f5f7f3;font-family:'Cairo',Tahoma,Arial,sans-serif}
 <script>
 (function(){
  const search=document.getElementById('pexam-search');
- if(search){search.addEventListener('input',function(){const q=this.value.trim().toLocaleLowerCase();document.querySelectorAll('.pexam-resource').forEach(card=>{card.hidden=!!q&&!card.textContent.toLocaleLowerCase().includes(q)});document.querySelectorAll('.pexam-section').forEach(section=>{section.hidden=!!q&&!Array.from(section.querySelectorAll('.pexam-resource')).some(card=>!card.hidden)});});}
+ if(search){const empty=document.getElementById('pexam-empty-state');search.addEventListener('input',function(){const q=this.value.trim().toLocaleLowerCase();const cards=Array.from(document.querySelectorAll('.pexam-resource'));cards.forEach(card=>{card.hidden=!!q&&!card.textContent.toLocaleLowerCase().includes(q)});const sections=Array.from(document.querySelectorAll('.pexam-section'));sections.forEach(section=>{section.hidden=!!q&&!Array.from(section.querySelectorAll('.pexam-resource')).some(card=>!card.hidden)});if(empty)empty.hidden=!q||cards.some(card=>!card.hidden);});}
  const platform=document.querySelector('.pexam-shell'),backdrop=document.querySelector('.sp-nav-backdrop');
  const toggle=document.createElement('button');toggle.className='sp-icon-button sp-mobile-menu';toggle.type='button';toggle.setAttribute('aria-label','فتح قائمة التنقل');toggle.textContent='☰';document.querySelector('.pexam-topbar').prepend(toggle);
  function close(){platform.classList.remove('sp-sidebar-open')}
