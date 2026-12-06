@@ -31,18 +31,30 @@
     if (!/^\s*<!doctype html|^\s*<html/i.test(html)) throw new Error('صيغة ملف المراجعة غير صالحة.');
     const parser = new DOMParser();
     const doc = parser.parseFromString(html, 'text/html');
-    doc.querySelectorAll('script[src]').forEach(function (script) {
+    doc.querySelectorAll('script').forEach(function (script) {
       const src = script.getAttribute('src') || '';
-      if (/training-access\.js|supabase-config\.js/.test(src)) script.remove();
+      const code = script.textContent || '';
+      // The archived source pages contain an old inline gate bootstrap. If it
+      // runs after the private page is restored, it re-adds the pending class
+      // and hides the entire page forever.
+      if (/training-access\.js|supabase-config\.js/.test(src) || /training-auth-pending/.test(code)) {
+        script.remove();
+      }
     });
     doc.querySelectorAll('base').forEach(function (base) { base.remove(); });
     const base = doc.createElement('base');
     base.href = window.location.href.split('#')[0].split('?')[0];
     doc.head.prepend(base);
     doc.documentElement.classList.remove('training-auth-pending');
+    const requestedHash = window.location.hash;
     document.open();
     document.write('<!doctype html>\n' + doc.documentElement.outerHTML);
     document.close();
+    // Ensure no legacy inline gate can leave the restored document obscured.
+    document.documentElement.classList.remove('training-auth-pending');
+    if (requestedHash && window.location.hash !== requestedHash) {
+      window.location.hash = requestedHash;
+    }
   }).catch(function (error) {
     console.error('Private training loader:', error);
     showError('تحقق من اتصالك بالإنترنت ومن صلاحية جلستك، ثم أعد المحاولة. إذا استمرت المشكلة فقد تكون المادة غير متاحة مؤقتاً.');
