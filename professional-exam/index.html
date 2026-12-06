@@ -73,6 +73,8 @@ body.pexam-auth-pending .pexam-shell{display:none!important}
 .pexam-auth-tabs button.active{background:#174a35;border-color:#174a35;color:#fff}
 .pexam-auth-form{display:grid;gap:12px}
 .pexam-auth-field{display:grid;gap:6px;color:#405b43;font-size:11px;font-weight:700}
+/* Author display:grid must not override the native hidden attribute. */
+.pexam-auth-field[hidden]{display:none!important}
 .pexam-auth-field input{width:100%;box-sizing:border-box;border:1px solid #dce5d6;border-radius:10px;padding:12px;background:#fbfcf9;color:#263a2b;font:13px 'Cairo',sans-serif}
 .pexam-auth-field input:focus{outline:2px solid #a9c49a;border-color:#789a6b}
 .pexam-auth-submit{border:0;border-radius:11px;background:#174a35;color:#fff;padding:13px;font:800 13px 'Cairo',sans-serif;cursor:pointer}
@@ -223,9 +225,11 @@ body.pexam-auth-pending .pexam-shell{display:none!important}
  function say(text,error){message.textContent=text||'';message.classList.toggle('error',!!error)}
  function setView(next){
   view=next;
-  nameWrap.hidden=view!=='register';confirmWrap.hidden=view!=='register';
-  nameInput.required=view==='register';confirmInput.required=view==='register';
-  passwordInput.autocomplete=view==='register'?'new-password':'current-password';
+  const registering=view==='register';
+  nameWrap.hidden=!registering;confirmWrap.hidden=!registering;
+  nameInput.required=registering;confirmInput.required=registering;
+  if(!registering){nameInput.value='';confirmInput.value='';}
+  passwordInput.autocomplete=registering?'new-password':'current-password';
   document.querySelectorAll('[data-pexam-view]').forEach(button=>{
    const active=button.dataset.pexamView===view;
    button.classList.toggle('active',active);button.setAttribute('aria-selected',String(active));
@@ -233,7 +237,15 @@ body.pexam-auth-pending .pexam-shell{display:none!important}
   submit.textContent=view==='register'?'إنشاء الحساب والدخول':'دخول إلى الفضاء';
   say('');
  }
- function showGate(){document.body.classList.add('pexam-auth-pending');gate.hidden=false}
+ function showGate(){
+  document.body.classList.add('pexam-auth-pending');
+  gate.hidden=false;
+  // Every return to the gate starts from a clean sign-in form.
+  setView('login');
+  passwordInput.value='';
+  confirmInput.value='';
+  nameInput.value='';
+}
  function enter(session){
   if(!session||!session.user){showGate();return}
   const requestedNext=new URLSearchParams(window.location.search).get('next');
