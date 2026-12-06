@@ -28,12 +28,12 @@
     const response = await fetch(result.data.signedUrl, { cache: 'no-store' });
     if (!response.ok) throw new Error('تعذر تحميل ملف المراجعة (' + response.status + ').');
     const html = await response.text();
-    if (!/^\\s*<!doctype html|^\\s*<html/i.test(html)) throw new Error('صيغة ملف المراجعة غير صالحة.');
+    if (!/^\s*<!doctype html|^\s*<html/i.test(html)) throw new Error('صيغة ملف المراجعة غير صالحة.');
     const parser = new DOMParser();
     const doc = parser.parseFromString(html, 'text/html');
     doc.querySelectorAll('script[src]').forEach(function (script) {
       const src = script.getAttribute('src') || '';
-      if (/training-access\\.js|supabase-config\\.js/.test(src)) script.remove();
+      if (/training-access\.js|supabase-config\.js/.test(src)) script.remove();
     });
     doc.querySelectorAll('base').forEach(function (base) { base.remove(); });
     const base = doc.createElement('base');
@@ -41,7 +41,7 @@
     doc.head.prepend(base);
     doc.documentElement.classList.remove('training-auth-pending');
     document.open();
-    document.write('<!doctype html>\\n' + doc.documentElement.outerHTML);
+    document.write('<!doctype html>\n' + doc.documentElement.outerHTML);
     document.close();
   }).catch(function (error) {
     console.error('Private training loader:', error);
