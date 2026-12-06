@@ -12,7 +12,16 @@ nav a{display:inline-block;color:var(--blue);text-decoration:none;margin:4px 12p
 table{width:100%;border-collapse:collapse;margin:12px 0}th,td{border:1px solid var(--line);padding:9px;vertical-align:top;text-align:right}th{background:#eaf2f6}.q{background:#f5f8fa;border-right:3px solid var(--blue);padding:11px 14px;margin:10px 0}.answer{color:#245c43}.small{font-size:16px;color:var(--muted)}
 footer{text-align:center;color:var(--muted);padding:20px}
 @media print{body{background:#fff;font-size:16px}main{max-width:none;padding:0}.hero{background:#fff;color:#12384d;border-bottom:2px solid}.hero p{color:#31576a}.card,nav{break-inside:avoid;box-shadow:none}}
-</style></head><body><main>
+</style>
+<script>document.documentElement.classList.add('training-auth-pending');</script>
+<style>
+html.training-auth-pending body > *{visibility:hidden!important}
+html.training-auth-pending body::before{content:"جارٍ التحقق من تسجيل الدخول…";position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#f4f7f2;color:#31543b;font:700 18px Tahoma,Arial,sans-serif;visibility:visible}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../supabase-config.js?v=20261206-training-auth"></script>
+<script defer src="../training-access.js?v=20261206-training-auth"></script>
+</head><body><main>
 <header class="hero"><h1>التكوين المستمر والتطوير المهني وتحليل الممارسة</h1><p>درس معمّق ضمن مجال تنظيم وتنمية الممارسات المهنية — امتحان الكفاءة المهنية، الثانوي التأهيلي</p></header>
 <nav><b>خريطة الدرس</b><br><a href="#concept">مفهوم التطوير المهني</a><a href="#needs">الحاجات والكفايات</a><a href="#forms">أنماط التكوين</a><a href="#reflect">تحليل الممارسة</a><a href="#tools">الأدوات</a><a href="#cycle">دورة التحسين</a><a href="#case">حالة تطبيقية</a><a href="#qcm">QCM</a></nav>
 

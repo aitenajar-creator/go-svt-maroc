@@ -235,6 +235,8 @@ body.pexam-auth-pending .pexam-shell{visibility:hidden}
  function showGate(){document.body.classList.add('pexam-auth-pending');gate.hidden=false}
  function enter(session){
   if(!session||!session.user){showGate();return}
+  const requestedNext=new URLSearchParams(window.location.search).get('next');
+  if(requestedNext){try{const destination=new URL(requestedNext,window.location.origin);if(destination.origin===window.location.origin&&destination.pathname.startsWith('/training/')){window.location.replace(destination.href);return}}catch(_){}}
   gate.hidden=true;document.body.classList.remove('pexam-auth-pending');
   const topbar=document.querySelector('.pexam-topbar');
   if(topbar&&!topbar.querySelector('.pexam-logout')){
