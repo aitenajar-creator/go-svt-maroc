@@ -1,69 +1,62 @@
-name: Sync private professional training
+name: Finalize private professional training routes
 
 on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  sync:
+  protect-public-routes:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
 
-      - name: Validate required secret
-        env:
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        run: |
-          if [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
-            echo "::error::Missing repository secret SUPABASE_SERVICE_ROLE_KEY"
-            exit 1
-          fi
-
-      - name: Upload training HTML to private Supabase Storage
-        env:
-          SUPABASE_URL: https://faztvkeyrxvmjzzfuyiu.supabase.co
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      - name: Replace public training HTML with authenticated loader stubs
         shell: bash
         run: |
           set -euo pipefail
           count=0
           while IFS= read -r -d '' file; do
-            name="${file#training/}"
-            echo "Uploading $name"
-            curl --fail-with-body --silent --show-error \
-              --request POST \
-              "$SUPABASE_URL/storage/v1/object/professional-training/$name" \
-              --header "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
-              --header "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
-              --header "Content-Type: text/html; charset=utf-8" \
-              --header "x-upsert: true" \
-              --data-binary "@$file"
+            cat > "$file" <<'HTML'
+          <!doctype html>
+          <html lang="ar" dir="rtl">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width,initial-scale=1">
+            <meta name="robots" content="noindex,nofollow">
+            <title>فضاء المراجعة المهنية | GO SVT Maroc</title>
+            <style>
+              html.training-auth-pending body>*{visibility:hidden!important}
+              html.training-auth-pending body:before{content:"جارٍ التحقق من تسجيل الدخول…";position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#f4f7f2;color:#31543b;font:700 18px Tahoma,Arial,sans-serif;visibility:visible}
+              body{margin:0;background:#f4f7f2;color:#263746;font:18px/1.9 "Times New Roman",serif}
+            </style>
+            <script>document.documentElement.classList.add('training-auth-pending');</script>
+            <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+            <script src="../supabase-config.js?v=20261206-private-training"></script>
+            <script defer src="../training-access.js?v=20261206-private-training"></script>
+          </head>
+          <body><main style="max-width:680px;margin:10vh auto;padding:28px;text-align:center">فضاء المراجعة المهنية — يلزم تسجيل الدخول.</main></body>
+          </html>
+          HTML
             count=$((count + 1))
           done < <(find training -maxdepth 1 -type f -name '*.html' -print0 | sort -z)
 
           if [ "$count" -ne 68 ]; then
-            echo "::error::Expected 68 HTML files; uploaded $count"
+            echo "::error::Expected 68 training HTML routes; found $count"
             exit 1
           fi
-          echo "Uploaded $count HTML files."
 
-      - name: Verify every uploaded object
-        env:
-          SUPABASE_URL: https://faztvkeyrxvmjzzfuyiu.supabase.co
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          count=0
-          while IFS= read -r -d '' file; do
-            name="${file#training/}"
-            curl --fail-with-body --silent --show-error --head \
-              "$SUPABASE_URL/storage/v1/object/authenticated/professional-training/$name" \
-              --header "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
-              --header "apikey: $SUPABASE_SERVICE_ROLE_KEY" >/dev/null
-            count=$((count + 1))
-          done < <(find training -maxdepth 1 -type f -name '*.html' -print0 | sort -z)
-          echo "Verified $count private objects."
+          if git diff --quiet -- training; then
+            echo "Training routes are already protected."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add training/*.html
+          git commit -m "Protect professional training routes behind private access"
+          git push origin HEAD:main
