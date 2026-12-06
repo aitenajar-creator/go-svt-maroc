@@ -1,47 +1,19 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مختبر الوضعية المهنية التفاعلي | GO SVT Maroc</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f1f5f8;color:#20313d;font:18px/1.9 "Times New Roman",serif}.wrap{max-width:1050px;margin:auto;padding:20px}header{background:linear-gradient(125deg,#153c5b,#17766e);color:#fff;padding:26px;border-radius:17px}h1{margin:5px 0;font-size:30px}.muted{color:#61717d;font-size:15px}.panel,.case,.feedback,.result{background:#fff;border:1px solid #d8e3e9;border-radius:13px;padding:18px;margin:15px 0}.panel{background:#eaf3f5}.case{border-right:5px solid #268477}.step{display:inline-block;background:#e5f1ef;padding:3px 12px;border-radius:20px;font-size:15px}.options{display:grid;gap:9px;margin:14px 0}.option{border:1px solid #cbd9df;background:#fff;border-radius:10px;padding:12px;text-align:right;font:inherit;cursor:pointer}.option:hover,.option:focus{border-color:#16796d;background:#f0f8f6}.option:disabled{cursor:default;opacity:.85}.option.good{border:2px solid #25836d;background:#edf8f3}.option.bad{border:2px solid #b75c50;background:#fff1ef}.feedback{display:none;background:#f0f7f4;border-right:5px solid #25836d}.feedback.show{display:block}.actions{display:flex;gap:9px;flex-wrap:wrap}.btn{font:inherit;border:0;border-radius:9px;padding:10px 17px;background:#165d70;color:white;cursor:pointer}.btn.alt{background:#536b79}.bar{height:10px;background:#dce7eb;border-radius:20px;overflow:hidden}.bar span{display:block;height:100%;width:0;background:#238477;transition:width .25s}.metric{display:flex;gap:12px;flex-wrap:wrap}.metric div{background:#fff;border:1px solid #d8e3e9;border-radius:10px;padding:8px 14px}details{background:#f5f8fa;padding:12px;border-radius:9px;margin:8px 0}footer{text-align:center;color:#667783;padding:20px}@media(max-width:600px){.wrap{padding:12px}header{padding:20px}h1{font-size:25px}}
-</style>
-<script>document.documentElement.classList.add('training-auth-pending');</script>
-<style>html.training-auth-pending body > *{visibility:hidden!important}html.training-auth-pending body::before{content:"جارٍ التحقق من تسجيل الدخول…";position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#f4f7f2;color:#31543b;font:700 18px Tahoma,Arial,sans-serif;visibility:visible}</style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../supabase-config.js?v=20261206-training-auth"></script><script defer src="../training-access.js?v=20261206-training-auth"></script>
-</head><body><main class="wrap"><header><span>امتحان الكفاءة المهنية · علوم الحياة والأرض · الثانوي التأهيلي</span><h1>مختبر الوضعية المهنية التفاعلي</h1><p>تعلّم باتخاذ القرار: حلّل المعطيات، اختر التدخل، اقرأ التعليل، ثم انتقل إلى المرحلة التالية.</p></header>
-<section class="panel"><b>كيف تستفيد من المختبر؟</b><ol><li>اقرأ الحالة كاملة ولا تتسرع في اختيار أول جواب يبدو مناسباً.</li><li>حدد طبيعة الإشكال ومستواه والفاعلين والمعطيات الناقصة.</li><li>اختر الإجراء الأكثر مهنية، ثم اقرأ التغذية الراجعة.</li><li>أكمل المراحل الثلاث لتحصل على نتيجة تحليلية ونقاط مراجعة.</li></ol><p class="muted">الحالات والأسئلة تدريبية تركيبية وليست أسئلة رسمية. في المسائل القانونية الدقيقة، ارجع إلى النصوص التنظيمية المغربية المحينة، ولا تستنتج تركيبة مجلس أو اختصاصه من الذاكرة وحدها.</p></section>
-<div class="metric"><div>النقاط: <b id="score">0</b> / 90</div><div>القرارات الصحيحة: <b id="correct">0</b> / 9</div><div>التقدم: <b id="progressText">0%</b></div></div><div class="bar"><span id="progress"></span></div>
-<div id="stage"></div><section class="result" id="final" hidden><h2>حصيلة المختبر</h2><p id="summary"></p><div id="advice"></div><button class="btn" onclick="restart()">إعادة التجربة من البداية</button></section>
-<footer>مختبر تعلم مستقل — تُحفظ النتيجة مؤقتاً خلال الجلسة فقط.</footer></main>
-<script>
-const cases=[
-{title:"الحالة 1 — تعثر في تحليل الوثائق العلمية",scene:"في مستوى من مستويات الثانوي التأهيلي، أظهرت نتائج التقويم أن عدداً من المتعلمين يخلطون بين وصف المعطيات وتفسيرها في وثائق SVT. بعضهم يقرأ القيم دون الاستناد إلى المحاور، بينما يقدم آخرون تفسيرات لا تسندها الوثيقة. يطلب منك فريق المادة اقتراح تدخل مهني.",qs:[
-{q:"ما أول خطوة تشخيصية أكثر ملاءمة قبل اقتراح الدعم؟",o:["إعادة الدرس كاملاً بالطريقة نفسها","تصنيف الأخطاء وتحليل إنتاجات المتعلمين وتحديد المهارات المتعثرة","زيادة عدد الفروض مباشرة","إعفاء المتعثرين من تحليل الوثائق"],a:1,e:"التشخيص الدقيق يميز بين صعوبة قراءة المحاور، ووصف المعطيات، وبناء الاستنتاج. تحليل الإنتاجات يمنع تقديم دعم عام لا يعالج مصدر التعثر.",tip:"التشخيص ← تصنيف الأخطاء ← تحديد الحاجة"},
-{q:"بعد التشخيص، أي تصميم للدعم هو الأقرب للمعالجة الفعالة؟",o:["تمارين موحدة دون تدرج","أنشطة متدرجة تبدأ بقراءة عناصر الوثيقة ثم وصفها وربطها باستنتاج معلل","إعطاء الاستنتاج النهائي للمتعلمين","استبدال الوثائق العلمية بنصوص للحفظ"],a:1,e:"الدعم الجيد يستهدف المهارة المحددة، ويتدرج من تفكيك المهمة إلى إعادة تركيبها، مع إبقاء المتعلم فاعلاً في بناء الاستنتاج.",tip:"تدرج + ممارسة موجهة + استقلالية"},
-{q:"كيف تتحقق من أثر المعالجة؟",o:["الاكتفاء بعدد حصص الدعم المنجزة","إجراء مهمة جديدة مماثلة في المهارة وتحليل جودة الأداء مقارنة بالتشخيص","سؤال المتعلمين إن كانوا قد فهموا فقط","رفع النقط دون تحليل الإنتاجات"],a:1,e:"عدد الحصص مؤشر إنجاز، وليس دليلاً كافياً على التعلم. تقاس النتيجة بأداء المتعلم في مهمة جديدة تقيس المهارة نفسها.",tip:"قِس التعلم لا النشاط"}
-]},
-{title:"الحالة 2 — اختيار الهيئة والتنسيق المؤسساتي",scene:"رصدت المؤسسة تراجعاً في المواظبة داخل قسمين، كما لاحظ مدرسو SVT صعوبات مشتركة في إنجاز الأعمال التطبيقية. اقترح أحدهم معالجة كل هذه القضايا في اجتماع واحد، بينما طالب آخر بإسناد القرار النهائي إلى جمعية الآباء.",qs:[
-{q:"كيف تبدأ تحديد الهيئة أو مستوى التنسيق المناسب؟",o:["اختيار مجلس التدبير لكل القضايا دون تمييز","تفكيك القضايا حسب طبيعتها ومستواها: تخصصية، مرتبطة بقسم، أو مؤسساتية عامة","إسناد الأمر إلى جمعية الآباء","اختيار الهيئة التي اجتمعت آخر مرة"],a:1,e:"لا يحدد المجلس بمجرد ورود اسمه؛ بل بطبيعة القضية ومستواها ومجال اختصاص الهيئة وفق التنظيم. صعوبات تدريس المادة تختلف عن تتبع وضعية قسم أو قضية عامة للمؤسسة.",tip:"طبيعة القضية ← مستواها ← الاختصاص"},
-{q:"ما التصرف المهني تجاه اقتراح إسناد القرار النهائي إلى جمعية الآباء؟",o:["قبول الاقتراح لأن الشراكة تعني نقل القرار","رفض كل مشاركة للجمعية","تحديد مجال مساهمة الجمعية كشريك مع احترام اختصاصات الهيئات المخولة","طلب تصويت الأسر على كل القرارات التربوية"],a:2,e:"الشراكة تدعم التشخيص والتواصل والتعبئة والأنشطة وفق الأدوار والضوابط، لكنها لا تعني حلول الشريك محل الهيئات المخولة قانوناً.",tip:"مشاركة واضحة دون خلط الاختصاصات"},
-{q:"ما الوثيقة التي تساعد على التحقق مما تقرر فعلاً؟",o:["تداول شفهي غير موثق","محضر أو وثيقة مؤسساتية معتمدة عبر القنوات المناسبة","رسالة شخصية من أحد المشاركين","منشور غير رسمي على مجموعة رقمية"],a:1,e:"التوثيق يميز بين اقتراح ومداولة وقرار وتنفيذ، ويمنع نسبة مخرجات غير مؤكدة إلى هيئة.",tip:"تحقق من الوثيقة قبل نسبة القرار"}
-]},
-{title:"الحالة 3 — مشروع المؤسسة والتواصل مع الأسر",scene:"أطلقت المؤسسة مشروعاً للحد من الغياب وتحسين المشاركة في الحياة المدرسية. نظمت أنشطة عديدة، لكن الغياب لم يتراجع، ولم توثق الأدوار أو تحدد مؤشرات للنتائج. كما وصل إلى الأستاذ طلب من أسرة الاطلاع على نتائج متعلمين آخرين للمقارنة.",qs:[
-{q:"ما الخلل الأبرز في تدبير المشروع؟",o:["قلة عدد الأنشطة فقط","ضعف الارتباط بين التشخيص والأهداف والأنشطة وغياب مؤشرات النتيجة","عدم استعمال ملصقات إعلانية","إشراك المتعلمين في الأنشطة"],a:1,e:"المشروع المندمج ليس قائمة أنشطة؛ بل سلسلة مترابطة تبدأ بالتشخيص وتنتهي بتقويم النتائج والأثر. كثرة الأنشطة لا تثبت تحقق الهدف.",tip:"التشخيص → الأولويات → خطة العمل → التتبع والتقويم"},
-{q:"أي مؤشر أنسب لتتبع نتيجة هدف الحد من الغياب؟",o:["عدد الاجتماعات المنظمة","عدد الملصقات الموزعة","تطور نسبة الغياب خلال فترات محددة مقارنة بخط أساس موثق","عدد أعضاء لجنة المشروع"],a:2,e:"المؤشر يجب أن يقيس التغير المستهدف، وأن يحدد مصدر البيانات والفترة المرجعية. عدد الاجتماعات والملصقات مؤشرات إنجاز لا نتيجة.",tip:"مؤشر النتيجة يقيس التغير"},
-{q:"كيف تجيب عن طلب الأسرة الاطلاع على نتائج زملاء ابنها؟",o:["إرسال النتائج لإثبات الشفافية","نشر النتائج دون أسماء","حماية المعطيات الشخصية وتقديم المعلومات المتعلقة بابنها عبر القنوات المخولة","رفض التواصل مع الأسرة نهائياً"],a:2,e:"التواصل مع الأسرة مهم، لكنه لا يبرر كشف بيانات متعلمين آخرين. تقدم المعلومات ذات الصلة بالابن عبر القنوات المهنية المعتمدة مع احترام السرية.",tip:"تواصل مسؤول + حماية المعطيات"}
-]}
-];
-let idx=0,answers=[],score=0,correct=0;
-function render(){const c=cases[idx];let qhtml=c.qs.map((q,j)=>'<div class="case"><span class="step">القرار '+(j+1)+' من 3</span><h3>'+q.q+'</h3><div class="options">'+q.o.map((o,k)=>'<button class="option" data-q="'+j+'" data-v="'+k+'">'+String.fromCharCode(65+k)+'. '+o+'</button>').join('')+'</div><div class="feedback" id="fb'+j+'"></div></div>').join('');
-document.getElementById('stage').innerHTML='<section class="case"><span class="step">الحالة '+(idx+1)+' من 3</span><h2>'+c.title+'</h2><p>'+c.scene+'</p></section>'+qhtml+'<div class="actions"><button class="btn" id="next" disabled>'+(idx===2?'عرض الحصيلة':'الانتقال إلى الحالة التالية')+'</button></div>';
-document.querySelectorAll('.option').forEach(b=>b.addEventListener('click',()=>choose(+b.dataset.q,+b.dataset.v,b)));
-document.getElementById('next').addEventListener('click',()=>{if(idx<2){idx++;render();}else finish();});updateStats();}
-function choose(j,v,btn){const q=cases[idx].qs[j];const box=document.getElementById('fb'+j);if(answers[idx]?.[j]!==undefined)return;
-if(!answers[idx])answers[idx]=[];answers[idx][j]=v;const ok=v===q.a;if(ok){score+=10;correct++;}
-document.querySelectorAll('[data-q="'+j+'"]').forEach(b=>{b.disabled=true;if(+b.dataset.v===q.a)b.classList.add('good');});
-if(!ok)btn.classList.add('bad');
-box.innerHTML='<b>'+(ok?'إجابة موفقة — +10 نقاط':'ليست الإجابة الأنسب')+'</b><p>'+q.e+'</p><p><b>قاعدة تذكر:</b> '+q.tip+'</p>';box.classList.add('show');
-const done=answers[idx].filter(x=>x!==undefined).length;if(done===3)document.getElementById('next').disabled=false;updateStats();}
-function updateStats(){document.getElementById('score').textContent=score;document.getElementById('correct').textContent=correct;let n=answers.reduce((s,a)=>s+(a?a.filter(x=>x!==undefined).length:0),0);document.getElementById('progressText').textContent=Math.round(n/9*100)+'%';document.getElementById('progress').style.width=(n/9*100)+'%';}
-function finish(){document.getElementById('stage').hidden=true;const f=document.getElementById('final');f.hidden=false;document.getElementById('summary').textContent='أجبت بشكل صحيح عن '+correct+' قرارات من أصل 9، وحصلت على '+score+' نقطة من 90.';let msg=correct>=8?'ممتاز: حافظ على منهجية التحليل وربط القرار بالدليل والاختصاص.':correct>=5?'نتيجة جيدة: راجع التعليلات التي ظهرت، وركز على التمييز بين التشخيص والقرار والتتبع.':'ابدأ بمراجعة منهجية تفكيك الوضعية، ثم أعد المختبر مع التركيز على تعليل كل اختيار.';document.getElementById('advice').innerHTML='<p>'+msg+'</p><ul><li>حدد الإشكال قبل اقتراح الحل.</li><li>ميز بين المؤشر والهدف والنشاط.</li><li>تحقق من الاختصاص والوثيقة المرجعية.</li><li>احترم السرية وحقوق جميع المتعلمين.</li></ul>';updateStats();}
-function restart(){idx=0;answers=[];score=0;correct=0;document.getElementById('stage').hidden=false;document.getElementById('final').hidden=true;render();}
-render();
-</script></body></html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>فضاء المراجعة المهنية | GO SVT Maroc</title>
+  <style>
+    html.training-auth-pending body>*{visibility:hidden!important}
+    html.training-auth-pending body:before{content:"جارٍ التحقق من تسجيل الدخول…";position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#f4f7f2;color:#31543b;font:700 18px Tahoma,Arial,sans-serif;visibility:visible}
+    body{margin:0;background:#f4f7f2;color:#263746;font:18px/1.9 "Times New Roman",serif}
+  </style>
+  <script>document.documentElement.classList.add('training-auth-pending');</script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../supabase-config.js?v=20261206-private-training"></script>
+  <script defer src="../training-access.js?v=20261206-private-training"></script>
+</head>
+<body><main style="max-width:680px;margin:10vh auto;padding:28px;text-align:center">فضاء المراجعة المهنية — يلزم تسجيل الدخول.</main></body>
+</html>
