@@ -1,21 +1,50 @@
-/* GO SVT Maroc — shared sign-in gate for professional training pages.
-   This is a navigation/UI gate only; static HTML remains publicly retrievable on GitHub Pages. */
+/* GO SVT Maroc — authenticated loader for private professional-training HTML.
+   Public training routes contain only this loader; source lessons live in private Supabase Storage. */
 (function () {
   'use strict';
   const root = document.documentElement;
   const client = window.supabaseClient;
-  const current = window.location.pathname + window.location.search + window.location.hash;
-  const login = '/professional-exam/?next=' + encodeURIComponent(current);
-  function requireLogin() { window.location.replace(login); }
-  if (!client || !client.auth || typeof client.auth.getUser !== 'function') {
-    requireLogin();
+  const file = decodeURIComponent(window.location.pathname.split('/').pop() || 'index.html');
+  const login = '/professional-exam/?next=' + encodeURIComponent(window.location.pathname + window.location.search + window.location.hash);
+
+  function showError(message) {
+    root.classList.remove('training-auth-pending');
+    document.body.innerHTML = '<main style="max-width:680px;margin:10vh auto;padding:28px;font:18px/1.9 Times New Roman,serif;color:#203243;background:#fff;border:1px solid #dbe4e8;border-radius:14px"><h2 style="color:#155b70">تعذر فتح مادة المراجعة</h2><p>' + message + '</p><p><a href="/training/">العودة إلى مكتبة المراجعة</a></p></main>';
+  }
+  if (!client || !client.auth || !client.functions) {
+    window.location.replace(login);
     return;
   }
-  client.auth.getUser().then(function (result) {
-    if (result.error || !result.data || !result.data.user) {
-      requireLogin();
+
+  client.auth.getUser().then(async function (authResult) {
+    if (authResult.error || !authResult.data || !authResult.data.user) {
+      window.location.replace(login);
       return;
     }
-    root.classList.remove('training-auth-pending');
-  }).catch(requireLogin);
+    const result = await client.functions.invoke('professional-training-access', { body: { file: file } });
+    if (result.error || !result.data || !result.data.signedUrl) {
+      throw new Error((result.data && result.data.error) || 'لم يتم الحصول على رابط آمن للمادة.');
+    }
+    const response = await fetch(result.data.signedUrl, { cache: 'no-store' });
+    if (!response.ok) throw new Error('تعذر تحميل ملف المراجعة (' + response.status + ').');
+    const html = await response.text();
+    if (!/^\\s*<!doctype html|^\\s*<html/i.test(html)) throw new Error('صيغة ملف المراجعة غير صالحة.');
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html, 'text/html');
+    doc.querySelectorAll('script[src]').forEach(function (script) {
+      const src = script.getAttribute('src') || '';
+      if (/training-access\\.js|supabase-config\\.js/.test(src)) script.remove();
+    });
+    doc.querySelectorAll('base').forEach(function (base) { base.remove(); });
+    const base = doc.createElement('base');
+    base.href = '/training/';
+    doc.head.prepend(base);
+    doc.documentElement.classList.remove('training-auth-pending');
+    document.open();
+    document.write('<!doctype html>\\n' + doc.documentElement.outerHTML);
+    document.close();
+  }).catch(function (error) {
+    console.error('Private training loader:', error);
+    showError('تحقق من اتصالك بالإنترنت ومن صلاحية جلستك، ثم أعد المحاولة. إذا استمرت المشكلة فقد تكون المادة غير متاحة مؤقتاً.');
+  });
 })();
