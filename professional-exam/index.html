@@ -57,9 +57,56 @@ body{margin:0;background:#f5f7f3;font-family:'Cairo',Tahoma,Arial,sans-serif}
 @media(max-width:1050px){.pexam-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.pexam-sidebar{padding-top:20px}.pexam-topbar .sp-topbar-search{max-width:none}.pexam-hero{grid-template-columns:1fr .65fr}.pexam-hero-art{width:95%}.pexam-hero-symbol{width:85px;height:85px;font-size:42px}.pexam-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.pexam-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.pexam-hero{grid-template-columns:1fr}.pexam-hero .sp-hero-visual{display:none}.pexam-stats{grid-template-columns:1fr}.pexam-stats .sp-stat{grid-template-columns:1fr 35px}.pexam-grid{grid-template-columns:1fr}.pexam-resource{min-height:0}.pexam-topbar .sp-user{display:none}.pexam-topbar .sp-topbar-search{display:none}}
+
+/* Professional exam authentication gate */
+body.pexam-auth-pending .pexam-shell{visibility:hidden}
+.pexam-auth-gate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at 15% 15%,#e5edda 0,transparent 34%),linear-gradient(135deg,#f5f7f1,#eaf0e5);font-family:'Cairo',Tahoma,sans-serif}
+.pexam-auth-gate[hidden]{display:none}
+.pexam-auth-card{width:min(100%,480px);background:#fff;border:1px solid #e4eadf;border-radius:24px;padding:30px;box-shadow:0 22px 70px #23452a18}
+.pexam-auth-brand{display:flex;align-items:center;gap:12px;margin-bottom:22px;color:#174a35}
+.pexam-auth-brand-mark{width:48px;height:48px;border-radius:15px;background:#174a35;color:#e5edc9;display:grid;place-items:center;font-size:24px}
+.pexam-auth-card h1{font-size:22px;color:#244832;margin:0 0 7px}
+.pexam-auth-card>p{font-size:12px;line-height:1.9;color:#71806e;margin:0 0 18px}
+.pexam-auth-tabs{display:flex;gap:8px;margin:18px 0}
+.pexam-auth-tabs button{flex:1;border:1px solid #dce5d6;border-radius:11px;background:#f8faf5;color:#56704d;padding:11px;font:700 12px 'Cairo',sans-serif;cursor:pointer}
+.pexam-auth-tabs button.active{background:#174a35;border-color:#174a35;color:#fff}
+.pexam-auth-form{display:grid;gap:12px}
+.pexam-auth-field{display:grid;gap:6px;color:#405b43;font-size:11px;font-weight:700}
+.pexam-auth-field input{width:100%;box-sizing:border-box;border:1px solid #dce5d6;border-radius:10px;padding:12px;background:#fbfcf9;color:#263a2b;font:13px 'Cairo',sans-serif}
+.pexam-auth-field input:focus{outline:2px solid #a9c49a;border-color:#789a6b}
+.pexam-auth-submit{border:0;border-radius:11px;background:#174a35;color:#fff;padding:13px;font:800 13px 'Cairo',sans-serif;cursor:pointer}
+.pexam-auth-submit:disabled{opacity:.6;cursor:wait}
+.pexam-auth-message{min-height:22px;margin:0;color:#54734b;font-size:11px;line-height:1.8}
+.pexam-auth-message.error{color:#a13e36}
+.pexam-auth-foot{border-top:1px solid #edf0e9;margin-top:18px;padding-top:14px;color:#8a9682;font-size:10px;line-height:1.8}
+.pexam-logout{border:1px solid #e0e8da;background:#f8faf5;color:#55714b;border-radius:9px;padding:8px 11px;font:700 10px 'Cairo',sans-serif;cursor:pointer}
+@media(max-width:520px){.pexam-auth-card{padding:23px 19px;border-radius:19px}.pexam-auth-card h1{font-size:19px}}
+
 </style>
 </head>
 <body>
+
+<section class="pexam-auth-gate" id="pexam-auth-gate" aria-labelledby="pexam-auth-title">
+ <div class="pexam-auth-card">
+  <div class="pexam-auth-brand"><div class="pexam-auth-brand-mark">🔬</div><div><strong>GO SVT MAROC</strong><div style="font-size:10px;color:#83917c">فضاء التحضير المهني</div></div></div>
+  <h1 id="pexam-auth-title">مرحباً بك في فضاء التحضير</h1>
+  <p>يتطلب الولوج إلى موارد التحضير لامتحان الكفاءة المهنية إنشاء حساب أو تسجيل الدخول بحسابك.</p>
+  <div class="pexam-auth-tabs" role="tablist" aria-label="اختيار الدخول أو التسجيل">
+   <button type="button" class="active" data-pexam-view="login" aria-selected="true">تسجيل الدخول</button>
+   <button type="button" data-pexam-view="register" aria-selected="false">إنشاء حساب</button>
+  </div>
+  <form class="pexam-auth-form" id="pexam-auth-form">
+   <label class="pexam-auth-field" id="pexam-name-wrap" hidden>الاسم الكامل<input id="pexam-name" name="name" type="text" autocomplete="name" maxlength="80"></label>
+   <label class="pexam-auth-field">البريد الإلكتروني<input id="pexam-email" name="email" type="email" autocomplete="email" required></label>
+   <label class="pexam-auth-field">كلمة المرور<input id="pexam-password" name="password" type="password" autocomplete="current-password" minlength="8" required></label>
+   <label class="pexam-auth-field" id="pexam-confirm-wrap" hidden>تأكيد كلمة المرور<input id="pexam-confirm" name="confirm" type="password" autocomplete="new-password" minlength="8"></label>
+   <p class="pexam-auth-message" id="pexam-auth-message" role="status" aria-live="polite"></p>
+   <button class="pexam-auth-submit" id="pexam-auth-submit" type="submit">دخول إلى الفضاء</button>
+  </form>
+  <div class="pexam-auth-foot">يُدار التسجيل وتسجيل الدخول عبر خدمة المصادقة الآمنة Supabase. لا تشارك كلمة المرور مع أي شخص.</div>
+ </div>
+</section>
+
 <div class="gs-learning-platform pexam-shell">
 <aside class="sp-sidebar pexam-sidebar" aria-label="التنقل الرئيسي">
 <a class="sp-brand" href="/" style="text-decoration:none;color:inherit">
@@ -153,4 +200,81 @@ body{margin:0;background:#f5f7f3;font-family:'Cairo',Tahoma,Arial,sans-serif}
  document.querySelectorAll('.pexam-sidebar a').forEach(a=>a.addEventListener('click',close));
 })();
 </script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../supabase-config.js?v=20261206-professional-exam-auth"></script>
+<script>
+(function(){
+ 'use strict';
+ document.body.classList.add('pexam-auth-pending');
+ const gate=document.getElementById('pexam-auth-gate');
+ const form=document.getElementById('pexam-auth-form');
+ const nameWrap=document.getElementById('pexam-name-wrap');
+ const confirmWrap=document.getElementById('pexam-confirm-wrap');
+ const nameInput=document.getElementById('pexam-name');
+ const emailInput=document.getElementById('pexam-email');
+ const passwordInput=document.getElementById('pexam-password');
+ const confirmInput=document.getElementById('pexam-confirm');
+ const submit=document.getElementById('pexam-auth-submit');
+ const message=document.getElementById('pexam-auth-message');
+ const client=window.supabaseClient;
+ let view='login';
+ function say(text,error){message.textContent=text||'';message.classList.toggle('error',!!error)}
+ function setView(next){
+  view=next;
+  nameWrap.hidden=view!=='register';confirmWrap.hidden=view!=='register';
+  nameInput.required=view==='register';confirmInput.required=view==='register';
+  passwordInput.autocomplete=view==='register'?'new-password':'current-password';
+  document.querySelectorAll('[data-pexam-view]').forEach(button=>{
+   const active=button.dataset.pexamView===view;
+   button.classList.toggle('active',active);button.setAttribute('aria-selected',String(active));
+  });
+  submit.textContent=view==='register'?'إنشاء الحساب والدخول':'دخول إلى الفضاء';
+  say('');
+ }
+ function showGate(){document.body.classList.add('pexam-auth-pending');gate.hidden=false}
+ function enter(session){
+  if(!session||!session.user){showGate();return}
+  gate.hidden=true;document.body.classList.remove('pexam-auth-pending');
+  const topbar=document.querySelector('.pexam-topbar');
+  if(topbar&&!topbar.querySelector('.pexam-logout')){
+   const logout=document.createElement('button');logout.type='button';logout.className='pexam-logout';logout.textContent='تسجيل الخروج';
+   logout.addEventListener('click',async()=>{logout.disabled=true;const result=await client.auth.signOut();if(result.error){logout.disabled=false;alert('تعذر تسجيل الخروج. حاول مرة أخرى.');}});
+   topbar.appendChild(logout);
+  }
+ }
+ document.querySelectorAll('[data-pexam-view]').forEach(button=>button.addEventListener('click',()=>setView(button.dataset.pexamView)));
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();say('');
+  if(!client){say('تعذر الاتصال بخدمة التسجيل. يرجى إعادة تحميل الصفحة أو المحاولة لاحقاً.',true);return}
+  if(!form.reportValidity())return;
+  submit.disabled=true;
+  try{
+   const email=emailInput.value.trim().toLowerCase(),password=passwordInput.value;
+   if(view==='register'){
+    const name=nameInput.value.trim();
+    if(name.length<2||name.length>80)throw new Error('يرجى إدخال الاسم الكامل (من حرفين إلى 80 حرفاً).');
+    if(password.length<8)throw new Error('كلمة المرور يجب أن تتكون من 8 أحرف على الأقل.');
+    if(password!==confirmInput.value)throw new Error('كلمتا المرور غير متطابقتين.');
+    const {data,error}=await client.auth.signUp({email,password,options:{data:{display_name:name,account_area:'professional_exam',account_type:'teacher'},emailRedirectTo:window.location.origin+window.location.pathname}});
+    if(error)throw error;
+    if(data.session){enter(data.session);say('تم إنشاء الحساب بنجاح.');}
+    else{say('تم إنشاء الحساب. تحقق من بريدك الإلكتروني واضغط رابط التأكيد، ثم عد إلى هنا وسجّل الدخول.');setView('login');}
+   }else{
+    const {data,error}=await client.auth.signInWithPassword({email,password});
+    if(error)throw error;enter(data.session);say('تم تسجيل الدخول بنجاح.');
+   }
+  }catch(error){
+   const raw=String(error&&error.message||'');
+   const friendly=/already registered|already exists/i.test(raw)?'هذا البريد الإلكتروني مسجل من قبل. سجّل الدخول بدلاً من إنشاء حساب جديد.':/invalid login credentials/i.test(raw)?'البريد الإلكتروني أو كلمة المرور غير صحيحة.':/email not confirmed/i.test(raw)?'يرجى تأكيد بريدك الإلكتروني أولاً.':raw||'حدث خطأ. تحقق من البيانات وحاول مجدداً.';
+   say(friendly,true);
+  }finally{submit.disabled=false}
+ });
+ if(client&&client.auth){
+  client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||!session)showGate();else enter(session)});
+  client.auth.getSession().then(({data,error})=>{if(error)throw error;enter(data&&data.session)}).catch(error=>{console.warn('[Professional exam auth]',error);showGate();say('تعذر التحقق من الجلسة. يمكنك تسجيل الدخول من جديد.',true)});
+ }else{showGate();say('خدمة التسجيل غير متاحة حالياً. يرجى إعادة تحميل الصفحة.',true)}
+})();
+</script>
+
 </body></html>
