@@ -2,65 +2,153 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="فضاء مستقل للتحضير لامتحان الكفاءة المهنية في علوم الحياة والأرض: الديداكتيك وعلوم التربية والوضعية المهنية والاختبارات التفاعلية.">
-<title>التحضير لامتحان الكفاءة المهنية | GO SVT Maroc</title>
+<meta name="description" content="فضاء منظم للتحضير لامتحان الكفاءة المهنية في علوم الحياة والأرض: الديداكتيك وعلوم التربية والوضعية المهنية والاختبارات التفاعلية.">
+<meta name="theme-color" content="#174a35">
+<title>فضاء التحضير لامتحان الكفاءة المهنية | GO SVT Maroc</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../student-platform.css?v=20261206-professional-exam-masahati">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f2f6f8;color:#203342;font:18px/1.9 "Times New Roman",serif}
-.wrap{max-width:1180px;margin:auto;padding:24px}header{background:linear-gradient(125deg,#123650,#176e70);color:#fff;padding:clamp(22px,4vw,42px);border-radius:22px;box-shadow:0 14px 34px #17384a18}
-.kicker{display:inline-block;padding:4px 13px;border:1px solid #ffffff65;border-radius:30px;font-size:15px}
-h1{font-size:clamp(28px,4vw,40px);line-height:1.35;margin:12px 0}header p{max-width:850px;margin:8px 0;color:#e8f2f3}
-h2{font-size:25px;color:#15586a;margin:32px 0 12px}.lead{background:#e8f2f2;border-right:5px solid #25827b;padding:16px 19px;border-radius:12px;margin:20px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:15px}.card{background:#fff;border:1px solid #d9e4e9;border-radius:15px;padding:18px;box-shadow:0 4px 15px #17384a0a;display:flex;flex-direction:column;gap:7px}
-.card a{color:#126477;font-size:20px;font-weight:bold;text-decoration:none}.card a:hover{text-decoration:underline}.card p{margin:0;color:#526574;font-size:16px}
-.card .num{font-size:14px;color:#28766f;font-weight:bold}.feature{background:#f8fbfc;border-color:#b9d3d8}
-.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:17px}.actions a{display:inline-block;color:#fff;text-decoration:none;border:1px solid #ffffff80;padding:7px 14px;border-radius:9px}
-footer{text-align:center;color:#71808a;padding:25px 0 10px;font-size:15px}
-@media(max-width:600px){.wrap{padding:13px}header{border-radius:15px}}
+body{margin:0;background:#f5f7f3;font-family:'Cairo',Tahoma,Arial,sans-serif}
+.pexam-shell{min-height:100vh}
+.pexam-sidebar .sp-brand-mark{transform:none}
+.pexam-sidebar .sp-brand-mark span{font-size:23px}
+.pexam-sidebar .sp-nav a{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:11px;padding:12px 14px;color:#758175;font-size:12px;min-height:47px;transition:background .18s,color .18s}
+.pexam-sidebar .sp-nav a:hover,.pexam-sidebar .sp-nav a[aria-current=page]{background:#edf2e3;color:#174a35;font-weight:800}
+.pexam-sidebar .sp-nav a[aria-current=page]{box-shadow:inset -3px 0 #55815c}
+.pexam-sidebar .sp-nav a span:last-child{margin-right:auto;color:#91a17d;font-size:10px}
+.pexam-sidebar .sp-sidebar-tip{margin-top:auto}
+.pexam-topbar{justify-content:space-between}
+.pexam-topbar .sp-topbar-search{max-width:370px;margin-right:auto}
+.pexam-topbar .sp-topbar-search input{font-family:'Cairo',sans-serif}
+.pexam-content{max-width:1450px}
+.pexam-hero{background:#f1f2e6;border-color:#e7e9d8;min-height:245px}
+.pexam-hero .sp-hero-visual{display:grid;place-items:center;background:radial-gradient(circle at 52% 45%,#e3e9d0 0 22%,transparent 23%),linear-gradient(145deg,#eef1e2,#e3ead6)}
+.pexam-hero-art{width:min(78%,330px);aspect-ratio:1;display:grid;place-items:center;position:relative}
+.pexam-hero-art:before,.pexam-hero-art:after{content:"";position:absolute;border:1px solid #9fb48c80;border-radius:50%;inset:8%}
+.pexam-hero-art:after{inset:20%}
+.pexam-hero-symbol{width:118px;height:118px;border-radius:34px 34px 48px 34px;background:#174a35;color:#e5edc9;display:grid;place-items:center;font-size:58px;box-shadow:0 18px 38px #244d3026;transform:rotate(-7deg);z-index:1}
+.pexam-hero-symbol span{transform:rotate(7deg)}
+.pexam-hero-orbit{position:absolute;z-index:2;border:1px solid #d5dfc5;background:#ffffffdc;border-radius:12px;padding:8px 12px;font-size:10px;color:#58724b;box-shadow:0 6px 20px #314a2610}
+.pexam-hero-orbit.one{top:15%;right:0}.pexam-hero-orbit.two{bottom:14%;left:0}
+.pexam-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pexam-stats .sp-stat{grid-template-columns:1fr 38px}
+.pexam-section{margin:27px 0}
+.pexam-section .sp-section-heading{margin-bottom:14px}
+.pexam-section .sp-section-heading h2{font-size:16px;color:#294b35;margin:0}
+.pexam-section .sp-section-heading p{font-size:10px;color:#7d8978;margin:3px 0 0}
+.pexam-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.pexam-resource{display:flex;flex-direction:column;gap:9px;min-height:188px;padding:17px;border:1px solid #e6ebe1;border-radius:15px;background:#fff;transition:transform .18s,box-shadow .18s}
+.pexam-resource:hover{transform:translateY(-2px);box-shadow:0 10px 24px #203d3010}
+.pexam-resource-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pexam-resource-icon{width:39px;height:39px;border-radius:12px;background:#eef2e7;display:grid;place-items:center;color:#63814c;font-size:20px}
+.pexam-resource:nth-child(3n+2) .pexam-resource-icon{background:#f2edf8;color:#9276ad}
+.pexam-resource:nth-child(3n) .pexam-resource-icon{background:#fff4de;color:#b28e4c}
+.pexam-resource small{font-size:9px;color:#7e906c;background:#f5f7ef;border-radius:20px;padding:4px 9px}
+.pexam-resource h3{font-size:13px;line-height:1.7;margin:0;color:#304b35}
+.pexam-resource p{font-size:10px;line-height:1.9;color:#71806e;margin:0;flex:1}
+.pexam-resource a{display:flex;align-items:center;gap:6px;color:#547c43;font-size:10px;font-weight:800;margin-top:3px}
+.pexam-resource a span{font-size:15px}
+.pexam-note{display:flex;align-items:flex-start;gap:12px;background:#f7f8ef;border:1px solid #e8ecd9;border-radius:14px;padding:14px 17px;color:#69775d;font-size:10px;line-height:1.9;margin:20px 0}
+.pexam-note strong{color:#3f603e}
+.pexam-footer{text-align:center;color:#9aa391;font-size:10px;padding:24px 0 10px}
+.pexam-mobile-nav{display:none}
+@media(max-width:1050px){.pexam-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.pexam-sidebar{padding-top:20px}.pexam-topbar .sp-topbar-search{max-width:none}.pexam-hero{grid-template-columns:1fr .65fr}.pexam-hero-art{width:95%}.pexam-hero-symbol{width:85px;height:85px;font-size:42px}.pexam-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.pexam-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.pexam-hero{grid-template-columns:1fr}.pexam-hero .sp-hero-visual{display:none}.pexam-stats{grid-template-columns:1fr}.pexam-stats .sp-stat{grid-template-columns:1fr 35px}.pexam-grid{grid-template-columns:1fr}.pexam-resource{min-height:0}.pexam-topbar .sp-user{display:none}.pexam-topbar .sp-topbar-search{display:none}}
 </style>
 </head>
-<body><main class="wrap">
-<header>
-<span class="kicker">GO SVT Maroc · فرع مستقل</span>
-<h1>فضاء التحضير لامتحان الكفاءة المهنية</h1>
-<p>مسار منظم للمراجعة والاستعداد، يجمع الدروس المفاهيمية والموارد التطبيقية والاختبارات في مكان واحد، مع فصل واضح بين مجالات التحضير.</p>
-<div class="actions"><a href="../training/index.html">مكتبة الدروس والشروحات</a><a href="../training/exam-center.html">مركز الاختبارات والمحاكاة</a><a href="/">العودة إلى الرئيسية</a></div>
-</header>
-<section class="lead"><b>كيف تستعمل هذا الفرع؟</b> ابدأ بمراجعة المحور المعني، ثم انتقل إلى بنك الأسئلة، وبعد ذلك أنجز محاكاة زمنية. المجالات الثلاثة معروضة بصورة مستقلة لتسهيل تتبع التقدم وعدم الخلط بين توصيفاتها.</section>
-
-<h2>المحور الأول: ديداكتيك علوم الحياة والأرض</h2>
-<div class="grid">
-<article class="card"><span class="num">دروس ومفاهيم</span><a href="../training/index.html#didactics">مكتبة دروس الديداكتيك</a><p>الإبستمولوجيا والنقل الديداكتيكي، التخطيط والسيناريو، التقويم والدعم، الوثائق والموارد الرقمية، التجريب والنهوج العلمية وصعوبات التعلم.</p></article>
-<article class="card"><span class="num">تدريب تطبيقي</span><a href="../training/question-bank-05-didactics-svt.html">بنك أسئلة ديداكتيك SVT</a><p>أسئلة تفاعلية حول المفاهيم والممارسات الديداكتيكية مع التصحيح.</p></article>
-<article class="card"><span class="num">محاكاة</span><a href="../training/mock-exam-didactics-svt.html">محاكاة اختبار الديداكتيك</a><p>اختبار تدريبي مستقل مع تصحيح معلل.</p></article>
+<body>
+<div class="gs-learning-platform pexam-shell">
+<aside class="sp-sidebar pexam-sidebar" aria-label="التنقل الرئيسي">
+<a class="sp-brand" href="/" style="text-decoration:none;color:inherit">
+<span class="sp-brand-mark"><span>🔬</span></span><span><b>GO SVT MAROC</b><small>فضاء الأستاذ · التحضير المهني</small></span>
+</a>
+<div class="sp-nav-label">مسار التحضير</div>
+<nav class="sp-nav">
+<a href="#overview" aria-current="page"><span>⌂</span>الرئيسية<span>01</span></a>
+<a href="#didactics"><span>🧬</span>ديداكتيك علوم الحياة والأرض<span>02</span></a>
+<a href="#education"><span>🧠</span>علوم التربية<span>03</span></a>
+<a href="#professional-situation"><span>📋</span>الوضعية المهنية<span>04</span></a>
+<a href="#comprehensive"><span>🎯</span>المحاكاة والبنوك<span>05</span></a>
+<a href="../training/exam-center.html"><span>📝</span>مركز الاختبارات<span>↗</span></a>
+<a href="../training/index.html"><span>📚</span>مكتبة التكوين المستمر<span>↗</span></a>
+</nav>
+<div class="sp-sidebar-tip"><span>✦</span><strong>خطوة بخطوة نحو الاستعداد</strong><p>راجع المفاهيم، اختبر فهمك، ثم حلل وضعيات مهنية مركبة.</p></div>
+<div class="sp-sidebar-bottom"><a href="/" style="display:flex;align-items:center;gap:9px;text-decoration:none;color:#89917f;font-size:10px;padding:7px 9px">← العودة إلى GO SVT Maroc</a></div>
+</aside>
+<button class="sp-nav-backdrop" type="button" aria-label="إغلاق القائمة"></button>
+<div class="sp-workspace">
+<div class="sp-topbar pexam-topbar">
+<div class="sp-breadcrumb"><span>GO SVT Maroc</span><span>›</span><b>فضاء التحضير المهني</b></div>
+<div class="sp-topbar-search"><span class="sp-icon" aria-hidden="true">⌕</span><input type="search" id="pexam-search" placeholder="ابحث عن محور أو مورد..." aria-label="البحث في موارد التحضير"></div>
+<div class="sp-user"><div class="sp-avatar">SVT</div><div><strong>مسار الكفاءة المهنية</strong><small>علوم الحياة والأرض</small></div></div>
+<a class="sp-button primary" href="../training/exam-center.html">مركز الاختبارات ↗</a>
 </div>
+<main class="sp-content pexam-content" id="overview">
+<div class="sp-welcome-line"><div><h1>فضاء التحضير لامتحان الكفاءة المهنية</h1><p>كل موارد المراجعة والتكوين في مساحة واحدة، منظمة حسب مجالات الاستعداد.</p></div><div class="sp-level-chip"><span>✦</span>مسار الثانوي التأهيلي · SVT</div></div>
+<section class="sp-hero pexam-hero">
+<div class="sp-hero-copy"><div class="sp-eyebrow"><span></span>مسار المراجعة المهنية</div><h2>استعد بثقة، <em>محوراً بعد محور</em></h2><p>ابدأ من المفاهيم الأساسية، عزز مكتسباتك بالتدريب، ثم انتقل إلى المحاكاة والتطبيق على الوضعيات المهنية.</p><div class="sp-hero-actions"><a class="sp-button primary" href="#didactics">ابدأ المراجعة <span>←</span></a><a class="sp-button" href="../training/exam-center.html">تصفح الاختبارات</a></div></div>
+<div class="sp-hero-visual"><div class="pexam-hero-art"><div class="pexam-hero-symbol"><span>🎓</span></div><div class="pexam-hero-orbit one">تعلم · تدرب · تقوّم</div><div class="pexam-hero-orbit two">GO SVT Maroc</div></div></div>
+</section>
+<section class="sp-stats pexam-stats" aria-label="مكونات مسار التحضير">
+<div class="sp-stat"><div class="sp-stat-icon">🧬</div><div class="sp-stat-label">المحور الأول</div><div class="sp-stat-number">01</div><div class="sp-stat-detail">ديداكتيك SVT</div></div>
+<div class="sp-stat"><div class="sp-stat-icon">🧠</div><div class="sp-stat-label">المحور الثاني</div><div class="sp-stat-number">02</div><div class="sp-stat-detail">علوم التربية</div></div>
+<div class="sp-stat"><div class="sp-stat-icon">📋</div><div class="sp-stat-label">المحور الثالث</div><div class="sp-stat-number">03</div><div class="sp-stat-detail">الوضعية المهنية</div></div>
+</section>
+<div class="pexam-note"><span>✦</span><div><strong>طريقة استعمال الفضاء:</strong> اختر المحور، ابدأ بالدروس والمفاهيم، ثم انتقل إلى بنك الأسئلة أو المحاكاة. تم فصل المجالات لتيسير المراجعة، مع تجميع الاختبارات في مركز مستقل.</div></div>
 
-<h2>المحور الثاني: علوم التربية</h2>
-<div class="grid">
-<article class="card"><span class="num">دروس ومفاهيم</span><a href="../training/index.html#education">مكتبة علوم التربية</a><p>نظريات التعلم والنمو، الدافعية، عوائق التعلم، الإنصاف، التربية الدامجة، الحياة المدرسية وسوسيولوجيا المدرسة.</p></article>
-<article class="card"><span class="num">تدريب تطبيقي</span><a href="../training/question-bank-06-educational-sciences.html">بنك أسئلة علوم التربية</a><p>تدريب تفاعلي على المفاهيم والنظريات والتطبيقات التربوية.</p></article>
-<article class="card"><span class="num">محاكاة</span><a href="../training/mock-exam-educational-sciences.html">محاكاة اختبار علوم التربية</a><p>اختبار تدريبي مستقل مع التصحيح المعلل.</p></article>
-</div>
+<section class="pexam-section" id="didactics">
+<div class="sp-section-heading"><div><h2>01 · ديداكتيك علوم الحياة والأرض</h2><p>المفاهيم الديداكتيكية وتدبير تعلم العلوم والتجريب والتقويم</p></div><a class="sp-text-link" href="../training/index.html#didactics">كل الدروس ←</a></div>
+<div class="pexam-grid">
+<article class="pexam-resource"><div class="pexam-resource-head"><div class="pexam-resource-icon">📘</div><small>دروس ومفاهيم</small></div><h3>مكتبة دروس الديداكتيك</h3><p>الإبستمولوجيا والنقل الديداكتيكي، التخطيط والسيناريو، التقويم والدعم، الوثائق والموارد الرقمية، التجريب والنهوج العلمية.</p><a href="../training/index.html#didactics">فتح مكتبة الدروس <span>←</span></a></article>
+<article class="pexam-resource"><div class="pexam-resource-head"><div class="pexam-resource-icon">❓</div><small>تدريب تطبيقي</small></div><h3>بنك أسئلة ديداكتيك SVT</h3><p>تدريب تفاعلي على المفاهيم والممارسات الديداكتيكية مع التصحيح والتعليل.</p><a href="../training/question-bank-05-didactics-svt.html">ابدأ التدريب <span>←</span></a></article>
+<article class="pexam-resource"><div class="pexam-resource-head"><div class="pexam-resource-icon">⏱</div><small>محاكاة</small></div><h3>محاكاة اختبار الديداكتيك</h3><p>اختبار تدريبي مستقل لتثبيت المعارف والتدرب على تدبير زمن الإجابة.</p><a href="../training/mock-exam-didactics-svt.html">ابدأ المحاكاة <span>←</span></a></article>
+</div></section>
 
-<h2>المحور الثالث: اختبار الوضعية المهنية</h2>
-<div class="grid">
-<article class="card"><span class="num">منهجية التحليل</span><a href="../training/index.html#professional-case">دروس تحليل الوضعية المهنية</a><p>قراءة المعطيات، التشخيص، تحديد الفاعلين والاختصاصات، بناء خطة التدخل وصياغة الجواب المهني.</p></article>
-<article class="card"><span class="num">حالات تطبيقية</span><a href="../training/professional-situation-interactive-lab.html">مختبر الوضعية المهنية التفاعلي</a><p>حالات مركبة وقرارات متتابعة وتصحيح فوري وتغذية راجعة.</p></article>
-<article class="card"><span class="num">محاكاة شاملة</span><a href="../training/full-three-hour-professional-situation-mock-exam.html">اختبار الوضعية المهنية · 3 ساعات</a><p>محاكاة تدريبية متعددة الوضعيات مع تحليل النتيجة.</p></article>
-<article class="card"><span class="num">اختبار تركيبي</span><a href="../training/mock-exam-final-strategy-correction.html">الاختبار التركيبي النهائي واستراتيجية التصحيح</a><p>وضعية مركبة وأسئلة وشبكة تقدير ذاتي وتدبير زمن الاختبار.</p></article>
-<article class="card"><span class="num">اختبارات موضوعاتية</span><a href="../training/mock-exam-01-school-governance-project.html">الحكامة ومشروع المؤسسة</a><p>المجالس، مشروع المؤسسة، الشراكات وآليات اشتغال المؤسسة.</p></article>
-<article class="card"><span class="num">اختبارات موضوعاتية</span><a href="../training/mock-exam-02-professional-practice-ethics.html">الممارسة المهنية وأخلاقيات المهنة</a><p>المسؤولية المهنية والإنصاف والتربية الدامجة وأخلاقيات الممارسة.</p></article>
-<article class="card"><span class="num">اختبارات موضوعاتية</span><a href="../training/mock-exam-03-communication-school-relations.html">التواصل والعلاقات المهنية</a><p>التواصل والتنسيق وتدبير الخلاف والشراكة.</p></article>
-</div>
+<section class="pexam-section" id="education">
+<div class="sp-section-heading"><div><h2>02 · علوم التربية</h2><p>التعلم والنمو والدافعية والإنصاف والحياة المدرسية</p></div><a class="sp-text-link" href="../training/index.html#education">كل الدروس ←</a></div>
+<div class="pexam-grid">
+<article class="pexam-resource"><div class="pexam-resource-head"><div class="pexam-resource-icon">📗</div><small>دروس ومفاهيم</small></div><h3>مكتبة علوم التربية</h3><p>نظريات التعلم والنمو، الدافعية، عوائق التعلم، الإنصاف، التربية الدامجة، الحياة المدرسية وسوسيولوجيا المدرسة.</p><a href="../training/index.html#education">فتح مكتبة الدروس <span>←</span></a></article>
+<article class="pexam-resource"><div class="pexam-resource-head"><div class="pexam-resource-icon">❓</div><small>تدريب تطبيقي</small></div><h3>بنك أسئلة علوم التربية</h3><p>أسئلة تفاعلية حول النظريات والمفاهيم والتطبيقات التربوية مع تصحيح معلل.</p><a href="../training/question-bank-06-educational-sciences.html">ابدأ التدريب <span>←</span></a></article>
+<article class="pexam-resource"><div class="pexam-resource-head"><div class="pexam-resource-icon">⏱</div><small>محاكاة</small></div><h3>محاكاة اختبار علوم التربية</h3><p>اختبار تدريبي مستقل لترسيخ المفاهيم والتدرب على الإجابة المركزة.</p><a href="../training/mock-exam-educational-sciences.html">ابدأ المحاكاة <span>←</span></a></article>
+</div></section>
 
-<h2>محاكاة تركيبية ومراجعة شاملة</h2>
-<div class="grid">
-<article class="card feature"><span class="num">محاكاة موزونة</span><a href="../training/mock-exam-official-weighted-svt.html">محاكاة اختبار SVT وفق توزيع 80% / 20%</a><p>45 سؤالاً في 180 دقيقة: 36 في الديداكتيك و9 في علوم التربية. محاكاة تدريبية للتوزيع وليست اختباراً رسمياً.</p></article>
-<article class="card"><span class="num">المجالات الثلاثة</span><a href="../training/mock-exam-comprehensive-three-descriptors.html">المحاكاة التركيبية للمجالات الثلاثة</a><p>تدريب يجمع الديداكتيك وعلوم التربية والوضعية المهنية دون ادعاء تمثيل توزيع رسمي موحد.</p></article>
-<article class="card"><span class="num">بنوك موسعة</span><a href="../training/question-bank-01-professional-practices.html">بنك الممارسات المهنية</a><p>الممارسات المهنية والكفايات والتخطيط والتقويم والدعم.</p></article>
-<article class="card"><span class="num">بنوك موسعة</span><a href="../training/question-bank-02-school-governance.html">بنك الحكامة وآليات اشتغال المؤسسة</a><p>المجالس ومشروع المؤسسة والحياة المدرسية والأندية والتوجيه.</p></article>
-<article class="card"><span class="num">بنوك موسعة</span><a href="../training/question-bank-03-communication-relations.html">بنك التواصل والعلاقات المهنية</a><p>التواصل والإنصات والعمل الجماعي والنزاع والوساطة والشراكة.</p></article>
-<article class="card"><span class="num">بنوك موسعة</span><a href="../training/question-bank-04-professional-case-method.html">بنك منهجية تحليل الوضعية المهنية</a><p>التشخيص والفاعلون والاختصاصات وخطة التدخل وبناء الجواب.</p></article>
-<article class="card"><span class="num">تتبع التعلم</span><a href="../training/question-bank-performance-dashboard.html">لوحة متابعة الأداء الشخصي</a><p>متابعة المحاولات والنتائج وتحديد المجالات التي تحتاج إلى تعزيز.</p></article>
-</div>
-<footer>فضاء التحضير لامتحان الكفاءة المهنية · GO SVT Maroc</footer>
-</main></body></html>
+<section class="pexam-section" id="professional-situation">
+<div class="sp-section-heading"><div><h2>03 · اختبار الوضعية المهنية</h2><p>منهجية تحليل الوضعيات، الحكامة، الممارسة المهنية والتواصل</p></div><a class="sp-text-link" href="../training/index.html#professional-case">دروس المنهجية ←</a></div>
+<div class="pexam-grid">
+<article class="pexam-resource"><div class="pexam-resource-head"><div class="pexam-resource-icon">🧭</div><small>منهجية التحليل</small></div><h3>دروس تحليل الوضعية المهنية</h3><p>قراءة المعطيات، التشخيص، تحديد الفاعلين والاختصاصات، بناء خطة التدخل وصياغة الجواب المهني.</p><a href="../training/index.html#professional-case">فتح دروس المنهجية <span>←</span></a></article>
+<article class="pexam-resource"><div class="pexam-resource-head"><div class="pexam-resource-icon">🧪</div><small>حالات تطبيقية</small></div><h3>مختبر الوضعية المهنية التفاعلي</h3><p>حالات مركبة وقرارات متتابعة وتصحيح فوري وتغذية راجعة بعد كل اختيار.</p><a href="../training/professional-situation-interactive-lab.html">دخول المختبر <span>←</span></a></article>
+<article class="pexam-resource"><div class="pexam-resource-head"><div class="pexam-resource-icon">⏱</div><small>محاكاة شاملة</small></div><h3>اختبار الوضعية المهنية · 3 ساعات</h3><p>محاكاة تدريبية متعددة الوضعيات لتجريب التحليل وتنظيم الإجابة والوقت.</p><a href="../training/full-three-hour-professional-situation-mock-exam.html">ابدأ الاختبار <span>←</span></a></article>
+<article class="pexam-resource"><div class="pexam-resource-head"><div class="pexam-resource-icon">🎯</div><small>اختبار تركيبي</small></div><h3>الاختبار التركيبي النهائي</h3><p>وضعية مركبة وأسئلة وشبكة تقدير ذاتي وتوجيهات لتدبير زمن الاختبار.</p><a href="../training/mock-exam-final-strategy-correction.html">عرض الاختبار <span>←</span></a></article>
+<article class="pexam-resource"><div class="pexam-resource-head"><div class="pexam-resource-icon">🏫</div><small>اختبار موضوعاتي</small></div><h3>الحكامة ومشروع المؤسسة</h3><p>المجالس، مشروع المؤسسة، الشراكات وآليات اشتغال المؤسسة التعليمية.</p><a href="../training/mock-exam-01-school-governance-project.html">ابدأ الاختبار <span>←</span></a></article>
+<article class="pexam-resource"><div class="pexam-resource-head"><div class="pexam-resource-icon">⚖</div><small>اختبار موضوعاتي</small></div><h3>الممارسة المهنية وأخلاقيات المهنة</h3><p>المسؤولية المهنية والإنصاف والتربية الدامجة وأخلاقيات الممارسة.</p><a href="../training/mock-exam-02-professional-practice-ethics.html">ابدأ الاختبار <span>←</span></a></article>
+<article class="pexam-resource"><div class="pexam-resource-head"><div class="pexam-resource-icon">💬</div><small>اختبار موضوعاتي</small></div><h3>التواصل والعلاقات المهنية</h3><p>التواصل والتنسيق وتدبير الخلاف والشراكة داخل الوسط المدرسي.</p><a href="../training/mock-exam-03-communication-school-relations.html">ابدأ الاختبار <span>←</span></a></article>
+</div></section>
+
+<section class="pexam-section" id="comprehensive">
+<div class="sp-section-heading"><div><h2>04 · المحاكاة التركيبية وبنوك الأسئلة</h2><p>مراجعة شاملة وتدريب على مختلف مكونات الاختبار</p></div><a class="sp-text-link" href="../training/exam-center.html">مركز الاختبارات ←</a></div>
+<div class="pexam-grid">
+<article class="pexam-resource"><div class="pexam-resource-head"><div class="pexam-resource-icon">⚖</div><small>محاكاة موزونة</small></div><h3>محاكاة اختبار SVT وفق توزيع 80% / 20%</h3><p>45 سؤالاً في 180 دقيقة: 36 في الديداكتيك و9 في علوم التربية. محاكاة تدريبية للتوزيع وليست اختباراً رسمياً.</p><a href="../training/mock-exam-official-weighted-svt.html">ابدأ المحاكاة <span>←</span></a></article>
+<article class="pexam-resource"><div class="pexam-resource-head"><div class="pexam-resource-icon">🧩</div><small>المجالات الثلاثة</small></div><h3>المحاكاة التركيبية للمجالات الثلاثة</h3><p>تدريب يجمع الديداكتيك وعلوم التربية والوضعية المهنية دون ادعاء تمثيل توزيع رسمي موحد.</p><a href="../training/mock-exam-comprehensive-three-descriptors.html">ابدأ المحاكاة <span>←</span></a></article>
+<article class="pexam-resource"><div class="pexam-resource-head"><div class="pexam-resource-icon">📚</div><small>بنك موسع</small></div><h3>بنك الممارسات المهنية</h3><p>الممارسات المهنية والكفايات والتخطيط والتقويم والدعم.</p><a href="../training/question-bank-01-professional-practices.html">فتح البنك <span>←</span></a></article>
+<article class="pexam-resource"><div class="pexam-resource-head"><div class="pexam-resource-icon">🏛</div><small>بنك موسع</small></div><h3>بنك الحكامة وآليات اشتغال المؤسسة</h3><p>المجالس ومشروع المؤسسة والحياة المدرسية والأندية والتوجيه.</p><a href="../training/question-bank-02-school-governance.html">فتح البنك <span>←</span></a></article>
+<article class="pexam-resource"><div class="pexam-resource-head"><div class="pexam-resource-icon">🤝</div><small>بنك موسع</small></div><h3>بنك التواصل والعلاقات المهنية</h3><p>التواصل والإنصات والعمل الجماعي والنزاع والوساطة والشراكة.</p><a href="../training/question-bank-03-communication-relations.html">فتح البنك <span>←</span></a></article>
+<article class="pexam-resource"><div class="pexam-resource-head"><div class="pexam-resource-icon">🗂</div><small>بنك موسع</small></div><h3>بنك منهجية تحليل الوضعية المهنية</h3><p>التشخيص والفاعلون والاختصاصات وخطة التدخل وبناء الجواب.</p><a href="../training/question-bank-04-professional-case-method.html">فتح البنك <span>←</span></a></article>
+<article class="pexam-resource"><div class="pexam-resource-head"><div class="pexam-resource-icon">📈</div><small>تتبع التعلم</small></div><h3>لوحة متابعة الأداء الشخصي</h3><p>متابعة المحاولات والنتائج وتحديد المجالات التي تحتاج إلى تعزيز.</p><a href="../training/question-bank-performance-dashboard.html">فتح لوحة المتابعة <span>←</span></a></article>
+</div></section>
+<footer class="pexam-footer">GO SVT Maroc · فضاء التحضير لامتحان الكفاءة المهنية</footer>
+</main></div></div>
+<script>
+(function(){
+ const search=document.getElementById('pexam-search');
+ if(search){search.addEventListener('input',function(){const q=this.value.trim().toLocaleLowerCase();document.querySelectorAll('.pexam-resource').forEach(card=>{card.hidden=!!q&&!card.textContent.toLocaleLowerCase().includes(q)});document.querySelectorAll('.pexam-section').forEach(section=>{section.hidden=!!q&&!Array.from(section.querySelectorAll('.pexam-resource')).some(card=>!card.hidden)});});}
+ const platform=document.querySelector('.pexam-shell'),backdrop=document.querySelector('.sp-nav-backdrop');
+ const toggle=document.createElement('button');toggle.className='sp-icon-button sp-mobile-menu';toggle.type='button';toggle.setAttribute('aria-label','فتح قائمة التنقل');toggle.textContent='☰';document.querySelector('.pexam-topbar').prepend(toggle);
+ function close(){platform.classList.remove('sp-sidebar-open')}
+ toggle.addEventListener('click',()=>platform.classList.toggle('sp-sidebar-open'));
+ backdrop.addEventListener('click',close);
+ document.querySelectorAll('.pexam-sidebar a').forEach(a=>a.addEventListener('click',close));
+})();
+</script>
+</body></html>
