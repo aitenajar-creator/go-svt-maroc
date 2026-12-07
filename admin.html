@@ -50,6 +50,7 @@
         <button type="button" class="admin-tab" data-admin-tab="site-content-manager" aria-selected="false">إضافة محتوى</button>
         <button type="button" class="admin-tab" data-admin-tab="published-library-panel" aria-selected="false">مكتبة المحتوى</button>
         <button type="button" class="admin-tab" data-admin-tab="private-lessons-panel" aria-selected="false">دروس مساحة التلميذ</button>
+        <button type="button" class="admin-tab" data-admin-tab="admin-live-sessions-panel" aria-selected="false">إدارة الحصص المباشرة</button>
         <button type="button" class="admin-tab" data-admin-tab="learning-platform-admin-panel" aria-selected="false">إدارة التعلم والاختبارات</button>
         <button type="button" class="admin-tab" data-admin-tab="teacher-community-admin-panel" aria-selected="false">إدارة مجتمع الأساتذة</button>
       </nav>
@@ -206,6 +207,40 @@
  </form><p id="private-asset-message" class="message" role="status"></p>
 </section>
 
+<section class="panel admin-tab-content" id="admin-live-sessions-panel" hidden>
+  <div class="section-heading"><div><p class="eyebrow">GO SVT LIVE SCHEDULER</p><h2>برمجة حصص المراجعة والدروس الخصوصية</h2><p class="muted">تُدار الحصص من لوحة الموقع، وتظهر تلقائياً في الفضاء المناسب حسب المستوى والشعبة أو قائمة التلاميذ المدعوين.</p></div><span class="heading-icon">📅</span></div>
+  <form id="admin-live-session-form" class="upload-grid">
+    <div class="field"><label for="admin-live-session-kind">نوع الحصة</label><select id="admin-live-session-kind"><option value="revision">حصة مراجعة عامة</option><option value="private_tutoring">درس خصوصي لتلاميذ محددين</option></select></div>
+    <div class="field"><label for="admin-live-session-area">الفضاء</label><select id="admin-live-session-area"><option value="student-space">مساحة التلميذ</option><option value="professional-exam">التحضير للامتحان المهني</option></select></div>
+    <div class="field wide"><label for="admin-live-session-title">عنوان الحصة</label><input id="admin-live-session-title" required minlength="3" maxlength="140" placeholder="مثلاً: مراجعة درس المناعة"></div>
+    <div class="field wide"><label for="admin-live-session-description">وصف ومحاور الحصة</label><textarea id="admin-live-session-description" rows="3" maxlength="2000" placeholder="المحاور التي ستتم مراجعتها أو أهداف الدرس الخصوصي"></textarea></div>
+    <div class="field"><label for="admin-live-session-level">المستوى الدراسي</label><select id="admin-live-session-level"><option>TC</option><option>1BAC</option><option>2BAC</option></select></div>
+    <div class="field"><label for="admin-live-session-track">الشعبة / المسلك</label><select id="admin-live-session-track"><option>TCS</option><option>TCL</option></select></div>
+    <div class="field"><label for="admin-live-session-starts">تاريخ ووقت الحصة</label><input id="admin-live-session-starts" type="datetime-local" required></div>
+    <div class="field"><label for="admin-live-session-duration">المدة بالدقائق</label><input id="admin-live-session-duration" type="number" min="15" max="240" step="5" value="60" required></div>
+    <div class="field wide" id="admin-live-session-target-wrap" hidden>
+      <label for="admin-live-session-target-search">اختيار التلاميذ المدعوين (حسب المستوى والشعبة)</label>
+      <input id="admin-live-session-target-search" type="search" placeholder="البحث باسم التلميذ أو معرّف حسابه">
+      <div id="admin-live-session-targets" class="admin-live-session-targets"></div>
+      <small>لن تظهر الحصة الخصوصية إلا للتلاميذ الذين تختارهم هنا بعد تسجيل الدخول إلى حساباتهم.</small>
+    </div>
+    <div class="field wide"><button id="admin-live-session-save" class="primary-btn" type="submit">برمجة الحصة ونشرها للفئة المستهدفة</button></div>
+  </form>
+  <p id="admin-live-session-message" class="message" role="status"></p>
+  <div class="section-heading"><div><h3>الحصص المبرمجة والمسجلة</h3><p class="muted">يمكن بدء الحصة أو إلغاؤها من هنا.</p></div><button id="admin-live-sessions-refresh" class="quiet-btn" type="button">تحديث ↻</button></div>
+  <div id="admin-live-session-list" class="resource-list" aria-live="polite">سيتم تحميل الحصص بعد التحقق من صلاحية المدير.</div>
+  <style>
+    #admin-live-sessions-panel .admin-live-session-targets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;max-height:260px;overflow:auto;padding:.7rem;border:1px solid #dfe9e2;border-radius:10px;margin-top:.5rem}
+    #admin-live-sessions-panel .admin-live-target{display:flex;align-items:center;gap:.5rem;padding:.45rem;border-radius:8px;background:#f5f9f5}
+    #admin-live-sessions-panel .admin-live-target small{margin-inline-start:auto;color:#68796e}
+    #admin-live-sessions-panel .admin-live-session-card{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem 0;border-bottom:1px solid #e3ebe4}
+    #admin-live-sessions-panel .admin-live-session-card small{display:block;color:#65776a;margin:.3rem 0}
+    #admin-live-sessions-panel .admin-live-session-card p{margin:.3rem 0}
+    #admin-live-sessions-panel .admin-live-session-actions{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+    @media(max-width:700px){#admin-live-sessions-panel .admin-live-session-targets{grid-template-columns:1fr}#admin-live-sessions-panel .admin-live-session-card{align-items:flex-start;flex-direction:column}}
+  </style>
+</section>
+
 <section class="panel admin-tab-content" id="learning-platform-admin-panel" hidden>
   <div class="section-heading"><div><p class="eyebrow">STUDENT LEARNING PLATFORM</p><h2>إدارة الموارد والاختبارات</h2><p class="muted">إنشاء الموارد والاختبارات ومراجعتها ونشرها للتلاميذ حسب المستوى والشعبة.</p></div><span class="heading-icon">🧪</span></div>
   <p class="message muted" id="learning-admin-status" role="status">تُحمّل هذه الأدوات بعد التحقق من صلاحية المدير.</p>
@@ -307,5 +342,6 @@
   <script src="admin.js?v=20261125-review1"></script>
   <script src="admin-private-lessons.js?v=20261125-review1"></script>
   <script src="admin-learning-platform.js?v=20261202-assessment-import3"></script>
+  <script src="admin-live-sessions.js?v=20261207-scheduler-v1"></script>
 </body>
 </html>
