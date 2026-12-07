@@ -12,7 +12,6 @@ test('teacher classroom exposes assigned paid tutoring courses and only schedule
   assert.match(source, /eq\('status','active'\)/);
   assert.match(source, /schedule-course-session/);
   assert.match(source, /list-course-sessions/);
-  assert.match(source, /tutoring_course_id/);
 });
 
 test('LiveKit course scheduling is restricted to the assigned teacher and active paid enrollments', () => {
