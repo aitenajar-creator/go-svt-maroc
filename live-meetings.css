@@ -34,3 +34,18 @@
 .gsl-remove-person{margin-inline-start:auto;border:1px solid #f0d0ce;border-radius:7px;padding:4px 7px;background:#fff5f4;color:#a73535;font:700 9px Cairo,Arial,sans-serif;cursor:pointer}.gsl-remove-person:disabled{opacity:.55;cursor:wait}
 
 .gsl-copy-all{background:#176b54;color:#fff;border-color:#176b54}.gsl-control.gsl-hand.is-active{background:#fff5df;border-color:#efd69c;color:#916414}
+
+/* Host moderation and expanded classroom */
+.gsl-moderation-bar{display:flex;gap:6px;flex-wrap:wrap;padding:8px;border-bottom:1px solid #edf1ed;background:#f8fbf8}
+.gsl-moderation-action,.gsl-person-action{border:1px solid #d8e5da;border-radius:8px;padding:6px 8px;background:#edf5ef;color:#24583b;font:700 9px Cairo,Arial,sans-serif;cursor:pointer}
+.gsl-moderation-action:disabled,.gsl-person-action:disabled{opacity:.5;cursor:wait}
+.gsl-person-moderation{display:flex;gap:4px;margin-inline-start:auto}
+.gsl-person-action{font-size:8px;padding:5px 6px}
+.gsl-person{flex-wrap:wrap}
+.gsl-dialog:fullscreen{width:100vw;height:100vh;max-height:100vh;border:0;border-radius:0}
+.gsl-dialog:fullscreen .gsl-shell{height:100vh}
+.gsl-dialog:fullscreen .gsl-body{padding:16px}
+.gsl-dialog:fullscreen .gsl-stage{min-height:calc(100vh - 260px)}
+.gsl-dialog.gsl-expanded{width:100vw;height:100vh;max-height:100vh;border-radius:0}
+.gsl-dialog.gsl-expanded .gsl-stage{min-height:calc(100vh - 260px)}
+@media(max-width:680px){.gsl-person-moderation{width:100%;margin-inline-start:39px}.gsl-moderation-action{flex:1}.gsl-dialog:fullscreen .gsl-stage{min-height:50vh}}
