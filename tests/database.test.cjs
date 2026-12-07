@@ -329,7 +329,7 @@ test('paid tutoring migration enforces approval, private proofs, payment confirm
       create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text not null,name text not null);
       alter table storage.objects enable row level security;
       create function storage.foldername(name text) returns text[] language sql immutable as $$
-        select string_to_array(name,'/')[1:2];
+        select (string_to_array(name,'/'))[1:2];
       $$;
       grant usage on schema storage to authenticated;
       grant insert,select on storage.objects to authenticated;
