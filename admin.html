@@ -50,6 +50,7 @@
         <button type="button" class="admin-tab" data-admin-tab="site-content-manager" aria-selected="false">إضافة محتوى</button>
         <button type="button" class="admin-tab" data-admin-tab="published-library-panel" aria-selected="false">مكتبة المحتوى</button>
         <button type="button" class="admin-tab" data-admin-tab="private-lessons-panel" aria-selected="false">دروس مساحة التلميذ</button>
+        <button type="button" class="admin-tab" data-admin-tab="tutoring-admin-panel" aria-selected="false">منصة الدروس الخصوصية</button>
         <button type="button" class="admin-tab" data-admin-tab="admin-live-sessions-panel" aria-selected="false">إدارة الحصص المباشرة</button>
         <button type="button" class="admin-tab" data-admin-tab="learning-platform-admin-panel" aria-selected="false">إدارة التعلم والاختبارات</button>
         <button type="button" class="admin-tab" data-admin-tab="teacher-community-admin-panel" aria-selected="false">إدارة مجتمع الأساتذة</button>
@@ -207,6 +208,46 @@
  </form><p id="private-asset-message" class="message" role="status"></p>
 </section>
 
+
+<section class="panel admin-tab-content" id="tutoring-admin-panel" hidden>
+ <div class="section-heading"><div><p class="eyebrow">PAID TUTORING PLATFORM</p><h2>إدارة منصة الدروس الخصوصية</h2><p class="muted">إدارة المواد والأساتذة والعروض وطلبات التسجيل والأداءات. لا يتغير فضاء التلميذ المجاني.</p></div><button id="tutoring-admin-refresh" class="quiet-btn" type="button">تحديث ↻</button></div>
+ <p id="tutoring-admin-status" class="message muted" role="status">يتم التحقق من صلاحية المدير.</p>
+ <div class="learning-admin-grid">
+  <section class="learning-admin-card"><h3>إضافة مادة دراسية</h3><form id="tutoring-subject-form" class="upload-grid">
+   <div class="field"><label for="tutoring-subject-name">اسم المادة</label><input id="tutoring-subject-name" required minlength="2" maxlength="100" placeholder="الرياضيات"></div>
+   <div class="field"><label for="tutoring-subject-slug">المعرّف اللاتيني</label><input id="tutoring-subject-slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="100" placeholder="mathematiques"></div>
+   <div class="field wide"><button id="tutoring-subject-save" class="primary-btn" type="submit">إضافة المادة</button></div>
+  </form><div id="tutoring-subjects-list" class="resource-list"></div></section>
+  <section class="learning-admin-card"><h3>إنشاء عرض تعليمي مدفوع</h3><form id="tutoring-course-form" class="upload-grid">
+   <div class="field"><label for="tutoring-course-title">عنوان العرض</label><input id="tutoring-course-title" required minlength="3" maxlength="180"></div>
+   <div class="field"><label for="tutoring-course-subject">المادة</label><select id="tutoring-course-subject" required><option value="">أضف مادة أولاً</option></select></div>
+   <div class="field"><label for="tutoring-course-teacher">الأستاذ</label><select id="tutoring-course-teacher" required><option value="">لا يوجد أساتذة معتمدون</option></select></div>
+   <div class="field"><label for="tutoring-course-level">المستوى</label><input id="tutoring-course-level" required maxlength="40" placeholder="مثلاً: 2BAC"></div>
+   <div class="field"><label for="tutoring-course-track">الشعبة (اختياري)</label><input id="tutoring-course-track" maxlength="50" placeholder="مثلاً: 2BACSVT"></div>
+   <div class="field"><label for="tutoring-course-mode">نوع العرض</label><select id="tutoring-course-mode"><option value="group">دروس جماعية</option><option value="individual">دروس فردية</option><option value="intensive">دورة مكثفة</option></select></div>
+   <div class="field"><label for="tutoring-course-start">تاريخ بداية البرنامج</label><input id="tutoring-course-start" type="datetime-local"></div>
+   <div class="field"><label for="tutoring-course-count">عدد الحصص</label><input id="tutoring-course-count" type="number" min="1" max="200" value="4" required></div>
+   <div class="field"><label for="tutoring-course-duration">مدة الحصة بالدقائق</label><input id="tutoring-course-duration" type="number" min="15" max="240" value="60" required></div>
+   <div class="field"><label for="tutoring-course-capacity">عدد المقاعد</label><input id="tutoring-course-capacity" type="number" min="1" max="500" value="15" required></div>
+   <div class="field"><label for="tutoring-course-price">السعر الإجمالي (درهم)</label><input id="tutoring-course-price" type="number" min="1" step="0.01" required></div>
+   <div class="field"><label for="tutoring-course-status">حالة العرض</label><select id="tutoring-course-status"><option value="draft">مسودة</option><option value="published">منشور للتسجيل</option></select></div>
+   <div class="field wide"><label for="tutoring-course-description">وصف العرض</label><textarea id="tutoring-course-description" rows="3" maxlength="3000"></textarea></div>
+   <div class="field"><label for="tutoring-compensation-type">طريقة مستحقات الأستاذ</label><select id="tutoring-compensation-type"><option value="per_session">مبلغ لكل حصة</option><option value="percentage">نسبة من المداخيل</option><option value="fixed_course">مبلغ ثابت للبرنامج</option><option value="monthly">مبلغ شهري</option><option value="custom">اتفاق خاص</option></select></div>
+   <div class="field"><label for="tutoring-compensation-value">القيمة (درهم أو نسبة مئوية)</label><input id="tutoring-compensation-value" type="number" min="0.01" step="0.01" required></div>
+   <div class="field wide"><label for="tutoring-compensation-notes">تفاصيل الاتفاق الخاص (عند اختياره)</label><textarea id="tutoring-compensation-notes" rows="2" maxlength="1500" hidden></textarea></div>
+   <div class="field wide"><button id="tutoring-course-save" class="primary-btn" type="submit">حفظ العرض وقاعدة المستحقات</button></div>
+  </form><div id="tutoring-courses-list" class="resource-list"></div></section>
+ </div>
+ <section class="learning-admin-card"><div class="section-heading"><h3>طلبات التسجيل بانتظار موافقة المدير</h3></div><div id="tutoring-enrollments-list" class="resource-list"></div></section>
+ <section class="learning-admin-card"><div class="section-heading"><h3>الأداءات بانتظار التحقق</h3></div><div id="tutoring-payments-list" class="resource-list"></div><p class="muted">الأداء اليدوي ينتظر مراجعة المدير. تأكيد الأداء الإلكتروني يجب أن يصل من بوابة الأداء عبر الخادم؛ لا يعتمد النظام على قيمة يرسلها المتصفح.</p></section>
+</section>
+<style>
+#tutoring-admin-panel .tutoring-admin-item{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.75rem 0;border-bottom:1px solid #e4ece5;flex-wrap:wrap}
+#tutoring-admin-panel .tutoring-admin-item small{display:block;color:#66786b;margin-top:.25rem}
+#tutoring-admin-panel .tutoring-admin-item button,#tutoring-admin-panel .tutoring-actions button{border:0;border-radius:8px;padding:.48rem .7rem;background:#eaf2e8;color:#28563a;font-weight:700;cursor:pointer}
+#tutoring-admin-panel .tutoring-actions{display:flex;gap:.4rem;flex-wrap:wrap}
+</style>
+
 <section class="panel admin-tab-content" id="admin-live-sessions-panel" hidden>
   <div class="section-heading"><div><p class="eyebrow">GO SVT LIVE SCHEDULER</p><h2>برمجة حصص المراجعة والدروس الخصوصية</h2><p class="muted">تُدار الحصص من لوحة الموقع، وتظهر تلقائياً في الفضاء المناسب حسب المستوى والشعبة أو قائمة التلاميذ المدعوين.</p></div><span class="heading-icon">📅</span></div>
   <form id="admin-live-session-form" class="upload-grid">
@@ -341,6 +382,7 @@
   <script src="supabase-config.js?v=20261125-review1"></script>
   <script src="admin.js?v=20261125-review1"></script>
   <script src="admin-private-lessons.js?v=20261125-review1"></script>
+  <script src="admin-tutoring-platform.js?v=20261207-foundation-v1"></script>
   <script src="admin-learning-platform.js?v=20261202-assessment-import3"></script>
   <script src="admin-live-sessions.js?v=20261207-scheduler-v1"></script>
 </body>
