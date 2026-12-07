@@ -351,7 +351,7 @@ test('paid tutoring migration enforces approval, private proofs, payment confirm
       await as(student);
       const enrollment=(await db.query("insert into public.tutoring_enrollments(course_id,student_id,status) values($1,$2,'pending_review') returning id",[course,student])).rows[0].id;
       assert.equal((await db.query("select status from public.tutoring_enrollments where id=$1",[enrollment])).rows[0].status,'pending_review');
-      await assert.rejects(db.query("update public.tutoring_enrollments set status='awaiting_payment' where id=$1",[enrollment]),/row-level security/);
+      assert.equal((await db.query("update public.tutoring_enrollments set status='awaiting_payment' where id=$1 returning id",[enrollment])).rows.length,0);
       await as(other);
       const second=(await db.query("insert into public.tutoring_enrollments(course_id,student_id,status) values($1,$2,'pending_review') returning id",[course,other])).rows[0].id;
       await as(admin);
@@ -366,7 +366,7 @@ test('paid tutoring migration enforces approval, private proofs, payment confirm
       await db.query("insert into storage.objects(bucket_id,name) values('tutoring-payment-proofs',$1)",[proof]);
       const payment=(await db.query(`insert into public.tutoring_payments(enrollment_id,student_id,payment_method,amount,currency,status,payment_reference,proof_path)
         values($1,$2,'manual',200,'MAD','pending_review','BANK-REF-01',$3) returning id`,[enrollment,student,proof])).rows[0].id;
-      await assert.rejects(db.query("update public.tutoring_payments set status='paid' where id=$1",[payment]),/row-level security/);
+      assert.equal((await db.query("update public.tutoring_payments set status='paid' where id=$1 returning id",[payment])).rows.length,0);
       await as(other);
       assert.equal((await db.query("select * from public.tutoring_payments")).rows.length,0);
       assert.equal((await db.query("select * from storage.objects")).rows.length,0);
