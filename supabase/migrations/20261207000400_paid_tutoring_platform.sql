@@ -75,8 +75,8 @@ create table if not exists public.tutoring_compensation_rules (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   check (
-    (compensation_type = 'percentage' and percentage > 0 and percentage <= 100 and amount is null)
-    or (compensation_type in ('per_session','fixed_course','monthly') and amount > 0 and percentage is null)
+    (compensation_type = 'percentage' and percentage is not null and percentage > 0 and percentage <= 100 and amount is null)
+    or (compensation_type in ('per_session','fixed_course','monthly') and amount is not null and amount > 0 and percentage is null)
     or (compensation_type = 'custom' and char_length(trim(notes)) >= 5)
   )
 );
@@ -133,6 +133,9 @@ create index if not exists tutoring_payments_student_idx
   on public.tutoring_payments(student_id, created_at desc);
 create index if not exists tutoring_payments_review_idx
   on public.tutoring_payments(status, created_at);
+create unique index if not exists tutoring_payment_one_open_per_enrollment
+  on public.tutoring_payments(enrollment_id)
+  where status in ('initiated','pending_review','paid');
 
 alter table public.tutoring_subjects enable row level security;
 alter table public.tutoring_courses enable row level security;
@@ -209,7 +212,13 @@ with check (
   student_id = (select auth.uid())
   and status = 'pending_review'
   and exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'student')
-  and exists (select 1 from public.tutoring_courses c where c.id = course_id and c.status = 'published')
+  and exists (
+    select 1 from public.tutoring_courses c
+    join public.student_academic_profiles ap on ap.student_id = (select auth.uid())
+    where c.id = course_id and c.status = 'published'
+      and c.study_level = ap.study_level
+      and (c.study_track is null or c.study_track = ap.study_track)
+  )
 );
 create policy tutoring_enrollments_admin_update on public.tutoring_enrollments
 for update to authenticated
@@ -302,3 +311,37 @@ using (
     or (select public.gosvt_tutoring_is_admin())
   )
 );
+
+-- Enforce seat limits atomically at approval time, not only in the browser UI.
+create or replace function public.gosvt_tutoring_check_capacity()
+returns trigger
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $$
+declare
+  v_capacity integer;
+  v_reserved bigint;
+begin
+  if new.status = 'awaiting_payment' and old.status is distinct from 'awaiting_payment' then
+    select capacity into v_capacity
+      from public.tutoring_courses
+     where id = new.course_id
+     for update;
+    select count(*) into v_reserved
+      from public.tutoring_enrollments
+     where course_id = new.course_id
+       and status in ('awaiting_payment','active')
+       and id <> new.id;
+    if v_reserved >= v_capacity then
+      raise exception 'tutoring_course_capacity_reached';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.gosvt_tutoring_check_capacity() from public, anon, authenticated;
+drop trigger if exists tutoring_enrollment_capacity_guard on public.tutoring_enrollments;
+create trigger tutoring_enrollment_capacity_guard
+before update of status on public.tutoring_enrollments
+for each row execute function public.gosvt_tutoring_check_capacity();
