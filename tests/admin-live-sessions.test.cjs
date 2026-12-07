@@ -47,6 +47,8 @@ test('private tutoring authorization is invite-only and public revision sessions
   assert.match(source, /session\.session_kind === "private_tutoring" && session\.audience === "private"/);
   assert.match(source, /session\.study_level/);
   assert.match(source, /session\.study_track/);
+  assert.match(source, /session\.area === "professional-exam"/);
+  assert.match(source, /isAdmin \|\| approved/);
   assert.match(source, /live_session_invitees/);
 });
 
