@@ -631,15 +631,18 @@
         const open=document.createElement('button');open.type='button';open.textContent=tr('فتح','Ouvrir');
         open.addEventListener('click',async()=>{
           open.disabled=true;
+          const popup=window.open('about:blank','_blank');
+          if(popup)popup.opener=null;
           try{
+            if(!popup)throw new Error(tr('اسمح بفتح النوافذ المنبثقة لعرض المورد.','Autorisez les fenêtres contextuelles pour ouvrir la ressource.'));
             let url=resource.external_url;
             if(resource.resource_type==='file'){
               const {data:signed,error:signedError}=await client.storage.from('tutoring-course-resources').createSignedUrl(resource.file_path,300);
               if(signedError)throw signedError;url=signed?.signedUrl;
             }
             const safe=safeHttpUrl(url);if(!safe)throw new Error(tr('تعذر إنشاء رابط آمن للمورد.','Impossible de créer un lien sécurisé.'));
-            window.open(safe,'_blank','noopener,noreferrer');
-          }catch(error){feedback.textContent=error.message||tr('تعذر فتح المورد.','Impossible d’ouvrir la ressource.');feedback.style.color='#b42318';}
+            popup.location.href=safe;
+          }catch(error){if(popup)popup.close();feedback.textContent=error.message||tr('تعذر فتح المورد.','Impossible d’ouvrir la ressource.');feedback.style.color='#b42318';}
           finally{open.disabled=false;}
         });
         const toggle=document.createElement('button');toggle.type='button';toggle.textContent=resource.is_published?tr('إلغاء النشر','Dépublier'):tr('نشر','Publier');
