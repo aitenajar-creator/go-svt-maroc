@@ -504,7 +504,7 @@ test('tutoring teacher settlements are visible to their teacher and writable onl
     await as(teacher);
     assert.equal((await db.query('select count(*)::int as n from public.tutoring_teacher_settlements')).rows[0].n,1);
     await db.query("update public.tutoring_teacher_settlements set amount_paid=1200,status='paid',payment_method='cash',paid_at=now() where id=$1",[settlement]);
-    assert.equal((await db.query('select amount_paid from public.tutoring_teacher_settlements where id=$1',[settlement])).rows[0].amount_paid,0);
+    assert.equal(String((await db.query('select amount_paid from public.tutoring_teacher_settlements where id=$1',[settlement])).rows[0].amount_paid),'0.00');
     await as(other);
     assert.equal((await db.query('select count(*)::int as n from public.tutoring_teacher_settlements')).rows[0].n,0);
     await assert.rejects(
