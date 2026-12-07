@@ -524,3 +524,74 @@ test('tutoring teacher settlements are visible to their teacher and writable onl
     );
   }finally{await db.close();}
 });
+
+
+test('paid tutoring course resources enforce teacher ownership and active enrollment access',async()=>{
+  const db=new PGlite();
+  const admin='91000000-0000-0000-0000-000000000001';
+  const teacher='91000000-0000-0000-0000-000000000002';
+  const student='91000000-0000-0000-0000-000000000003';
+  const other='91000000-0000-0000-0000-000000000004';
+  const course='92000000-0000-0000-0000-000000000001';
+  const resource='93000000-0000-0000-0000-000000000001';
+  const as=async id=>{
+    await db.exec('reset role;');
+    await db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);
+    await db.exec('set role authenticated;');
+  };
+  try{
+    await db.exec(`
+      create role anon;
+      create role authenticated;
+      create role service_role;
+      create schema auth;
+      create function auth.uid() returns uuid language sql stable
+        as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+      create schema storage;
+      create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
+      create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text not null,name text not null);
+      alter table storage.objects enable row level security;
+      create function storage.foldername(p text) returns text[] language sql immutable
+        as $$ select (string_to_array(p,'/'))[1:2] $$;
+      create table public.profiles(id uuid primary key,role text not null);
+      create table public.tutoring_courses(id uuid primary key,teacher_id uuid not null,status text not null default 'published');
+      create table public.tutoring_enrollments(course_id uuid not null,student_id uuid not null,status text not null);
+      alter table public.tutoring_courses enable row level security;
+      alter table public.tutoring_enrollments enable row level security;
+      create policy fixture_enrollment_read on public.tutoring_enrollments
+        for select to authenticated using (student_id = auth.uid());
+      grant select on public.profiles,public.tutoring_courses,public.tutoring_enrollments to authenticated;
+      grant usage on schema storage to authenticated;
+      grant select,insert,delete on storage.objects to authenticated;
+      create function public.gosvt_tutoring_is_admin() returns boolean
+        language sql stable security definer set search_path=pg_catalog,public
+        as $$ select exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='admin') $$;
+    `);
+    await db.exec(source('supabase/migrations/20261207000800_tutoring_course_resources.sql'));
+    await db.query('insert into public.profiles(id,role) values($1,$2),($3,$4),($5,$6),($7,$8)',[admin,'admin',teacher,'teacher',student,'student',other,'student']);
+    await db.query('insert into public.tutoring_courses(id,teacher_id) values($1,$2)',[course,teacher]);
+    await db.query("insert into public.tutoring_enrollments(course_id,student_id,status) values($1,$2,'active')",[course,student]);
+    await as(teacher);
+    await db.query(`insert into public.tutoring_course_resources
+      (id,course_id,title,resource_type,file_path,file_name,mime_type,file_size_bytes,is_published,created_by)
+      values($1,$2,'ملخص الدرس','file',$3,'lesson.pdf','application/pdf',1024,true,$4)`,
+      [resource,course,course+'/'+resource+'/lesson.pdf',teacher]);
+    await db.query('insert into storage.objects(bucket_id,name) values($1,$2)',['tutoring-course-resources',course+'/'+resource+'/lesson.pdf']);
+    await assert.rejects(
+      db.query(`insert into public.tutoring_course_resources(course_id,title,resource_type,external_url,created_by)
+        values($1,'مورد غير مصرح','link','https://example.org',$2)`,[course,other]),
+      /row-level security/
+    );
+    await as(student);
+    assert.equal((await db.query('select count(*)::int as n from public.tutoring_course_resources')).rows[0].n,1);
+    assert.equal((await db.query('select count(*)::int as n from storage.objects')).rows[0].n,1);
+    await db.query("update public.tutoring_course_resources set is_published=false where id=$1",[resource]);
+    assert.equal((await db.query('select count(*)::int as n from public.tutoring_course_resources')).rows[0].n,1);
+    await as(other);
+    assert.equal((await db.query('select count(*)::int as n from public.tutoring_course_resources')).rows[0].n,0);
+    assert.equal((await db.query('select count(*)::int as n from storage.objects')).rows[0].n,0);
+    await as(admin);
+    await db.query("update public.tutoring_course_resources set is_published=false where id=$1",[resource]);
+    assert.equal((await db.query('select is_published from public.tutoring_course_resources where id=$1',[resource])).rows[0].is_published,false);
+  }finally{await db.close();}
+});
