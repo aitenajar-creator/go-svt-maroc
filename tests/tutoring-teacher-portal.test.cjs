@@ -55,3 +55,18 @@ test('attendance and reviews enforce assigned-teacher and completed-session owne
   assert.match(teacher, /tutoring_session_attendance/);
   assert.match(teacher, /onConflict:'session_id,student_id'/);
 });
+
+
+test('teacher settlement management remains manager-controlled and teacher-readable only by ownership', () => {
+  const migration = read('supabase/migrations/20261207000700_tutoring_teacher_settlements.sql');
+  const admin = read('admin-tutoring-platform.js');
+  const teacher = read('teacher-classroom.js');
+  assert.match(migration, /tutoring_settlements_read_related/);
+  assert.match(migration, /teacher_id = \(select auth\.uid\(\)\)/);
+  assert.match(migration, /tutoring_settlements_admin_insert/);
+  assert.match(migration, /tutoring_settlements_admin_update/);
+  assert.match(admin, /tutoring_teacher_settlements/);
+  assert.match(admin, /data-settlement-pay/);
+  assert.match(teacher, /tutoring_teacher_settlements/);
+  assert.match(teacher, /eq\('teacher_id',user\.id\)/);
+});
