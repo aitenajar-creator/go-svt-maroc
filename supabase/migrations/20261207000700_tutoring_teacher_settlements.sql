@@ -22,10 +22,6 @@ create table if not exists public.tutoring_teacher_settlements (
     or (status = 'partially_paid' and amount_paid > 0 and amount_paid < amount_due)
     or (status = 'paid' and amount_paid = amount_due and paid_at is not null and payment_method is not null)
   ),
-  check (course_id is null or exists (
-    select 1 from public.tutoring_courses c
-    where c.id = course_id and c.teacher_id = tutoring_teacher_settlements.teacher_id
-  ))
 );
 create index if not exists tutoring_settlements_teacher_period_idx
   on public.tutoring_teacher_settlements(teacher_id,period_start desc,created_at desc);
@@ -53,6 +49,10 @@ with check (
   (select public.gosvt_tutoring_is_admin())
   and created_by = (select auth.uid())
   and exists (select 1 from public.profiles p where p.id = teacher_id and p.role = 'teacher')
+  and (course_id is null or exists (
+    select 1 from public.tutoring_courses c
+    where c.id = course_id and c.teacher_id = tutoring_teacher_settlements.teacher_id
+  ))
 );
 create policy tutoring_settlements_admin_update on public.tutoring_teacher_settlements
 for update to authenticated
@@ -60,6 +60,10 @@ using ((select public.gosvt_tutoring_is_admin()))
 with check (
   (select public.gosvt_tutoring_is_admin())
   and exists (select 1 from public.profiles p where p.id = teacher_id and p.role = 'teacher')
+  and (course_id is null or exists (
+    select 1 from public.tutoring_courses c
+    where c.id = course_id and c.teacher_id = tutoring_teacher_settlements.teacher_id
+  ))
 );
 
 comment on table public.tutoring_teacher_settlements is 'Manager-entered settlement statements for tutoring teachers; amounts are explicit snapshots based on the manager-defined compensation agreement and verified receipts.';
