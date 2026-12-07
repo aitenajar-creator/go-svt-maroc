@@ -49,6 +49,10 @@
       #gs-classroom .gs-cl-secondary{background:#e8f1e8;color:#245b2c}
       #gs-classroom .gs-cl-list{display:grid;gap:.65rem;margin-top:.75rem}
       #gs-classroom .gs-cl-row{padding:.75rem;border-radius:10px;background:rgba(120,160,120,.09);min-width:0;overflow-wrap:anywhere}
+      #gs-classroom .gs-cl-attendance{display:grid;gap:.55rem;margin-top:.7rem;padding:.7rem;border:1px solid var(--gs-class-border,#d9e5d7);border-radius:10px}
+      #gs-classroom .gs-cl-attendance-row{display:grid;grid-template-columns:minmax(100px,1fr) minmax(110px,.8fr) auto minmax(65px,auto);gap:.5rem;align-items:center;padding:.45rem 0;border-top:1px solid rgba(120,160,120,.2)}
+      #gs-classroom .gs-cl-attendance-row small{font-size:.78rem;opacity:.8}
+      @media(max-width:620px){#gs-classroom .gs-cl-attendance-row{grid-template-columns:1fr 1fr}#gs-classroom .gs-cl-attendance-row span{grid-column:1/-1}}
       #gs-classroom .gs-cl-muted{opacity:.75;font-size:.9rem}#gs-classroom .gs-cl-msg{min-height:1.5rem;color:#2b7135;font-weight:600}
       #gs-classroom .gs-cl-thread{max-height:360px;overflow:auto;display:grid;gap:.5rem;margin:.7rem 0}
       #gs-classroom .gs-cl-bubble{padding:.7rem;border-radius:12px;background:rgba(120,160,120,.13);overflow-wrap:anywhere}
