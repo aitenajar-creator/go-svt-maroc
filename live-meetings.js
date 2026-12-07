@@ -1,19 +1,17 @@
-/* GO SVT Live — shared LiveKit room UI. Credentials stay on Supabase Edge Functions. */
+/* GO SVT Live — professional shared meeting experience. LiveKit credentials remain server-side. */
 (() => {
   'use strict';
-  const VERSION = '20261207-livekit-ui-v1';
+  const VERSION = '20261207-meeting-experience-v4';
   const isTeacher = document.body?.dataset?.teacherCommunity === 'true';
   const isExam = location.pathname.includes('/professional-exam/');
   const fnName = isTeacher ? 'teacher-livekit-token' : 'livekit-token';
-  let room = null, dialog = null, sdkPromise = null, currentSession = null, client = null;
-  let mounted = false, observer = null;
-
+  let room = null, dialog = null, sdkPromise = null, currentSession = null;
+  let mounted = false, observer = null, closing = false;
   const $ = (tag, attrs = {}, text = '') => {
     const el = document.createElement(tag);
     Object.entries(attrs).forEach(([k,v]) => {
       if (k === 'className') el.className = v;
       else if (k === 'hidden') el.hidden = !!v;
-      else if (k === 'type') el.type = v;
       else el.setAttribute(k, String(v));
     });
     if (text) el.textContent = text;
@@ -25,11 +23,7 @@
     node.classList.toggle('gsl-error', !!error);
   };
   const sdk = () => sdkPromise ||= import('https://esm.sh/livekit-client@2.15.6?bundle');
-
-  function getClient() {
-    if (isTeacher) return window.GoSVTTeacherSupabase || null;
-    return window.supabaseClient || null;
-  }
+  function getClient() { return isTeacher ? window.GoSVTTeacherSupabase || null : window.supabaseClient || null; }
   async function getSession() {
     const c = getClient();
     if (!c?.auth) return null;
@@ -43,180 +37,318 @@
     const { data, error } = await c.functions.invoke(fnName, { body });
     if (error) {
       let message = error.message || 'تعذر الاتصال بخدمة الاجتماعات.';
-      try { const context = error.context; if (context?.json) { const detail = await context.json(); message = detail.error || message; } } catch (_) {}
+      try { if (error.context?.json) { const detail = await error.context.json(); message = detail.error || message; } } catch (_) {}
       throw new Error(message);
     }
     if (data?.error) throw new Error(data.error);
     return data;
   }
-
   function makeDialog() {
     if (dialog) return dialog;
-    dialog = $('dialog', { className: 'gsl-dialog', 'aria-label': 'GO SVT Live' });
-    dialog.innerHTML = '<div class="gsl-shell"><header class="gsl-head"><div><span>GO SVT LIVE</span><h2>الجلسات المباشرة</h2></div><button type="button" class="gsl-close" aria-label="إغلاق">×</button></header><div class="gsl-body"></div></div>';
+    dialog = $('dialog', { className: 'gsl-dialog', 'aria-label': 'GO SVT Live — Meeting' });
+    dialog.innerHTML = '<div class="gsl-shell"><header class="gsl-head"><div class="gsl-brand"><span class="gsl-brand-mark">●</span><div><span>GO SVT LIVE</span><h2>قاعة الاجتماعات المباشرة</h2></div></div><div class="gsl-head-actions"><span class="gsl-live-pill">LIVE</span><button type="button" class="gsl-close" aria-label="إغلاق">×</button></div></header><div class="gsl-body"></div></div>';
     document.body.append(dialog);
     dialog.querySelector('.gsl-close').addEventListener('click', closeDialog);
     dialog.addEventListener('cancel', e => { e.preventDefault(); closeDialog(); });
     dialog.addEventListener('click', e => { if (e.target === dialog) closeDialog(); });
     return dialog;
   }
-  function closeDialog() {
+  function leaveRoom() {
     const leavingSession = currentSession?.sessionId;
-    if (leavingSession && room) invoke({ action: 'leave', sessionId: leavingSession }).catch(() => {});
+    if (leavingSession) invoke({ action: 'leave', sessionId: leavingSession }).catch(() => {});
     if (room) room.disconnect();
     room = null; currentSession = null;
+  }
+  function closeDialog() {
+    if (closing) return;
+    closing = true;
+    leaveRoom();
     if (dialog?.open) dialog.close();
     if (dialog) dialog.querySelector('.gsl-body').replaceChildren();
+    closing = false;
   }
   function showHome(message = '') {
     const d = makeDialog(), body = d.querySelector('.gsl-body');
     body.replaceChildren();
-    const intro = $('p', { className: 'gsl-intro' }, 'أنشئ جلسة مباشرة أو انضم إلى جلسة باستخدام رمز الدعوة. يتطلب الدخول حساباً مسجلاً في الفضاء المناسب.');
-    const status = $('p', { className: 'gsl-status', role: 'status' }, message);
-    const hostForm = $('form', { className: 'gsl-form' });
-    hostForm.innerHTML = '<h3>إنشاء جلسة</h3><label>عنوان الجلسة<input name="title" minlength="3" maxlength="140" required placeholder="مثلاً: مراجعة درس المناعة"></label>' + (!isTeacher ? '<label>الفضاء<select name="area"><option value="student-space">مساحة التلميذ</option><option value="professional-exam">التحضير للامتحان المهني</option></select></label>' : '') + '<button class="gsl-primary" type="submit">إنشاء الجلسة وبدؤها</button>';
+    const intro = $('div', { className: 'gsl-home-hero' });
+    intro.append($('span', { className: 'gsl-eyebrow' }, 'GO SVT · CONNECT & COLLABORATE'),
+      $('h3', {}, 'اجعل التعلم والتعاون أكثر تفاعلاً'),
+      $('p', {}, 'أنشئ قاعة مباشرة أو انضم إلى اجتماع قائم. ستجد داخل القاعة أدوات الصوت والصورة ومشاركة الشاشة والدردشة.'));
+    const status = $('p', { className: 'gsl-status', role: 'status', 'aria-live': 'polite' }, message);
+    const cards = $('div', { className: 'gsl-home-grid' });
+    const hostForm = $('form', { className: 'gsl-form gsl-create-card' });
+    hostForm.innerHTML = '<span class="gsl-card-icon">＋</span><h3>إنشاء اجتماع</h3><p class="gsl-card-desc">ابدأ اجتماعاً جديداً وادعُ المشاركين برمز خاص.</p><label>عنوان الاجتماع<input name="title" minlength="3" maxlength="140" required placeholder="مثلاً: مراجعة درس المناعة"></label>' + (!isTeacher ? (isExam ? '<label>الفضاء<input value="التحضير للامتحان المهني" disabled><input type="hidden" name="area" value="professional-exam"></label>' : '<label>الفضاء<select name="area"><option value="student-space">مساحة التلميذ</option><option value="professional-exam">التحضير للامتحان المهني</option></select></label>') : '') + '<button class="gsl-primary" type="submit">إنشاء الاجتماع الآن</button>';
     const joinForm = $('form', { className: 'gsl-form gsl-join-form' });
-    joinForm.innerHTML = '<h3>الانضمام إلى جلسة</h3><label>رمز الدعوة<input name="code" minlength="10" maxlength="10" required autocomplete="off" placeholder="10 أحرف وأرقام" dir="ltr"></label><label>معرّف الجلسة<input name="session" required autocomplete="off" placeholder="الصقه من دعوة المضيف" dir="ltr"></label><button class="gsl-secondary" type="submit">الانضمام</button><p class="gsl-hint">اطلب من مضيف الجلسة إرسال رمز الدعوة ومعرّف الجلسة إليك.</p>';
+    joinForm.innerHTML = '<span class="gsl-card-icon">↗</span><h3>الانضمام إلى اجتماع</h3><p class="gsl-card-desc">أدخل بيانات الدعوة التي أرسلها إليك المضيف.</p><label>رمز الدعوة<input name="code" minlength="10" maxlength="10" required autocomplete="off" placeholder="10 أحرف وأرقام" dir="ltr"></label><label>معرّف الاجتماع<input name="session" required autocomplete="off" placeholder="معرّف الاجتماع" dir="ltr"></label><button class="gsl-secondary" type="submit">الانضمام إلى الاجتماع</button><p class="gsl-hint">يجب إدخال رمز الدعوة ومعرّف الاجتماع معاً.</p>';
     hostForm.addEventListener('submit', async e => {
       e.preventDefault();
-      const submit = hostForm.querySelector('button'); submit.disabled = true;
+      const submit = hostForm.querySelector('button'); submit.disabled = true; say(status, 'جارٍ إنشاء الاجتماع وتأمين الاتصال…');
       try {
         const fd = new FormData(hostForm);
         const data = await invoke({ action: 'create', title: fd.get('title'), area: fd.get('area') });
         currentSession = data;
         await enterRoom(data);
-        const invite = $('div', { className: 'gsl-invite' });
-        invite.append($('strong', {}, 'رمز الدعوة: '), $('code', {}, data.joinCode), $('strong', {}, 'معرّف الجلسة: '), $('code', {}, data.sessionId));
-        body.prepend(invite);
       } catch (err) { say(status, err.message, true); submit.disabled = false; }
     });
     joinForm.addEventListener('submit', async e => {
       e.preventDefault();
-      const submit = joinForm.querySelector('button'); submit.disabled = true;
+      const submit = joinForm.querySelector('button'); submit.disabled = true; say(status, 'جارٍ التحقق من الدعوة…');
       try {
         const fd = new FormData(joinForm);
-        const data = await invoke({ action: 'join', sessionId: fd.get('session').trim(), joinCode: fd.get('code').trim() });
+        const data = await invoke({ action: 'join', sessionId: fd.get('session').trim(), joinCode: fd.get('code').trim(), area: isExam ? 'professional-exam' : 'student-space' });
         currentSession = data; await enterRoom(data);
       } catch (err) { say(status, err.message, true); submit.disabled = false; }
     });
-    body.append(intro, status, hostForm, joinForm);
+    cards.append(hostForm, joinForm);
+    body.append(intro, status, cards);
     d.showModal();
   }
-
   async function enterRoom(data) {
     const { Room, RoomEvent, Track } = await sdk();
     const d = makeDialog(), body = d.querySelector('.gsl-body');
     body.replaceChildren();
-    const toolbar = $('div', { className: 'gsl-toolbar' });
-    const mic = $('button', { type: 'button' }, 'إيقاف الميكروفون');
-    const camera = $('button', { type: 'button' }, 'إيقاف الكاميرا');
-    const screen = $('button', { type: 'button' }, 'مشاركة الشاشة');
-    const end = $('button', { type: 'button', className: 'gsl-danger' }, 'إنهاء الجلسة');
-    toolbar.append(mic, camera, screen, end);
-    const stage = $('div', { className: 'gsl-stage' });
+    const title = data.title || 'اجتماع GO SVT Live';
+    const top = $('div', { className: 'gsl-room-top' });
+    const heading = $('div', { className: 'gsl-room-title' });
+    heading.append($('span', { className: 'gsl-eyebrow' }, data.role === 'host' ? 'أنت مضيف الاجتماع' : 'أنت مشارك في الاجتماع'), $('h3', {}, title));
+    const connection = $('span', { className: 'gsl-connection is-connecting', role: 'status' }, 'جارٍ الاتصال…');
+    top.append(heading, connection);
+    const invite = $('section', { className: 'gsl-invite', hidden: !data.joinCode });
+    if (data.joinCode) {
+      const inviteText = $('div', { className: 'gsl-invite-copy' });
+      inviteText.append($('strong', {}, 'رمز الدعوة'), $('code', {}, data.joinCode));
+      const sessionText = $('div', { className: 'gsl-invite-copy' });
+      sessionText.append($('strong', {}, 'معرّف الاجتماع'), $('code', {}, data.sessionId));
+      const copyCode = $('button', { type: 'button', className: 'gsl-copy' }, 'نسخ الرمز');
+      const copyId = $('button', { type: 'button', className: 'gsl-copy' }, 'نسخ المعرّف');
+      const copyAll = $('button', { type: 'button', className: 'gsl-copy gsl-copy-all' }, 'نسخ الدعوة كاملة');
+      copyCode.addEventListener('click', () => copyValue(data.joinCode, copyCode));
+      copyId.addEventListener('click', () => copyValue(data.sessionId, copyId));
+      copyAll.addEventListener('click', () => copyValue('دعوة اجتماع GO SVT Live\\nالعنوان: ' + title + '\\nمعرّف الاجتماع: ' + data.sessionId + '\\nرمز الدعوة: ' + data.joinCode + '\\nافتح الفضاء المناسب في GO SVT Maroc ثم اختر الانضمام إلى اجتماع.', copyAll));
+      invite.append(inviteText, copyCode, sessionText, copyId, copyAll);
+    }
+    const workspace = $('div', { className: 'gsl-workspace' });
+    const main = $('main', { className: 'gsl-main' });
+    const stage = $('div', { className: 'gsl-stage', 'aria-label': 'شاشة المشاركين' });
+    const empty = $('div', { className: 'gsl-stage-empty' });
+    empty.append($('span', {}, '🎥'), $('strong', {}, 'في انتظار تشغيل الكاميرا'), $('small', {}, 'سيظهر المشاركون هنا عند تشغيل الصوت أو الصورة.'));
+    stage.append(empty);
+    const sidebar = $('aside', { className: 'gsl-sidebar' });
+    const peoplePanel = $('section', { className: 'gsl-panel gsl-participants-panel' });
+    const peopleHeader = $('div', { className: 'gsl-panel-heading' });
+    const peopleCount = $('span', { className: 'gsl-count' }, '0');
+    peopleHeader.append($('h4', {}, 'المشاركون'), peopleCount);
     const people = $('div', { className: 'gsl-people', 'aria-live': 'polite' });
-    const chat = $('section', { className: 'gsl-chat' });
-    const log = $('div', { className: 'gsl-chat-log', role: 'log', 'aria-live': 'polite' });
+    peoplePanel.append(peopleHeader, people);
+    const chat = $('section', { className: 'gsl-panel gsl-chat' });
+    const chatHeader = $('div', { className: 'gsl-panel-heading' });
+    chatHeader.append($('h4', {}, 'محادثة الاجتماع'), $('span', { className: 'gsl-chat-secure' }, '● مباشرة'));
+    const log = $('div', { className: 'gsl-chat-log', role: 'log', 'aria-live': 'polite', 'aria-label': 'رسائل الاجتماع' });
     const chatForm = $('form', { className: 'gsl-chat-form' });
-    chatForm.innerHTML = '<input name="message" maxlength="500" required placeholder="اكتب رسالة للمشاركين…" aria-label="رسالة الدردشة"><button type="submit">إرسال</button>';
-    chat.append($('h3', {}, 'الدردشة'), log, chatForm);
-    body.append(toolbar, stage, people, chat);
-    room = new Room({ adaptiveStream: true, dynacast: true });
-    const addTrack = (track, participant) => {
-      const el = track.attach();
-      if (track.kind === Track.Kind.Video) {
-        const tile = $('div', { className: 'gsl-tile' });
-        tile.append(el, $('span', {}, participant.identity || 'مشارك'));
-        stage.append(tile);
-      } else {
-        el.autoplay = true; el.className = 'gsl-audio'; body.append(el);
+    chatForm.innerHTML = '<input name="message" maxlength="500" required placeholder="اكتب رسالة…" aria-label="رسالة الدردشة"><button type="submit" aria-label="إرسال الرسالة">➤</button>';
+    chat.append(chatHeader, log, chatForm);
+    sidebar.append(peoplePanel, chat);
+    main.append(stage);
+    workspace.append(main, sidebar);
+    const controls = $('footer', { className: 'gsl-controls' });
+    const mic = $('button', { type: 'button', className: 'gsl-control' }); mic.innerHTML = '🎙️ <span>الميكروفون</span>';
+    const camera = $('button', { type: 'button', className: 'gsl-control' }); camera.innerHTML = '📷 <span>الكاميرا</span>';
+    const screen = $('button', { type: 'button', className: 'gsl-control' }); screen.innerHTML = '▣ <span>مشاركة الشاشة</span>';
+    const hand = $('button', { type: 'button', className: 'gsl-control gsl-hand' }); hand.innerHTML = '✋ <span>رفع اليد</span>';
+    let handRaised = false;
+    const leave = $('button', { type: 'button', className: 'gsl-control gsl-leave' }); leave.innerHTML = '↗ <span>مغادرة</span>';
+    const end = $('button', { type: 'button', className: 'gsl-control gsl-end' }); end.innerHTML = '■ <span>إنهاء للجميع</span>';
+    controls.append(mic, camera, screen, hand, leave);
+    if (data.role === 'host') controls.append(end);
+    body.append(top, invite, workspace, controls);
+    room = new Room({ adaptiveStream: true, dynacast: true, publishDefaults: { videoCodec: 'vp8' } });
+    const tiles = new Map(), participants = new Map();
+    const updateCount = () => { peopleCount.textContent = String(participants.size); };
+    const updateParticipant = p => {
+      const key = p.sid || p.identity;
+      let item = participants.get(key);
+      if (!item) {
+        item = $('div', { className: 'gsl-person' });
+        item.dataset.identity = key;
+        const avatar = $('span', { className: 'gsl-avatar' }, (p.identity || 'م').trim().slice(0,1).toUpperCase());
+        const info = $('span', { className: 'gsl-person-info' });
+        info.append($('strong', {}, p.identity || 'مشارك'), $('small', {}, p.isLocal ? 'أنت' : 'متصل'));
+        const state = $('span', { className: 'gsl-person-state' }, '●');
+        item.append(avatar, info, state);
+        if (data.role === 'host' && !p.isLocal) {
+          const remove = $('button', { type: 'button', className: 'gsl-remove-person', 'aria-label': 'إزالة المشارك' }, 'إزالة');
+          remove.addEventListener('click', async () => {
+            if (!window.confirm('هل تريد إخراج هذا المشارك من الاجتماع؟')) return;
+            remove.disabled = true;
+            try {
+              await invoke({ action: 'remove-participant', sessionId: currentSession.sessionId, targetIdentity: p.identity });
+              remove.textContent = 'تم الطلب';
+            } catch (err) {
+              setConnection(err.message || 'تعذرت إزالة المشارك', 'is-disconnected');
+              remove.disabled = false;
+            }
+          });
+          item.append(remove);
+        }
+        people.append(item); participants.set(key, { item, participant: p, state });
       }
+      const record = participants.get(key);
+      record.participant = p;
+      record.state.textContent = p.isMicrophoneEnabled ? '🎙️' : '🔇';
+      record.item.classList.toggle('is-muted', !p.isMicrophoneEnabled);
+      updateCount();
     };
-    const addParticipant = p => {
-      const label = p.identity || 'مشارك';
-      if (![...people.children].some(x => x.dataset.identity === label)) {
-        const item = $('span', { className: 'gsl-person' }, label); item.dataset.identity = label; people.append(item);
+    const removeParticipant = p => {
+      const key = p.sid || p.identity, record = participants.get(key);
+      if (record) record.item.remove();
+      participants.delete(key);
+      for (const [tileKey, tile] of tiles) if (tile.participantKey === key) { tile.element.remove(); tiles.delete(tileKey); }
+      updateCount();
+    };
+    const addTrack = (track, publication, participant) => {
+      if (!track || !participant) return;
+      const participantKey = participant.sid || participant.identity;
+      if (track.kind === Track.Kind.Audio) {
+        const audio = track.attach();
+        audio.autoplay = true; audio.className = 'gsl-audio';
+        body.append(audio);
+        return;
       }
-      p.trackPublications.forEach(pub => { if (pub.track) addTrack(pub.track, p); });
+      const source = publication?.source || track.source || '';
+      const tileKey = participantKey + ':' + (source || track.sid || 'video');
+      if (tiles.has(tileKey)) return;
+      const tile = $('article', { className: 'gsl-tile' + (String(source).toLowerCase().includes('screen') ? ' gsl-screen-tile' : '') });
+      const media = track.attach();
+      media.autoplay = true; media.playsInline = true;
+      tile.append(media);
+      const caption = $('div', { className: 'gsl-tile-caption' });
+      caption.append($('span', {}, participant.identity || 'مشارك'), $('small', {}, String(source).toLowerCase().includes('screen') ? 'مشاركة الشاشة' : (participant.isLocal ? 'أنت' : 'كاميرا')));
+      tile.append(caption); stage.append(tile); empty.hidden = true;
+      tiles.set(tileKey, { element: tile, participantKey, track });
     };
-    room.on(RoomEvent.TrackSubscribed, (track, publication, participant) => addTrack(track, participant));
-    room.on(RoomEvent.TrackUnsubscribed, track => track.detach().forEach(el => el.remove()));
-    room.on(RoomEvent.ParticipantConnected, addParticipant);
-    room.on(RoomEvent.ParticipantDisconnected, p => { [...people.children].filter(x => x.dataset.identity === p.identity).forEach(x => x.remove()); });
+    const removeTrack = track => {
+      track.detach().forEach(el => el.remove());
+      for (const [key, tile] of tiles) if (tile.track === track) { tile.element.remove(); tiles.delete(key); }
+      if (!tiles.size) empty.hidden = false;
+    };
+    room.on(RoomEvent.TrackSubscribed, (track, publication, participant) => addTrack(track, publication, participant));
+    room.on(RoomEvent.TrackUnsubscribed, track => removeTrack(track));
+    room.on(RoomEvent.TrackMuted, (publication, participant) => participant && updateParticipant(participant));
+    room.on(RoomEvent.TrackUnmuted, (publication, participant) => participant && updateParticipant(participant));
+    room.on(RoomEvent.ParticipantConnected, p => updateParticipant(p));
+    room.on(RoomEvent.ParticipantDisconnected, removeParticipant);
     room.on(RoomEvent.DataReceived, (payload, participant) => {
-      const message = new TextDecoder().decode(payload);
-      const line = $('p', {}, (participant?.identity || 'مشارك') + ': ' + message);
+      const raw = new TextDecoder().decode(payload);
+      let packet = null;
+      try { packet = JSON.parse(raw); } catch (_) {}
+      if (packet?.type === 'hand') appendMessage(participant?.identity || 'مشارك', packet.raised ? 'رفع يده ✋' : 'أنزل يده', false);
+      else appendMessage(participant?.identity || 'مشارك', packet?.type === 'chat' ? String(packet.text || '') : raw, false);
+    });
+    room.on(RoomEvent.LocalTrackPublished, publication => addTrack(publication.track, publication, room.localParticipant));
+    room.on(RoomEvent.LocalTrackUnpublished, publication => publication.track && removeTrack(publication.track));
+    room.on(RoomEvent.Reconnecting, () => setConnection('يُعاد الاتصال…', 'is-connecting'));
+    room.on(RoomEvent.Reconnected, () => setConnection('الاتصال مستقر', 'is-connected'));
+    room.on(RoomEvent.Disconnected, () => setConnection('انقطع الاتصال', 'is-disconnected'));
+    function setConnection(label, cls) {
+      connection.textContent = label;
+      connection.className = 'gsl-connection ' + cls;
+    }
+    function appendMessage(sender, message, own) {
+      const line = $('div', { className: 'gsl-message' + (own ? ' is-own' : '') });
+      line.append($('strong', {}, sender), $('p', {}, message), $('time', {}, new Date().toLocaleTimeString('ar-MA', { hour: '2-digit', minute: '2-digit' })));
       log.append(line); log.scrollTop = log.scrollHeight;
-    });
-    room.on(RoomEvent.LocalTrackPublished, publication => {
-      if (publication.track) addTrack(publication.track, room.localParticipant);
-    });
+    }
+    async function copyValue(value, button) {
+      try {
+        await navigator.clipboard.writeText(String(value));
+        const previous = button.textContent; button.textContent = 'تم النسخ ✓';
+        setTimeout(() => { button.textContent = previous; }, 1600);
+      } catch (_) { say(connection, 'تعذر النسخ تلقائياً؛ حدد النص وانسخه يدوياً.', true); }
+    }
     mic.addEventListener('click', async () => {
-      const enabled = room.localParticipant.isMicrophoneEnabled;
-      await room.localParticipant.setMicrophoneEnabled(!enabled);
-      mic.textContent = enabled ? 'تشغيل الميكروفون' : 'إيقاف الميكروفون';
+      mic.disabled = true;
+      try { await room.localParticipant.setMicrophoneEnabled(!room.localParticipant.isMicrophoneEnabled); mic.classList.toggle('is-off', !room.localParticipant.isMicrophoneEnabled); mic.querySelector('span').textContent = room.localParticipant.isMicrophoneEnabled ? 'إيقاف الميكروفون' : 'تشغيل الميكروفون'; updateParticipant(room.localParticipant); }
+      catch (err) { setConnection(err.message || 'تعذر تشغيل الميكروفون', 'is-disconnected'); }
+      finally { mic.disabled = false; }
     });
     camera.addEventListener('click', async () => {
-      const enabled = room.localParticipant.isCameraEnabled;
-      await room.localParticipant.setCameraEnabled(!enabled);
-      camera.textContent = enabled ? 'تشغيل الكاميرا' : 'إيقاف الكاميرا';
+      camera.disabled = true;
+      try { await room.localParticipant.setCameraEnabled(!room.localParticipant.isCameraEnabled); camera.classList.toggle('is-off', !room.localParticipant.isCameraEnabled); camera.querySelector('span').textContent = room.localParticipant.isCameraEnabled ? 'إيقاف الكاميرا' : 'تشغيل الكاميرا'; }
+      catch (err) { setConnection(err.message || 'تعذر تشغيل الكاميرا', 'is-disconnected'); }
+      finally { camera.disabled = false; }
     });
     screen.addEventListener('click', async () => {
+      screen.disabled = true;
+      try { await room.localParticipant.setScreenShareEnabled(!room.localParticipant.isScreenShareEnabled); screen.classList.toggle('is-active', room.localParticipant.isScreenShareEnabled); screen.querySelector('span').textContent = room.localParticipant.isScreenShareEnabled ? 'إيقاف المشاركة' : 'مشاركة الشاشة'; }
+      catch (err) { setConnection(err.message || 'تعذرت مشاركة الشاشة', 'is-disconnected'); }
+      finally { screen.disabled = false; }
+    });
+    hand.addEventListener('click', async () => {
+      if (!room) return;
+      hand.disabled = true;
       try {
-        const enabled = room.localParticipant.isScreenShareEnabled;
-        await room.localParticipant.setScreenShareEnabled(!enabled);
-        screen.textContent = enabled ? 'مشاركة الشاشة' : 'إيقاف مشاركة الشاشة';
-      } catch (err) { say($('p', { className: 'gsl-status' }), err.message || 'تعذرت مشاركة الشاشة'); }
+        handRaised = !handRaised;
+        await room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify({ type: 'hand', raised: handRaised })), { reliable: true });
+        hand.classList.toggle('is-active', handRaised);
+        hand.querySelector('span').textContent = handRaised ? 'إنزال اليد' : 'رفع اليد';
+      } catch (err) {
+        handRaised = !handRaised;
+        setConnection(err.message || 'تعذر إرسال إشارة رفع اليد', 'is-disconnected');
+      } finally { hand.disabled = false; }
     });
     chatForm.addEventListener('submit', async e => {
       e.preventDefault();
       const input = chatForm.elements.message, value = input.value.trim();
       if (!value || !room) return;
-      await room.localParticipant.publishData(new TextEncoder().encode(value), { reliable: true });
-      log.append($('p', {}, 'أنت: ' + value)); log.scrollTop = log.scrollHeight; input.value = '';
+      const send = chatForm.querySelector('button'); send.disabled = true;
+      try {
+        await room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify({ type: 'chat', text: value })), { reliable: true });
+        appendMessage('أنت', value, true); input.value = '';
+      } catch (err) { setConnection(err.message || 'تعذر إرسال الرسالة', 'is-disconnected'); }
+      finally { send.disabled = false; input.focus(); }
     });
+    leave.addEventListener('click', () => { leaveRoom(); if (dialog?.open) dialog.close(); body.replaceChildren(); });
     end.addEventListener('click', async () => {
-      end.disabled = true;
-      try { if (currentSession?.sessionId) await invoke({ action: 'end', sessionId: currentSession.sessionId }); }
-      catch (err) { say($('p', { className: 'gsl-status' }), err.message, true); }
-      currentSession = null;
-      closeDialog();
+      end.disabled = true; setConnection('جارٍ إنهاء الاجتماع…', 'is-connecting');
+      try {
+        if (currentSession?.sessionId) await invoke({ action: 'end', sessionId: currentSession.sessionId });
+        currentSession = null; if (room) room.disconnect(); room = null;
+        if (dialog?.open) dialog.close(); body.replaceChildren();
+      } catch (err) { setConnection(err.message || 'تعذر إنهاء الاجتماع', 'is-disconnected'); end.disabled = false; }
     });
     try {
+      // Privacy by default: participants explicitly enable microphone/camera after joining.
       await room.connect(data.serverUrl, data.token);
-      await room.localParticipant.setMicrophoneEnabled(true);
-      await room.localParticipant.setCameraEnabled(true);
-      addParticipant(room.localParticipant);
-      room.remoteParticipants.forEach(addParticipant);
-      const heading = $('p', { className: 'gsl-room-heading' }, 'متصل بالجلسة · ' + (data.role === 'host' ? 'المضيف' : 'مشارك'));
-      body.prepend(heading);
+      setConnection('متصل — الميكروفون والكاميرا متوقفان حتى تفعّلهما', 'is-connected');
+      updateParticipant(room.localParticipant);
+      room.remoteParticipants.forEach(updateParticipant);
+      for (const p of [room.localParticipant, ...room.remoteParticipants.values()]) {
+        p.trackPublications.forEach(pub => { if (pub.track) addTrack(pub.track, pub, p); });
+      }
+      mic.classList.add('is-off');
+      camera.classList.add('is-off');
+      mic.querySelector('span').textContent = 'تشغيل الميكروفون';
+      camera.querySelector('span').textContent = 'تشغيل الكاميرا';
     } catch (err) {
+      const detail = $('p', { className: 'gsl-status gsl-error', role: 'alert' }, 'تعذر الاتصال بالاجتماع: ' + (err.message || 'خطأ غير معروف'));
+      body.prepend(detail);
+      setConnection('تعذر الاتصال', 'is-disconnected');
+      try { await invoke({ action: 'leave', sessionId: data.sessionId }); } catch (_) {}
       room.disconnect(); room = null;
-      say($('p', { className: 'gsl-status' }), 'تعذر الاتصال بالغرفة: ' + (err.message || 'خطأ غير معروف'), true);
+      [mic, camera, screen, hand, chatForm.querySelector('button')].forEach(control => { if (control) control.disabled = true; });
     }
   }
-
   function addLauncher() {
     if (mounted || !document.body) return;
-    if (isTeacher) {
-      if (!document.querySelector('.tc-header')) return;
-      if (!window.GoSVTTeacherSupabase) return;
-    } else if (isExam) {
-      if (!document.querySelector('.pexam-topbar') || document.getElementById('pexam-auth-gate')?.hidden !== true) return;
-      if (!window.supabaseClient) return;
-    } else {
-      if (!document.querySelector('.gs-learning-platform') || !window.supabaseClient) return;
-    }
-    const button = $('button', { type: 'button', className: 'gsl-launcher' }, '● الجلسات المباشرة');
+    if (isTeacher) { if (!document.querySelector('.tc-header') || !window.GoSVTTeacherSupabase) return; }
+    else if (isExam) { if (!document.querySelector('.pexam-topbar') || document.getElementById('pexam-auth-gate')?.hidden !== true || !window.supabaseClient) return; }
+    else if (!document.querySelector('.gs-learning-platform') || !window.supabaseClient) return;
+    const button = $('button', { type: 'button', className: 'gsl-launcher' }, '● الاجتماعات المباشرة');
     button.addEventListener('click', async () => {
-      try {
-        const session = await getSession();
-        if (!session) throw new Error('سجّل الدخول أولاً إلى هذا الفضاء.');
-        showHome();
-      } catch (err) { window.alert(err.message); }
+      try { if (!await getSession()) throw new Error('سجّل الدخول أولاً إلى هذا الفضاء.'); showHome(); }
+      catch (err) { window.alert(err.message); }
     });
-    document.body.append(button);
-    mounted = true;
+    document.body.append(button); mounted = true;
   }
   function boot() {
     if (observer) observer.disconnect();
