@@ -55,7 +55,8 @@
         "20261125000400_recreate_student_collection_items.sql",
         "20261125000500_student_platform_state_profile_scope.sql",
         "20261126000100_atomic_student_platform_state_merge.sql",
-        "20261126000200_student_learning_platform.sql"
+        "20261126000200_student_learning_platform.sql",
+        "20261207000100_livekit_sessions.sql"
       ]
     },
     "teacher-community": {
@@ -72,7 +73,8 @@
         "20261127000200_teacher_community_public_directory.sql",
         "20261127160000_teacher_community_resource_metadata_and_favorites.sql",
         "20261203000100_split_teacher_lessons_worksheets.sql",
-        "20261203000200_teacher_publication_consent_library.sql"
+        "20261203000200_teacher_publication_consent_library.sql",
+        "20261207000200_teacher_community_livekit_sessions.sql"
       ]
     }
   }
