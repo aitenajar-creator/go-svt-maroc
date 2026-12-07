@@ -1,7 +1,7 @@
 /* GO SVT Live — professional shared meeting experience. LiveKit credentials remain server-side. */
 (() => {
   'use strict';
-  const VERSION = '20261207-live-classroom-moderation-v1';
+  const VERSION = '20261207-live-classroom-moderation-v2';
   const isTeacher = document.body?.dataset?.teacherCommunity === 'true';
   const isExam = location.pathname.includes('/professional-exam/');
   const fnName = isTeacher ? 'teacher-livekit-token' : 'livekit-token';
@@ -104,7 +104,7 @@
     });
     cards.append(hostForm, joinForm);
     body.append(intro, status, cards);
-    d.showModal();
+    if (!d.open) d.showModal();
   }
   async function enterRoom(data) {
     const { Room, RoomEvent, Track } = await sdk();
@@ -414,6 +414,29 @@
       [mic, camera, screen, hand, chatForm.querySelector('button')].forEach(control => { if (control) control.disabled = true; });
     }
   }
+  async function openScheduledSession(sessionId, area) {
+    if (!await getSession()) throw new Error('سجّل الدخول أولاً إلى هذا الفضاء.');
+    const d = makeDialog();
+    if (!d.open) d.showModal();
+    const body = d.querySelector('.gsl-body');
+    body.replaceChildren($('p', { className: 'gsl-status', role: 'status' }, 'جارٍ التحقق من صلاحية الالتحاق بالحصة...'));
+    try {
+      const data = await invoke({ action: 'join', sessionId, area: area || (isExam ? 'professional-exam' : 'student-space') });
+      currentSession = data;
+      await enterRoom(data);
+      return true;
+    } catch (error) {
+      body.replaceChildren(
+        $('h3', {}, 'تعذر الالتحاق بالحصة'),
+        $('p', { className: 'gsl-status gsl-error', role: 'alert' }, error.message || 'تعذر الاتصال بالاجتماع.'),
+        $('button', { type: 'button', className: 'gsl-secondary' }, 'العودة إلى الاجتماعات')
+      );
+      body.querySelector('button').addEventListener('click', () => showHome());
+      throw error;
+    }
+  }
+  window.GoSVTLive = Object.freeze({ openScheduledSession });
+
   function addLauncher() {
     if (mounted || !document.body) return;
     if (isTeacher) { if (!document.querySelector('.tc-header') || !window.GoSVTTeacherSupabase) return; }
