@@ -416,17 +416,19 @@ const after = () => { const v = $('#mh-view'); if (S.sess && !S.sess.done && S.s
 const VIEWS = {};
 
 VIEWS.tutoring = async function () {
-  const c=window.supabaseClient, uid=cloudUid(), L=levelInfo();
+  const c=window.supabaseClient, uid=cloudUid();
   if(!c||!uid)return '<div class="mh-card mh-empty">يرجى تسجيل الدخول لعرض العروض.</div>';
-  const [sr,cr,er,pr]=await Promise.all([
+  const [sr,cr,er,pr,ar]=await Promise.all([
     c.from('tutoring_subjects').select('id,name').eq('is_active',true).order('sort_order').order('name'),
     c.from('tutoring_courses').select('id,subject_id,teacher_label,title,description,study_level,study_track,delivery_mode,session_count,session_duration_minutes,price_amount,currency').eq('status','published').order('starts_at'),
     c.from('tutoring_enrollments').select('id,course_id,status').eq('student_id',uid),
-    c.from('tutoring_payments').select('id,enrollment_id,status').eq('student_id',uid)
+    c.from('tutoring_payments').select('id,enrollment_id,status').eq('student_id',uid),
+    c.from('student_academic_profiles').select('study_level,study_track').eq('student_id',uid).maybeSingle()
   ]);
-  for(const r of [sr,cr,er,pr])if(r.error)throw r.error;
+  for(const r of [sr,cr,er,pr,ar])if(r.error)throw r.error;
   const subjects=new Map((sr.data||[]).map(x=>[x.id,x.name]));
-  let courses=cr.data||[];if(L)courses=courses.filter(x=>x.study_level===L.level&&(!x.study_track||x.study_track===L.track));
+  const L=ar.data?{level:ar.data.study_level,track:ar.data.study_track}:null;
+  let courses=cr.data||[];if(L)courses=courses.filter(x=>x.study_level===L.level&&(!x.study_track||x.study_track===L.track));else courses=[];
   const enrollments=er.data||[],payments=pr.data||[];
   const labels={pending_review:T('طلبك بانتظار موافقة الإدارة','Demande en attente'),awaiting_payment:T('تمت الموافقة. أكمل الأداء.','Demande approuvée. Effectuez le paiement.'),active:T('اشتراكك مفعل','Inscription active'),rejected:T('لم تتم الموافقة','Demande refusée'),cancelled:T('ملغى','Annulée'),completed:T('اكتمل البرنامج','Terminée')};
   const cards=courses.map(x=>{
@@ -442,7 +444,7 @@ VIEWS.tutoring = async function () {
     }else action='<button class="mh-btn p" type="button" data-a="tutoringEnroll" data-course="'+x.id+'">'+T('طلب التسجيل','Demander une inscription')+'</button>';
     return '<article class="mh-card" style="display:grid;gap:.55rem"><div class="mh-chip">'+esc(subjects.get(x.subject_id)||T('مادة','Matière'))+' · '+esc(x.study_level)+(x.study_track?' · '+esc(x.study_track):'')+'</div><h3 style="margin:0">'+esc(x.title)+'</h3><p class="mh-soft">'+esc(mode)+' · '+esc(x.teacher_label||T('أستاذ معتمد','Enseignant'))+'</p><p>'+esc(x.description||'')+'</p><p class="mh-soft">'+x.session_count+' '+T('حصص','séances')+' · '+x.session_duration_minutes+' '+T('دقيقة للحصة','min/séance')+'</p><b style="font-size:1.2rem;color:var(--mh-brand2)">'+Number(x.price_amount).toFixed(2)+' '+esc(x.currency)+'</b>'+action+'</article>';
   }).join('');
-  return '<section class="mh-card"><div class="mh-h"><div><h2>🎓 '+T('الدروس الخصوصية','Cours particuliers')+'</h2><p class="mh-soft">'+T('دعم تربوي يقدمه فريق من الأساتذة. التسجيل بموافقة الإدارة قبل الأداء.','Soutien par une équipe d’enseignants. Validation avant paiement.')+'</p></div><button class="mh-btn sm" type="button" data-a="tutoringRefresh">'+T('تحديث','Actualiser')+'</button></div><div class="mh-grid">'+(cards||'<div class="mh-card mh-empty">'+T('لا توجد عروض منشورة مطابقة لمستواك حالياً.','Aucune offre ne correspond à votre niveau.')+'</div>')+'</div><p class="mh-soft" style="margin-top:1rem">'+T('الأداء اليدوي متاح بإرسال وصل التحويل. الأداء الإلكتروني ينتظر ربط مزود الأداء المعتمد.','Paiement manuel avec justificatif. Le paiement en ligne sera activé après intégration du prestataire.')+'</p></section>';
+  return '<section class="mh-card"><div class="mh-h"><div><h2>🎓 '+T('الدروس الخصوصية','Cours particuliers')+'</h2><p class="mh-soft">'+T('دعم تربوي يقدمه فريق من الأساتذة. التسجيل بموافقة الإدارة قبل الأداء.','Soutien par une équipe d’enseignants. Validation avant paiement.')+'</p></div><button class="mh-btn sm" type="button" data-a="tutoringRefresh">'+T('تحديث','Actualiser')+'</button></div><div class="mh-grid">'+(cards||'<div class="mh-card mh-empty">'+(L?T('لا توجد عروض منشورة مطابقة لمستواك حالياً.','Aucune offre ne correspond à votre niveau.'):T('أكمل تحديد المستوى والشعبة في ملفك الدراسي أولاً حتى نعرض لك العروض المناسبة.','Complétez d’abord votre niveau et votre filière dans votre profil.'))+'</div>')+'</div><p class="mh-soft" style="margin-top:1rem">'+T('الأداء اليدوي متاح بإرسال وصل التحويل. الأداء الإلكتروني ينتظر ربط مزود الأداء المعتمد.','Paiement manuel avec justificatif. Le paiement en ligne sera activé après intégration du prestataire.')+'</p></section>';
 };
 
 VIEWS.home = async function () {
