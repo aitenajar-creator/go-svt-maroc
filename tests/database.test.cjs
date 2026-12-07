@@ -489,8 +489,10 @@ test('tutoring teacher settlements are visible to their teacher and writable onl
         as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
       create table public.profiles(id uuid primary key,role text not null);
       create table public.tutoring_courses(id uuid primary key,teacher_id uuid not null);
+      grant select on public.profiles,public.tutoring_courses to authenticated;
       create function public.gosvt_tutoring_is_admin() returns boolean
-        language sql stable as $$ select exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='admin') $$;
+        language sql stable security definer set search_path=pg_catalog,public
+        as $$ select exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='admin') $$;
     `);
     await db.exec(source('supabase/migrations/20261207000700_tutoring_teacher_settlements.sql'));
     await db.query('insert into public.profiles(id,role) values($1,$2),($3,$4),($5,$6)',[admin,'admin',teacher,'teacher',other,'teacher']);
@@ -502,7 +504,7 @@ test('tutoring teacher settlements are visible to their teacher and writable onl
     await as(teacher);
     assert.equal((await db.query('select count(*)::int as n from public.tutoring_teacher_settlements')).rows[0].n,1);
     await assert.rejects(
-      db.query('update public.tutoring_teacher_settlements set amount_paid=1200,status=$1,payment_method=$2,paid_at=now() where id=$3',['paid','cash',settlement]),
+      db.query("update public.tutoring_teacher_settlements set amount_paid=1200,status='paid',payment_method='cash',paid_at=now() where id=$1",[settlement]),
       /row-level security/
     );
     await as(other);
