@@ -90,7 +90,11 @@ create index if not exists tutoring_attendance_course_student_idx
 
 alter table public.tutoring_session_attendance enable row level security;
 revoke all on public.tutoring_session_attendance from public, anon, authenticated;
-grant select, insert, update on public.tutoring_session_attendance to authenticated;
+grant select on public.tutoring_session_attendance to authenticated;
+grant insert (session_id, course_id, student_id, attendance_status, note, marked_by)
+  on public.tutoring_session_attendance to authenticated;
+grant update (attendance_status, note, marked_by)
+  on public.tutoring_session_attendance to authenticated;
 grant all on public.tutoring_session_attendance to service_role;
 
 create policy tutoring_attendance_read_related on public.tutoring_session_attendance
@@ -130,7 +134,9 @@ create index if not exists tutoring_session_reviews_course_idx
 
 alter table public.tutoring_session_reviews enable row level security;
 revoke all on public.tutoring_session_reviews from public, anon, authenticated;
-grant select, insert on public.tutoring_session_reviews to authenticated;
+grant select on public.tutoring_session_reviews to authenticated;
+grant insert (session_id, course_id, student_id, rating, comment)
+  on public.tutoring_session_reviews to authenticated;
 grant all on public.tutoring_session_reviews to service_role;
 
 create policy tutoring_reviews_read_related on public.tutoring_session_reviews
