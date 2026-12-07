@@ -74,6 +74,105 @@ Deno.serve(async (req: Request) => {
 
     const body = await req.json();
     const action = String(body.action || "");
+
+    if (action === "schedule") {
+      if (!isAdmin) return reply({ error: "Only the site manager can schedule sessions." }, 403);
+      const title = String(body.title || "").trim().slice(0, 140);
+      const description = String(body.description || "").trim().slice(0, 2000);
+      const sessionKind = String(body.sessionKind || "");
+      const audience = sessionKind === "revision" ? "public" : sessionKind === "private_tutoring" ? "private" : "";
+      const area = body.area === "professional-exam" ? "professional-exam" : "student-space";
+      const studyLevel = String(body.studyLevel || "");
+      const studyTrack = String(body.studyTrack || "");
+      const duration = Number(body.durationMinutes || 60);
+      const startsAt = new Date(String(body.startsAt || ""));
+      const validTracks: Record<string, string[]> = {
+        TC: ["TCS", "TCL"], "1BAC": ["1BACSE", "1BACSM", "1BACL"],
+        "2BAC": ["2BACSVT", "2BACSP", "2BACSM"]
+      };
+      if (title.length < 3) return reply({ error: "Session title must contain at least 3 characters." }, 400);
+      if (!audience) return reply({ error: "Choose a revision session or private tutoring session." }, 400);
+      if (!validTracks[studyLevel]?.includes(studyTrack)) return reply({ error: "The selected study level and track do not match." }, 400);
+      if (!Number.isInteger(duration) || duration < 15 || duration > 240) return reply({ error: "Duration must be between 15 and 240 minutes." }, 400);
+      if (!Number.isFinite(startsAt.getTime()) || startsAt.getTime() < Date.now() + 5 * 60 * 1000 || startsAt.getTime() > Date.now() + 365 * 86400000) {
+        return reply({ error: "Choose a start time at least five minutes from now and within one year." }, 400);
+      }
+      const targetUserIds = Array.isArray(body.targetUserIds) ? [...new Set(body.targetUserIds.map((x: unknown) => String(x)))] : [];
+      if (audience === "private" && (!targetUserIds.length || targetUserIds.length > 100 || targetUserIds.some((x: string) => !/^[0-9a-f-]{36}$/i.test(x)))) {
+        return reply({ error: "Select between 1 and 100 valid student accounts for private tutoring." }, 400);
+      }
+      if (audience === "private") {
+        const { data: targets, error: targetError } = await admin.from("profiles").select("id").eq("role", "student").in("id", targetUserIds);
+        if (targetError) throw targetError;
+        if ((targets || []).length !== targetUserIds.length) return reply({ error: "One or more selected accounts are not active student profiles." }, 400);
+      }
+      const code = randomCode();
+      const id = crypto.randomUUID();
+      const roomName = "go-" + id.replace(/-/g, "");
+      const { error: insertError } = await admin.from("live_sessions").insert({
+        id, title, description, room_name: roomName, join_code_hash: await sha256(code),
+        created_by: user.id, area, status: "scheduled", starts_at: startsAt.toISOString(),
+        session_kind: sessionKind, audience, study_level: studyLevel, study_track: studyTrack,
+        duration_minutes: duration, is_published: true
+      });
+      if (insertError) throw insertError;
+      if (targetUserIds.length) {
+        const { error: inviteError } = await admin.from("live_session_invitees").insert(
+          targetUserIds.map((userId: string) => ({ session_id: id, user_id: userId, invited_by: user.id }))
+        );
+        if (inviteError) {
+          await admin.from("live_sessions").delete().eq("id", id);
+          throw inviteError;
+        }
+      }
+      return reply({ status: "scheduled", sessionId: id, joinCode: code, title, startsAt: startsAt.toISOString(), sessionKind, audience }, 201);
+    }
+
+    if (action === "list-managed") {
+      if (!isAdmin) return reply({ error: "Only the site manager can view the session manager." }, 403);
+      const { data: sessions, error: listError } = await admin.from("live_sessions")
+        .select("id,title,description,area,status,starts_at,session_kind,audience,study_level,study_track,duration_minutes,is_published,created_at")
+        .neq("session_kind", "instant").order("starts_at", { ascending: true }).limit(150);
+      if (listError) throw listError;
+      const ids = (sessions || []).map((x: any) => x.id);
+      let invitees: any[] = [];
+      if (ids.length) {
+        const { data, error } = await admin.from("live_session_invitees").select("session_id,user_id").in("session_id", ids);
+        if (error) throw error;
+        invitees = data || [];
+      }
+      return reply({ sessions: sessions || [], invitees });
+    }
+
+    if (action === "list-upcoming") {
+      const { data: profile, error: profileError } = await admin.from("student_academic_profiles")
+        .select("study_level,study_track").eq("student_id", user.id).maybeSingle();
+      if (profileError) throw profileError;
+      const now = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
+      const { data: publicSessions, error: publicError } = await admin.from("live_sessions")
+        .select("id,title,description,area,status,starts_at,session_kind,study_level,study_track,duration_minutes")
+        .eq("is_published", true).eq("audience", "public").in("status", ["scheduled", "live"])
+        .gte("starts_at", now).order("starts_at", { ascending: true }).limit(40);
+      if (publicError) throw publicError;
+      let privateSessions: any[] = [];
+      const { data: invited, error: invitedError } = await admin.from("live_session_invitees")
+        .select("session_id").eq("user_id", user.id);
+      if (invitedError) throw invitedError;
+      const privateIds = (invited || []).map((x: any) => x.session_id);
+      if (privateIds.length) {
+        const { data, error } = await admin.from("live_sessions")
+          .select("id,title,description,area,status,starts_at,session_kind,study_level,study_track,duration_minutes")
+          .in("id", privateIds).in("status", ["scheduled", "live"]).gte("starts_at", now);
+        if (error) throw error;
+        privateSessions = data || [];
+      }
+      const matchingPublic = (publicSessions || []).filter((x: any) =>
+        profile && x.study_level === profile.study_level && x.study_track === profile.study_track
+      );
+      const combined = [...matchingPublic, ...privateSessions]
+        .sort((a: any, b: any) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
+      return reply({ sessions: combined });
+    }
     if (action === "create") {
       if (!approved && !isAdmin) return reply({ error: "Only an authorized teacher or administrator can host a session." }, 403);
       const title = String(body.title || "").trim().slice(0, 140);
@@ -98,16 +197,23 @@ Deno.serve(async (req: Request) => {
     }
     const sessionId = String(body.sessionId || "");
     if (!/^[0-9a-f-]{36}$/i.test(sessionId)) return reply({ error: "A valid session ID is required." }, 400);
-    const sessionFields = COMMUNITY_MODE ? "id,room_name,created_by,status,join_code_hash" : "id,room_name,created_by,status,join_code_hash,area";
+    const sessionFields = COMMUNITY_MODE ? "id,room_name,created_by,status,join_code_hash,starts_at" : "id,room_name,created_by,status,join_code_hash,area,starts_at,session_kind,audience,study_level,study_track";
     const { data: session, error: sessionError } = await admin.from("live_sessions").select(sessionFields).eq("id", sessionId).maybeSingle();
     if (sessionError) throw sessionError;
     if (!session) return reply({ error: "This session is not available." }, 404);
+    if (action === "cancel") {
+      if (!isAdmin) return reply({ error: "Only the site manager can cancel a scheduled session." }, 403);
+      if (session.status !== "scheduled") return reply({ error: "Only scheduled sessions can be cancelled." }, 409);
+      const { error } = await admin.from("live_sessions").update({ status: "cancelled" }).eq("id", sessionId).eq("status", "scheduled");
+      if (error) throw error;
+      return reply({ status: "cancelled" });
+    }
     if (action === "leave") {
       const { error } = await admin.from("live_session_participants").update({ left_at: new Date().toISOString() }).eq("session_id", sessionId).eq("user_id", user.id);
       if (error) throw error;
       return reply({ status: "left" });
     }
-    if (session.status !== "live") return reply({ error: "This session is not available." }, 404);
+    if (action !== "join" && session.status !== "live") return reply({ error: "This session is not available." }, 404);
     if (action === "moderate") {
       if (session.created_by !== user.id && !isAdmin) return reply({ error: "Only the host or administrator can moderate participants." }, 403);
       const source = String(body.source || "");
@@ -175,8 +281,35 @@ Deno.serve(async (req: Request) => {
       const requestedArea = body.area === "professional-exam" ? "professional-exam" : "student-space";
       if (session.area !== requestedArea) return reply({ error: "This invitation belongs to a different GO SVT space. Open the matching space to join." }, 403);
     }
+    if (session.status === "scheduled") {
+      if (Date.parse(session.starts_at) > Date.now() + 15 * 60 * 1000) {
+        return reply({ error: "This session is scheduled. You can join 15 minutes before it starts." }, 425);
+      }
+    } else if (session.status !== "live") {
+      return reply({ error: "This session is not available." }, 404);
+    }
     const suppliedCode = String(body.joinCode || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-    if (suppliedCode.length !== 10 || await sha256(suppliedCode) !== session.join_code_hash) return reply({ error: "Invalid session code." }, 403);
+    let authorizedToJoin = session.created_by === user.id;
+    if (!authorizedToJoin && suppliedCode.length === 10) {
+      authorizedToJoin = await sha256(suppliedCode) === session.join_code_hash;
+    }
+    if (!authorizedToJoin && session.audience === "public" && session.session_kind === "revision") {
+      const { data: academic, error: academicError } = await admin.from("student_academic_profiles")
+        .select("study_level,study_track").eq("student_id", user.id).maybeSingle();
+      if (academicError) throw academicError;
+      authorizedToJoin = !!academic && academic.study_level === session.study_level && academic.study_track === session.study_track;
+    }
+    if (!authorizedToJoin && session.audience === "private") {
+      const { data: invitee, error: inviteError } = await admin.from("live_session_invitees")
+        .select("user_id").eq("session_id", sessionId).eq("user_id", user.id).maybeSingle();
+      if (inviteError) throw inviteError;
+      authorizedToJoin = !!invitee;
+    }
+    if (!authorizedToJoin) return reply({ error: "You are not invited to this private session or do not match its study group." }, 403);
+    if (session.status === "scheduled") {
+      const { error: startError } = await admin.from("live_sessions").update({ status: "live" }).eq("id", sessionId).eq("status", "scheduled");
+      if (startError) throw startError;
+    }
     const { error: participantError } = await admin.from("live_session_participants").upsert({ session_id: sessionId, user_id: user.id, participant_role: session.created_by === user.id ? "host" : "participant", joined_at: new Date().toISOString(), left_at: null });
     if (participantError) throw participantError;
     const jwt = await liveKitJwt(livekitKey, livekitSecret, user.id, session.room_name);
