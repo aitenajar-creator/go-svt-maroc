@@ -108,6 +108,17 @@ Deno.serve(async (req: Request) => {
       return reply({ status: "left" });
     }
     if (session.status !== "live") return reply({ error: "This session is not available." }, 404);
+    if (action === "remove-participant") {
+      if (session.created_by !== user.id && !isAdmin) return reply({ error: "Only the host or administrator can remove a participant." }, 403);
+      const targetIdentity = String(body.targetIdentity || "");
+      if (!/^[0-9a-f-]{36}$/i.test(targetIdentity) || targetIdentity === user.id) return reply({ error: "A valid participant must be selected." }, 400);
+      const roomServiceUrl = livekitUrl.replace(/^wss:/, "https:").replace(/^ws:/, "http:");
+      const roomService = new RoomServiceClient(roomServiceUrl, livekitKey, livekitSecret);
+      await roomService.removeParticipant(session.room_name, targetIdentity);
+      const { error } = await admin.from("live_session_participants").update({ left_at: new Date().toISOString() }).eq("session_id", sessionId).eq("user_id", targetIdentity);
+      if (error) throw error;
+      return reply({ status: "participant_removed" });
+    }
     if (action === "end") {
       if (session.created_by !== user.id && !isAdmin) return reply({ error: "Only the host or administrator can end this session." }, 403);
       const roomServiceUrl = livekitUrl.replace(/^wss:/, "https:").replace(/^ws:/, "http:");
