@@ -28,6 +28,12 @@ test('site owner dashboard has an isolated tutoring administration panel', () =>
   assert.match(script, /tutoring_compensation_rules/);
   assert.match(script, /status:'awaiting_payment'/);
   assert.match(script, /status:'paid'/);
+  assert.match(html, /tutoring-teacher-form/);
+  assert.match(script, /admin-invite-tutoring-teacher/);
+  const invite = read('supabase/functions/admin-invite-tutoring-teacher/index.ts');
+  assert.match(invite, /actor\?\.role !== "admin"/);
+  assert.match(invite, /inviteUserByEmail/);
+  assert.match(invite, /tutoring_teacher_invite/);
 });
 
 test('tutoring schema keeps payment confirmation server/admin controlled and enrollment manager-approved', () => {
