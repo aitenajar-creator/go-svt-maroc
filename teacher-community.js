@@ -2365,6 +2365,7 @@
     client=window.supabase.createClient(config.url,config.publishableKey,{auth:{
       storageKey:'gosvt_teacher_community_auth_v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true
     }});
+    window.GoSVTTeacherSupabase = client;
     client.auth.onAuthStateChange((event,session)=>{
       if(event==='SIGNED_OUT'){
         sessionGeneration++;
