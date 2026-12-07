@@ -218,6 +218,11 @@
    <div class="field"><label for="tutoring-subject-slug">المعرّف اللاتيني</label><input id="tutoring-subject-slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="100" placeholder="mathematiques"></div>
    <div class="field wide"><button id="tutoring-subject-save" class="primary-btn" type="submit">إضافة المادة</button></div>
   </form><div id="tutoring-subjects-list" class="resource-list"></div></section>
+  <section class="learning-admin-card"><h3>إضافة أستاذ إلى الفريق</h3><form id="tutoring-teacher-form" class="upload-grid">
+   <div class="field"><label for="tutoring-teacher-name">الاسم الكامل</label><input id="tutoring-teacher-name" required minlength="2" maxlength="120"></div>
+   <div class="field"><label for="tutoring-teacher-email">البريد الإلكتروني</label><input id="tutoring-teacher-email" type="email" required maxlength="254"></div>
+   <div class="field wide"><button id="tutoring-teacher-invite" class="primary-btn" type="submit">إرسال دعوة الأستاذ</button><small>سيُنشأ حساب أستاذ مستقل وتُرسل إليه رسالة دعوة. لا يتم تحويل حسابات التلاميذ إلى حسابات أساتذة.</small></div>
+  </form><div id="tutoring-teachers-list" class="resource-list"></div></section>
   <section class="learning-admin-card"><h3>إنشاء عرض تعليمي مدفوع</h3><form id="tutoring-course-form" class="upload-grid">
    <div class="field"><label for="tutoring-course-title">عنوان العرض</label><input id="tutoring-course-title" required minlength="3" maxlength="180"></div>
    <div class="field"><label for="tutoring-course-subject">المادة</label><select id="tutoring-course-subject" required><option value="">أضف مادة أولاً</option></select></div>
