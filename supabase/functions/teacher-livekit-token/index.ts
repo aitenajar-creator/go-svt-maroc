@@ -98,7 +98,8 @@ Deno.serve(async (req: Request) => {
     }
     const sessionId = String(body.sessionId || "");
     if (!/^[0-9a-f-]{36}$/i.test(sessionId)) return reply({ error: "A valid session ID is required." }, 400);
-    const { data: session, error: sessionError } = await admin.from("live_sessions").select("id,room_name,created_by,status,join_code_hash").eq("id", sessionId).maybeSingle();
+    const sessionFields = COMMUNITY_MODE ? "id,room_name,created_by,status,join_code_hash" : "id,room_name,created_by,status,join_code_hash,area";
+    const { data: session, error: sessionError } = await admin.from("live_sessions").select(sessionFields).eq("id", sessionId).maybeSingle();
     if (sessionError) throw sessionError;
     if (!session) return reply({ error: "This session is not available." }, 404);
     if (action === "leave") {
@@ -118,6 +119,10 @@ Deno.serve(async (req: Request) => {
       return reply({ status: "ended" });
     }
     if (action !== "join") return reply({ error: "Unknown action." }, 400);
+    if (!COMMUNITY_MODE) {
+      const requestedArea = body.area === "professional-exam" ? "professional-exam" : "student-space";
+      if (session.area !== requestedArea) return reply({ error: "This invitation belongs to a different GO SVT space. Open the matching space to join." }, 403);
+    }
     const suppliedCode = String(body.joinCode || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
     if (suppliedCode.length !== 10 || await sha256(suppliedCode) !== session.join_code_hash) return reply({ error: "Invalid session code." }, 403);
     const { error: participantError } = await admin.from("live_session_participants").upsert({ session_id: sessionId, user_id: user.id, participant_role: session.created_by === user.id ? "host" : "participant", joined_at: new Date().toISOString(), left_at: null });
