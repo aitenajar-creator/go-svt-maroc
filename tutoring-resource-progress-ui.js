@@ -280,11 +280,13 @@
     if (studentRoot?.querySelector('.gs-tutoring')) renderStudent(studentRoot);
     const teacherHost = document.querySelector('#gs-classroom #gs-cl-content');
     if (teacherHost && window.StudentAccount?.getProfile?.()?.role === 'teacher' && teacherHost.children.length) renderTeacher(teacherHost);
+    const adminHost = document.querySelector('#tutoring-admin-panel');
+    if (adminHost && !adminHost.hidden) renderAdmin(adminHost, 'admin');
   }
 
   const observer = new MutationObserver(scan);
   function start() {
-    observer.observe(document.body, { childList: true, subtree: true });
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
     scan();
     document.addEventListener('gosvt:masahati-manager-ready', event => {
       const card = event.detail?.container?.querySelector('#gs-manager-tutoring');
