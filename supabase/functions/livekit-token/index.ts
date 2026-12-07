@@ -174,9 +174,11 @@ Deno.serve(async (req: Request) => {
         if (error) throw error;
         privateSessions = data || [];
       }
-      const matchingPublic = (publicSessions || []).filter((x: any) =>
-        profile && x.study_level === profile.study_level && x.study_track === profile.study_track
-      );
+      const matchingPublic = requestedArea === "professional-exam"
+        ? ((isAdmin || approved) ? (publicSessions || []) : [])
+        : (publicSessions || []).filter((x: any) =>
+            profile && x.study_level === profile.study_level && x.study_track === profile.study_track
+          );
       const combined = [...matchingPublic, ...privateSessions]
         .sort((a: any, b: any) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
       return reply({ sessions: combined });
@@ -308,10 +310,14 @@ Deno.serve(async (req: Request) => {
       authorizedToJoin = await sha256(suppliedCode) === session.join_code_hash;
     }
     if (!authorizedToJoin && session.audience === "public" && session.session_kind === "revision") {
-      const { data: academic, error: academicError } = await admin.from("student_academic_profiles")
-        .select("study_level,study_track").eq("student_id", user.id).maybeSingle();
-      if (academicError) throw academicError;
-      authorizedToJoin = !!academic && academic.study_level === session.study_level && academic.study_track === session.study_track;
+      if (session.area === "professional-exam") {
+        authorizedToJoin = isAdmin || approved;
+      } else {
+        const { data: academic, error: academicError } = await admin.from("student_academic_profiles")
+          .select("study_level,study_track").eq("student_id", user.id).maybeSingle();
+        if (academicError) throw academicError;
+        authorizedToJoin = !!academic && academic.study_level === session.study_level && academic.study_track === session.study_track;
+      }
     }
     if (!authorizedToJoin) return reply({ error: "You are not invited to this private session or do not match its study group." }, 403);
     if (session.status === "scheduled") {
