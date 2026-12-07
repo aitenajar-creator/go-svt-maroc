@@ -61,7 +61,7 @@ $('tutoring-course-form').addEventListener('submit',async e=>{e.preventDefault()
  const row={subject_id:$('tutoring-course-subject').value,teacher_id:$('tutoring-course-teacher').value,teacher_label:$('tutoring-course-teacher').selectedOptions[0]?.textContent||'أستاذ معتمد',title:$('tutoring-course-title').value.trim(),description:$('tutoring-course-description').value.trim(),study_level:$('tutoring-course-level').value.trim(),study_track:$('tutoring-course-track').value.trim()||null,delivery_mode:$('tutoring-course-mode').value,starts_at:$('tutoring-course-start').value?new Date($('tutoring-course-start').value).toISOString():null,session_count:Number($('tutoring-course-count').value),session_duration_minutes:Number($('tutoring-course-duration').value),capacity:Number($('tutoring-course-capacity').value),price_amount:Number($('tutoring-course-price').value),status:$('tutoring-course-status').value,created_by:user.id};
  if(!row.subject_id||!row.teacher_id)throw new Error('اختر المادة والأستاذ.');
  const {data:course,error}=await client.from('tutoring_courses').insert(row).select('id').single();if(error)throw error;
- const rule={teacher_id:row.teacher_id,course_id:$('tutoring-compensation-scope').value==='teacher'?null:course.id,compensation_type:mode,created_by:user.id};
+ const rule={teacher_id:row.teacher_id,course_id:$('tutoring-compensation-scope').value==='teacher'?null:course.id,compensation_type:mode,amount:null,percentage:null,notes:'',created_by:user.id};
  if(mode==='percentage')rule.percentage=value;else if(mode==='custom')rule.notes=$('tutoring-compensation-notes').value.trim();else rule.amount=value;
  let ruleError=null;
  if(rule.course_id===null){
