@@ -465,3 +465,62 @@ test('paid tutoring attendance and feedback enforce course, teacher and student 
     );
   }finally{await db.close();}
 });
+
+
+test('tutoring teacher settlements are visible to their teacher and writable only by an administrator',async()=>{
+  const db=new PGlite();
+  const admin='81000000-0000-0000-0000-000000000001';
+  const teacher='81000000-0000-0000-0000-000000000002';
+  const other='81000000-0000-0000-0000-000000000003';
+  const course='82000000-0000-0000-0000-000000000001';
+  const settlement='83000000-0000-0000-0000-000000000001';
+  const as=async id=>{
+    await db.exec('reset role;');
+    await db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);
+    await db.exec('set role authenticated;');
+  };
+  try{
+    await db.exec(`
+      create role anon;
+      create role authenticated;
+      create role service_role;
+      create schema auth;
+      create function auth.uid() returns uuid language sql stable
+        as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+      create table public.profiles(id uuid primary key,role text not null);
+      create table public.tutoring_courses(id uuid primary key,teacher_id uuid not null);
+      create function public.gosvt_tutoring_is_admin() returns boolean
+        language sql stable as $$ select exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='admin') $$;
+    `);
+    await db.exec(source('supabase/migrations/20261207000700_tutoring_teacher_settlements.sql'));
+    await db.query('insert into public.profiles(id,role) values($1,$2),($3,$4),($5,$6)',[admin,'admin',teacher,'teacher',other,'teacher']);
+    await db.query('insert into public.tutoring_courses(id,teacher_id) values($1,$2)',[course,teacher]);
+    await as(admin);
+    await db.query(`insert into public.tutoring_teacher_settlements
+      (id,teacher_id,course_id,period_start,period_end,amount_due,amount_paid,status,created_by)
+      values($1,$2,$3,'2026-12-01','2026-12-31',1200,0,'pending',$4)`,[settlement,teacher,course,admin]);
+    await as(teacher);
+    assert.equal((await db.query('select count(*)::int as n from public.tutoring_teacher_settlements')).rows[0].n,1);
+    await assert.rejects(
+      db.query('update public.tutoring_teacher_settlements set amount_paid=1200,status=$1,payment_method=$2,paid_at=now() where id=$3',['paid','cash',settlement]),
+      /row-level security/
+    );
+    await as(other);
+    assert.equal((await db.query('select count(*)::int as n from public.tutoring_teacher_settlements')).rows[0].n,0);
+    await assert.rejects(
+      db.query(`insert into public.tutoring_teacher_settlements
+        (teacher_id,period_start,period_end,amount_due,created_by)
+        values($1,'2026-12-01','2026-12-31',500,$2)`,[teacher,other]),
+      /row-level security/
+    );
+    await as(admin);
+    await db.query("update public.tutoring_teacher_settlements set amount_paid=1200,status='paid',payment_method='bank_transfer',paid_at=now() where id=$1",[settlement]);
+    assert.equal((await db.query('select status from public.tutoring_teacher_settlements where id=$1',[settlement])).rows[0].status,'paid');
+    await assert.rejects(
+      db.query(`insert into public.tutoring_teacher_settlements
+        (teacher_id,course_id,period_start,period_end,amount_due,created_by)
+        values($1,$2,'2026-12-01','2026-12-31',500,$3)`,[other,course,admin]),
+      /row-level security/
+    );
+  }finally{await db.close();}
+});
