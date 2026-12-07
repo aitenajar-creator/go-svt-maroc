@@ -534,7 +534,7 @@
         try{
           const startsAt=new Date(date.value);
           if(!Number.isFinite(startsAt.getTime())||startsAt.getTime()<Date.now()+5*60000)throw new Error(tr('اختر موعداً بعد خمس دقائق على الأقل.','Choisissez une date dans au moins cinq minutes.'));
-          const {data,resultError}=await client.functions.invoke('livekit-token',{body:{action:'schedule-course-session',courseId:course.id,startsAt:startsAt.toISOString(),durationMinutes:Number(duration.value),description:description.value.trim()}});
+          const {data,error:resultError}=await client.functions.invoke('livekit-token',{body:{action:'schedule-course-session',courseId:course.id,startsAt:startsAt.toISOString(),durationMinutes:Number(duration.value),description:description.value.trim()}});
           if(resultError)throw resultError;
           if(data?.error)throw new Error(data.error);
           status.textContent=tr('تمت برمجة الحصة وإرسال الدعوات إلى '+(data.invitedStudents||0)+' تلميذاً مسجلاً بأداء مؤكد.','Séance programmée et invitations envoyées à '+(data.invitedStudents||0)+' élèves inscrits et payés.');
