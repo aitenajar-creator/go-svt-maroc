@@ -312,7 +312,7 @@ test('Masahati migration upgrades a legacy student_id-only table without losing 
 });
 
 
-test('paid tutoring migration enforces approval, private proofs, payment confirmation and capacity',async()=>{
+test('paid tutoring migration enforces approval, private proofs, payment confirmation and capacity',async t=>{
   const db=new PGlite();
   const student='00000000-0000-0000-0000-000000000001';
   const other='00000000-0000-0000-0000-000000000002';
