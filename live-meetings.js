@@ -79,7 +79,10 @@
     const hostForm = $('form', { className: 'gsl-form gsl-create-card' });
     hostForm.innerHTML = '<span class="gsl-card-icon">＋</span><h3>إنشاء اجتماع</h3><p class="gsl-card-desc">ابدأ اجتماعاً جديداً وادعُ المشاركين برمز خاص.</p><label>عنوان الاجتماع<input name="title" minlength="3" maxlength="140" required placeholder="مثلاً: مراجعة درس المناعة"></label>' + (!isTeacher ? (isExam ? '<label>الفضاء<input value="التحضير للامتحان المهني" disabled><input type="hidden" name="area" value="professional-exam"></label>' : '<label>الفضاء<select name="area"><option value="student-space">مساحة التلميذ</option><option value="professional-exam">التحضير للامتحان المهني</option></select></label>') : '') + '<button class="gsl-primary" type="submit">إنشاء الاجتماع الآن</button>';
     const joinForm = $('form', { className: 'gsl-form gsl-join-form' });
-    joinForm.innerHTML = '<span class="gsl-card-icon">↗</span><h3>الانضمام إلى اجتماع</h3><p class="gsl-card-desc">أدخل بيانات الدعوة التي أرسلها إليك المضيف.</p><label>رمز الدعوة<input name="code" minlength="10" maxlength="10" required autocomplete="off" placeholder="10 أحرف وأرقام" dir="ltr"></label><label>معرّف الاجتماع<input name="session" required autocomplete="off" placeholder="معرّف الاجتماع" dir="ltr"></label><button class="gsl-secondary" type="submit">الانضمام إلى الاجتماع</button><p class="gsl-hint">يجب إدخال رمز الدعوة ومعرّف الاجتماع معاً.</p>';
+    const joinAreaField = isTeacher ? '' : (isExam
+      ? '<input type="hidden" name="area" value="professional-exam">'
+      : '<label>فضاء الاجتماع<select name="area" required><option value="student-space">مساحة التلميذ</option><option value="professional-exam">التحضير للامتحان المهني</option></select></label>');
+    joinForm.innerHTML = '<span class="gsl-card-icon">↗</span><h3>الانضمام إلى اجتماع</h3><p class="gsl-card-desc">أدخل بيانات الدعوة واختر الفضاء الذي أنشأ فيه المضيف الاجتماع.</p>' + joinAreaField + '<label>رمز الدعوة<input name="code" minlength="10" maxlength="10" required autocomplete="off" placeholder="10 أحرف وأرقام" dir="ltr"></label><label>معرّف الاجتماع<input name="session" required autocomplete="off" placeholder="معرّف الاجتماع" dir="ltr"></label><button class="gsl-secondary" type="submit">الانضمام إلى الاجتماع</button><p class="gsl-hint">يجب أن تختار نفس الفضاء الذي استُخدم عند إنشاء الاجتماع، مع إدخال الرمز والمعرّف معاً.</p>';
     hostForm.addEventListener('submit', async e => {
       e.preventDefault();
       const submit = hostForm.querySelector('button'); submit.disabled = true; say(status, 'جارٍ إنشاء الاجتماع وتأمين الاتصال…');
@@ -95,7 +98,7 @@
       const submit = joinForm.querySelector('button'); submit.disabled = true; say(status, 'جارٍ التحقق من الدعوة…');
       try {
         const fd = new FormData(joinForm);
-        const data = await invoke({ action: 'join', sessionId: fd.get('session').trim(), joinCode: fd.get('code').trim(), area: isExam ? 'professional-exam' : 'student-space' });
+        const data = await invoke({ action: 'join', sessionId: fd.get('session').trim(), joinCode: fd.get('code').trim(), area: isTeacher ? undefined : (fd.get('area') || (isExam ? 'professional-exam' : 'student-space')) });
         currentSession = data; await enterRoom(data);
       } catch (err) { say(status, err.message, true); submit.disabled = false; }
     });
