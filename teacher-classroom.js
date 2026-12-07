@@ -495,6 +495,36 @@
 
   async function loadTutoringTeacherCourses(host,user){
     if(!host||!sessionIsCurrent(user,host))return;
+    const finance=document.createElement('section');finance.className='gs-cl-card';finance.style.marginTop='1rem';
+    finance.innerHTML='<h3>💰 '+tr('مستحقاتي وتسوياتي','Mes rémunérations et règlements')+'</h3><div class="gs-cl-list" data-teacher-settlements><p class="gs-cl-muted">'+tr('جارٍ تحميل بيانات المستحقات...','Chargement des règlements...')+'</p></div>';
+    host.appendChild(finance);
+    const financeList=finance.querySelector('[data-teacher-settlements]');
+    const {data:settlements,error:settlementError}=await client.from('tutoring_teacher_settlements')
+      .select('id,course_id,period_start,period_end,amount_due,amount_paid,currency,status,payment_method,payment_reference,paid_at,notes,created_at')
+      .eq('teacher_id',user.id).order('period_start',{ascending:false}).limit(100);
+    if(settlementError)throw settlementError;
+    if(!sessionIsCurrent(user,finance))return;
+    const courseIds=[...new Set((settlements||[]).map(x=>x.course_id).filter(Boolean))];
+    let settlementCourses=[];
+    if(courseIds.length){
+      const {data,error}=await client.from('tutoring_courses').select('id,title').in('id',courseIds);
+      if(error)throw error;settlementCourses=data||[];
+    }
+    const settlementCourseMap=new Map(settlementCourses.map(x=>[x.id,x.title]));
+    financeList.replaceChildren();
+    if(!settlements?.length){const empty=document.createElement('p');empty.className='gs-cl-muted';empty.textContent=tr('لا توجد تسويات مسجلة بعد. ستظهر هنا المستحقات التي يعتمدها المدير.','Aucun règlement enregistré. Les montants validés par la direction apparaîtront ici.');financeList.append(empty);}
+    (settlements||[]).forEach(item=>{
+      const card=document.createElement('article');card.className='gs-cl-row';
+      const title=document.createElement('strong');title.textContent=settlementCourseMap.get(item.course_id)||tr('مستحقات عامة','Rémunération générale');
+      const period=document.createElement('p');period.className='gs-cl-muted';period.textContent=item.period_start+' → '+item.period_end;
+      const due=document.createElement('p');due.textContent=tr('المستحق المعتمد: ','Montant validé : ')+Number(item.amount_due).toFixed(2)+' '+item.currency;
+      const paid=document.createElement('p');paid.textContent=tr('المبلغ المصروف: ','Montant versé : ')+Number(item.amount_paid).toFixed(2)+' '+item.currency;
+      const remaining=document.createElement('p');remaining.textContent=tr('المتبقي: ','Reste à recevoir : ')+Math.max(0,Number(item.amount_due)-Number(item.amount_paid)).toFixed(2)+' '+item.currency;
+      const status=document.createElement('small');status.textContent=item.status==='paid'?tr('تم الصرف بالكامل','Entièrement payé'):item.status==='partially_paid'?tr('تم صرف جزء من المستحقات','Partiellement payé'):tr('بانتظار الصرف','En attente de paiement');
+      card.append(title,period,due,paid,remaining,status);
+      if(item.payment_reference){const reference=document.createElement('p');reference.className='gs-cl-muted';reference.textContent=tr('مرجع الصرف: ','Référence : ')+item.payment_reference;card.append(reference);}
+      financeList.append(card);
+    });
     const panel=document.createElement('section');
     panel.id='gs-tutoring-teacher-courses';
     panel.className='gs-cl-card';
