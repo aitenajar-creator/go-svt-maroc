@@ -99,11 +99,18 @@ Deno.serve(async (req: Request) => {
     if (!/^[0-9a-f-]{36}$/i.test(sessionId)) return reply({ error: "A valid session ID is required." }, 400);
     const { data: session, error: sessionError } = await admin.from("live_sessions").select("id,room_name,created_by,status,join_code_hash").eq("id", sessionId).maybeSingle();
     if (sessionError) throw sessionError;
-    if (!session || session.status !== "live") return reply({ error: "This session is not available." }, 404);
+    if (!session) return reply({ error: "This session is not available." }, 404);
+    if (action === "leave") {
+      const { error } = await admin.from("live_session_participants").update({ left_at: new Date().toISOString() }).eq("session_id", sessionId).eq("user_id", user.id);
+      if (error) throw error;
+      return reply({ status: "left" });
+    }
+    if (session.status !== "live") return reply({ error: "This session is not available." }, 404);
     if (action === "end") {
       if (session.created_by !== user.id && !isAdmin) return reply({ error: "Only the host or administrator can end this session." }, 403);
       const { error } = await admin.from("live_sessions").update({ status: "ended", ended_at: new Date().toISOString() }).eq("id", sessionId).eq("status", "live");
       if (error) throw error;
+      await admin.from("live_session_participants").update({ left_at: new Date().toISOString() }).eq("session_id", sessionId).is("left_at", null);
       return reply({ status: "ended" });
     }
     if (action !== "join") return reply({ error: "Unknown action." }, 400);
