@@ -115,7 +115,7 @@
       panel.hidden=false;
       await loadStudents(version);
       await loadSessions();
-      const now=new Date(Date.now()+10*60*1000); $('admin-live-session-starts').min=now.toISOString().slice(0,16);
+      const now=new Date(Date.now()+10*60*1000); now.setMinutes(now.getMinutes()-now.getTimezoneOffset()); $('admin-live-session-starts').min=now.toISOString().slice(0,16);
     } catch(e) { if(version===generation)say(e.message,true); }
   }
   form.addEventListener('submit',async event=>{
@@ -149,5 +149,5 @@
     else {panel.hidden=true;sessions=[];invitees=[];list.replaceChildren();}
   });
   syncTracks();
-  document.addEventListener('DOMContentLoaded',()=>{if(!$('login-panel')?.hidden) return; boot();},{once:true});
+  document.addEventListener('DOMContentLoaded',()=>{boot();},{once:true});
 })();
