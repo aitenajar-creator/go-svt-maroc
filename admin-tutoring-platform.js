@@ -63,7 +63,13 @@ $('tutoring-course-form').addEventListener('submit',async e=>{e.preventDefault()
  const {data:course,error}=await client.from('tutoring_courses').insert(row).select('id').single();if(error)throw error;
  const rule={teacher_id:row.teacher_id,course_id:$('tutoring-compensation-scope').value==='teacher'?null:course.id,compensation_type:mode,created_by:user.id};
  if(mode==='percentage')rule.percentage=value;else if(mode==='custom')rule.notes=$('tutoring-compensation-notes').value.trim();else rule.amount=value;
- const {error:ruleError}=await client.from('tutoring_compensation_rules').insert(rule);
+ let ruleError=null;
+ if(rule.course_id===null){
+  const {data:existingRule,error:readRuleError}=await client.from('tutoring_compensation_rules').select('id').eq('teacher_id',row.teacher_id).is('course_id',null).eq('is_active',true).maybeSingle();
+  if(readRuleError)ruleError=readRuleError;
+  else if(existingRule){const {error}=await client.from('tutoring_compensation_rules').update(rule).eq('id',existingRule.id);ruleError=error;}
+  else {const {error}=await client.from('tutoring_compensation_rules').insert(rule);ruleError=error;}
+ }else{const {error}=await client.from('tutoring_compensation_rules').insert(rule);ruleError=error;}
  if(ruleError)throw new Error('تم حفظ العرض، لكن تعذر حفظ قاعدة مستحقات الأستاذ: '+ruleError.message);
  $('tutoring-course-form').reset();$('tutoring-course-count').value='4';$('tutoring-course-duration').value='60';$('tutoring-course-capacity').value='15';await load();say('tutoring-admin-status','تم إنشاء العرض وحفظ قاعدة مستحقات الأستاذ.');
  }catch(err){say('tutoring-admin-status',err.message,true);}finally{btn.disabled=false;}});
