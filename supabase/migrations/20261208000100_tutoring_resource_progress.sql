@@ -106,11 +106,11 @@ create policy tutoring_resource_progress_student_update
 on public.tutoring_resource_progress for update to authenticated
 using (
   student_id = (select auth.uid())
-  and (select public.gosvt_tutoring_is_student())
+  and exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'student')
 )
 with check (
   student_id = (select auth.uid())
-  and (select public.gosvt_tutoring_is_student())
+  and exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'student')
 );
 
 comment on table public.tutoring_resource_progress is
