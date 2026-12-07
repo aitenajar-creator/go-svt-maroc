@@ -370,7 +370,7 @@ function lineChart(vals) {
 const ring = (v, inner, cls = '', c) => `<div class="mh-ring ${cls}" style="--v:${v};${c ? '--c:' + c : ''}"><div><span>${inner}</span></div></div>`;
 
 /* ───────── الهيكل العام ───────── */
-const NAV = [['home', 'home', 'الرئيسية', 'Accueil'], ['learn', 'book', 'دروسي', 'Cours'], ['practice', 'quiz', 'تدرّب', 'S’entraîner'], ['lab', 'flask', 'المختبر', 'Labo'], ['me', 'user', 'مساري', 'Mon parcours']];
+const NAV = [['home', 'home', 'الرئيسية', 'Accueil'], ['learn', 'book', 'دروسي', 'Cours'], ['practice', 'quiz', 'تدرّب', 'S’entraîner'], ['lab', 'flask', 'المختبر', 'Labo'], ['tutoring', 'user', 'الدروس الخصوصية', 'Cours particuliers'], ['me', 'user', 'مساري', 'Mon parcours']];
 let _root = null;
 function mount(container) {
   if (localStorage.getItem('gosvt_legacy_space') === '1') return false;
@@ -414,6 +414,36 @@ const after = () => { const v = $('#mh-view'); if (S.sess && !S.sess.done && S.s
 
 /* ───────── الصفحات ───────── */
 const VIEWS = {};
+
+VIEWS.tutoring = async function () {
+  const c=window.supabaseClient, uid=cloudUid(), L=levelInfo();
+  if(!c||!uid)return '<div class="mh-card mh-empty">يرجى تسجيل الدخول لعرض العروض.</div>';
+  const [sr,cr,er,pr]=await Promise.all([
+    c.from('tutoring_subjects').select('id,name').eq('is_active',true).order('sort_order').order('name'),
+    c.from('tutoring_courses').select('id,subject_id,teacher_label,title,description,study_level,study_track,delivery_mode,session_count,session_duration_minutes,price_amount,currency').eq('status','published').order('starts_at'),
+    c.from('tutoring_enrollments').select('id,course_id,status').eq('student_id',uid),
+    c.from('tutoring_payments').select('id,enrollment_id,status').eq('student_id',uid)
+  ]);
+  for(const r of [sr,cr,er,pr])if(r.error)throw r.error;
+  const subjects=new Map((sr.data||[]).map(x=>[x.id,x.name]));
+  let courses=cr.data||[];if(L)courses=courses.filter(x=>x.study_level===L.level&&(!x.study_track||x.study_track===L.track));
+  const enrollments=er.data||[],payments=pr.data||[];
+  const labels={pending_review:T('طلبك بانتظار موافقة الإدارة','Demande en attente'),awaiting_payment:T('تمت الموافقة. أكمل الأداء.','Demande approuvée. Effectuez le paiement.'),active:T('اشتراكك مفعل','Inscription active'),rejected:T('لم تتم الموافقة','Demande refusée'),cancelled:T('ملغى','Annulée'),completed:T('اكتمل البرنامج','Terminée')};
+  const cards=courses.map(x=>{
+    const en=enrollments.find(e=>e.course_id===x.id&&['pending_review','awaiting_payment','active'].includes(e.status));
+    const pay=en&&payments.find(p=>p.enrollment_id===en.id&&['pending_review','paid'].includes(p.status));
+    const mode=x.delivery_mode==='group'?T('جماعي','Groupe'):x.delivery_mode==='individual'?T('فردي','Individuel'):T('مكثف','Intensif');
+    let action='';
+    if(en){
+      action='<div class="mh-chip">'+esc(labels[en.status]||en.status)+'</div>';
+      if(en.status==='awaiting_payment'&&!pay)action+='<form data-tutoring-payment="'+en.id+'" class="mh-card" style="display:grid;gap:.6rem;margin-top:.7rem"><b>'+T('إرسال إثبات الأداء اليدوي','Justificatif de paiement manuel')+'</b><label>'+T('مرجع التحويل','Référence du virement')+'<input name="reference" required maxlength="180"></label><label>'+T('وصل الأداء PDF أو صورة حتى 5MB','Justificatif PDF ou image (5 Mo max)')+'<input name="proof" type="file" accept="image/jpeg,image/png,application/pdf" required></label><button class="mh-btn p" type="submit">'+T('إرسال الإثبات','Envoyer')+'</button><small>'+T('لن يتفعل التسجيل إلا بعد تحقق الإدارة.','Activation après vérification administrative.')+'</small></form>';
+      else if(pay?.status==='pending_review')action+='<p class="mh-soft">'+T('إثبات الأداء قيد التحقق.','Justificatif en cours de vérification.')+'</p>';
+      else if(en.status==='active')action+='<p class="mh-soft">'+T('ستظهر مواعيد الحصص عند برمجتها.','Les séances apparaîtront après leur programmation.')+'</p>';
+    }else action='<button class="mh-btn p" type="button" data-a="tutoringEnroll" data-course="'+x.id+'">'+T('طلب التسجيل','Demander une inscription')+'</button>';
+    return '<article class="mh-card" style="display:grid;gap:.55rem"><div class="mh-chip">'+esc(subjects.get(x.subject_id)||T('مادة','Matière'))+' · '+esc(x.study_level)+(x.study_track?' · '+esc(x.study_track):'')+'</div><h3 style="margin:0">'+esc(x.title)+'</h3><p class="mh-soft">'+esc(mode)+' · '+esc(x.teacher_label||T('أستاذ معتمد','Enseignant'))+'</p><p>'+esc(x.description||'')+'</p><p class="mh-soft">'+x.session_count+' '+T('حصص','séances')+' · '+x.session_duration_minutes+' '+T('دقيقة للحصة','min/séance')+'</p><b style="font-size:1.2rem;color:var(--mh-brand2)">'+Number(x.price_amount).toFixed(2)+' '+esc(x.currency)+'</b>'+action+'</article>';
+  }).join('');
+  return '<section class="mh-card"><div class="mh-h"><div><h2>🎓 '+T('الدروس الخصوصية','Cours particuliers')+'</h2><p class="mh-soft">'+T('دعم تربوي يقدمه فريق من الأساتذة. التسجيل بموافقة الإدارة قبل الأداء.','Soutien par une équipe d’enseignants. Validation avant paiement.')+'</p></div><button class="mh-btn sm" type="button" data-a="tutoringRefresh">'+T('تحديث','Actualiser')+'</button></div><div class="mh-grid">'+(cards||'<div class="mh-card mh-empty">'+T('لا توجد عروض منشورة مطابقة لمستواك حالياً.','Aucune offre ne correspond à votre niveau.')+'</div>')+'</div><p class="mh-soft" style="margin-top:1rem">'+T('الأداء اليدوي متاح بإرسال وصل التحويل. الأداء الإلكتروني ينتظر ربط مزود الأداء المعتمد.','Paiement manuel avec justificatif. Le paiement en ligne sera activé après intégration du prestataire.')+'</p></section>';
+};
 
 VIEWS.home = async function () {
   const items = await loadIndex(), d = data(), ps = PS(), c = ctx(), lv = lvlOf(c.xp), a = account() || {};
@@ -584,6 +614,8 @@ VIEWS.me = async function () {
 /* ───────── الأحداث ───────── */
 const ACT = {
   go: e => go(e.dataset.v),
+  tutoringRefresh: () => render(),
+  tutoringEnroll: async e => { const c=window.supabaseClient,uid=cloudUid(); if(!c||!uid)return toast(T('يرجى تسجيل الدخول مجدداً','Veuillez vous reconnecter.')); e.disabled=true; const {error}=await c.from('tutoring_enrollments').insert({course_id:e.dataset.course,student_id:uid,status:'pending_review'}); if(error){e.disabled=false;return toast(error.message||T('تعذر إرسال الطلب','Échec de la demande'));} toast(T('تم إرسال الطلب وينتظر موافقة الإدارة','Demande envoyée, en attente de validation.')); render(); },
   cat: e => { S.learn.cat = e.dataset.c; S.view = 'learn'; render(); },
   psub: e => { S.sub.practice = e.dataset.s; render(); }, msub: e => { S.sub.me = e.dataset.s; render(); }, lsub: e => { S.sub.lab = e.dataset.s; render(); },
   open: e => openItem(S.byPath.get(e.dataset.p)),
@@ -621,7 +653,23 @@ function bindRoot(root) {
     if (t.dataset.set) { const ps = PS(); ps[t.dataset.set] = t.type === 'range' ? +t.value : t.value; const o = t.parentNode.querySelector('output'); if (o) o.textContent = t.value; savePS(); }
   });
   root.addEventListener('change', ev => { const t = ev.target; if (t.dataset.sel) { S.learn[t.dataset.sel] = t.value; render(); } });
-  root.addEventListener('submit', ev => {
+  root.addEventListener('submit', async ev => {
+    const tf=ev.target.closest('[data-tutoring-payment]');
+    if(tf&&root.contains(tf)){
+      ev.preventDefault();const c=window.supabaseClient,uid=cloudUid(),eid=tf.dataset.tutoringPayment,file=tf.querySelector('[name="proof"]')?.files?.[0],reference=tf.querySelector('[name="reference"]')?.value?.trim()||'',btn=tf.querySelector('button[type="submit"]');
+      if(!c||!uid||!file||!reference)return;
+      if(!['image/jpeg','image/png','application/pdf'].includes(file.type)||file.size>5242880)return toast(T('نوع الملف غير مسموح أو حجمه يتجاوز 5MB','Fichier non autorisé ou supérieur à 5 Mo.'));
+      btn.disabled=true;
+      try{
+        const name=file.name.toLowerCase().replace(/[^a-z0-9._-]+/g,'-').slice(-70)||'payment-proof',path=uid+'/'+eid+'/'+crypto.randomUUID()+'-'+name;
+        const {error:up}=await c.storage.from('tutoring-payment-proofs').upload(path,file,{contentType:file.type,upsert:false});if(up)throw up;
+        const {data:en,error:enErr}=await c.from('tutoring_enrollments').select('course_id').eq('id',eid).single();if(enErr)throw enErr;
+        const {data:course,error:coErr}=await c.from('tutoring_courses').select('price_amount,currency').eq('id',en.course_id).single();if(coErr)throw coErr;
+        const {error}=await c.from('tutoring_payments').insert({enrollment_id:eid,student_id:uid,payment_method:'manual',amount:course.price_amount,currency:course.currency,status:'pending_review',payment_reference:reference,proof_path:path});if(error)throw error;
+        toast(T('تم إرسال إثبات الأداء وينتظر التحقق الإداري.','Justificatif envoyé, en attente de vérification.'));render();
+      }catch(err){btn.disabled=false;toast(err.message||T('تعذر إرسال الإثبات','Échec de l’envoi du justificatif'));}
+      return;
+    }
     const f = ev.target.closest('[data-form]'); if (!f) return; ev.preventDefault(); const fd = new FormData(f), d = data(), k = f.dataset.form;
     if (k === 'level') { const [l, tk] = String(fd.get('tk')).split('|'), ps = PS(); ps.lv = l; ps.tk = tk; savePS(); S.idx = null; render(); }
     if (k === 'note') { const now = Date.now(); d.notes.unshift({ id: uid(), title: String(fd.get('title')).trim().slice(0, 120), body: String(fd.get('body')).trim().slice(0, 5000), createdAt: now, updatedAt: now }); SS().saveProfileData(pid(), d); render(); toast('🗒️ ' + T('حُفظت الملاحظة', 'Note enregistrée')); }
