@@ -260,7 +260,7 @@ with check (
       and e.student_id = (select auth.uid())
       and e.status = 'awaiting_payment'
       and c.price_amount = amount
-      and c.currency = currency
+      and c.currency = tutoring_payments.currency
   )
 );
 create policy tutoring_payments_admin_update on public.tutoring_payments
