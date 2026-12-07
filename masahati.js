@@ -430,6 +430,31 @@ VIEWS.tutoring = async function () {
   const L=ar.data?{level:ar.data.study_level,track:ar.data.study_track}:null;
   let courses=cr.data||[];if(L)courses=courses.filter(x=>x.study_level===L.level&&(!x.study_track||x.study_track===L.track));else courses=[];
   const enrollments=er.data||[],payments=pr.data||[];
+  const activeCourseIds=[...new Set(enrollments.filter(e=>['active','completed'].includes(e.status)).map(e=>e.course_id))];
+  let resourcesMarkup='';
+  if(activeCourseIds.length){
+    const [resourceResult,enrolledCourseResult]=await Promise.all([
+      c.from('tutoring_course_resources').select('id,course_id,title,description,resource_type,file_path,external_url,created_at').eq('is_published',true).in('course_id',activeCourseIds).order('created_at',{ascending:false}).limit(300),
+      c.from('tutoring_courses').select('id,title').in('id',activeCourseIds)
+    ]);
+    if(resourceResult.error)throw resourceResult.error;
+    if(enrolledCourseResult.error)throw enrolledCourseResult.error;
+    const courseNames=new Map((enrolledCourseResult.data||[]).map(x=>[x.id,x.title]));
+    const resourceCards=await Promise.all((resourceResult.data||[]).map(async resource=>{
+      let url='';
+      if(resource.resource_type==='file'&&resource.file_path){
+        const {data:signed,error}=await c.storage.from('tutoring-course-resources').createSignedUrl(resource.file_path,300);
+        if(!error)url=signed?.signedUrl||'';
+      }else if(resource.resource_type==='link'&&resource.external_url){
+        try{const parsed=new URL(resource.external_url);if(parsed.protocol==='https:')url=parsed.href;}catch(_){}
+      }
+      const action=url
+        ? '<a class="mh-btn sm" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+T('فتح المورد','Ouvrir la ressource')+'</a>'
+        : '<small class="mh-soft">'+T('تعذر إعداد رابط المورد حالياً.','Lien de ressource indisponible.')+'</small>';
+      return '<article class="mh-card" style="display:grid;gap:.45rem"><small class="mh-soft">'+esc(courseNames.get(resource.course_id)||T('عرض مسجل به','Cours inscrit'))+'</small><b>'+esc(resource.title)+'</b>'+(resource.description?'<p class="mh-soft">'+esc(resource.description)+'</p>':'')+action+'</article>';
+    }));
+    resourcesMarkup='<section class="mh-card" style="margin-bottom:1rem"><div class="mh-h"><div><h3>📚 '+T('موارد دروسك المدفوعة','Ressources de vos cours payants')+'</h3><p class="mh-soft">'+T('الملفات والروابط التي أتاحها أساتذتك للعروض المفعّلة.','Fichiers et liens publiés pour vos inscriptions actives.')+'</p></div></div><div class="mh-grid">'+(resourceCards.join('')||'<p class="mh-soft">'+T('لم يضف الأساتذة موارد بعد. ستظهر هنا تلقائياً.','Aucune ressource pour le moment. Elles apparaîtront ici automatiquement.')+'</p>')+'</div></section>';
+  }
   const labels={pending_review:T('طلبك بانتظار موافقة الإدارة','Demande en attente'),awaiting_payment:T('تمت الموافقة. أكمل الأداء.','Demande approuvée. Effectuez le paiement.'),active:T('اشتراكك مفعل','Inscription active'),rejected:T('لم تتم الموافقة','Demande refusée'),cancelled:T('ملغى','Annulée'),completed:T('اكتمل البرنامج','Terminée')};
   const cards=courses.map(x=>{
     const en=enrollments.find(e=>e.course_id===x.id&&['pending_review','awaiting_payment','active'].includes(e.status));
@@ -444,7 +469,7 @@ VIEWS.tutoring = async function () {
     }else action='<button class="mh-btn p" type="button" data-a="tutoringEnroll" data-course="'+x.id+'">'+T('طلب التسجيل','Demander une inscription')+'</button>';
     return '<article class="mh-card" style="display:grid;gap:.55rem"><div class="mh-chip">'+esc(subjects.get(x.subject_id)||T('مادة','Matière'))+' · '+esc(x.study_level)+(x.study_track?' · '+esc(x.study_track):'')+'</div><h3 style="margin:0">'+esc(x.title)+'</h3><p class="mh-soft">'+esc(mode)+' · '+esc(x.teacher_label||T('أستاذ معتمد','Enseignant'))+'</p><p>'+esc(x.description||'')+'</p><p class="mh-soft">'+x.session_count+' '+T('حصص','séances')+' · '+x.session_duration_minutes+' '+T('دقيقة للحصة','min/séance')+'</p><b style="font-size:1.2rem;color:var(--mh-brand2)">'+Number(x.price_amount).toFixed(2)+' '+esc(x.currency)+'</b>'+action+'</article>';
   }).join('');
-  return '<section class="mh-card"><div class="mh-h"><div><h2>🎓 '+T('الدروس الخصوصية','Cours particuliers')+'</h2><p class="mh-soft">'+T('دعم تربوي يقدمه فريق من الأساتذة. التسجيل بموافقة الإدارة قبل الأداء.','Soutien par une équipe d’enseignants. Validation avant paiement.')+'</p></div><button class="mh-btn sm" type="button" data-a="tutoringRefresh">'+T('تحديث','Actualiser')+'</button></div><div class="mh-grid">'+(cards||'<div class="mh-card mh-empty">'+(L?T('لا توجد عروض منشورة مطابقة لمستواك حالياً.','Aucune offre ne correspond à votre niveau.'):T('أكمل تحديد المستوى والشعبة في ملفك الدراسي أولاً حتى نعرض لك العروض المناسبة.','Complétez d’abord votre niveau et votre filière dans votre profil.'))+'</div>')+'</div><p class="mh-soft" style="margin-top:1rem">'+T('الأداء اليدوي متاح بإرسال وصل التحويل. الأداء الإلكتروني ينتظر ربط مزود الأداء المعتمد.','Paiement manuel avec justificatif. Le paiement en ligne sera activé après intégration du prestataire.')+'</p></section>';
+  return '<section class="mh-card"><div class="mh-h"><div><h2>🎓 '+T('الدروس الخصوصية','Cours particuliers')+'</h2><p class="mh-soft">'+T('دعم تربوي يقدمه فريق من الأساتذة. التسجيل بموافقة الإدارة قبل الأداء.','Soutien par une équipe d’enseignants. Validation avant paiement.')+'</p></div><button class="mh-btn sm" type="button" data-a="tutoringRefresh">'+T('تحديث','Actualiser')+'</button></div>'+resourcesMarkup+'<div class="mh-grid">'+(cards||'<div class="mh-card mh-empty">'+(L?T('لا توجد عروض منشورة مطابقة لمستواك حالياً.','Aucune offre ne correspond à votre niveau.'):T('أكمل تحديد المستوى والشعبة في ملفك الدراسي أولاً حتى نعرض لك العروض المناسبة.','Complétez d’abord votre niveau et votre filière dans votre profil.'))+'</div>')+'</div><p class="mh-soft" style="margin-top:1rem">'+T('الأداء اليدوي متاح بإرسال وصل التحويل. الأداء الإلكتروني ينتظر ربط مزود الأداء المعتمد.','Paiement manuel avec justificatif. Le paiement en ligne sera activé après intégration du prestataire.')+'</p></section>';
 };
 
 VIEWS.home = async function () {
