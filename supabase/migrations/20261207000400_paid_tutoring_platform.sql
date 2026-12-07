@@ -40,6 +40,7 @@ create table if not exists public.tutoring_courses (
   id uuid primary key default gen_random_uuid(),
   subject_id uuid not null references public.tutoring_subjects(id) on delete restrict,
   teacher_id uuid not null references public.profiles(id) on delete restrict,
+  teacher_label text not null check (char_length(trim(teacher_label)) between 2 and 120),
   title text not null check (char_length(trim(title)) between 3 and 180),
   description text not null default '' check (char_length(description) <= 3000),
   study_level text not null check (char_length(trim(study_level)) between 1 and 40),
@@ -146,8 +147,10 @@ revoke all on public.tutoring_subjects, public.tutoring_courses,
 grant select, insert, update on public.tutoring_subjects to authenticated;
 grant select, insert, update on public.tutoring_courses to authenticated;
 grant select, insert, update on public.tutoring_compensation_rules to authenticated;
-grant select, insert, update on public.tutoring_enrollments to authenticated;
-grant select, insert, update on public.tutoring_payments to authenticated;
+grant select, update on public.tutoring_enrollments to authenticated;
+grant insert(course_id, student_id, status, student_message) on public.tutoring_enrollments to authenticated;
+grant select, update on public.tutoring_payments to authenticated;
+grant insert(enrollment_id, student_id, payment_method, amount, currency, status, payment_reference, proof_path) on public.tutoring_payments to authenticated;
 grant all on public.tutoring_subjects, public.tutoring_courses,
   public.tutoring_compensation_rules, public.tutoring_enrollments,
   public.tutoring_payments to service_role;
@@ -267,3 +270,35 @@ comment on table public.tutoring_courses is 'Published and draft tutoring offers
 comment on table public.tutoring_compensation_rules is 'Manager-defined teacher compensation; course-specific active rule overrides teacher default.';
 comment on table public.tutoring_enrollments is 'Student requests require manager review before payment is accepted.';
 comment on table public.tutoring_payments is 'Manual proof submissions are student-created; online payment confirmation is server-side only.';
+
+-- Private manual-payment proof storage. Students can upload only into their own
+-- enrollment folder while that enrollment is awaiting payment.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('tutoring-payment-proofs','tutoring-payment-proofs',false,5242880,array['image/jpeg','image/png','application/pdf'])
+on conflict (id) do update set public=false, file_size_limit=5242880,
+  allowed_mime_types=array['image/jpeg','image/png','application/pdf'];
+
+drop policy if exists tutoring_payment_proof_upload on storage.objects;
+create policy tutoring_payment_proof_upload on storage.objects
+for insert to authenticated
+with check (
+  bucket_id='tutoring-payment-proofs'
+  and (storage.foldername(name))[1]=(select auth.uid())::text
+  and (storage.foldername(name))[2] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+  and exists (
+    select 1 from public.tutoring_enrollments e
+    where e.id=((storage.foldername(name))[2])::uuid
+      and e.student_id=(select auth.uid())
+      and e.status='awaiting_payment'
+  )
+);
+drop policy if exists tutoring_payment_proof_read on storage.objects;
+create policy tutoring_payment_proof_read on storage.objects
+for select to authenticated
+using (
+  bucket_id='tutoring-payment-proofs'
+  and (
+    (storage.foldername(name))[1]=(select auth.uid())::text
+    or (select public.gosvt_tutoring_is_admin())
+  )
+);
