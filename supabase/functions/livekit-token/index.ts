@@ -76,6 +76,39 @@ Deno.serve(async (req: Request) => {
     const action = String(body.action || "");
 
 
+
+    if (action === "list-my-tutoring-sessions") {
+      const { data: enrollments, error: enrollmentError } = await admin.from("tutoring_enrollments")
+        .select("course_id,status,activated_at").eq("student_id", user.id)
+        .in("status", ["active","completed"]).order("activated_at", { ascending: false }).limit(100);
+      if (enrollmentError) throw enrollmentError;
+      const courseIds = [...new Set((enrollments || []).map((x: any) => x.course_id))];
+      if (!courseIds.length) return reply({ courses: [], sessions: [] });
+      const { data: courses, error: courseError } = await admin.from("tutoring_courses")
+        .select("id,title,teacher_label,study_level,study_track,subject_id,status")
+        .in("id", courseIds).limit(100);
+      if (courseError) throw courseError;
+      const { data: sessions, error: sessionError } = await admin.from("live_sessions")
+        .select("id,tutoring_course_id,title,description,starts_at,status,duration_minutes,session_kind")
+        .in("tutoring_course_id", courseIds).eq("session_kind", "private_tutoring")
+        .in("status", ["scheduled","live","ended","cancelled"])
+        .order("starts_at", { ascending: true }).limit(300);
+      if (sessionError) throw sessionError;
+      const sessionIds = (sessions || []).map((x: any) => x.id);
+      let reviews: any[] = [];
+      if (sessionIds.length) {
+        const { data, error } = await admin.from("tutoring_session_reviews")
+          .select("session_id,rating,comment").eq("student_id", user.id).in("session_id", sessionIds);
+        if (error) throw error;
+        reviews = data || [];
+      }
+      const reviewMap = new Map(reviews.map((x: any) => [x.session_id, x]));
+      return reply({
+        courses: courses || [],
+        sessions: (sessions || []).map((x: any) => ({ ...x, review: reviewMap.get(x.id) || null }))
+      });
+    }
+
     if (action === "schedule-course-session") {
       if (!approved && !isAdmin) return reply({ error: "An approved tutoring teacher is required." }, 403);
       const courseId = String(body.courseId || "");
