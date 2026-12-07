@@ -319,6 +319,7 @@ test('paid tutoring migration enforces approval, private proofs, payment confirm
   const teacher='00000000-0000-0000-0000-000000000003';
   const admin='00000000-0000-0000-0000-000000000004';
   const as=async id=>{await db.exec('reset role;');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);await db.exec('set role authenticated;');};
+  let fixture;
   try{
     await db.exec(source('tests/fixtures/database.sql'));
     await db.exec(`
@@ -336,11 +337,10 @@ test('paid tutoring migration enforces approval, private proofs, payment confirm
       alter table public.student_academic_profiles enable row level security;
       create policy academic_self on public.student_academic_profiles for select to authenticated using(student_id=auth.uid());
       grant select on public.student_academic_profiles to authenticated;
-      insert into auth.users values($1);
-      insert into public.profiles(id,role) values($1,'admin');
-      insert into public.student_academic_profiles(student_id,study_level,study_track) values
-        ($2,'2BAC','2BACSVT'),($3,'2BAC','2BACSVT');
-    `,[admin,student,other]);
+    `);
+    await db.query('insert into auth.users values($1)',[admin]);
+    await db.query("insert into public.profiles(id,role) values($1,'admin')",[admin]);
+    await db.query("insert into public.student_academic_profiles(student_id,study_level,study_track) values($1,'2BAC','2BACSVT'),($2,'2BAC','2BACSVT')",[student,other]);
     await db.exec(source('supabase/migrations/20261207000400_paid_tutoring_platform.sql'));
     await t.test('admin publishes an offer and students can only request manager review',async()=>{
       await as(admin);
@@ -357,10 +357,10 @@ test('paid tutoring migration enforces approval, private proofs, payment confirm
       await as(admin);
       await db.query("update public.tutoring_enrollments set status='awaiting_payment',reviewed_by=$1,reviewed_at=now() where id=$2",[admin,enrollment]);
       await assert.rejects(db.query("update public.tutoring_enrollments set status='awaiting_payment',reviewed_by=$1 where id=$2",[admin,second]),/tutoring_course_capacity_reached/);
-      globalThis.__tutoringFixture={course,enrollment,second};
+      fixture={course,enrollment,second};
     });
     await t.test('manual payment proof is private and only an admin can activate an enrollment',async()=>{
-      const {enrollment}=globalThis.__tutoringFixture;
+      const {enrollment}=fixture;
       await as(student);
       const proof=student+'/'+enrollment+'/proof.pdf';
       await db.query("insert into storage.objects(bucket_id,name) values('tutoring-payment-proofs',$1)",[proof]);
@@ -375,5 +375,5 @@ test('paid tutoring migration enforces approval, private proofs, payment confirm
       assert.equal((await db.query("select status from public.tutoring_enrollments where id=$1",[enrollment])).rows[0].status,'active');
       assert.equal((await db.query("select count(*)::int as n from storage.objects")).rows[0].n,1);
     });
-  }finally{delete globalThis.__tutoringFixture;await db.close();}
+  }finally{await db.close();}
 });
