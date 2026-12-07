@@ -81,16 +81,9 @@ create table if not exists public.tutoring_session_attendance (
   note text not null default '' check (char_length(note) <= 500),
   marked_by uuid not null references public.profiles(id) on delete restrict,
   marked_at timestamptz not null default now(),
-  primary key (session_id, student_id),
-  constraint tutoring_attendance_session_course_fk
-    foreign key (session_id, course_id)
-    references public.live_sessions(id, tutoring_course_id)
-    deferrable initially immediate
+  primary key (session_id, student_id)
 );
-
--- The session table has a single-column primary key; enforce course linkage via trigger-safe policy checks.
-alter table public.tutoring_session_attendance
-  drop constraint if exists tutoring_attendance_session_course_fk;
+-- Course/session linkage is checked by the restricted SECURITY DEFINER authorization helper.
 
 create index if not exists tutoring_attendance_course_student_idx
   on public.tutoring_session_attendance(course_id, student_id, marked_at desc);
