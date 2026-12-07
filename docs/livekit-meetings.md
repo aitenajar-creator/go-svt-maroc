@@ -4,7 +4,7 @@ This pull request adds the meeting backend foundation and a shared browser meeti
 
 ## Where each part belongs
 - `supabase/migrations/20261207000100_livekit_sessions.sql` and `supabase/functions/livekit-token` belong to project `faztvkeyrxvmjzzfuyiu` (student space + professional-exam area).
-- `supabase/teacher-community/migrations/20261207000100_livekit_sessions.sql` and `supabase/functions/teacher-livekit-token` belong to independent project `gymofjissiuwpnaxsmcw` (teacher community).
+- `supabase/migrations/20261207000200_teacher_community_livekit_sessions.sql` and `supabase/functions/teacher-livekit-token` belong to independent project `gymofjissiuwpnaxsmcw` (teacher community).
 - Do not combine the two Supabase projects or apply the teacher migration to the primary project.
 
 ## Browser interface
