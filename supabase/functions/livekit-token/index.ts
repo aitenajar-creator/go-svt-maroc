@@ -81,12 +81,19 @@ Deno.serve(async (req: Request) => {
       const courseId = String(body.courseId || "");
       if (!/^[0-9a-f-]{36}$/i.test(courseId)) return reply({ error: "Choose a valid tutoring course." }, 400);
       const { data: course, error: courseError } = await admin.from("tutoring_courses")
-        .select("id,teacher_id,title,description,study_level,study_track,session_duration_minutes,status")
+        .select("id,teacher_id,title,description,study_level,study_track,session_duration_minutes,session_count,status")
         .eq("id", courseId).maybeSingle();
       if (courseError) throw courseError;
       if (!course) return reply({ error: "Tutoring course not found." }, 404);
       if (!isAdmin && course.teacher_id !== user.id) return reply({ error: "You can schedule sessions only for courses assigned to you." }, 403);
       if (course.status !== "published") return reply({ error: "Only published tutoring courses can be scheduled." }, 409);
+      const { count: scheduledCount, error: scheduledCountError } = await admin.from("live_sessions")
+        .select("id", { count: "exact", head: true }).eq("tutoring_course_id", course.id)
+        .in("status", ["scheduled", "live", "ended"]);
+      if (scheduledCountError) throw scheduledCountError;
+      if ((scheduledCount || 0) >= Number(course.session_count || 1)) {
+        return reply({ error: "The scheduled session limit for this tutoring offer has been reached." }, 409);
+      }
       const startsAt = new Date(String(body.startsAt || ""));
       const duration = Number(body.durationMinutes || course.session_duration_minutes || 60);
       if (!Number.isFinite(startsAt.getTime()) || startsAt.getTime() < Date.now() + 5 * 60 * 1000 || startsAt.getTime() > Date.now() + 365 * 86400000) {
