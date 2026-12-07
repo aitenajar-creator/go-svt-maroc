@@ -561,6 +561,7 @@ test('paid tutoring course resources enforce teacher ownership and active enroll
       create policy fixture_enrollment_read on public.tutoring_enrollments
         for select to authenticated using (student_id = auth.uid() or public.gosvt_tutoring_is_admin());
       grant select on public.profiles,public.tutoring_courses,public.tutoring_enrollments to authenticated;
+      grant usage on schema storage to authenticated;
       grant select,insert,delete on storage.objects to authenticated;
       create function public.gosvt_tutoring_is_admin() returns boolean
         language sql stable security definer set search_path=pg_catalog,public
