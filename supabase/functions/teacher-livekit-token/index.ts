@@ -108,6 +108,48 @@ Deno.serve(async (req: Request) => {
       return reply({ status: "left" });
     }
     if (session.status !== "live") return reply({ error: "This session is not available." }, 404);
+    if (action === "moderate") {
+      if (session.created_by !== user.id && !isAdmin) return reply({ error: "Only the host or administrator can moderate participants." }, 403);
+      const source = String(body.source || "");
+      if (source !== "microphone" && source !== "camera") return reply({ error: "A valid media source is required." }, 400);
+      const locked = body.locked === true;
+      const requestedIdentity = String(body.targetIdentity || "");
+      if (requestedIdentity !== "all" && (!/^[0-9a-f-]{36}$/i.test(requestedIdentity) || requestedIdentity === user.id)) {
+        return reply({ error: "A valid participant must be selected." }, 400);
+      }
+      const roomServiceUrl = livekitUrl.replace(/^wss:/, "https:").replace(/^ws:/, "http:");
+      const roomService = new RoomServiceClient(roomServiceUrl, livekitKey, livekitSecret);
+      const participants = requestedIdentity === "all"
+        ? await roomService.listParticipants(session.room_name)
+        : [await roomService.getParticipant(session.room_name, requestedIdentity)];
+      const sourceCode = source === "microphone" ? 2 : 1; // LiveKit TrackSource: MICROPHONE=2, CAMERA=1
+      let changed = 0;
+      for (const participant of participants) {
+        if (!participant.identity || participant.identity === user.id) continue;
+        const current = participant.permission;
+        const allowed = current?.canPublishSources?.length ? [...current.canPublishSources] : [1, 2, 3, 4];
+        const nextSources = locked
+          ? allowed.filter(value => value !== sourceCode)
+          : [...new Set([...allowed, sourceCode])];
+        if (locked) {
+          for (const track of (participant.tracks || [])) {
+            if (track.source === sourceCode && !track.muted) {
+              await roomService.mutePublishedTrack(session.room_name, participant.identity, track.sid, true);
+            }
+          }
+        }
+        await roomService.updateParticipant(session.room_name, participant.identity, {
+          permission: {
+            canSubscribe: current?.canSubscribe ?? true,
+            canPublish: current?.canPublish ?? true,
+            canPublishData: current?.canPublishData ?? true,
+            canPublishSources: nextSources
+          }
+        });
+        changed++;
+      }
+      return reply({ status: locked ? "media_locked" : "media_allowed", source, changed });
+    }
     if (action === "remove-participant") {
       if (session.created_by !== user.id && !isAdmin) return reply({ error: "Only the host or administrator can remove a participant." }, 403);
       const targetIdentity = String(body.targetIdentity || "");
