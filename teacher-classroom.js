@@ -566,7 +566,7 @@
     list.replaceChildren();
     if(!sessions.length){list.textContent=tr('لم تتم برمجة حصص لهذا العرض بعد.','Aucune séance programmée pour cette offre.');return;}
     const {data:activeEnrollments,error:activeError}=await client.from('tutoring_enrollments')
-      .select('student_id').eq('course_id',courseId).eq('status','active').limit(500);
+      .select('student_id').eq('course_id',courseId).in('status',['active','completed']).limit(500);
     if(activeError)throw activeError;
     const studentIds=[...new Set((activeEnrollments||[]).map(x=>x.student_id))];
     let profiles=[];
