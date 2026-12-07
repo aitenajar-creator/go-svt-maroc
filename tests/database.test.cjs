@@ -402,3 +402,66 @@ test('paid tutoring LiveKit session link references a real course and is indexed
     assert.ok(indexes.includes('live_sessions_tutoring_course_idx'));
   }finally{await db.close();}
 });
+
+
+test('paid tutoring attendance and feedback enforce course, teacher and student ownership',async()=>{
+  const db=new PGlite();
+  const teacher='70000000-0000-0000-0000-000000000001';
+  const student='70000000-0000-0000-0000-000000000002';
+  const stranger='70000000-0000-0000-0000-000000000003';
+  const course='71000000-0000-0000-0000-000000000001';
+  const session='72000000-0000-0000-0000-000000000001';
+  const as=async id=>{
+    await db.exec('reset role;');
+    await db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);
+    await db.exec('set role authenticated;');
+  };
+  try{
+    await db.exec(`
+      create role anon;
+      create role authenticated;
+      create role service_role;
+      create schema auth;
+      create function auth.uid() returns uuid language sql stable
+        as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+      create table public.profiles(id uuid primary key);
+      create table public.tutoring_courses(id uuid primary key,teacher_id uuid not null);
+      create table public.live_sessions(id uuid primary key,tutoring_course_id uuid,status text);
+      create table public.tutoring_enrollments(course_id uuid,student_id uuid,status text);
+      create function public.gosvt_tutoring_is_admin() returns boolean
+        language sql stable as $$ select false $$;
+    `);
+    await db.exec(source('supabase/migrations/20261207000600_tutoring_attendance_reviews.sql'));
+    await db.query('insert into public.profiles(id) values($1),($2),($3)',[teacher,student,stranger]);
+    await db.query('insert into public.tutoring_courses(id,teacher_id) values($1,$2)',[course,teacher]);
+    await db.query('insert into public.live_sessions(id,tutoring_course_id,status) values($1,$2,$3)',[session,course,'ended']);
+    await db.query('insert into public.tutoring_enrollments(course_id,student_id,status) values($1,$2,$3)',[course,student,'active']);
+
+    await as(teacher);
+    assert.equal((await db.query('select public.gosvt_tutoring_can_mark_attendance($1,$2,$3) as ok',[session,course,student])).rows[0].ok,true);
+    await db.query(`insert into public.tutoring_session_attendance
+      (session_id,course_id,student_id,attendance_status,marked_by)
+      values($1,$2,$3,'present',$4)`,[session,course,student,teacher]);
+    assert.equal((await db.query('select count(*)::int as n from public.tutoring_session_attendance')).rows[0].n,1);
+
+    await as(student);
+    assert.equal((await db.query('select count(*)::int as n from public.tutoring_session_attendance')).rows[0].n,1);
+    assert.equal((await db.query('select public.gosvt_tutoring_can_review_session($1,$2,$3) as ok',[session,course,student])).rows[0].ok,true);
+    await db.query(`insert into public.tutoring_session_reviews(session_id,course_id,student_id,rating,comment)
+      values($1,$2,$3,5,'Clear explanation')`,[session,course,student]);
+    await assert.rejects(
+      db.query(`insert into public.tutoring_session_reviews(session_id,course_id,student_id,rating)
+        values($1,$2,$3,4)`,[session,course,student]),
+      /unique constraint/
+    );
+
+    await as(stranger);
+    assert.equal((await db.query('select count(*)::int as n from public.tutoring_session_attendance')).rows[0].n,0);
+    assert.equal((await db.query('select count(*)::int as n from public.tutoring_session_reviews')).rows[0].n,0);
+    await assert.rejects(
+      db.query(`insert into public.tutoring_session_reviews(session_id,course_id,student_id,rating)
+        values($1,$2,$3,5)`,[session,course,stranger]),
+      /row-level security/
+    );
+  }finally{await db.close();}
+});

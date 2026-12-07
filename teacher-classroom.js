@@ -49,6 +49,10 @@
       #gs-classroom .gs-cl-secondary{background:#e8f1e8;color:#245b2c}
       #gs-classroom .gs-cl-list{display:grid;gap:.65rem;margin-top:.75rem}
       #gs-classroom .gs-cl-row{padding:.75rem;border-radius:10px;background:rgba(120,160,120,.09);min-width:0;overflow-wrap:anywhere}
+      #gs-classroom .gs-cl-attendance{display:grid;gap:.55rem;margin-top:.7rem;padding:.7rem;border:1px solid var(--gs-class-border,#d9e5d7);border-radius:10px}
+      #gs-classroom .gs-cl-attendance-row{display:grid;grid-template-columns:minmax(100px,1fr) minmax(110px,.8fr) auto minmax(65px,auto);gap:.5rem;align-items:center;padding:.45rem 0;border-top:1px solid rgba(120,160,120,.2)}
+      #gs-classroom .gs-cl-attendance-row small{font-size:.78rem;opacity:.8}
+      @media(max-width:620px){#gs-classroom .gs-cl-attendance-row{grid-template-columns:1fr 1fr}#gs-classroom .gs-cl-attendance-row span{grid-column:1/-1}}
       #gs-classroom .gs-cl-muted{opacity:.75;font-size:.9rem}#gs-classroom .gs-cl-msg{min-height:1.5rem;color:#2b7135;font-weight:600}
       #gs-classroom .gs-cl-thread{max-height:360px;overflow:auto;display:grid;gap:.5rem;margin:.7rem 0}
       #gs-classroom .gs-cl-bubble{padding:.7rem;border-radius:12px;background:rgba(120,160,120,.13);overflow-wrap:anywhere}
@@ -559,7 +563,62 @@
     if(error)throw error;if(data?.error)throw new Error(data.error);
     if(!sessionIsCurrent(user,host))return;
     const sessions=data.sessions||[];
-    list.innerHTML=sessions.length?sessions.map(x=>'<div class="gs-cl-row"><strong>'+esc(x.title)+'</strong><p class="gs-cl-muted">'+new Date(x.starts_at).toLocaleString(ar()?'ar-MA':'fr-FR')+' · '+esc(x.duration_minutes)+' '+tr('دقيقة','min')+' · '+esc(x.status)+'</p></div>').join():'<p class="gs-cl-muted">'+tr('لم تتم برمجة حصص لهذا العرض بعد.','Aucune séance programmée pour cette offre.')+'</p>';
+    list.replaceChildren();
+    if(!sessions.length){list.textContent=tr('لم تتم برمجة حصص لهذا العرض بعد.','Aucune séance programmée pour cette offre.');return;}
+    const {data:activeEnrollments,error:activeError}=await client.from('tutoring_enrollments')
+      .select('student_id').eq('course_id',courseId).in('status',['active','completed']).limit(500);
+    if(activeError)throw activeError;
+    const studentIds=[...new Set((activeEnrollments||[]).map(x=>x.student_id))];
+    let profiles=[];
+    if(studentIds.length){
+      const result=await client.from('profiles').select('id,display_name').in('id',studentIds);
+      if(!result.error)profiles=result.data||[];
+    }
+    const names=new Map(profiles.map(x=>[x.id,x.display_name||x.id.slice(0,8)]));
+    for(const session of sessions){
+      const card=document.createElement('article');card.className='gs-cl-row';
+      const title=document.createElement('strong');title.textContent=session.title;
+      const meta=document.createElement('p');meta.className='gs-cl-muted';meta.textContent=new Date(session.starts_at).toLocaleString(ar()?'ar-MA':'fr-FR')+' · '+session.duration_minutes+' '+tr('دقيقة','min')+' · '+session.status;
+      card.append(title,meta);
+      if(session.status==='live'||session.status==='ended'){
+        const attendance=document.createElement('div');attendance.className='gs-cl-attendance';
+        const heading=document.createElement('strong');heading.textContent=tr('تسجيل حضور التلاميذ','Feuille de présence');
+        attendance.append(heading);
+        let records=[];
+        const {data:existing,error:attendanceError}=await client.from('tutoring_session_attendance')
+          .select('student_id,attendance_status,note').eq('session_id',session.id);
+        if(attendanceError)throw attendanceError;
+        records=existing||[];
+        const recordMap=new Map(records.map(x=>[x.student_id,x]));
+        if(!studentIds.length){const empty=document.createElement('p');empty.textContent=tr('لا يوجد تلميذ نشط في هذا العرض.','Aucun élève actif dans cette offre.');attendance.append(empty);}
+        studentIds.forEach(studentId=>{
+          const row=document.createElement('div');row.className='gs-cl-attendance-row';
+          const name=document.createElement('span');name.textContent=names.get(studentId)||tr('تلميذ','Élève')+' '+studentId.slice(0,8);
+          const select=document.createElement('select');
+          [['present',tr('حاضر','Présent')],['absent',tr('غائب','Absent')],['excused',tr('مبرر','Excusé')]].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;select.append(option);});
+          const prior=recordMap.get(studentId);if(prior)select.value=prior.attendance_status;
+          const save=document.createElement('button');save.type='button';save.textContent=tr('حفظ','Enregistrer');
+          const feedback=document.createElement('small');feedback.setAttribute('role','status');
+          save.addEventListener('click',async()=>{
+            save.disabled=true;feedback.textContent=tr('جارٍ الحفظ...','Enregistrement...');
+            try{
+              const {error}=await client.from('tutoring_session_attendance').upsert({
+                session_id:session.id,course_id:courseId,student_id:studentId,
+                attendance_status:select.value,marked_by:user.id
+              },{onConflict:'session_id,student_id'});
+              if(error)throw error;
+              feedback.textContent=tr('تم الحفظ','Enregistré');
+            }catch(error){feedback.textContent=error.message||tr('تعذر الحفظ','Échec');feedback.style.color='#b42318';}
+            finally{save.disabled=false;}
+          });
+          row.append(name,select,save,feedback);attendance.append(row);
+        });
+        card.append(attendance);
+      }else{
+        const note=document.createElement('p');note.className='gs-cl-muted';note.textContent=tr('سيصبح تسجيل الحضور متاحاً عند بدء الحصة.','La feuille de présence sera disponible au démarrage de la séance.');card.append(note);
+      }
+      list.append(card);
+    }
   }
 
   function safeHttpUrl(value) {

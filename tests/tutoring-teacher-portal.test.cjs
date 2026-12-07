@@ -29,3 +29,29 @@ test('LiveKit course scheduling is restricted to the assigned teacher and active
   assert.match(action, /tutoring_course_id: course\.id/);
   assert.match(action, /live_session_invitees/);
 });
+
+
+test('student paid tutoring hub lists only own active-course sessions and accepts completed-session feedback', () => {
+  const student = read('tutoring-student.js');
+  const edge = read('supabase/functions/livekit-token/index.ts');
+  assert.match(student, /list-my-tutoring-sessions/);
+  assert.match(student, /openScheduledSession\(session\.id,'student-space'\)/);
+  assert.match(student, /tutoring_session_reviews/);
+  assert.match(student, /حالة حضورك/);
+  assert.match(edge, /attendanceMap/);
+  assert.match(edge, /studentProfile\?\.role !== "student"/);
+  assert.match(edge, /eq\("student_id", user\.id\)/);
+  assert.match(edge, /in\("status", \["active","completed"\]\)/);
+});
+
+test('attendance and reviews enforce assigned-teacher and completed-session ownership', () => {
+  const migration = read('supabase/migrations/20261207000600_tutoring_attendance_reviews.sql');
+  const teacher = read('teacher-classroom.js');
+  assert.match(migration, /gosvt_tutoring_can_mark_attendance/);
+  assert.match(migration, /s\.status in \('live','ended'\)/);
+  assert.match(migration, /gosvt_tutoring_can_review_session/);
+  assert.match(migration, /s\.status = 'ended'/);
+  assert.match(migration, /unique \(session_id, student_id\)/);
+  assert.match(teacher, /tutoring_session_attendance/);
+  assert.match(teacher, /onConflict:'session_id,student_id'/);
+});
