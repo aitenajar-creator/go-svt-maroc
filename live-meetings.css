@@ -32,3 +32,5 @@
 @media(max-width:390px){.gsl-control{flex-basis:28%;flex-direction:column;gap:3px}.gsl-control.gsl-end{flex-basis:100%}.gsl-brand-mark{width:32px;height:32px}.gsl-head h2{font-size:14px}}
 
 .gsl-remove-person{margin-inline-start:auto;border:1px solid #f0d0ce;border-radius:7px;padding:4px 7px;background:#fff5f4;color:#a73535;font:700 9px Cairo,Arial,sans-serif;cursor:pointer}.gsl-remove-person:disabled{opacity:.55;cursor:wait}
+
+.gsl-copy-all{background:#176b54;color:#fff;border-color:#176b54}.gsl-control.gsl-hand.is-active{background:#fff5df;border-color:#efd69c;color:#916414}
