@@ -21,7 +21,7 @@ create table if not exists public.tutoring_teacher_settlements (
     (status = 'pending' and amount_paid = 0)
     or (status = 'partially_paid' and amount_paid > 0 and amount_paid < amount_due)
     or (status = 'paid' and amount_paid = amount_due and paid_at is not null and payment_method is not null)
-  ),
+  )
 );
 create index if not exists tutoring_settlements_teacher_period_idx
   on public.tutoring_teacher_settlements(teacher_id,period_start desc,created_at desc);
