@@ -244,13 +244,13 @@
     }
     mic.addEventListener('click', async () => {
       mic.disabled = true;
-      try { await room.localParticipant.setMicrophoneEnabled(!room.localParticipant.isMicrophoneEnabled); mic.classList.toggle('is-off', !room.localParticipant.isMicrophoneEnabled); mic.querySelector('span').textContent = room.localParticipant.isMicrophoneEnabled ? 'الميكروفون' : 'الميكروفون متوقف'; updateParticipant(room.localParticipant); }
+      try { await room.localParticipant.setMicrophoneEnabled(!room.localParticipant.isMicrophoneEnabled); mic.classList.toggle('is-off', !room.localParticipant.isMicrophoneEnabled); mic.querySelector('span').textContent = room.localParticipant.isMicrophoneEnabled ? 'إيقاف الميكروفون' : 'تشغيل الميكروفون'; updateParticipant(room.localParticipant); }
       catch (err) { setConnection(err.message || 'تعذر تشغيل الميكروفون', 'is-disconnected'); }
       finally { mic.disabled = false; }
     });
     camera.addEventListener('click', async () => {
       camera.disabled = true;
-      try { await room.localParticipant.setCameraEnabled(!room.localParticipant.isCameraEnabled); camera.classList.toggle('is-off', !room.localParticipant.isCameraEnabled); camera.querySelector('span').textContent = room.localParticipant.isCameraEnabled ? 'الكاميرا' : 'الكاميرا متوقفة'; }
+      try { await room.localParticipant.setCameraEnabled(!room.localParticipant.isCameraEnabled); camera.classList.toggle('is-off', !room.localParticipant.isCameraEnabled); camera.querySelector('span').textContent = room.localParticipant.isCameraEnabled ? 'إيقاف الكاميرا' : 'تشغيل الكاميرا'; }
       catch (err) { setConnection(err.message || 'تعذر تشغيل الكاميرا', 'is-disconnected'); }
       finally { camera.disabled = false; }
     });
