@@ -2755,6 +2755,11 @@ function openScientificPhotoPreview(card){
               <p class="gs-manager-status" id="gs-manager-status" aria-live="polite">${tr('جارٍ تحميل القائمة…','Chargement de la liste…')}</p>
               <div class="gs-manager-list" id="gs-manager-list"></div>
             </section>
+            <section class="gs-manager-card" id="gs-manager-live-sessions">
+              <div class="gs-manager-heading"><div><h4>${tr('إدارة الحصص المباشرة','Gestion des séances en direct')}</h4>
+                <p>${tr('برمجة حصص المراجعة والدروس الخصوصية من فضاء مدير مساحتي.','Programmer les révisions et les cours particuliers depuis l’espace gestionnaire.')}</p></div></div>
+              <div id="gs-manager-live-sessions-mount"></div>
+            </section>
           </div>`;
         const logoutButton = container.querySelector('#gs-manager-logout');
         if (logoutButton) logoutButton.addEventListener('click', async () => {
@@ -2809,6 +2814,7 @@ function openScientificPhotoPreview(card){
         search.addEventListener('input',render);levelFilter.addEventListener('change',render);
         container.querySelector('#gs-manager-refresh').addEventListener('click',load);
         await load();
+        document.dispatchEvent(new CustomEvent('gosvt:masahati-manager-ready', { detail: { container } }));
     }
 
     function renderStudentSpace() {
