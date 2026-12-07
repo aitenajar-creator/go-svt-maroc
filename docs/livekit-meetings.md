@@ -13,7 +13,7 @@ The shared `live-meetings.js` and `live-meetings.css` files add a launcher to:
 - Professional-exam area.
 - Teacher community.
 
-The room UI supports microphone, camera, screen-share toggle, participant list, text chat, invite code/session ID display, and host end-session action. Participant departures are recorded when the room UI closes.
+The room UI supports microphone, camera, screen-share toggle, participant list, text chat, invite code/session ID display, and host end-session action. Host termination calls LiveKit's room service to close the active room; participant departures are recorded when the room UI closes.
 
 ## Edge Functions and secrets
 Deploy `livekit-token` to the primary project and `teacher-livekit-token` to the teacher-community project. Both functions require the standard Supabase function secrets plus:
