@@ -34,5 +34,5 @@ test('teachers and admins can read related progress without writing student comp
 
 test('student update policy uses the existing profiles role contract', () => {
   assert.doesNotMatch(sql, /gosvt_tutoring_is_student/);
-  assert.match(sql, /tutoring_resource_progress_student_update[\\s\\S]*?p\\.role = 'student'/);
+  assert.match(sql, /tutoring_resource_progress_student_update[\s\S]*?p\.role = 'student'/);
 });
