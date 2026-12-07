@@ -473,7 +473,6 @@ test('tutoring teacher settlements are visible to their teacher and writable onl
   const teacher='81000000-0000-0000-0000-000000000002';
   const other='81000000-0000-0000-0000-000000000003';
   const course='82000000-0000-0000-0000-000000000001';
-  const settlement='83000000-0000-0000-0000-000000000001';
   const as=async id=>{
     await db.exec('reset role;');
     await db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);
@@ -498,9 +497,10 @@ test('tutoring teacher settlements are visible to their teacher and writable onl
     await db.query('insert into public.profiles(id,role) values($1,$2),($3,$4),($5,$6)',[admin,'admin',teacher,'teacher',other,'teacher']);
     await db.query('insert into public.tutoring_courses(id,teacher_id) values($1,$2)',[course,teacher]);
     await as(admin);
-    await db.query(`insert into public.tutoring_teacher_settlements
-      (id,teacher_id,course_id,period_start,period_end,amount_due,amount_paid,status,created_by)
-      values($1,$2,$3,'2026-12-01','2026-12-31',1200,0,'pending',$4)`,[settlement,teacher,course,admin]);
+    const created=await db.query(`insert into public.tutoring_teacher_settlements
+      (teacher_id,course_id,period_start,period_end,amount_due,amount_paid,status,created_by)
+      values($1,$2,'2026-12-01','2026-12-31',1200,0,'pending',$3) returning id`,[teacher,course,admin]);
+    const settlement=created.rows[0].id;
     await as(teacher);
     assert.equal((await db.query('select count(*)::int as n from public.tutoring_teacher_settlements')).rows[0].n,1);
     await assert.rejects(
