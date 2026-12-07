@@ -70,3 +70,23 @@ test('teacher settlement management remains manager-controlled and teacher-reada
   assert.match(teacher, /tutoring_teacher_settlements/);
   assert.match(teacher, /eq\('teacher_id',user\.id\)/);
 });
+
+
+test('paid tutoring resources are managed by the assigned teacher and rendered only for enrolled students', () => {
+  const migration = read('supabase/migrations/20261207000800_tutoring_course_resources.sql');
+  const teacher = read('teacher-classroom.js');
+  const student = read('masahati.js');
+  assert.match(migration, /create table if not exists public\.tutoring_course_resources/);
+  assert.match(migration, /tutoring_course_resources_read_related/);
+  assert.match(migration, /e\.status in \('active','completed'\)/);
+  assert.match(migration, /tutoring_course_resource_upload/);
+  assert.match(migration, /tutoring_course_resource_read/);
+  assert.match(migration, /public = false/);
+  assert.match(teacher, /mountTutoringCourseResources\(course,card,user,panel\)/);
+  assert.match(teacher, /tutoring-course-resources/);
+  assert.match(teacher, /is_published/);
+  assert.match(student, /tutoring_course_resources/);
+  assert.match(student, /activeCourseIds/);
+  assert.match(student, /createSignedUrl\(resource\.file_path,300\)/);
+  assert.match(student, /resourcesMarkup/);
+});
