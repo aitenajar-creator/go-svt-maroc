@@ -31,15 +31,16 @@ test('private tutoring UI requires at least one selected student and preserves t
   assert.match(source, /targetUserIds:kind\.value==='private_tutoring'\?ids:\[\]/);
 });
 
-test('scheduled session discovery is area-scoped and uses the signed-in account', () => {
-  const source = read('scheduled-live-sessions.js');
-  assert.match(source, /action:'list-upcoming',area/);
-  assert.match(source, /client\.auth\.getSession/);
-  assert.match(source, /openScheduledSession\(session\.id,area\)/);
-  assert.match(read('index.html'), /scheduled-live-sessions\.js/);
-  assert.match(read('professional-exam/index.html'), /scheduled-live-sessions\.js/);
+test('scheduled session controls are limited to Masahati and site manager pages', () => {
+  const source = read('masahati-manager-live-sessions.js');
+  assert.match(source, /action:'list-managed'/);
+  assert.match(source, /action:'schedule'/);
+  assert.match(source, /openScheduledSession\\(session\\.id,'student-space'\\)/);
+  assert.match(read('student-space.js'), /gosvt:masahati-manager-ready/);
+  assert.match(read('index.html'), /masahati-manager-live-sessions\\.js/);
+  assert.doesNotMatch(read('index.html'), /scheduled-live-sessions\\.js/);
+  assert.doesNotMatch(read('professional-exam/index.html'), /scheduled-live-sessions\\.js/);
 });
-
 test('private tutoring authorization is invite-only and public revision sessions match academic profile', () => {
   const source = read('supabase/functions/livekit-token/index.ts');
   assert.match(source, /Only the site manager can schedule sessions/);
