@@ -1,7 +1,7 @@
 /* GO SVT Live — professional shared meeting experience. LiveKit credentials remain server-side. */
 (() => {
   'use strict';
-  const VERSION = '20261207-meeting-experience-v3';
+  const VERSION = '20261207-meeting-experience-v4';
   const isTeacher = document.body?.dataset?.teacherCommunity === 'true';
   const isExam = location.pathname.includes('/professional-exam/');
   const fnName = isTeacher ? 'teacher-livekit-token' : 'livekit-token';
