@@ -202,7 +202,7 @@
       if (!document.querySelector('.tc-header')) return;
       if (!window.GoSVTTeacherSupabase) return;
     } else if (isExam) {
-      if (!document.querySelector('.pexam-shell') || document.getElementById('pexam-auth-gate')?.hidden !== true) return;
+      if (!document.querySelector('.pexam-topbar') || document.getElementById('pexam-auth-gate')?.hidden !== true) return;
       if (!window.supabaseClient) return;
     } else {
       if (!document.querySelector('.gs-learning-platform') || !window.supabaseClient) return;
