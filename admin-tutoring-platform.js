@@ -4,11 +4,11 @@ const client=window.supabaseClient;
 const $=id=>document.getElementById(id);
 const panel=$('tutoring-admin-panel');
 if(!client||!panel)return;
-let generation=0, subjects=[], teachers=[], courses=[], enrollments=[], payments=[];
+let generation=0, subjects=[], teachers=[], courses=[], enrollments=[], payments=[], settlements=[];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function say(id,message,error=false){const el=$(id);if(el){el.textContent=message;el.className='message '+(error?'error':'muted');}}
 async function isAdmin(userId){const {data:{user},error}=await client.auth.getUser();if(error||!user||user.id!==userId)return false;const {data,error:e}=await client.from('profiles').select('role').eq('id',user.id).maybeSingle();return !e&&data?.role==='admin';}
-function reset(){subjects=[];teachers=[];courses=[];enrollments=[];payments=[];['tutoring-subjects-list','tutoring-courses-list','tutoring-enrollments-list','tutoring-payments-list'].forEach(id=>{if($(id))$(id).textContent='سجّل الدخول بحساب المدير لعرض البيانات.';});}
+function reset(){subjects=[];teachers=[];courses=[];enrollments=[];payments=[];settlements=[];['tutoring-subjects-list','tutoring-courses-list','tutoring-enrollments-list','tutoring-payments-list','tutoring-settlements-list'].forEach(id=>{if($(id))$(id).textContent='سجّل الدخول بحساب المدير لعرض البيانات.';});}
 function renderSubjects(){
  const select=$('tutoring-course-subject');
  select.innerHTML='<option value="">اختر المادة</option>'+subjects.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');
@@ -17,9 +17,14 @@ function renderSubjects(){
 function renderTeachers(){
  $('tutoring-course-teacher').innerHTML='<option value="">اختر الأستاذ</option>'+teachers.map(x=>'<option value="'+x.id+'">'+esc(x.display_name||x.id)+'</option>').join('');
  $('tutoring-teachers-list').innerHTML=teachers.map(x=>'<article class="tutoring-admin-item"><strong>'+esc(x.display_name||'أستاذ')+'</strong><small>'+esc(x.id)+'</small></article>').join('')||'<p>لم تتم إضافة أساتذة بعد.</p>';
+ const settlementTeacher=$('tutoring-settlement-teacher');
+ if(settlementTeacher){const previous=settlementTeacher.value;settlementTeacher.innerHTML='<option value="">اختر الأستاذ</option>'+teachers.map(x=>'<option value="'+x.id+'">'+esc(x.display_name||x.id)+'</option>').join('');if(teachers.some(x=>x.id===previous))settlementTeacher.value=previous;}
 }
 function renderCourses(){
  $('tutoring-courses-list').innerHTML=courses.map(x=>{const subject=subjects.find(s=>s.id===x.subject_id)?.name||'مادة';const teacher=x.teacher_label||teachers.find(t=>t.id===x.teacher_id)?.display_name||'أستاذ معتمد';return '<article class="tutoring-admin-item"><div><strong>'+esc(x.title)+'</strong><small>'+esc(subject)+' · '+esc(x.study_level)+(x.study_track?' · '+esc(x.study_track):'')+' · '+esc(teacher)+' · '+Number(x.price_amount).toFixed(2)+' DH · '+esc(x.status)+'</small></div><button type="button" data-course-toggle="'+x.id+'" data-status="'+x.status+'">'+(x.status==='published'?'إيقاف النشر':'نشر العرض')+'</button></article>';}).join('')||'<p>لا توجد عروض بعد.</p>';
+ const teacherId=$('tutoring-settlement-teacher')?.value||'';
+ const settlementCourse=$('tutoring-settlement-course');
+ if(settlementCourse){const previous=settlementCourse.value;const options=courses.filter(x=>!teacherId||x.teacher_id===teacherId);settlementCourse.innerHTML='<option value="">مستحقات عامة للأستاذ</option>'+options.map(x=>'<option value="'+x.id+'">'+esc(x.title)+'</option>').join('');if(options.some(x=>x.id===previous))settlementCourse.value=previous;}
 }
 function renderEnrollments(){
  $('tutoring-enrollments-list').innerHTML=enrollments.map(x=>{const c=courses.find(z=>z.id===x.course_id);return '<article class="tutoring-admin-item"><div><strong>'+esc(c?.title||'عرض تعليمي')+'</strong><small>التلميذ: '+esc(x.student_name||x.student_id)+' · '+new Date(x.created_at).toLocaleString('ar-MA')+' · '+esc(x.status)+'</small></div>'+(x.status==='pending_review'?'<div class="tutoring-actions"><button type="button" data-enroll-approve="'+x.id+'">موافقة وإتاحة الأداء</button><button type="button" data-enroll-reject="'+x.id+'">رفض</button></div>':'')+'</article>';}).join('')||'<p>لا توجد طلبات تسجيل معلقة.</p>';
@@ -27,18 +32,29 @@ function renderEnrollments(){
 function renderPayments(){
  $('tutoring-payments-list').innerHTML=payments.map(x=>'<article class="tutoring-admin-item"><div><strong>'+esc(x.course_title||'تسجيل تعليمي')+' · '+Number(x.amount).toFixed(2)+' DH</strong><small>'+esc(x.student_name||x.student_id)+' · '+(x.payment_method==='manual'?'أداء يدوي':'أداء إلكتروني')+' · '+esc(x.payment_reference||'بدون مرجع')+' · '+new Date(x.created_at).toLocaleString('ar-MA')+'</small></div><div class="tutoring-actions">'+(x.proof_path?'<button type="button" data-proof-open="'+esc(x.proof_path)+'">فتح الإثبات</button>':'')+'<button type="button" data-payment-confirm="'+x.id+'">تأكيد الأداء</button><button type="button" data-payment-reject="'+x.id+'">رفض</button></div></article>').join('')||'<p>لا توجد أداءات قيد المراجعة.</p>';
 }
+function renderSettlements(){
+ const host=$('tutoring-settlements-list');if(!host)return;
+ host.innerHTML=settlements.map(x=>{
+  const teacher=teachers.find(t=>t.id===x.teacher_id)?.display_name||x.teacher_id;
+  const course=courses.find(c=>c.id===x.course_id)?.title||'مستحقات عامة';
+  const remaining=Math.max(0,Number(x.amount_due)-Number(x.amount_paid));
+  const status=x.status==='paid'?'مصروفة بالكامل':x.status==='partially_paid'?'مصروف جزء منها':'بانتظار الصرف';
+  return '<article class="tutoring-admin-item"><div><strong>'+esc(teacher)+' · '+esc(course)+'</strong><small>'+esc(x.period_start)+' → '+esc(x.period_end)+' · المستحق: '+Number(x.amount_due).toFixed(2)+' DH · المصروف: '+Number(x.amount_paid).toFixed(2)+' DH · المتبقي: '+remaining.toFixed(2)+' DH · '+status+(x.payment_reference?' · المرجع: '+esc(x.payment_reference):'')+'</small></div>'+(x.status!=='paid'?'<button type="button" data-settlement-pay="'+x.id+'">تأكيد صرف المتبقي</button>':'')+'</article>';
+ }).join('')||'<p>لا توجد بيانات مستحقات مسجلة بعد.</p>';
+}
 async function load(version=generation){
  say('tutoring-admin-status','جارٍ تحميل بيانات منصة الدروس الخصوصية…');
- const [s,t,c,e,p]=await Promise.all([
+ const [s,t,c,e,p,z]=await Promise.all([
   client.from('tutoring_subjects').select('id,name,slug,is_active').order('sort_order').order('name'),
   client.from('profiles').select('id,display_name').eq('role','teacher').order('display_name').limit(500),
   client.from('tutoring_courses').select('id,subject_id,teacher_id,teacher_label,title,study_level,study_track,price_amount,status,capacity').order('created_at',{ascending:false}).limit(300),
   client.from('tutoring_enrollments').select('id,course_id,student_id,status,created_at').eq('status','pending_review').order('created_at').limit(300),
-  client.from('tutoring_payments').select('id,enrollment_id,student_id,payment_method,amount,payment_reference,proof_path,status,created_at').eq('status','pending_review').order('created_at').limit(300)
+  client.from('tutoring_payments').select('id,enrollment_id,student_id,payment_method,amount,payment_reference,proof_path,status,created_at').eq('status','pending_review').order('created_at').limit(300),
+  client.from('tutoring_teacher_settlements').select('id,teacher_id,course_id,period_start,period_end,amount_due,amount_paid,currency,status,payment_method,payment_reference,paid_at,notes,created_at').order('created_at',{ascending:false}).limit(500)
  ]);
  if(version!==generation)return;
- for(const r of [s,t,c,e,p])if(r.error)throw r.error;
- subjects=s.data||[];teachers=t.data||[];courses=c.data||[];enrollments=e.data||[];payments=p.data||[];
+ for(const r of [s,t,c,e,p,z])if(r.error)throw r.error;
+ subjects=s.data||[];teachers=t.data||[];courses=c.data||[];enrollments=e.data||[];payments=p.data||[];settlements=z.data||[];
  const studentIds=[...new Set([...enrollments.map(x=>x.student_id),...payments.map(x=>x.student_id)])];
  const enrollIds=[...new Set(payments.map(x=>x.enrollment_id))];
  const [profiles,linkedEnrollments]=await Promise.all([
@@ -51,7 +67,7 @@ async function load(version=generation){
  const courseMap=new Map(courses.map(x=>[x.id,x.title]));
  enrollments=enrollments.map(x=>({...x,student_name:profileMap.get(x.student_id)||x.student_id}));
  payments=payments.map(x=>({...x,student_name:profileMap.get(x.student_id)||x.student_id,course_title:courseMap.get(enrollmentMap.get(x.enrollment_id))||'عرض تعليمي'}));
- renderSubjects();renderTeachers();renderCourses();renderEnrollments();renderPayments();
+ renderSubjects();renderTeachers();renderCourses();renderEnrollments();renderPayments();renderSettlements();
  say('tutoring-admin-status','تم تحميل البيانات. المواد: '+subjects.length+' · الأساتذة: '+teachers.length+' · العروض: '+courses.length+' · طلبات التسجيل المعلقة: '+enrollments.length+' · الأداءات المعلقة: '+payments.length+'.');
 }
 async function boot(userId){const version=++generation;panel.hidden=true;reset();if(!userId)return;try{if(!await isAdmin(userId)||version!==generation)return;panel.hidden=false;await load(version);}catch(e){if(version===generation)say('tutoring-admin-status','تعذر تحميل المنصة: '+e.message,true);}}
@@ -76,9 +92,33 @@ $('tutoring-course-form').addEventListener('submit',async e=>{e.preventDefault()
  $('tutoring-course-form').reset();$('tutoring-course-count').value='4';$('tutoring-course-duration').value='60';$('tutoring-course-capacity').value='15';await load();say('tutoring-admin-status','تم إنشاء العرض وحفظ قاعدة مستحقات الأستاذ.');
  }catch(err){say('tutoring-admin-status',err.message,true);}finally{btn.disabled=false;}});
 $('tutoring-compensation-type').addEventListener('change',()=>{const custom=$('tutoring-compensation-type').value==='custom';$('tutoring-compensation-value').disabled=custom;$('tutoring-compensation-value').required=!custom;$('tutoring-compensation-notes').hidden=!custom;$('tutoring-compensation-notes').required=custom;});
+$('tutoring-settlement-form').addEventListener('submit',async e=>{
+ e.preventDefault();const button=$('tutoring-settlement-save');button.disabled=true;
+ try{
+  const {data:{user},error:userError}=await client.auth.getUser();if(userError||!user)throw new Error('انتهت جلسة المدير.');
+  const teacherId=$('tutoring-settlement-teacher').value;
+  const courseId=$('tutoring-settlement-course').value||null;
+  const periodStart=$('tutoring-settlement-start').value,periodEnd=$('tutoring-settlement-end').value;
+  const due=Number($('tutoring-settlement-due').value),paid=Number($('tutoring-settlement-paid').value);
+  const method=$('tutoring-settlement-method').value||null;
+  if(!teacherId||!periodStart||!periodEnd||periodEnd<periodStart||!Number.isFinite(due)||due<=0||!Number.isFinite(paid)||paid<0||paid>due)throw new Error('تحقق من الأستاذ والفترة والمبالغ المدخلة.');
+  const status=paid===0?'pending':paid===due?'paid':'partially_paid';
+  if(paid>0&&!method)throw new Error('اختر طريقة صرف المبلغ المدفوع.');
+  const {error}=await client.from('tutoring_teacher_settlements').insert({
+   teacher_id:teacherId,course_id:courseId,period_start:periodStart,period_end:periodEnd,
+   amount_due:due,amount_paid:paid,currency:'MAD',status,payment_method:paid>0?method:null,
+   payment_reference:$('tutoring-settlement-reference').value.trim()||null,
+   paid_at:paid===due?new Date().toISOString():null,notes:$('tutoring-settlement-notes').value.trim(),created_by:user.id
+  });
+  if(error)throw error;
+  $('tutoring-settlement-form').reset();$('tutoring-settlement-paid').value='0';await load();say('tutoring-admin-status','تم حفظ بيان مستحقات الأستاذ.');
+ }catch(err){say('tutoring-admin-status',err.message||'تعذر حفظ التسوية.',true);}
+ finally{button.disabled=false;}
+});
+$('tutoring-settlement-teacher').addEventListener('change',renderCourses);
 $('tutoring-admin-refresh').addEventListener('click',()=>load().catch(e=>say('tutoring-admin-status',e.message,true)));
 $('tutoring-admin-panel').addEventListener('click',async e=>{
- const proof=e.target.closest('[data-proof-open]');const subject=e.target.closest('[data-subject-toggle]');const course=e.target.closest('[data-course-toggle]');const approve=e.target.closest('[data-enroll-approve]');const reject=e.target.closest('[data-enroll-reject]');const confirm=e.target.closest('[data-payment-confirm]');const paymentReject=e.target.closest('[data-payment-reject]');
+ const proof=e.target.closest('[data-proof-open]');const subject=e.target.closest('[data-subject-toggle]');const course=e.target.closest('[data-course-toggle]');const approve=e.target.closest('[data-enroll-approve]');const reject=e.target.closest('[data-enroll-reject]');const confirm=e.target.closest('[data-payment-confirm]');const paymentReject=e.target.closest('[data-payment-reject]');const settlementPay=e.target.closest('[data-settlement-pay]');
  try{
   if(proof){const {data,error}=await client.storage.from('tutoring-payment-proofs').createSignedUrl(proof.dataset.proofOpen,300);if(error)throw error;window.open(data.signedUrl,'_blank','noopener');return;}
   if(subject){const x=subjects.find(z=>z.id===subject.dataset.subjectToggle);const {error}=await client.from('tutoring_subjects').update({is_active:!x.is_active}).eq('id',x.id);if(error)throw error;}
@@ -87,6 +127,7 @@ $('tutoring-admin-panel').addEventListener('click',async e=>{
   else if(reject){const {data:{user}}=await client.auth.getUser();const {error}=await client.from('tutoring_enrollments').update({status:'rejected',reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq('id',reject.dataset.enrollReject);if(error)throw error;}
   else if(confirm){const {data:{user}}=await client.auth.getUser();const {error}=await client.from('tutoring_payments').update({status:'paid',verified_by:user.id,verified_at:new Date().toISOString()}).eq('id',confirm.dataset.paymentConfirm).eq('status','pending_review');if(error)throw error;}
   else if(paymentReject){const {data:{user}}=await client.auth.getUser();const {error}=await client.from('tutoring_payments').update({status:'rejected',verified_by:user.id,verified_at:new Date().toISOString()}).eq('id',paymentReject.dataset.paymentReject).eq('status','pending_review');if(error)throw error;}
+  else if(settlementPay){const x=settlements.find(z=>z.id===settlementPay.dataset.settlementPay);if(!x)throw new Error('بيان المستحقات غير موجود.');const {error}=await client.from('tutoring_teacher_settlements').update({amount_paid:x.amount_due,status:'paid',payment_method:x.payment_method||'cash',paid_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',x.id).neq('status','paid');if(error)throw error;}
   else return;
   await load();
  }catch(err){say('tutoring-admin-status',err.message,true);}
