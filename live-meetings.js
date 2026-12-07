@@ -95,7 +95,7 @@
       const submit = joinForm.querySelector('button'); submit.disabled = true; say(status, 'جارٍ التحقق من الدعوة…');
       try {
         const fd = new FormData(joinForm);
-        const data = await invoke({ action: 'join', sessionId: fd.get('session').trim(), joinCode: fd.get('code').trim() });
+        const data = await invoke({ action: 'join', sessionId: fd.get('session').trim(), joinCode: fd.get('code').trim(), area: isExam ? 'professional-exam' : 'student-space' });
         currentSession = data; await enterRoom(data);
       } catch (err) { say(status, err.message, true); submit.disabled = false; }
     });
@@ -281,23 +281,23 @@
       } catch (err) { setConnection(err.message || 'تعذر إنهاء الاجتماع', 'is-disconnected'); end.disabled = false; }
     });
     try {
+      // Privacy by default: participants explicitly enable microphone/camera after joining.
       await room.connect(data.serverUrl, data.token);
-      setConnection('الاتصال مستقر', 'is-connected');
+      setConnection('متصل — الميكروفون والكاميرا متوقفان حتى تفعّلهما', 'is-connected');
       updateParticipant(room.localParticipant);
       room.remoteParticipants.forEach(updateParticipant);
       for (const p of [room.localParticipant, ...room.remoteParticipants.values()]) {
         p.trackPublications.forEach(pub => { if (pub.track) addTrack(pub.track, pub, p); });
       }
-      try { await room.localParticipant.setMicrophoneEnabled(true); updateParticipant(room.localParticipant); }
-      catch (_) { setConnection('اتصلت بالاجتماع؛ اسمح باستخدام الميكروفون عند الحاجة', 'is-connected'); }
-      try { await room.localParticipant.setCameraEnabled(true); }
-      catch (_) { setConnection('اتصلت بالاجتماع؛ الكاميرا غير مفعلة', 'is-connected'); }
-      mic.classList.toggle('is-off', !room.localParticipant.isMicrophoneEnabled);
-      camera.classList.toggle('is-off', !room.localParticipant.isCameraEnabled);
-      mic.querySelector('span').textContent = room.localParticipant.isMicrophoneEnabled ? 'الميكروفون' : 'الميكروفون متوقف';
-      camera.querySelector('span').textContent = room.localParticipant.isCameraEnabled ? 'الكاميرا' : 'الكاميرا متوقفة';
+      mic.classList.add('is-off');
+      camera.classList.add('is-off');
+      mic.querySelector('span').textContent = 'تشغيل الميكروفون';
+      camera.querySelector('span').textContent = 'تشغيل الكاميرا';
     } catch (err) {
-      setConnection('تعذر الاتصال: ' + (err.message || 'خطأ غير معروف'), 'is-disconnected');
+      const detail = $('p', { className: 'gsl-status gsl-error', role: 'alert' }, 'تعذر الاتصال بالاجتماع: ' + (err.message || 'خطأ غير معروف'));
+      body.prepend(detail);
+      setConnection('تعذر الاتصال', 'is-disconnected');
+      try { await invoke({ action: 'leave', sessionId: data.sessionId }); } catch (_) {}
       room.disconnect(); room = null;
     }
   }
