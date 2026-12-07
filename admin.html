@@ -245,7 +245,22 @@
   </form><div id="tutoring-courses-list" class="resource-list"></div></section>
  </div>
  <section class="learning-admin-card"><div class="section-heading"><h3>طلبات التسجيل بانتظار موافقة المدير</h3></div><div id="tutoring-enrollments-list" class="resource-list"></div></section>
- <section class="learning-admin-card"><div class="section-heading"><h3>الأداءات بانتظار التحقق</h3></div><div id="tutoring-payments-list" class="resource-list"></div><p class="muted">الأداء اليدوي ينتظر مراجعة المدير. تأكيد الأداء الإلكتروني يجب أن يصل من بوابة الأداء عبر الخادم؛ لا يعتمد النظام على قيمة يرسلها المتصفح.</p></section>
+ <section class="learning-admin-card"><div class="section-heading"><h3>الأداءات بانتظار التحقق</h3></div><div id="tutoring-payments-list" class="resource-list"></div><p class="muted">الأداء اليدوي ينتظر مراجعة المدير. تأكيد الأداء الإلكتروني يجب أن يصل من بوابة الأداء عبر الخادم؛ لا يعتمد النظام على قيمة يرسلها المتصفح.</p><section class="learning-admin-card"><div class="section-heading"><h3>تسوية مستحقات الأساتذة</h3></div>
+ <p class="muted">يسجل المدير المستحق المالي المعتمد لكل أستاذ أو عرض وفترة، ثم يوثق المبالغ المصروفة. لا تُحسب المستحقات آلياً قبل مراجعة الأداءات والاتفاق المحدد.</p>
+ <form id="tutoring-settlement-form" class="upload-grid">
+  <div class="field"><label for="tutoring-settlement-teacher">الأستاذ</label><select id="tutoring-settlement-teacher" required><option value="">اختر الأستاذ</option></select></div>
+  <div class="field"><label for="tutoring-settlement-course">العرض (اختياري)</label><select id="tutoring-settlement-course"><option value="">مستحقات عامة للأستاذ</option></select></div>
+  <div class="field"><label for="tutoring-settlement-start">بداية الفترة</label><input id="tutoring-settlement-start" type="date" required></div>
+  <div class="field"><label for="tutoring-settlement-end">نهاية الفترة</label><input id="tutoring-settlement-end" type="date" required></div>
+  <div class="field"><label for="tutoring-settlement-due">المستحق المعتمد (درهم)</label><input id="tutoring-settlement-due" type="number" min="0.01" step="0.01" required></div>
+  <div class="field"><label for="tutoring-settlement-paid">المبلغ المصروف الآن (درهم)</label><input id="tutoring-settlement-paid" type="number" min="0" step="0.01" value="0" required></div>
+  <div class="field"><label for="tutoring-settlement-method">طريقة الصرف</label><select id="tutoring-settlement-method"><option value="">لم يتم الصرف بعد</option><option value="cash">نقداً</option><option value="bank_transfer">تحويل بنكي</option><option value="mobile_wallet">محفظة إلكترونية</option><option value="other">أخرى</option></select></div>
+  <div class="field"><label for="tutoring-settlement-reference">مرجع الصرف (اختياري)</label><input id="tutoring-settlement-reference" maxlength="180"></div>
+  <div class="field wide"><label for="tutoring-settlement-notes">ملاحظات الاتفاق أو التسوية</label><textarea id="tutoring-settlement-notes" rows="2" maxlength="1200"></textarea></div>
+  <div class="field wide"><button class="primary-btn" id="tutoring-settlement-save" type="submit">حفظ بيان المستحقات</button></div>
+ </form>
+ <div id="tutoring-settlements-list" class="resource-list"></div>
+</section>
 </section>
 <style>
 #tutoring-admin-panel .tutoring-admin-item{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.75rem 0;border-bottom:1px solid #e4ece5;flex-wrap:wrap}
