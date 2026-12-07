@@ -41,7 +41,7 @@ test('tutoring schema keeps payment confirmation server/admin controlled and enr
   assert.match(sql, /status = 'awaiting_payment'/);
   assert.match(sql, /gosvt_tutoring_activate_enrollment/);
   assert.match(sql, /gosvt_tutoring_check_capacity/);
-  assert.match(sql, /revoke all on public\.tutoring_payments from public, anon, authenticated/);
+  assert.match(sql, /revoke all on public\.tutoring_subjects[\s\S]*public\.tutoring_payments from public, anon, authenticated/);
   assert.match(sql, /grant insert\(enrollment_id, student_id, payment_method, amount, currency, status, payment_reference, proof_path\) on public\.tutoring_payments to authenticated/);
   assert.match(sql, /create policy tutoring_payment_proof_upload/);
   assert.match(sql, /create policy tutoring_payment_proof_read/);
