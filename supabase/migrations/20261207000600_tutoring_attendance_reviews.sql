@@ -41,7 +41,7 @@ as $$
       select 1 from public.tutoring_enrollments e
       where e.course_id = p_course_id
         and e.student_id = p_student_id
-        and e.status = 'active'
+        and e.status in ('active','completed')
     )
 $$;
 revoke all on function public.gosvt_tutoring_can_mark_attendance(uuid,uuid,uuid) from public, anon;
