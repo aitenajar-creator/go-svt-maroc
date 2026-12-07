@@ -290,9 +290,9 @@
       const card = event.detail?.container?.querySelector('#gs-manager-tutoring');
       if (card) renderAdmin(card.parentElement, 'manager');
     });
-    document.addEventListener('gosvt:admin-session', () => {
+    document.addEventListener('gosvt:admin-session', event => {
       const host = document.querySelector('#tutoring-admin-panel');
-      if (host && !host.hidden) renderAdmin(host, 'admin');
+      if (host && event.detail?.userId) renderAdmin(host, 'admin');
     });
     document.addEventListener('DOMContentLoaded', () => {
       const admin = document.querySelector('#tutoring-admin-panel');
