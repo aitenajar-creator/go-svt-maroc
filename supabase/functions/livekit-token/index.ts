@@ -1,0 +1,120 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+
+const COMMUNITY_MODE = false;
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Content-Type": "application/json",
+};
+const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: cors });
+const enc = (v: Uint8Array) => btoa(String.fromCharCode(...v)).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
+const utf8 = (v: string) => new TextEncoder().encode(v);
+async function sha256(value: string) {
+  return enc(new Uint8Array(await crypto.subtle.digest("SHA-256", utf8(value))));
+}
+function randomCode() {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = crypto.getRandomValues(new Uint8Array(10));
+  return Array.from(bytes, b => alphabet[b % alphabet.length]).join("");
+}
+async function liveKitJwt(apiKey: string, apiSecret: string, identity: string, room: string) {
+  const now = Math.floor(Date.now() / 1000);
+  const header = enc(utf8(JSON.stringify({ alg: "HS256", typ: "JWT" })));
+  const payload = enc(utf8(JSON.stringify({
+    iss: apiKey, sub: identity, nbf: now - 5, iat: now, exp: now + 2 * 60 * 60,
+    video: { roomJoin: true, room, canPublish: true, canSubscribe: true, canPublishData: true }
+  })));
+  const input = header + "." + payload;
+  const key = await crypto.subtle.importKey("raw", utf8(apiSecret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const signature = new Uint8Array(await crypto.subtle.sign("HMAC", key, utf8(input)));
+  return input + "." + enc(signature);
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
+  const auth = req.headers.get("Authorization") || "";
+  if (!auth.startsWith("Bearer ")) return reply({ error: "Authentication required" }, 401);
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const livekitUrl = Deno.env.get("LIVEKIT_URL");
+  const livekitKey = Deno.env.get("LIVEKIT_API_KEY");
+  const livekitSecret = Deno.env.get("LIVEKIT_API_SECRET");
+  if (!supabaseUrl || !anonKey || !serviceKey || !livekitUrl || !livekitKey || !livekitSecret) {
+    return reply({ error: "Meeting service is not configured." }, 503);
+  }
+  try {
+    const token = auth.slice(7);
+    const userClient = createClient(supabaseUrl, anonKey, { global: { headers: { Authorization: auth } }, auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: authData, error: authError } = await userClient.auth.getUser(token);
+    const user = authData?.user;
+    if (authError || !user) return reply({ error: "Invalid session." }, 401);
+    const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    let approved = false;
+    let isAdmin = false;
+    if (COMMUNITY_MODE) {
+      const [{ data: member, error: memberError }, { data: adminRow, error: adminError }] = await Promise.all([
+        admin.from("teacher_community_members").select("status").eq("user_id", user.id).maybeSingle(),
+        admin.from("teacher_community_admins").select("user_id").eq("user_id", user.id).maybeSingle()
+      ]);
+      if (memberError || adminError) throw memberError || adminError;
+      approved = member?.status === "approved";
+      isAdmin = !!adminRow;
+      if (!approved && !isAdmin) return reply({ error: "An approved teacher-community account is required." }, 403);
+    } else {
+      const { data: profile, error: profileError } = await admin.from("profiles").select("role").eq("id", user.id).maybeSingle();
+      if (profileError) throw profileError;
+      isAdmin = profile?.role === "admin";
+      approved = profile?.role === "teacher";
+    }
+
+    const body = await req.json();
+    const action = String(body.action || "");
+    if (action === "create") {
+      if (!approved && !isAdmin) return reply({ error: "Only an authorized teacher or administrator can host a session." }, 403);
+      const title = String(body.title || "").trim().slice(0, 140);
+      if (title.length < 3) return reply({ error: "Session title must contain at least 3 characters." }, 400);
+      const code = randomCode();
+      const id = crypto.randomUUID();
+      const roomName = (COMMUNITY_MODE ? "tc-" : "go-") + id.replace(/-/g, "");
+      const row: Record<string, unknown> = {
+        id, title, room_name: roomName, join_code_hash: await sha256(code),
+        created_by: user.id, status: "live", starts_at: new Date().toISOString()
+      };
+      if (!COMMUNITY_MODE) row.area = body.area === "professional-exam" ? "professional-exam" : "student-space";
+      const { error: insertError } = await admin.from("live_sessions").insert(row);
+      if (insertError) throw insertError;
+      const { error: participantError } = await admin.from("live_session_participants").insert({ session_id: id, user_id: user.id, participant_role: "host" });
+      if (participantError) {
+        await admin.from("live_sessions").delete().eq("id", id);
+        throw participantError;
+      }
+      const jwt = await liveKitJwt(livekitKey, livekitSecret, user.id, roomName);
+      return reply({ sessionId: id, roomName, joinCode: code, serverUrl: livekitUrl, token: jwt, role: "host" }, 201);
+    }
+    const sessionId = String(body.sessionId || "");
+    if (!/^[0-9a-f-]{36}$/i.test(sessionId)) return reply({ error: "A valid session ID is required." }, 400);
+    const { data: session, error: sessionError } = await admin.from("live_sessions").select("id,room_name,created_by,status,join_code_hash").eq("id", sessionId).maybeSingle();
+    if (sessionError) throw sessionError;
+    if (!session || session.status !== "live") return reply({ error: "This session is not available." }, 404);
+    if (action === "end") {
+      if (session.created_by !== user.id && !isAdmin) return reply({ error: "Only the host or administrator can end this session." }, 403);
+      const { error } = await admin.from("live_sessions").update({ status: "ended", ended_at: new Date().toISOString() }).eq("id", sessionId).eq("status", "live");
+      if (error) throw error;
+      return reply({ status: "ended" });
+    }
+    if (action !== "join") return reply({ error: "Unknown action." }, 400);
+    const suppliedCode = String(body.joinCode || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (suppliedCode.length !== 10 || await sha256(suppliedCode) !== session.join_code_hash) return reply({ error: "Invalid session code." }, 403);
+    const { error: participantError } = await admin.from("live_session_participants").upsert({ session_id: sessionId, user_id: user.id, participant_role: session.created_by === user.id ? "host" : "participant", joined_at: new Date().toISOString(), left_at: null });
+    if (participantError) throw participantError;
+    const jwt = await liveKitJwt(livekitKey, livekitSecret, user.id, session.room_name);
+    return reply({ sessionId, roomName: session.room_name, serverUrl: livekitUrl, token: jwt, role: session.created_by === user.id ? "host" : "participant" });
+  } catch (error) {
+    console.error("LiveKit token function error", error);
+    return reply({ error: "Unable to process the meeting request." }, 500);
+  }
+});
