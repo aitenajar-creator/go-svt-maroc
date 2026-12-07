@@ -37,6 +37,8 @@ test('student paid tutoring hub lists only own active-course sessions and accept
   assert.match(student, /list-my-tutoring-sessions/);
   assert.match(student, /openScheduledSession\(session\.id,'student-space'\)/);
   assert.match(student, /tutoring_session_reviews/);
+  assert.match(student, /حالة حضورك/);
+  assert.match(edge, /attendanceMap/);
   assert.match(edge, /studentProfile\?\.role !== "student"/);
   assert.match(edge, /eq\("student_id", user\.id\)/);
   assert.match(edge, /in\("status", \["active","completed"\]\)/);
