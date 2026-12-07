@@ -559,7 +559,7 @@ test('paid tutoring course resources enforce teacher ownership and active enroll
       alter table public.tutoring_courses enable row level security;
       alter table public.tutoring_enrollments enable row level security;
       create policy fixture_enrollment_read on public.tutoring_enrollments
-        for select to authenticated using (student_id = auth.uid() or public.gosvt_tutoring_is_admin());
+        for select to authenticated using (student_id = auth.uid());
       grant select on public.profiles,public.tutoring_courses,public.tutoring_enrollments to authenticated;
       grant usage on schema storage to authenticated;
       grant select,insert,delete on storage.objects to authenticated;
