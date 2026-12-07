@@ -57,7 +57,8 @@
         "20261126000100_atomic_student_platform_state_merge.sql",
         "20261126000200_student_learning_platform.sql",
         "20261207000100_livekit_sessions.sql",
-        "20261207000300_admin_scheduled_live_sessions.sql"
+        "20261207000300_admin_scheduled_live_sessions.sql",
+        "20261207000400_paid_tutoring_platform.sql"
       ]
     },
     "teacher-community": {
