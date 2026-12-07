@@ -55,7 +55,7 @@
   }
   function leaveRoom() {
     const leavingSession = currentSession?.sessionId;
-    if (leavingSession && room) invoke({ action: 'leave', sessionId: leavingSession }).catch(() => {});
+    if (leavingSession) invoke({ action: 'leave', sessionId: leavingSession }).catch(() => {});
     if (room) room.disconnect();
     room = null; currentSession = null;
   }
