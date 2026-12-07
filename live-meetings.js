@@ -61,6 +61,8 @@
     return dialog;
   }
   function closeDialog() {
+    const leavingSession = currentSession?.sessionId;
+    if (leavingSession && room) invoke({ action: 'leave', sessionId: leavingSession }).catch(() => {});
     if (room) room.disconnect();
     room = null; currentSession = null;
     if (dialog?.open) dialog.close();
@@ -160,8 +162,11 @@
       camera.textContent = enabled ? 'تشغيل الكاميرا' : 'إيقاف الكاميرا';
     });
     screen.addEventListener('click', async () => {
-      try { await room.localParticipant.setScreenShareEnabled(true); }
-      catch (err) { say($('p', { className: 'gsl-status' }), err.message || 'تعذرت مشاركة الشاشة'); }
+      try {
+        const enabled = room.localParticipant.isScreenShareEnabled;
+        await room.localParticipant.setScreenShareEnabled(!enabled);
+        screen.textContent = enabled ? 'مشاركة الشاشة' : 'إيقاف مشاركة الشاشة';
+      } catch (err) { say($('p', { className: 'gsl-status' }), err.message || 'تعذرت مشاركة الشاشة'); }
     });
     chatForm.addEventListener('submit', async e => {
       e.preventDefault();
@@ -174,6 +179,7 @@
       end.disabled = true;
       try { if (currentSession?.sessionId) await invoke({ action: 'end', sessionId: currentSession.sessionId }); }
       catch (err) { say($('p', { className: 'gsl-status' }), err.message, true); }
+      currentSession = null;
       closeDialog();
     });
     try {
