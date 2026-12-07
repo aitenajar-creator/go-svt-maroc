@@ -170,7 +170,23 @@
         const info = $('span', { className: 'gsl-person-info' });
         info.append($('strong', {}, p.identity || 'مشارك'), $('small', {}, p.isLocal ? 'أنت' : 'متصل'));
         const state = $('span', { className: 'gsl-person-state' }, '●');
-        item.append(avatar, info, state); people.append(item); participants.set(key, { item, participant: p, state });
+        item.append(avatar, info, state);
+        if (data.role === 'host' && !p.isLocal) {
+          const remove = $('button', { type: 'button', className: 'gsl-remove-person', 'aria-label': 'إزالة المشارك' }, 'إزالة');
+          remove.addEventListener('click', async () => {
+            if (!window.confirm('هل تريد إخراج هذا المشارك من الاجتماع؟')) return;
+            remove.disabled = true;
+            try {
+              await invoke({ action: 'remove-participant', sessionId: currentSession.sessionId, targetIdentity: p.identity });
+              remove.textContent = 'تم الطلب';
+            } catch (err) {
+              setConnection(err.message || 'تعذرت إزالة المشارك', 'is-disconnected');
+              remove.disabled = false;
+            }
+          });
+          item.append(remove);
+        }
+        people.append(item); participants.set(key, { item, participant: p, state });
       }
       const record = participants.get(key);
       record.participant = p;
