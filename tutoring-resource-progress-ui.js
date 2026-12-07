@@ -279,7 +279,7 @@
     const studentRoot = document.querySelector('#panel-tutoring #gs-tutoring-student-root');
     if (studentRoot?.querySelector('.gs-tutoring')) renderStudent(studentRoot);
     const teacherHost = document.querySelector('#gs-classroom #gs-cl-content');
-    if (teacherHost && window.StudentAccount?.getProfile?.()?.role === 'teacher' && teacherHost.children.length) renderTeacher(teacherHost);
+    if (teacherHost && window.StudentAccount?.getProfile?.()?.role === 'teacher' && teacherHost.querySelector('.gs-cl-grid, .gs-cl-card')) renderTeacher(teacherHost);
     const adminHost = document.querySelector('#tutoring-admin-panel');
     if (adminHost && !adminHost.hidden) renderAdmin(adminHost, 'admin');
   }
