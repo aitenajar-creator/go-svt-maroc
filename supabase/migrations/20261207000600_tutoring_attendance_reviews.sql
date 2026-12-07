@@ -93,7 +93,7 @@ revoke all on public.tutoring_session_attendance from public, anon, authenticate
 grant select on public.tutoring_session_attendance to authenticated;
 grant insert (session_id, course_id, student_id, attendance_status, note, marked_by)
   on public.tutoring_session_attendance to authenticated;
-grant update (attendance_status, note, marked_by)
+grant update (session_id, course_id, student_id, attendance_status, note, marked_by)
   on public.tutoring_session_attendance to authenticated;
 grant all on public.tutoring_session_attendance to service_role;
 
