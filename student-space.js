@@ -2755,6 +2755,11 @@ function openScientificPhotoPreview(card){
               <p class="gs-manager-status" id="gs-manager-status" aria-live="polite">${tr('جارٍ تحميل القائمة…','Chargement de la liste…')}</p>
               <div class="gs-manager-list" id="gs-manager-list"></div>
             </section>
+            <section class="gs-manager-card" id="gs-manager-tutoring">
+              <div class="gs-manager-heading"><div><h4>${tr('إدارة الدروس الخصوصية','Gestion des cours particuliers')}</h4>
+                <p>${tr('إضافة الأساتذة وإدارة المواد والعروض وطلبات التسجيل والأداءات من لوحة مدير الموقع.','Gérer les enseignants, matières, offres, inscriptions et paiements depuis le tableau de bord du site.')}</p></div>
+                <a class="gs-manager-refresh" href="admin.html#tutoring-admin-panel" style="text-decoration:none">${tr('فتح إدارة الدروس','Ouvrir la gestion')}</a></div>
+            </section>
             <section class="gs-manager-card" id="gs-manager-live-sessions">
               <div class="gs-manager-heading"><div><h4>${tr('إدارة الحصص المباشرة','Gestion des séances en direct')}</h4>
                 <p>${tr('برمجة حصص المراجعة والدروس الخصوصية من فضاء مدير مساحتي.','Programmer les révisions et les cours particuliers depuis l’espace gestionnaire.')}</p></div></div>
