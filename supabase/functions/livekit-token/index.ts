@@ -78,6 +78,10 @@ Deno.serve(async (req: Request) => {
 
 
     if (action === "list-my-tutoring-sessions") {
+      if (COMMUNITY_MODE || isAdmin || approved) return reply({ error: "This action is available to student accounts only." }, 403);
+      const { data: studentProfile, error: studentProfileError } = await admin.from("profiles").select("role").eq("id", user.id).maybeSingle();
+      if (studentProfileError) throw studentProfileError;
+      if (studentProfile?.role !== "student") return reply({ error: "A student account is required." }, 403);
       const { data: enrollments, error: enrollmentError } = await admin.from("tutoring_enrollments")
         .select("course_id,status,activated_at").eq("student_id", user.id)
         .in("status", ["active","completed"]).order("activated_at", { ascending: false }).limit(100);
