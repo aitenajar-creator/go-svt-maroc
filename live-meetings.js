@@ -104,7 +104,7 @@
     });
     cards.append(hostForm, joinForm);
     body.append(intro, status, cards);
-    d.showModal();
+    if (!d.open) d.showModal();
   }
   async function enterRoom(data) {
     const { Room, RoomEvent, Track } = await sdk();
