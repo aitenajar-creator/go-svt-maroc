@@ -99,6 +99,14 @@ Deno.serve(async (req: Request) => {
         .order("starts_at", { ascending: true }).limit(300);
       if (sessionError) throw sessionError;
       const sessionIds = (sessions || []).map((x: any) => x.id);
+      let attendance: any[] = [];
+      if (sessionIds.length) {
+        const { data, error } = await admin.from("tutoring_session_attendance")
+          .select("session_id,attendance_status").eq("student_id", user.id).in("session_id", sessionIds);
+        if (error) throw error;
+        attendance = data || [];
+      }
+      const attendanceMap = new Map(attendance.map((x: any) => [x.session_id, x.attendance_status]));
       let reviews: any[] = [];
       if (sessionIds.length) {
         const { data, error } = await admin.from("tutoring_session_reviews")
@@ -109,7 +117,7 @@ Deno.serve(async (req: Request) => {
       const reviewMap = new Map(reviews.map((x: any) => [x.session_id, x]));
       return reply({
         courses: courses || [],
-        sessions: (sessions || []).map((x: any) => ({ ...x, review: reviewMap.get(x.id) || null }))
+        sessions: (sessions || []).map((x: any) => ({ ...x, attendance: attendanceMap.get(x.id) || null, review: reviewMap.get(x.id) || null }))
       });
     }
 
