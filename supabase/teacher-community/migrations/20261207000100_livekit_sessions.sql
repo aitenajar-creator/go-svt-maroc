@@ -25,8 +25,8 @@ create table if not exists public.live_session_participants (
 create index if not exists live_session_participants_user_idx on public.live_session_participants(user_id, joined_at desc);
 alter table public.live_sessions enable row level security;
 alter table public.live_session_participants enable row level security;
-revoke all on table public.live_sessions from anon, authenticated;
-revoke all on table public.live_session_participants from anon, authenticated;
+revoke all on public.live_sessions from anon, authenticated;
+revoke all on public.live_session_participants from anon, authenticated;
 grant all on public.live_sessions, public.live_session_participants to service_role;
 comment on table public.live_sessions is 'Private LiveKit session registry; approved community members only, via teacher-livekit-token.';
 comment on table public.live_session_participants is 'Private participant roster; role assignments are server controlled.';
