@@ -78,6 +78,11 @@ async function mount(panel){
     const date=document.createElement('p');date.className='gs-tutoring-meta';date.textContent=new Date(session.starts_at).toLocaleString('ar-MA',{dateStyle:'full',timeStyle:'short'})+' · '+Number(session.duration_minutes||60)+' دقيقة · '+({scheduled:'مبرمجة',live:'مباشرة',ended:'منتهية',cancelled:'ملغاة'}[session.status]||session.status);
     const description=document.createElement('p');description.textContent=session.description||'';
     item.append(heading,courseLine,date,description);
+    if(session.attendance){
+      const attendance=document.createElement('p');attendance.className='gs-tutoring-hint';
+      attendance.textContent='حالة حضورك: '+({present:'حاضر',absent:'غائب',excused:'غياب مبرر'}[session.attendance]||session.attendance);
+      item.append(attendance);
+    }
     if(session.status==='scheduled'||session.status==='live'){
       const join=document.createElement('button');join.type='button';join.className='gs-tutoring-button';join.textContent=session.status==='live'?'الالتحاق بالحصة المباشرة':'دخول قاعة الحصة';
       join.addEventListener('click',async()=>{join.disabled=true;try{if(!window.GoSVTLive?.openScheduledSession)throw new Error('خدمة الاجتماعات غير جاهزة حالياً.');await window.GoSVTLive.openScheduledSession(session.id,'student-space');}catch(err){message(root,err.message||'تعذر الالتحاق بالحصة.',true);}finally{join.disabled=false;}});
