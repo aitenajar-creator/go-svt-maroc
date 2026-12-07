@@ -75,6 +75,75 @@ Deno.serve(async (req: Request) => {
     const body = await req.json();
     const action = String(body.action || "");
 
+
+    if (action === "schedule-course-session") {
+      if (!approved && !isAdmin) return reply({ error: "An approved tutoring teacher is required." }, 403);
+      const courseId = String(body.courseId || "");
+      if (!/^[0-9a-f-]{36}$/i.test(courseId)) return reply({ error: "Choose a valid tutoring course." }, 400);
+      const { data: course, error: courseError } = await admin.from("tutoring_courses")
+        .select("id,teacher_id,title,description,study_level,study_track,session_duration_minutes,session_count,status")
+        .eq("id", courseId).maybeSingle();
+      if (courseError) throw courseError;
+      if (!course) return reply({ error: "Tutoring course not found." }, 404);
+      if (!isAdmin && course.teacher_id !== user.id) return reply({ error: "You can schedule sessions only for courses assigned to you." }, 403);
+      if (course.status !== "published") return reply({ error: "Only published tutoring courses can be scheduled." }, 409);
+      const { count: scheduledCount, error: scheduledCountError } = await admin.from("live_sessions")
+        .select("id", { count: "exact", head: true }).eq("tutoring_course_id", course.id)
+        .in("status", ["scheduled", "live", "ended"]);
+      if (scheduledCountError) throw scheduledCountError;
+      if ((scheduledCount || 0) >= Number(course.session_count || 1)) {
+        return reply({ error: "The scheduled session limit for this tutoring offer has been reached." }, 409);
+      }
+      const startsAt = new Date(String(body.startsAt || ""));
+      const duration = Number(body.durationMinutes || course.session_duration_minutes || 60);
+      if (!Number.isFinite(startsAt.getTime()) || startsAt.getTime() < Date.now() + 5 * 60 * 1000 || startsAt.getTime() > Date.now() + 365 * 86400000) {
+        return reply({ error: "Choose a start time at least five minutes from now and within one year." }, 400);
+      }
+      if (!Number.isInteger(duration) || duration < 15 || duration > 240) return reply({ error: "Duration must be between 15 and 240 minutes." }, 400);
+      const { data: enrollments, error: enrollmentError } = await admin.from("tutoring_enrollments")
+        .select("student_id").eq("course_id", course.id).eq("status", "active").limit(501);
+      if (enrollmentError) throw enrollmentError;
+      const studentIds = [...new Set((enrollments || []).map((x: any) => x.student_id))];
+      if (!studentIds.length) return reply({ error: "No paid and active students are enrolled in this course yet." }, 409);
+      if (studentIds.length > 500) return reply({ error: "This course exceeds the maximum number of invited participants." }, 409);
+      const id = crypto.randomUUID();
+      const code = randomCode();
+      const roomName = "go-" + id.replace(/-/g, "");
+      const title = String(body.title || course.title).trim().slice(0, 140);
+      const description = String(body.description || course.description || "").trim().slice(0, 2000);
+      const { error: insertError } = await admin.from("live_sessions").insert({
+        id, title, description, room_name: roomName, join_code_hash: await sha256(code),
+        created_by: user.id, area: "student-space", status: "scheduled", starts_at: startsAt.toISOString(),
+        session_kind: "private_tutoring", audience: "private", study_level: course.study_level,
+        study_track: course.study_track, duration_minutes: duration, is_published: true,
+        tutoring_course_id: course.id
+      });
+      if (insertError) throw insertError;
+      const { error: inviteError } = await admin.from("live_session_invitees").insert(
+        studentIds.map((userId: string) => ({ session_id: id, user_id: userId, invited_by: user.id }))
+      );
+      if (inviteError) {
+        await admin.from("live_sessions").delete().eq("id", id);
+        throw inviteError;
+      }
+      return reply({ status: "scheduled", sessionId: id, joinCode: code, title, startsAt: startsAt.toISOString(), invitedStudents: studentIds.length }, 201);
+    }
+
+    if (action === "list-course-sessions") {
+      if (!approved && !isAdmin) return reply({ error: "An approved tutoring teacher is required." }, 403);
+      const courseId = String(body.courseId || "");
+      if (!/^[0-9a-f-]{36}$/i.test(courseId)) return reply({ error: "Choose a valid tutoring course." }, 400);
+      const { data: course, error: courseError } = await admin.from("tutoring_courses")
+        .select("id,teacher_id").eq("id", courseId).maybeSingle();
+      if (courseError) throw courseError;
+      if (!course || (!isAdmin && course.teacher_id !== user.id)) return reply({ error: "You cannot view sessions for this course." }, 403);
+      const { data: sessions, error } = await admin.from("live_sessions")
+        .select("id,title,starts_at,status,duration_minutes,created_at")
+        .eq("tutoring_course_id", courseId).order("starts_at", { ascending: true }).limit(100);
+      if (error) throw error;
+      return reply({ sessions: sessions || [] });
+    }
+
     if (action === "schedule") {
       if (!isAdmin) return reply({ error: "Only the site manager can schedule sessions." }, 403);
       const title = String(body.title || "").trim().slice(0, 140);

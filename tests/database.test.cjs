@@ -377,3 +377,28 @@ test('paid tutoring migration enforces approval, private proofs, payment confirm
     });
   }finally{await db.close();}
 });
+
+
+test('paid tutoring LiveKit session link references a real course and is indexed',async()=>{
+  const db=new PGlite();
+  try{
+    await db.exec(`
+      create table public.tutoring_courses(id uuid primary key);
+      create table public.live_sessions(id uuid primary key,starts_at timestamptz not null);
+    `);
+    await db.exec(source('supabase/migrations/20261207000500_tutoring_course_live_sessions.sql'));
+    const course='50000000-0000-0000-0000-000000000001';
+    await db.query('insert into public.tutoring_courses(id) values($1)',[course]);
+    await db.query('insert into public.live_sessions(id,starts_at,tutoring_course_id) values($1,now(),$2)',[
+      '60000000-0000-0000-0000-000000000001',course
+    ]);
+    await assert.rejects(
+      db.query('insert into public.live_sessions(id,starts_at,tutoring_course_id) values($1,now(),$2)',[
+        '60000000-0000-0000-0000-000000000002','50000000-0000-0000-0000-000000000099'
+      ]),
+      /foreign key constraint/
+    );
+    const indexes=(await db.query("select indexname from pg_indexes where schemaname='public' and tablename='live_sessions'")).rows.map(x=>x.indexname);
+    assert.ok(indexes.includes('live_sessions_tutoring_course_idx'));
+  }finally{await db.close();}
+});

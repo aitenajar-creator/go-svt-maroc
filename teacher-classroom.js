@@ -486,8 +486,81 @@
     }
     const work=document.createElement('div');work.id='gs-cl-teacher-work';work.style.marginTop='1rem';host.appendChild(work);
     await loadTeacherExtras(classes,user);
+    if(profile.role==='teacher') await loadTutoringTeacherCourses(host,user);
   }
 
+  async function loadTutoringTeacherCourses(host,user){
+    if(!host||!sessionIsCurrent(user,host))return;
+    const panel=document.createElement('section');
+    panel.id='gs-tutoring-teacher-courses';
+    panel.className='gs-cl-card';
+    panel.style.marginTop='1rem';
+    panel.innerHTML='<h3>🎓 '+tr('دروسي الخصوصية المدفوعة','Mes cours particuliers payants')+'</h3><p class="gs-cl-muted">'+tr('العروض المسندة إليك والتلاميذ الذين اكتملت تسجيلاتهم وأداءاتهم.','Offres qui vous sont attribuées et élèves dont l’inscription et le paiement sont validés.')+'</p><div class="gs-cl-list" data-tutoring-course-list><p class="gs-cl-muted">'+tr('جارٍ تحميل عروضك...','Chargement de vos offres...')+'</p></div>';
+    host.appendChild(panel);
+    const list=panel.querySelector('[data-tutoring-course-list]');
+    const {data:courses,error}=await client.from('tutoring_courses')
+      .select('id,title,description,study_level,study_track,session_duration_minutes,session_count,capacity,price_amount,currency,status')
+      .eq('teacher_id',user.id).order('created_at',{ascending:false}).limit(100);
+    if(error)throw error;
+    if(!sessionIsCurrent(user,panel))return;
+    if(!courses?.length){list.innerHTML='<p class="gs-cl-muted">'+tr('لم يتم إسناد عروض مدفوعة إليك بعد.','Aucune offre payante ne vous est encore attribuée.')+'</p>';return;}
+    const ids=courses.map(x=>x.id);
+    const {data:enrollments,error:enrollmentError}=await client.from('tutoring_enrollments')
+      .select('id,course_id,student_id,created_at').in('course_id',ids).eq('status','active').order('created_at',{ascending:false}).limit(1000);
+    if(enrollmentError)throw enrollmentError;
+    if(!sessionIsCurrent(user,panel))return;
+    const counts=new Map();
+    (enrollments||[]).forEach(x=>counts.set(x.course_id,(counts.get(x.course_id)||0)+1));
+    list.replaceChildren();
+    for(const course of courses){
+      const card=document.createElement('article');card.className='gs-cl-row';
+      const title=document.createElement('strong');title.textContent=course.title;
+      const meta=document.createElement('p');meta.className='gs-cl-muted';meta.textContent=course.study_level+(course.study_track?' · '+course.study_track:'')+' · '+Number(course.price_amount).toFixed(2)+' '+course.currency+' · '+(counts.get(course.id)||0)+' / '+course.capacity+' '+tr('تلميذاً مسجلاً بأداء مؤكد','élèves inscrits et payés');
+      const details=document.createElement('p');details.textContent=(course.session_count||1)+' '+tr('حصص مبرمجة في العرض','séances prévues dans l’offre')+' · '+course.session_duration_minutes+' '+tr('دقيقة للحصة','min par séance');
+      card.append(title,meta,details);
+      const sessionBox=document.createElement('div');sessionBox.className='gs-cl-list';
+      const schedule=document.createElement('form');schedule.className='gs-cl-card';schedule.dataset.tutoringSchedule=course.id;
+      const label=document.createElement('label');label.textContent=tr('موعد الحصة المباشرة','Date de la séance en direct');
+      const date=document.createElement('input');date.type='datetime-local';date.required=true;date.min=new Date(Date.now()+5*60000).toISOString().slice(0,16);label.appendChild(date);
+      const descriptionLabel=document.createElement('label');descriptionLabel.textContent=tr('محاور الحصة (اختياري)','Contenu de la séance (facultatif)');
+      const description=document.createElement('textarea');description.maxLength=2000;description.rows=2;description.placeholder=tr('أدخل محاور الحصة أو تعليمات الاستعداد...','Ajoutez les objectifs ou les consignes de préparation...');descriptionLabel.appendChild(description);
+      const durationLabel=document.createElement('label');durationLabel.textContent=tr('مدة الحصة بالدقائق','Durée en minutes');
+      const duration=document.createElement('input');duration.type='number';duration.min='15';duration.max='240';duration.required=true;duration.value=String(course.session_duration_minutes||60);durationLabel.appendChild(duration);
+      const submit=document.createElement('button');submit.type='submit';submit.textContent=tr('برمجة حصة مباشرة للمسجلين','Programmer une séance pour les inscrits');
+      const status=document.createElement('p');status.className='gs-cl-msg';status.setAttribute('role','status');
+      schedule.append(label,descriptionLabel,durationLabel,submit,status);
+      schedule.addEventListener('submit',async event=>{
+        event.preventDefault();if(!sessionIsCurrent(user,panel))return;submit.disabled=true;status.textContent=tr('جارٍ برمجة الحصة...','Programmation en cours...');
+        try{
+          const startsAt=new Date(date.value);
+          if(!Number.isFinite(startsAt.getTime())||startsAt.getTime()<Date.now()+5*60000)throw new Error(tr('اختر موعداً بعد خمس دقائق على الأقل.','Choisissez une date dans au moins cinq minutes.'));
+          const {data,error:resultError}=await client.functions.invoke('livekit-token',{body:{action:'schedule-course-session',courseId:course.id,startsAt:startsAt.toISOString(),durationMinutes:Number(duration.value),description:description.value.trim()}});
+          if(resultError)throw resultError;
+          if(data?.error)throw new Error(data.error);
+          status.textContent=tr('تمت برمجة الحصة وإرسال الدعوات إلى '+(data.invitedStudents||0)+' تلميذاً مسجلاً بأداء مؤكد.','Séance programmée et invitations envoyées à '+(data.invitedStudents||0)+' élèves inscrits et payés.');
+          date.value='';description.value='';
+          await refreshSessions(course.id,sessionBox,user);
+        }catch(error){status.textContent=error.message||tr('تعذر برمجة الحصة.','Impossible de programmer la séance.');status.style.color='#b42318';}
+        finally{submit.disabled=false;}
+      });
+      const sessionsTitle=document.createElement('strong');sessionsTitle.textContent=tr('الحصص المباشرة','Séances en direct');
+      sessionBox.append(sessionsTitle,schedule);
+      card.appendChild(sessionBox);list.appendChild(card);
+      await refreshSessions(course.id,sessionBox,user);
+    }
+  }
+
+  async function refreshSessions(courseId,host,user){
+    if(!host||!sessionIsCurrent(user,host))return;
+    let list=host.querySelector('[data-course-sessions]');
+    if(!list){list=document.createElement('div');list.dataset.courseSessions='true';host.appendChild(list);}
+    list.innerHTML='<p class="gs-cl-muted">'+tr('جارٍ تحميل الحصص...','Chargement des séances...')+'</p>';
+    const {data,error}=await client.functions.invoke('livekit-token',{body:{action:'list-course-sessions',courseId}});
+    if(error)throw error;if(data?.error)throw new Error(data.error);
+    if(!sessionIsCurrent(user,host))return;
+    const sessions=data.sessions||[];
+    list.innerHTML=sessions.length?sessions.map(x=>'<div class="gs-cl-row"><strong>'+esc(x.title)+'</strong><p class="gs-cl-muted">'+new Date(x.starts_at).toLocaleString(ar()?'ar-MA':'fr-FR')+' · '+esc(x.duration_minutes)+' '+tr('دقيقة','min')+' · '+esc(x.status)+'</p></div>').join():'<p class="gs-cl-muted">'+tr('لم تتم برمجة حصص لهذا العرض بعد.','Aucune séance programmée pour cette offre.')+'</p>';
+  }
 
   function safeHttpUrl(value) {
     try { const u=new URL(String(value||''),window.location.origin); return /^https?:$/.test(u.protocol)?u.href:''; }
