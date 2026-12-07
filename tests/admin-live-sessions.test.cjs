@@ -35,11 +35,11 @@ test('scheduled session controls are limited to Masahati and site manager pages'
   const source = read('masahati-manager-live-sessions.js');
   assert.match(source, /action:'list-managed'/);
   assert.match(source, /action:'schedule'/);
-  assert.match(source, /openScheduledSession\\(session\\.id,'student-space'\\)/);
+  assert.match(source, /openScheduledSession\(session\.id,'student-space'\)/);
   assert.match(read('student-space.js'), /gosvt:masahati-manager-ready/);
-  assert.match(read('index.html'), /masahati-manager-live-sessions\\.js/);
-  assert.doesNotMatch(read('index.html'), /scheduled-live-sessions\\.js/);
-  assert.doesNotMatch(read('professional-exam/index.html'), /scheduled-live-sessions\\.js/);
+  assert.match(read('index.html'), /masahati-manager-live-sessions\.js/);
+  assert.doesNotMatch(read('index.html'), /scheduled-live-sessions\.js/);
+  assert.doesNotMatch(read('professional-exam/index.html'), /scheduled-live-sessions\.js/);
 });
 test('private tutoring authorization is invite-only and public revision sessions match academic profile', () => {
   const source = read('supabase/functions/livekit-token/index.ts');
