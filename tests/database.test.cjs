@@ -310,3 +310,70 @@ test('Masahati migration upgrades a legacy student_id-only table without losing 
     await db.close();
   }
 });
+
+
+test('paid tutoring migration enforces approval, private proofs, payment confirmation and capacity',async t=>{
+  const db=new PGlite();
+  const student='00000000-0000-0000-0000-000000000001';
+  const other='00000000-0000-0000-0000-000000000002';
+  const teacher='00000000-0000-0000-0000-000000000003';
+  const admin='00000000-0000-0000-0000-000000000004';
+  const as=async id=>{await db.exec('reset role;');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);await db.exec('set role authenticated;');};
+  let fixture;
+  try{
+    await db.exec(source('tests/fixtures/database.sql'));
+    await db.exec(`
+      create role service_role bypassrls;
+      create schema storage;
+      create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
+      create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text not null,name text not null);
+      alter table storage.objects enable row level security;
+      create function storage.foldername(name text) returns text[] language sql immutable as $$
+        select (string_to_array(name,'/'))[1:2];
+      $$;
+      grant usage on schema storage to authenticated;
+      grant insert,select on storage.objects to authenticated;
+      create table public.student_academic_profiles(student_id uuid primary key references public.profiles(id),study_level text not null,study_track text not null);
+      alter table public.student_academic_profiles enable row level security;
+      create policy academic_self on public.student_academic_profiles for select to authenticated using(student_id=auth.uid());
+      grant select on public.student_academic_profiles to authenticated;
+    `);
+    await db.query('insert into auth.users values($1)',[admin]);
+    await db.query("insert into public.profiles(id,role) values($1,'admin')",[admin]);
+    await db.query("insert into public.student_academic_profiles(student_id,study_level,study_track) values($1,'2BAC','2BACSVT'),($2,'2BAC','2BACSVT')",[student,other]);
+    await db.exec(source('supabase/migrations/20261207000400_paid_tutoring_platform.sql'));
+    await t.test('admin publishes an offer and students can only request manager review',async()=>{
+      await as(admin);
+      const subject=(await db.query("select id from public.tutoring_subjects where slug='svt'")).rows[0].id;
+      const course=(await db.query(`insert into public.tutoring_courses(subject_id,teacher_id,teacher_label,title,study_level,study_track,delivery_mode,session_count,session_duration_minutes,capacity,price_amount,status)
+        values($1,$2,'أستاذ SVT','دعم SVT 2BAC','2BAC','2BACSVT','group',4,60,1,200,'published') returning id`,[subject,teacher])).rows[0].id;
+      await db.query("insert into public.tutoring_compensation_rules(teacher_id,course_id,compensation_type,percentage) values($1,$2,'percentage',80)",[teacher,course]);
+      await as(student);
+      const enrollment=(await db.query("insert into public.tutoring_enrollments(course_id,student_id,status) values($1,$2,'pending_review') returning id",[course,student])).rows[0].id;
+      assert.equal((await db.query("select status from public.tutoring_enrollments where id=$1",[enrollment])).rows[0].status,'pending_review');
+      assert.equal((await db.query("update public.tutoring_enrollments set status='awaiting_payment' where id=$1 returning id",[enrollment])).rows.length,0);
+      await as(other);
+      const second=(await db.query("insert into public.tutoring_enrollments(course_id,student_id,status) values($1,$2,'pending_review') returning id",[course,other])).rows[0].id;
+      await as(admin);
+      await db.query("update public.tutoring_enrollments set status='awaiting_payment',reviewed_by=$1,reviewed_at=now() where id=$2",[admin,enrollment]);
+      await assert.rejects(db.query("update public.tutoring_enrollments set status='awaiting_payment',reviewed_by=$1 where id=$2",[admin,second]),/tutoring_course_capacity_reached/);
+      fixture={course,enrollment,second};
+    });
+    await t.test('manual payment proof is private and only an admin can activate an enrollment',async()=>{
+      const {enrollment}=fixture;
+      await as(student);
+      const proof=student+'/'+enrollment+'/proof.pdf';
+      await db.query("insert into storage.objects(bucket_id,name) values('tutoring-payment-proofs',$1)",[proof]);
+      const payment=(await db.query(`insert into public.tutoring_payments(enrollment_id,student_id,payment_method,amount,currency,status,payment_reference,proof_path)
+        values($1,$2,'manual',200,'MAD','pending_review','BANK-REF-01',$3) returning id`,[enrollment,student,proof])).rows[0].id;
+      assert.equal((await db.query("update public.tutoring_payments set status='paid' where id=$1 returning id",[payment])).rows.length,0);
+      await as(other);
+      assert.equal((await db.query("select * from public.tutoring_payments")).rows.length,0);
+      assert.equal((await db.query("select * from storage.objects")).rows.length,0);
+      await as(admin);
+      await db.query("update public.tutoring_payments set status='paid',verified_by=$1,verified_at=now() where id=$2",[admin,payment]);
+      assert.equal((await db.query("select status from public.tutoring_enrollments where id=$1",[enrollment])).rows[0].status,'active');
+      assert.equal((await db.query("select count(*)::int as n from storage.objects")).rows[0].n,1);
+    });
+  }finally{await db.close();}
+});
