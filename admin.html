@@ -222,8 +222,8 @@
    <div class="field"><label for="tutoring-course-title">عنوان العرض</label><input id="tutoring-course-title" required minlength="3" maxlength="180"></div>
    <div class="field"><label for="tutoring-course-subject">المادة</label><select id="tutoring-course-subject" required><option value="">أضف مادة أولاً</option></select></div>
    <div class="field"><label for="tutoring-course-teacher">الأستاذ</label><select id="tutoring-course-teacher" required><option value="">لا يوجد أساتذة معتمدون</option></select></div>
-   <div class="field"><label for="tutoring-course-level">المستوى</label><input id="tutoring-course-level" required maxlength="40" placeholder="مثلاً: 2BAC"></div>
-   <div class="field"><label for="tutoring-course-track">الشعبة (اختياري)</label><input id="tutoring-course-track" maxlength="50" placeholder="مثلاً: 2BACSVT"></div>
+   <div class="field"><label for="tutoring-course-level">المستوى</label><select id="tutoring-course-level" required><option value="TC">الجذع المشترك</option><option value="1BAC">الأولى باكالوريا</option><option value="2BAC">الثانية باكالوريا</option></select></div>
+   <div class="field"><label for="tutoring-course-track">الشعبة (اختياري)</label><select id="tutoring-course-track"><option value="">جميع الشعب</option><option value="TCS">TCS</option><option value="TCL">TCL</option><option value="1BACSE">1BACSE</option><option value="1BACSM">1BACSM</option><option value="1BACL">1BACL</option><option value="2BACSVT">2BACSVT</option><option value="2BACSP">2BACSP</option><option value="2BACSM">2BACSM</option></select></div>
    <div class="field"><label for="tutoring-course-mode">نوع العرض</label><select id="tutoring-course-mode"><option value="group">دروس جماعية</option><option value="individual">دروس فردية</option><option value="intensive">دورة مكثفة</option></select></div>
    <div class="field"><label for="tutoring-course-start">تاريخ بداية البرنامج</label><input id="tutoring-course-start" type="datetime-local"></div>
    <div class="field"><label for="tutoring-course-count">عدد الحصص</label><input id="tutoring-course-count" type="number" min="1" max="200" value="4" required></div>
