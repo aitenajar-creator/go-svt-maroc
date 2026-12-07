@@ -29,6 +29,8 @@ test('site owner dashboard has an isolated tutoring administration panel', () =>
   assert.match(script, /status:'awaiting_payment'/);
   assert.match(script, /status:'paid'/);
   assert.match(html, /tutoring-teacher-form/);
+  assert.match(read('student-space.js'), /admin\.html#tutoring-admin-panel/);
+  assert.match(script, /tutoring-admin-panel/);
   assert.match(script, /admin-invite-tutoring-teacher/);
   const invite = read('supabase/functions/admin-invite-tutoring-teacher/index.ts');
   assert.match(invite, /actor\?\.role !== "admin"/);
