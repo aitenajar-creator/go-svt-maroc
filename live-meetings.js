@@ -298,7 +298,13 @@
     room.on(RoomEvent.TrackUnsubscribed, track => removeTrack(track));
     room.on(RoomEvent.TrackMuted, (publication, participant) => participant && updateParticipant(participant));
     room.on(RoomEvent.TrackUnmuted, (publication, participant) => participant && updateParticipant(participant));
-    room.on(RoomEvent.ParticipantConnected, p => updateParticipant(p));
+    room.on(RoomEvent.ParticipantConnected, p => {
+      updateParticipant(p);
+      if (data.role === 'host') {
+        if (allMicLocked) moderateParticipant(p.identity, 'microphone', true).catch(err => setConnection(err.message || 'تعذر تطبيق كتم الميكروفون على المشارك الجديد', 'is-disconnected'));
+        if (allCameraLocked) moderateParticipant(p.identity, 'camera', true).catch(err => setConnection(err.message || 'تعذر إيقاف كاميرا المشارك الجديد', 'is-disconnected'));
+      }
+    });
     room.on(RoomEvent.ParticipantDisconnected, removeParticipant);
     room.on(RoomEvent.DataReceived, (payload, participant) => {
       const raw = new TextDecoder().decode(payload);
