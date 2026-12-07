@@ -76,6 +76,12 @@ create table if not exists public.tutoring_courses (
   created_by uuid references public.profiles(id) on delete set null default auth.uid(),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
+  check (
+    study_track is null
+    or (study_level = 'TC' and study_track in ('TCS','TCL'))
+    or (study_level = '1BAC' and study_track in ('1BACSE','1BACSM','1BACL'))
+    or (study_level = '2BAC' and study_track in ('2BACSVT','2BACSP','2BACSM'))
+  ),
   check (ends_at is null or starts_at is null or ends_at > starts_at),
   check (enrollment_deadline is null or starts_at is null or enrollment_deadline <= starts_at)
 );
