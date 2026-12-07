@@ -36,6 +36,24 @@ create table if not exists public.tutoring_subjects (
   updated_at timestamptz not null default now()
 );
 
+
+insert into public.tutoring_subjects(name,slug,description,sort_order) values
+ ('علوم الحياة والأرض','svt','علوم الحياة والأرض',10),
+ ('الرياضيات','mathematics','الرياضيات',20),
+ ('الفيزياء والكيمياء','physics-chemistry','الفيزياء والكيمياء',30),
+ ('اللغة العربية','arabic','اللغة العربية',40),
+ ('اللغة الفرنسية','french','اللغة الفرنسية',50),
+ ('اللغة الإنجليزية','english','اللغة الإنجليزية',60),
+ ('الفلسفة','philosophy','الفلسفة',70),
+ ('الاجتماعيات','social-studies','التاريخ والجغرافيا',80),
+ ('التربية الإسلامية','islamic-education','التربية الإسلامية',90),
+ ('المعلوميات','computer-science','المعلوميات',100),
+ ('علوم المهندس','engineering-sciences','علوم المهندس',110),
+ ('الاقتصاد والتدبير','economics-management','الاقتصاد والتدبير',120),
+ ('المحاسبة','accounting','المحاسبة',130),
+ ('مواد أخرى','other','مواد دراسية أخرى',999)
+on conflict (slug) do nothing;
+
 create table if not exists public.tutoring_courses (
   id uuid primary key default gen_random_uuid(),
   subject_id uuid not null references public.tutoring_subjects(id) on delete restrict,
