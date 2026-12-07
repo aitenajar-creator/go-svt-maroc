@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import { RoomServiceClient } from "npm:livekit-server-sdk@2.13.3";
 
 const COMMUNITY_MODE = false;
 const cors = {
@@ -108,6 +109,9 @@ Deno.serve(async (req: Request) => {
     if (session.status !== "live") return reply({ error: "This session is not available." }, 404);
     if (action === "end") {
       if (session.created_by !== user.id && !isAdmin) return reply({ error: "Only the host or administrator can end this session." }, 403);
+      const roomServiceUrl = livekitUrl.replace(/^wss:/, "https:").replace(/^ws:/, "http:");
+      const roomService = new RoomServiceClient(roomServiceUrl, livekitKey, livekitSecret);
+      await roomService.deleteRoom(session.room_name);
       const { error } = await admin.from("live_sessions").update({ status: "ended", ended_at: new Date().toISOString() }).eq("id", sessionId).eq("status", "live");
       if (error) throw error;
       await admin.from("live_session_participants").update({ left_at: new Date().toISOString() }).eq("session_id", sessionId).is("left_at", null);
