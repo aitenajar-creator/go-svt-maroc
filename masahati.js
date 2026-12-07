@@ -436,7 +436,7 @@ VIEWS.tutoring = async function () {
     let action='';
     if(en){
       action='<div class="mh-chip">'+esc(labels[en.status]||en.status)+'</div>';
-      if(en.status==='awaiting_payment'&&!pay)action+='<form data-tutoring-payment="'+en.id+'" class="mh-card" style="display:grid;gap:.6rem;margin-top:.7rem"><b>'+T('إرسال إثبات الأداء اليدوي','Justificatif de paiement manuel')+'</b><label>'+T('مرجع التحويل','Référence du virement')+'<input name="reference" required maxlength="180"></label><label>'+T('وصل الأداء PDF أو صورة حتى 5MB','Justificatif PDF ou image (5 Mo max)')+'<input name="proof" type="file" accept="image/jpeg,image/png,application/pdf" required></label><button class="mh-btn p" type="submit">'+T('إرسال الإثبات','Envoyer')+'</button><small>'+T('لن يتفعل التسجيل إلا بعد تحقق الإدارة.','Activation après vérification administrative.')+'</small></form>';
+      if(en.status==='awaiting_payment'&&!pay)action+='<form data-tutoring-payment="'+en.id+'" data-price="'+x.price_amount+'" data-currency="'+x.currency+'" class="mh-card" style="display:grid;gap:.6rem;margin-top:.7rem"><b>'+T('إرسال إثبات الأداء اليدوي','Justificatif de paiement manuel')+'</b><label>'+T('مرجع التحويل','Référence du virement')+'<input name="reference" required maxlength="180"></label><label>'+T('وصل الأداء PDF أو صورة حتى 5MB','Justificatif PDF ou image (5 Mo max)')+'<input name="proof" type="file" accept="image/jpeg,image/png,application/pdf" required></label><button class="mh-btn p" type="submit">'+T('إرسال الإثبات','Envoyer')+'</button><small>'+T('لن يتفعل التسجيل إلا بعد تحقق الإدارة.','Activation après vérification administrative.')+'</small></form>';
       else if(pay?.status==='pending_review')action+='<p class="mh-soft">'+T('إثبات الأداء قيد التحقق.','Justificatif en cours de vérification.')+'</p>';
       else if(en.status==='active')action+='<p class="mh-soft">'+T('ستظهر مواعيد الحصص عند برمجتها.','Les séances apparaîtront après leur programmation.')+'</p>';
     }else action='<button class="mh-btn p" type="button" data-a="tutoringEnroll" data-course="'+x.id+'">'+T('طلب التسجيل','Demander une inscription')+'</button>';
@@ -663,9 +663,7 @@ function bindRoot(root) {
       try{
         const name=file.name.toLowerCase().replace(/[^a-z0-9._-]+/g,'-').slice(-70)||'payment-proof',path=uid+'/'+eid+'/'+crypto.randomUUID()+'-'+name;
         const {error:up}=await c.storage.from('tutoring-payment-proofs').upload(path,file,{contentType:file.type,upsert:false});if(up)throw up;
-        const {data:en,error:enErr}=await c.from('tutoring_enrollments').select('course_id').eq('id',eid).single();if(enErr)throw enErr;
-        const {data:course,error:coErr}=await c.from('tutoring_courses').select('price_amount,currency').eq('id',en.course_id).single();if(coErr)throw coErr;
-        const {error}=await c.from('tutoring_payments').insert({enrollment_id:eid,student_id:uid,payment_method:'manual',amount:course.price_amount,currency:course.currency,status:'pending_review',payment_reference:reference,proof_path:path});if(error)throw error;
+        const {error}=await c.from('tutoring_payments').insert({enrollment_id:eid,student_id:uid,payment_method:'manual',amount:Number(tf.dataset.price),currency:tf.dataset.currency,status:'pending_review',payment_reference:reference,proof_path:path});if(error)throw error;
         toast(T('تم إرسال إثبات الأداء وينتظر التحقق الإداري.','Justificatif envoyé, en attente de vérification.'));render();
       }catch(err){btn.disabled=false;toast(err.message||T('تعذر إرسال الإثبات','Échec de l’envoi du justificatif'));}
       return;
