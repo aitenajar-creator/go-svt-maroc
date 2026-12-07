@@ -36,6 +36,7 @@
     return [...targetBox.querySelectorAll('input[type="checkbox"]:checked')].map(x => x.value);
   }
   function renderTargets() {
+    const previouslySelected = new Set(selectedIds());
     targetBox.replaceChildren();
     const privateMode = kind.value === 'private_tutoring';
     targetWrap.hidden = !privateMode;
@@ -47,7 +48,7 @@
     matches.forEach(student => {
       const label = document.createElement('label');
       label.className = 'admin-live-target';
-      const checkbox = document.createElement('input'); checkbox.type='checkbox'; checkbox.value=student.id;
+      const checkbox = document.createElement('input'); checkbox.type='checkbox'; checkbox.value=student.id; checkbox.checked=previouslySelected.has(student.id);
       const name = document.createElement('span'); name.textContent = student.display_name || 'تلميذ دون اسم';
       const meta = document.createElement('small'); meta.textContent = student.study_level + ' · ' + student.study_track;
       label.append(checkbox, name, meta); targetBox.append(label);
