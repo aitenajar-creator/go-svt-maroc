@@ -148,10 +148,11 @@ Deno.serve(async (req: Request) => {
       const { data: profile, error: profileError } = await admin.from("student_academic_profiles")
         .select("study_level,study_track").eq("student_id", user.id).maybeSingle();
       if (profileError) throw profileError;
+      const requestedArea = body.area === "professional-exam" ? "professional-exam" : "student-space";
       const now = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
       const { data: publicSessions, error: publicError } = await admin.from("live_sessions")
         .select("id,title,description,area,status,starts_at,session_kind,study_level,study_track,duration_minutes")
-        .eq("is_published", true).eq("audience", "public").in("status", ["scheduled", "live"])
+        .eq("is_published", true).eq("audience", "public").eq("area", requestedArea).in("status", ["scheduled", "live"])
         .gte("starts_at", now).order("starts_at", { ascending: true }).limit(40);
       if (publicError) throw publicError;
       let privateSessions: any[] = [];
@@ -162,7 +163,7 @@ Deno.serve(async (req: Request) => {
       if (privateIds.length) {
         const { data, error } = await admin.from("live_sessions")
           .select("id,title,description,area,status,starts_at,session_kind,study_level,study_track,duration_minutes")
-          .in("id", privateIds).in("status", ["scheduled", "live"]).gte("starts_at", now);
+          .in("id", privateIds).eq("area", requestedArea).in("status", ["scheduled", "live"]).gte("starts_at", now);
         if (error) throw error;
         privateSessions = data || [];
       }
