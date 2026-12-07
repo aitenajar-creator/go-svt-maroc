@@ -65,7 +65,11 @@ begin
   end if;
 
   if new.status = 'completed' then
-    new.completed_at := coalesce(old.completed_at, now());
+    if tg_op = 'UPDATE' then
+      new.completed_at := coalesce(old.completed_at, now());
+    else
+      new.completed_at := now();
+    end if;
   else
     new.completed_at := null;
   end if;
@@ -95,7 +99,7 @@ create policy tutoring_resource_progress_student_insert
 on public.tutoring_resource_progress for insert to authenticated
 with check (
   student_id = (select auth.uid())
-  and (select public.gosvt_tutoring_is_student())
+  and exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'student')
 );
 
 create policy tutoring_resource_progress_student_update
