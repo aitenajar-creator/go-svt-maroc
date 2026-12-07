@@ -75,3 +75,7 @@
 .gsl-dialog.gsl-expanded .gsl-tile-caption{z-index:2}
 .gsl-dialog:fullscreen .gsl-controls,
 .gsl-dialog.gsl-expanded .gsl-controls{position:static;flex:0 0 auto;bottom:auto;margin:10px -16px -16px}
+.gsl-dialog:fullscreen .gsl-stage:has(.gsl-screen-tile) .gsl-tile:not(.gsl-screen-tile),
+.gsl-dialog.gsl-expanded .gsl-stage:has(.gsl-screen-tile) .gsl-tile:not(.gsl-screen-tile){display:none}
+.gsl-dialog:fullscreen .gsl-stage:has(.gsl-screen-tile) .gsl-screen-tile,
+.gsl-dialog.gsl-expanded .gsl-stage:has(.gsl-screen-tile) .gsl-screen-tile{grid-row:1/-1}
