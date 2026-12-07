@@ -105,6 +105,13 @@ Deno.serve(async (req: Request) => {
         const { data: targets, error: targetError } = await admin.from("profiles").select("id").eq("role", "student").in("id", targetUserIds);
         if (targetError) throw targetError;
         if ((targets || []).length !== targetUserIds.length) return reply({ error: "One or more selected accounts are not active student profiles." }, 400);
+        const { data: academicTargets, error: academicTargetError } = await admin.from("student_academic_profiles")
+          .select("student_id,study_level,study_track").in("student_id", targetUserIds);
+        if (academicTargetError) throw academicTargetError;
+        if ((academicTargets || []).length !== targetUserIds.length ||
+            academicTargets.some((x: any) => x.study_level !== studyLevel || x.study_track !== studyTrack)) {
+          return reply({ error: "Every invited student must match the selected study level and track." }, 400);
+        }
       }
       const code = randomCode();
       const id = crypto.randomUUID();
@@ -291,7 +298,13 @@ Deno.serve(async (req: Request) => {
     }
     const suppliedCode = String(body.joinCode || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
     let authorizedToJoin = session.created_by === user.id;
-    if (!authorizedToJoin && suppliedCode.length === 10) {
+    if (!authorizedToJoin && session.session_kind === "private_tutoring" && session.audience === "private") {
+      const { data: invitee, error: inviteError } = await admin.from("live_session_invitees")
+        .select("user_id").eq("session_id", sessionId).eq("user_id", user.id).maybeSingle();
+      if (inviteError) throw inviteError;
+      authorizedToJoin = !!invitee;
+    }
+    if (!authorizedToJoin && session.session_kind !== "private_tutoring" && suppliedCode.length === 10) {
       authorizedToJoin = await sha256(suppliedCode) === session.join_code_hash;
     }
     if (!authorizedToJoin && session.audience === "public" && session.session_kind === "revision") {
@@ -299,12 +312,6 @@ Deno.serve(async (req: Request) => {
         .select("study_level,study_track").eq("student_id", user.id).maybeSingle();
       if (academicError) throw academicError;
       authorizedToJoin = !!academic && academic.study_level === session.study_level && academic.study_track === session.study_track;
-    }
-    if (!authorizedToJoin && session.audience === "private") {
-      const { data: invitee, error: inviteError } = await admin.from("live_session_invitees")
-        .select("user_id").eq("session_id", sessionId).eq("user_id", user.id).maybeSingle();
-      if (inviteError) throw inviteError;
-      authorizedToJoin = !!invitee;
     }
     if (!authorizedToJoin) return reply({ error: "You are not invited to this private session or do not match its study group." }, 403);
     if (session.status === "scheduled") {
