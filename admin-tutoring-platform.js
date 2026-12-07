@@ -92,5 +92,5 @@ $('tutoring-admin-panel').addEventListener('click',async e=>{
  }catch(err){say('tutoring-admin-status',err.message,true);}
 });
 document.addEventListener('gosvt:admin-session',e=>boot(e.detail?.userId||null));
-document.addEventListener('DOMContentLoaded',async()=>{const {data:{user}}=await client.auth.getUser();if(user)boot(user.id);},{once:true});
+document.addEventListener('DOMContentLoaded',async()=>{const {data:{user}}=await client.auth.getUser();if(user)boot(user.id);if(window.location.hash==='#tutoring-admin-panel'){document.querySelector('[data-admin-tab="tutoring-admin-panel"]')?.click();}},{once:true});
 })();
