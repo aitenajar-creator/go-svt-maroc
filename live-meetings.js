@@ -121,9 +121,11 @@
       sessionText.append($('strong', {}, 'معرّف الاجتماع'), $('code', {}, data.sessionId));
       const copyCode = $('button', { type: 'button', className: 'gsl-copy' }, 'نسخ الرمز');
       const copyId = $('button', { type: 'button', className: 'gsl-copy' }, 'نسخ المعرّف');
+      const copyAll = $('button', { type: 'button', className: 'gsl-copy gsl-copy-all' }, 'نسخ الدعوة كاملة');
       copyCode.addEventListener('click', () => copyValue(data.joinCode, copyCode));
       copyId.addEventListener('click', () => copyValue(data.sessionId, copyId));
-      invite.append(inviteText, copyCode, sessionText, copyId);
+      copyAll.addEventListener('click', () => copyValue('دعوة اجتماع GO SVT Live\\nالعنوان: ' + title + '\\nمعرّف الاجتماع: ' + data.sessionId + '\\nرمز الدعوة: ' + data.joinCode + '\\nافتح الفضاء المناسب في GO SVT Maroc ثم اختر الانضمام إلى اجتماع.', copyAll));
+      invite.append(inviteText, copyCode, sessionText, copyId, copyAll);
     }
     const workspace = $('div', { className: 'gsl-workspace' });
     const main = $('main', { className: 'gsl-main' });
@@ -152,9 +154,11 @@
     const mic = $('button', { type: 'button', className: 'gsl-control' }); mic.innerHTML = '🎙️ <span>الميكروفون</span>';
     const camera = $('button', { type: 'button', className: 'gsl-control' }); camera.innerHTML = '📷 <span>الكاميرا</span>';
     const screen = $('button', { type: 'button', className: 'gsl-control' }); screen.innerHTML = '▣ <span>مشاركة الشاشة</span>';
+    const hand = $('button', { type: 'button', className: 'gsl-control gsl-hand' }); hand.innerHTML = '✋ <span>رفع اليد</span>';
+    let handRaised = false;
     const leave = $('button', { type: 'button', className: 'gsl-control gsl-leave' }); leave.innerHTML = '↗ <span>مغادرة</span>';
     const end = $('button', { type: 'button', className: 'gsl-control gsl-end' }); end.innerHTML = '■ <span>إنهاء للجميع</span>';
-    controls.append(mic, camera, screen, leave);
+    controls.append(mic, camera, screen, hand, leave);
     if (data.role === 'host') controls.append(end);
     body.append(top, invite, workspace, controls);
     room = new Room({ adaptiveStream: true, dynacast: true, publishDefaults: { videoCodec: 'vp8' } });
@@ -234,8 +238,11 @@
     room.on(RoomEvent.ParticipantConnected, p => updateParticipant(p));
     room.on(RoomEvent.ParticipantDisconnected, removeParticipant);
     room.on(RoomEvent.DataReceived, (payload, participant) => {
-      const message = new TextDecoder().decode(payload);
-      appendMessage(participant?.identity || 'مشارك', message, false);
+      const raw = new TextDecoder().decode(payload);
+      let packet = null;
+      try { packet = JSON.parse(raw); } catch (_) {}
+      if (packet?.type === 'hand') appendMessage(participant?.identity || 'مشارك', packet.raised ? 'رفع يده ✋' : 'أنزل يده', false);
+      else appendMessage(participant?.identity || 'مشارك', packet?.type === 'chat' ? String(packet.text || '') : raw, false);
     });
     room.on(RoomEvent.LocalTrackPublished, publication => addTrack(publication.track, publication, room.localParticipant));
     room.on(RoomEvent.LocalTrackUnpublished, publication => publication.track && removeTrack(publication.track));
@@ -276,13 +283,26 @@
       catch (err) { setConnection(err.message || 'تعذرت مشاركة الشاشة', 'is-disconnected'); }
       finally { screen.disabled = false; }
     });
+    hand.addEventListener('click', async () => {
+      if (!room) return;
+      hand.disabled = true;
+      try {
+        handRaised = !handRaised;
+        await room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify({ type: 'hand', raised: handRaised })), { reliable: true });
+        hand.classList.toggle('is-active', handRaised);
+        hand.querySelector('span').textContent = handRaised ? 'إنزال اليد' : 'رفع اليد';
+      } catch (err) {
+        handRaised = !handRaised;
+        setConnection(err.message || 'تعذر إرسال إشارة رفع اليد', 'is-disconnected');
+      } finally { hand.disabled = false; }
+    });
     chatForm.addEventListener('submit', async e => {
       e.preventDefault();
       const input = chatForm.elements.message, value = input.value.trim();
       if (!value || !room) return;
       const send = chatForm.querySelector('button'); send.disabled = true;
       try {
-        await room.localParticipant.publishData(new TextEncoder().encode(value), { reliable: true });
+        await room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify({ type: 'chat', text: value })), { reliable: true });
         appendMessage('أنت', value, true); input.value = '';
       } catch (err) { setConnection(err.message || 'تعذر إرسال الرسالة', 'is-disconnected'); }
       finally { send.disabled = false; input.focus(); }
