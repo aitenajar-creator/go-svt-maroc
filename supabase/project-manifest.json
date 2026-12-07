@@ -58,7 +58,8 @@
         "20261126000200_student_learning_platform.sql",
         "20261207000100_livekit_sessions.sql",
         "20261207000300_admin_scheduled_live_sessions.sql",
-        "20261207000400_paid_tutoring_platform.sql"
+        "20261207000400_paid_tutoring_platform.sql",
+        "20261207000500_tutoring_course_live_sessions.sql"
       ]
     },
     "teacher-community": {
