@@ -1,7 +1,7 @@
 /* GO SVT Live — professional shared meeting experience. LiveKit credentials remain server-side. */
 (() => {
   'use strict';
-  const VERSION = '20261207-meeting-experience-v4';
+  const VERSION = '20261207-live-classroom-moderation-v1';
   const isTeacher = document.body?.dataset?.teacherCommunity === 'true';
   const isExam = location.pathname.includes('/professional-exam/');
   const fnName = isTeacher ? 'teacher-livekit-token' : 'livekit-token';
@@ -141,8 +141,12 @@
     const peopleHeader = $('div', { className: 'gsl-panel-heading' });
     const peopleCount = $('span', { className: 'gsl-count' }, '0');
     peopleHeader.append($('h4', {}, 'المشاركون'), peopleCount);
+    const moderationBar = $('div', { className: 'gsl-moderation-bar', hidden: data.role !== 'host' });
+    const muteAll = $('button', { type: 'button', className: 'gsl-moderation-action' }, 'كتم ميكروفونات الجميع');
+    const lockCamerasAll = $('button', { type: 'button', className: 'gsl-moderation-action' }, 'إيقاف كاميرات الجميع');
+    moderationBar.append(muteAll, lockCamerasAll);
     const people = $('div', { className: 'gsl-people', 'aria-live': 'polite' });
-    peoplePanel.append(peopleHeader, people);
+    peoplePanel.append(peopleHeader, moderationBar, people);
     const chat = $('section', { className: 'gsl-panel gsl-chat' });
     const chatHeader = $('div', { className: 'gsl-panel-heading' });
     chatHeader.append($('h4', {}, 'محادثة الاجتماع'), $('span', { className: 'gsl-chat-secure' }, '● مباشرة'));
@@ -154,6 +158,7 @@
     main.append(stage);
     workspace.append(main, sidebar);
     const controls = $('footer', { className: 'gsl-controls' });
+    const fullscreen = $('button', { type: 'button', className: 'gsl-control gsl-fullscreen' }); fullscreen.innerHTML = '⛶ <span>ملء الشاشة</span>';
     const mic = $('button', { type: 'button', className: 'gsl-control' }); mic.innerHTML = '🎙️ <span>الميكروفون</span>';
     const camera = $('button', { type: 'button', className: 'gsl-control' }); camera.innerHTML = '📷 <span>الكاميرا</span>';
     const screen = $('button', { type: 'button', className: 'gsl-control' }); screen.innerHTML = '▣ <span>مشاركة الشاشة</span>';
@@ -161,11 +166,13 @@
     let handRaised = false;
     const leave = $('button', { type: 'button', className: 'gsl-control gsl-leave' }); leave.innerHTML = '↗ <span>مغادرة</span>';
     const end = $('button', { type: 'button', className: 'gsl-control gsl-end' }); end.innerHTML = '■ <span>إنهاء للجميع</span>';
-    controls.append(mic, camera, screen, hand, leave);
+    controls.append(mic, camera, screen, hand, fullscreen, leave);
     if (data.role === 'host') controls.append(end);
     body.append(top, invite, workspace, controls);
     room = new Room({ adaptiveStream: true, dynacast: true, publishDefaults: { videoCodec: 'vp8' } });
     const tiles = new Map(), participants = new Map();
+    const moderationLocks = new Map();
+    let allMicLocked = false, allCameraLocked = false;
     const updateCount = () => { peopleCount.textContent = String(participants.size); };
     const updateParticipant = p => {
       const key = p.sid || p.identity;
@@ -178,6 +185,27 @@
         info.append($('strong', {}, p.identity || 'مشارك'), $('small', {}, p.isLocal ? 'أنت' : 'متصل'));
         const state = $('span', { className: 'gsl-person-state' }, '●');
         item.append(avatar, info, state);
+        let micControl = null, cameraControl = null;
+        if (data.role === 'host' && !p.isLocal) {
+          const controlsBox = $('div', { className: 'gsl-person-moderation' });
+          micControl = $('button', { type: 'button', className: 'gsl-person-action' }, 'كتم');
+          cameraControl = $('button', { type: 'button', className: 'gsl-person-action' }, 'إيقاف الصورة');
+          micControl.addEventListener('click', async () => {
+            const locked = !(moderationLocks.get(p.identity)?.microphone);
+            micControl.disabled = true;
+            try { await moderateParticipant(p.identity, 'microphone', locked); }
+            catch (err) { setConnection(err.message || 'تعذر التحكم في الميكروفون', 'is-disconnected'); }
+            finally { micControl.disabled = false; }
+          });
+          cameraControl.addEventListener('click', async () => {
+            const locked = !(moderationLocks.get(p.identity)?.camera);
+            cameraControl.disabled = true;
+            try { await moderateParticipant(p.identity, 'camera', locked); }
+            catch (err) { setConnection(err.message || 'تعذر التحكم في الكاميرا', 'is-disconnected'); }
+            finally { cameraControl.disabled = false; }
+          });
+          controlsBox.append(micControl, cameraControl); item.append(controlsBox);
+        }
         if (data.role === 'host' && !p.isLocal) {
           const remove = $('button', { type: 'button', className: 'gsl-remove-person', 'aria-label': 'إزالة المشارك' }, 'إزالة');
           remove.addEventListener('click', async () => {
@@ -193,12 +221,15 @@
           });
           item.append(remove);
         }
-        people.append(item); participants.set(key, { item, participant: p, state });
+        people.append(item); participants.set(key, { item, participant: p, state, micControl, cameraControl });
       }
       const record = participants.get(key);
       record.participant = p;
       record.state.textContent = p.isMicrophoneEnabled ? '🎙️' : '🔇';
       record.item.classList.toggle('is-muted', !p.isMicrophoneEnabled);
+      const locks = moderationLocks.get(p.identity) || {};
+      if (record.micControl) record.micControl.textContent = locks.microphone ? 'السماح بالصوت' : 'كتم الصوت';
+      if (record.cameraControl) record.cameraControl.textContent = locks.camera ? 'السماح بالكاميرا' : 'إيقاف الصورة';
       updateCount();
     };
     const removeParticipant = p => {
@@ -229,6 +260,35 @@
       tile.append(caption); stage.append(tile); empty.hidden = true;
       tiles.set(tileKey, { element: tile, participantKey, track });
     };
+    async function moderateParticipant(targetIdentity, source, locked) {
+      await invoke({ action: 'moderate', sessionId: currentSession.sessionId, targetIdentity, source, locked });
+      const locks = moderationLocks.get(targetIdentity) || {};
+      locks[source] = locked; moderationLocks.set(targetIdentity, locks);
+      const record = [...participants.values()].find(x => x.participant?.identity === targetIdentity);
+      if (record) {
+        if (source === 'microphone' && record.micControl) record.micControl.textContent = locked ? 'السماح بالصوت' : 'كتم الصوت';
+        if (source === 'camera' && record.cameraControl) record.cameraControl.textContent = locked ? 'السماح بالكاميرا' : 'إيقاف الصورة';
+      }
+      appendMessage('إدارة الحصة', (source === 'microphone' ? 'الميكروفون' : 'الكاميرا') + (locked ? ' مقفل للمشارك' : ' متاح للمشارك') + ' ' + targetIdentity.slice(0,8), false);
+    }
+    async function moderateAll(source, locked) {
+      const button = source === 'microphone' ? muteAll : lockCamerasAll;
+      button.disabled = true;
+      try {
+        await invoke({ action: 'moderate', sessionId: currentSession.sessionId, targetIdentity: 'all', source, locked });
+        if (source === 'microphone') allMicLocked = locked; else allCameraLocked = locked;
+        button.textContent = source === 'microphone' ? (locked ? 'السماح بميكروفونات الجميع' : 'كتم ميكروفونات الجميع') : (locked ? 'السماح بكاميرات الجميع' : 'إيقاف كاميرات الجميع');
+        for (const record of participants.values()) {
+          const identity = record.participant?.identity; if (!identity || record.participant?.isLocal) continue;
+          const locks = moderationLocks.get(identity) || {}; locks[source] = locked; moderationLocks.set(identity, locks);
+          if (source === 'microphone' && record.micControl) record.micControl.textContent = locked ? 'السماح بالصوت' : 'كتم الصوت';
+          if (source === 'camera' && record.cameraControl) record.cameraControl.textContent = locked ? 'السماح بالكاميرا' : 'إيقاف الصورة';
+        }
+      } catch (err) { setConnection(err.message || 'تعذر تنفيذ التحكم الجماعي', 'is-disconnected'); }
+      finally { button.disabled = false; }
+    }
+    muteAll.addEventListener('click', () => moderateAll('microphone', !allMicLocked));
+    lockCamerasAll.addEventListener('click', () => moderateAll('camera', !allCameraLocked));
     const removeTrack = track => {
       track.detach().forEach(el => el.remove());
       for (const [key, tile] of tiles) if (tile.track === track) { tile.element.remove(); tiles.delete(key); }
@@ -238,7 +298,13 @@
     room.on(RoomEvent.TrackUnsubscribed, track => removeTrack(track));
     room.on(RoomEvent.TrackMuted, (publication, participant) => participant && updateParticipant(participant));
     room.on(RoomEvent.TrackUnmuted, (publication, participant) => participant && updateParticipant(participant));
-    room.on(RoomEvent.ParticipantConnected, p => updateParticipant(p));
+    room.on(RoomEvent.ParticipantConnected, p => {
+      updateParticipant(p);
+      if (data.role === 'host') {
+        if (allMicLocked) moderateParticipant(p.identity, 'microphone', true).catch(err => setConnection(err.message || 'تعذر تطبيق كتم الميكروفون على المشارك الجديد', 'is-disconnected'));
+        if (allCameraLocked) moderateParticipant(p.identity, 'camera', true).catch(err => setConnection(err.message || 'تعذر إيقاف كاميرا المشارك الجديد', 'is-disconnected'));
+      }
+    });
     room.on(RoomEvent.ParticipantDisconnected, removeParticipant);
     room.on(RoomEvent.DataReceived, (payload, participant) => {
       const raw = new TextDecoder().decode(payload);
@@ -268,6 +334,13 @@
         setTimeout(() => { button.textContent = previous; }, 1600);
       } catch (_) { say(connection, 'تعذر النسخ تلقائياً؛ حدد النص وانسخه يدوياً.', true); }
     }
+    fullscreen.addEventListener('click', async () => {
+      try {
+        if (!document.fullscreenElement) { await d.requestFullscreen(); fullscreen.querySelector('span').textContent = 'إنهاء ملء الشاشة'; }
+        else { await document.exitFullscreen(); fullscreen.querySelector('span').textContent = 'ملء الشاشة'; }
+      } catch (_) { d.classList.toggle('gsl-expanded'); fullscreen.classList.toggle('is-active', d.classList.contains('gsl-expanded')); }
+    });
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && fullscreen.isConnected) fullscreen.querySelector('span').textContent = 'ملء الشاشة'; });
     mic.addEventListener('click', async () => {
       mic.disabled = true;
       try { await room.localParticipant.setMicrophoneEnabled(!room.localParticipant.isMicrophoneEnabled); mic.classList.toggle('is-off', !room.localParticipant.isMicrophoneEnabled); mic.querySelector('span').textContent = room.localParticipant.isMicrophoneEnabled ? 'إيقاف الميكروفون' : 'تشغيل الميكروفون'; updateParticipant(room.localParticipant); }
