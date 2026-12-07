@@ -58,10 +58,54 @@ async function mount(panel){
    cards.append(card);
   });
   if(!courses.length){const empty=document.createElement('p');empty.className='gs-tutoring-empty';empty.textContent='لا توجد عروض منشورة مطابقة حالياً. تحقق لاحقاً من العروض الجديدة.';cards.append(empty);}
+  const mySessions=document.createElement('section');mySessions.className='gs-tutoring-my-sessions';
+  const mySessionsTitle=document.createElement('h3');mySessionsTitle.textContent='حصصي الخصوصية';
+  const mySessionsIntro=document.createElement('p');mySessionsIntro.className='gs-tutoring-meta';mySessionsIntro.textContent='الحصص المبرمجة للعروض التي اكتمل تسجيلك وأداؤك فيها.';
+  const mySessionsList=document.createElement('div');mySessionsList.className='gs-tutoring-session-list';
+  mySessions.append(mySessionsTitle,mySessionsIntro,mySessionsList);
+  try{
+   const {data:mine,error:mineError}=await client.functions.invoke('livekit-token',{body:{action:'list-my-tutoring-sessions'}});
+   if(mineError)throw mineError;
+   if(mine?.error)throw new Error(mine.error);
+   const courseMap=new Map((mine?.courses||[]).map(x=>[x.id,x]));
+   const sessions=mine?.sessions||[];
+   if(!sessions.length){const empty=document.createElement('p');empty.className='gs-tutoring-empty';empty.textContent='لا توجد حصص مبرمجة لعروضك المفعّلة حالياً. ستظهر هنا تلقائياً عند برمجة الأستاذ للحصص.';mySessionsList.append(empty);}
+   sessions.forEach(session=>{
+    const course=courseMap.get(session.tutoring_course_id)||{};
+    const item=document.createElement('article');item.className='gs-tutoring-session';
+    const heading=document.createElement('strong');heading.textContent=session.title||course.title||'حصة خصوصية';
+    const courseLine=document.createElement('p');courseLine.className='gs-tutoring-meta';courseLine.textContent=(course.title||'عرض تعليمي')+(course.teacher_label?' · الأستاذ '+course.teacher_label:'');
+    const date=document.createElement('p');date.className='gs-tutoring-meta';date.textContent=new Date(session.starts_at).toLocaleString('ar-MA',{dateStyle:'full',timeStyle:'short'})+' · '+Number(session.duration_minutes||60)+' دقيقة · '+({scheduled:'مبرمجة',live:'مباشرة',ended:'منتهية',cancelled:'ملغاة'}[session.status]||session.status);
+    const description=document.createElement('p');description.textContent=session.description||'';
+    item.append(heading,courseLine,date,description);
+    if(session.status==='scheduled'||session.status==='live'){
+      const join=document.createElement('button');join.type='button';join.className='gs-tutoring-button';join.textContent=session.status==='live'?'الالتحاق بالحصة المباشرة':'دخول قاعة الحصة';
+      join.addEventListener('click',async()=>{join.disabled=true;try{if(!window.GoSVTLive?.openScheduledSession)throw new Error('خدمة الاجتماعات غير جاهزة حالياً.');await window.GoSVTLive.openScheduledSession(session.id,'student-space');}catch(err){message(root,err.message||'تعذر الالتحاق بالحصة.',true);}finally{join.disabled=false;}});
+      item.append(join);
+    }else if(session.status==='ended'){
+      if(session.review){
+       const reviewed=document.createElement('p');reviewed.className='gs-tutoring-hint';reviewed.textContent='شكراً! تم تسجيل تقييمك لهذه الحصة ('+session.review.rating+'/5).';item.append(reviewed);
+      }else{
+       const reviewForm=document.createElement('form');reviewForm.className='gs-tutoring-review';
+       const ratingLabel=document.createElement('label');ratingLabel.textContent='تقييم الحصة';
+       const rating=document.createElement('select');rating.required=true;
+       [{v:'',t:'اختر التقييم'},{v:'5',t:'ممتازة جداً — 5/5'},{v:'4',t:'جيدة جداً — 4/5'},{v:'3',t:'جيدة — 3/5'},{v:'2',t:'تحتاج إلى تحسين — 2/5'},{v:'1',t:'ضعيفة — 1/5'}].forEach(x=>{const o=document.createElement('option');o.value=x.v;o.textContent=x.t;rating.append(o);});ratingLabel.append(rating);
+       const commentLabel=document.createElement('label');commentLabel.textContent='ملاحظتك حول الحصة (اختياري)';
+       const comment=document.createElement('textarea');comment.maxLength=1000;comment.rows=2;comment.placeholder='ما الذي استفدت منه؟ وما الذي تقترح تحسينه؟';commentLabel.append(comment);
+       const submit=document.createElement('button');submit.type='submit';submit.className='gs-tutoring-button';submit.textContent='إرسال التقييم';
+       const feedback=document.createElement('small');feedback.setAttribute('role','status');
+       reviewForm.append(ratingLabel,commentLabel,submit,feedback);
+       reviewForm.addEventListener('submit',async event=>{event.preventDefault();if(!rating.value)return;submit.disabled=true;try{const {error}=await client.from('tutoring_session_reviews').insert({session_id:session.id,course_id:session.tutoring_course_id,student_id:user.id,rating:Number(rating.value),comment:comment.value.trim()});if(error)throw error;feedback.textContent='تم تسجيل تقييمك بنجاح. شكراً لمساهمتك.';reviewForm.replaceChildren(feedback);}catch(err){feedback.textContent=err.message||'تعذر تسجيل التقييم.';feedback.style.color='#b42318';submit.disabled=false;}});
+       item.append(reviewForm);
+      }
+    }
+    mySessionsList.append(item);
+   });
+  }catch(err){const warning=document.createElement('p');warning.className='gs-tutoring-status is-error';warning.textContent='تعذر تحميل حصصك حالياً: '+(err.message||'خطأ غير معروف');mySessionsList.append(warning);}
   const paymentInfo=document.createElement('p');paymentInfo.className='gs-tutoring-footer';paymentInfo.textContent='تتوفر حالياً آلية طلب الأداء اليدوي وإرسال إثباته. سيتم تفعيل الأداء الإلكتروني بعد ربط بوابة الأداء المعتمدة للمنصة.';
-  wrap.append(intro,status,cards,paymentInfo);root.replaceChildren(wrap);
+  wrap.append(intro,mySessions,status,cards,paymentInfo);root.replaceChildren(wrap);
   const style=document.createElement('style');style.textContent=`
-   .gs-tutoring{display:grid;gap:14px}.gs-tutoring-intro{padding:16px;border-radius:13px;background:#f0f6ef;border:1px solid #dce9dc}.gs-tutoring-intro h3{margin:0 0 6px;color:#204d35}.gs-tutoring-intro p,.gs-tutoring-card p{margin:5px 0}.gs-tutoring-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:13px}.gs-tutoring-card{border:1px solid #dfe9e1;border-radius:14px;padding:15px;background:#fff;display:flex;flex-direction:column;gap:7px;min-width:0}.gs-tutoring-card h4{margin:0;color:#1f4d36;font-size:1.05rem}.gs-tutoring-meta,.gs-tutoring-footer{font-size:.88rem;color:#66786b}.gs-tutoring-price{font-size:1.2rem;color:#17643d;margin-top:4px}.gs-tutoring-button,.gs-tutoring-payment button{border:0;border-radius:9px;padding:10px 14px;background:#216b47;color:#fff;font-weight:700;cursor:pointer;margin-top:auto}.gs-tutoring-button:disabled,.gs-tutoring-payment button:disabled{opacity:.6;cursor:wait}.gs-tutoring-enrollment-state{font-weight:700;color:#245c3d;background:#edf6ef;padding:8px;border-radius:8px}.gs-tutoring-hint{font-size:.88rem;color:#5e6d62}.gs-tutoring-payment{display:grid;gap:8px;padding-top:9px;border-top:1px solid #e6eee7}.gs-tutoring-payment label{display:grid;gap:4px;font-size:.88rem}.gs-tutoring-payment input{max-width:100%;padding:9px;border:1px solid #ccd9ce;border-radius:8px}.gs-tutoring-status{color:#365b42}.gs-tutoring-status.is-error{color:#b42318}.gs-tutoring-empty{padding:20px;border:1px dashed #b9cbbb;border-radius:12px}.gs-tutoring-footer{line-height:1.7}html.gs-dark .gs-tutoring-intro,html.gs-dark .gs-tutoring-card{background:#25372c;border-color:#405846;color:#e5f1e8}html.gs-dark .gs-tutoring-intro h3,html.gs-dark .gs-tutoring-card h4{color:#e5f1e8}html.gs-dark .gs-tutoring-enrollment-state{background:#294536;color:#d8f0df}@media(max-width:560px){.gs-tutoring-grid{grid-template-columns:1fr}}`;
+   .gs-tutoring{display:grid;gap:14px}.gs-tutoring-intro{padding:16px;border-radius:13px;background:#f0f6ef;border:1px solid #dce9dc}.gs-tutoring-intro h3{margin:0 0 6px;color:#204d35}.gs-tutoring-intro p,.gs-tutoring-card p{margin:5px 0}.gs-tutoring-my-sessions{display:grid;gap:10px;padding:15px;border:1px solid #dce9dc;border-radius:13px;background:#f8fbf8}.gs-tutoring-my-sessions h3{margin:0;color:#204d35}.gs-tutoring-session-list{display:grid;gap:9px}.gs-tutoring-session{display:grid;gap:7px;padding:13px;border:1px solid #dfe9e1;border-radius:11px;background:#fff}.gs-tutoring-session p{margin:0}.gs-tutoring-review{display:grid;gap:8px;padding-top:8px;border-top:1px solid #e5eee6}.gs-tutoring-review label{display:grid;gap:5px;font-size:.9rem}.gs-tutoring-review select,.gs-tutoring-review textarea{width:100%;padding:9px;border:1px solid #ccd9ce;border-radius:8px;font:inherit}.gs-tutoring-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:13px}.gs-tutoring-card{border:1px solid #dfe9e1;border-radius:14px;padding:15px;background:#fff;display:flex;flex-direction:column;gap:7px;min-width:0}.gs-tutoring-card h4{margin:0;color:#1f4d36;font-size:1.05rem}.gs-tutoring-meta,.gs-tutoring-footer{font-size:.88rem;color:#66786b}.gs-tutoring-price{font-size:1.2rem;color:#17643d;margin-top:4px}.gs-tutoring-button,.gs-tutoring-payment button{border:0;border-radius:9px;padding:10px 14px;background:#216b47;color:#fff;font-weight:700;cursor:pointer;margin-top:auto}.gs-tutoring-button:disabled,.gs-tutoring-payment button:disabled{opacity:.6;cursor:wait}.gs-tutoring-enrollment-state{font-weight:700;color:#245c3d;background:#edf6ef;padding:8px;border-radius:8px}.gs-tutoring-hint{font-size:.88rem;color:#5e6d62}.gs-tutoring-payment{display:grid;gap:8px;padding-top:9px;border-top:1px solid #e6eee7}.gs-tutoring-payment label{display:grid;gap:4px;font-size:.88rem}.gs-tutoring-payment input{max-width:100%;padding:9px;border:1px solid #ccd9ce;border-radius:8px}.gs-tutoring-status{color:#365b42}.gs-tutoring-status.is-error{color:#b42318}.gs-tutoring-empty{padding:20px;border:1px dashed #b9cbbb;border-radius:12px}.gs-tutoring-footer{line-height:1.7}html.gs-dark .gs-tutoring-intro,html.gs-dark .gs-tutoring-card,html.gs-dark .gs-tutoring-my-sessions,html.gs-dark .gs-tutoring-session{background:#25372c;border-color:#405846;color:#e5f1e8}html.gs-dark .gs-tutoring-intro h3,html.gs-dark .gs-tutoring-card h4{color:#e5f1e8}html.gs-dark .gs-tutoring-enrollment-state{background:#294536;color:#d8f0df}@media(max-width:560px){.gs-tutoring-grid{grid-template-columns:1fr}}`;
   if(!document.getElementById('gs-tutoring-style')){style.id='gs-tutoring-style';document.head.append(style);}
  }catch(e){root.innerHTML='<p class="gs-tutoring-status is-error">'+esc(e.message||'تعذر تحميل عروض الدروس.')+'</p>';}
  finally{loading=false;}
