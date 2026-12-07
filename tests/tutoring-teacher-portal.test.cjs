@@ -23,6 +23,8 @@ test('LiveKit course scheduling is restricted to the assigned teacher and active
   assert.ok(start >= 0 && end > start);
   assert.match(action, /course\.teacher_id !== user\.id/);
   assert.match(action, /status", "active"/);
+  assert.match(action, /scheduledCount/);
+  assert.match(action, /session_count/);
   assert.match(action, /session_kind: "private_tutoring"/);
   assert.match(action, /audience: "private"/);
   assert.match(action, /tutoring_course_id: course\.id/);
