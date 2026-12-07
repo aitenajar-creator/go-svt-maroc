@@ -149,11 +149,11 @@
     main.append(stage);
     workspace.append(main, sidebar);
     const controls = $('footer', { className: 'gsl-controls' });
-    const mic = $('button', { type: 'button', className: 'gsl-control' }, '🎙️ <span>الميكروفون</span>');
-    const camera = $('button', { type: 'button', className: 'gsl-control' }, '📷 <span>الكاميرا</span>');
-    const screen = $('button', { type: 'button', className: 'gsl-control' }, '▣ <span>مشاركة الشاشة</span>');
-    const leave = $('button', { type: 'button', className: 'gsl-control gsl-leave' }, '↗ <span>مغادرة</span>');
-    const end = $('button', { type: 'button', className: 'gsl-control gsl-end' }, '■ <span>إنهاء للجميع</span>');
+    const mic = $('button', { type: 'button', className: 'gsl-control' }); mic.innerHTML = '🎙️ <span>الميكروفون</span>';
+    const camera = $('button', { type: 'button', className: 'gsl-control' }); camera.innerHTML = '📷 <span>الكاميرا</span>';
+    const screen = $('button', { type: 'button', className: 'gsl-control' }); screen.innerHTML = '▣ <span>مشاركة الشاشة</span>';
+    const leave = $('button', { type: 'button', className: 'gsl-control gsl-leave' }); leave.innerHTML = '↗ <span>مغادرة</span>';
+    const end = $('button', { type: 'button', className: 'gsl-control gsl-end' }); end.innerHTML = '■ <span>إنهاء للجميع</span>';
     controls.append(mic, camera, screen, leave);
     if (data.role === 'host') controls.append(end);
     body.append(top, invite, workspace, controls);
