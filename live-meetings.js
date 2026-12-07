@@ -335,6 +335,7 @@
       setConnection('تعذر الاتصال', 'is-disconnected');
       try { await invoke({ action: 'leave', sessionId: data.sessionId }); } catch (_) {}
       room.disconnect(); room = null;
+      [mic, camera, screen, hand, chatForm.querySelector('button')].forEach(control => { if (control) control.disabled = true; });
     }
   }
   function addLauncher() {
