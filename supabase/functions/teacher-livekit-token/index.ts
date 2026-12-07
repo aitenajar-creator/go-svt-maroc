@@ -131,13 +131,6 @@ Deno.serve(async (req: Request) => {
         const nextSources = locked
           ? allowed.filter(value => value !== sourceCode)
           : [...new Set([...allowed, sourceCode])];
-        if (locked) {
-          for (const track of (participant.tracks || [])) {
-            if (track.source === sourceCode && !track.muted) {
-              await roomService.mutePublishedTrack(session.room_name, participant.identity, track.sid, true);
-            }
-          }
-        }
         await roomService.updateParticipant(session.room_name, participant.identity, {
           permission: {
             canSubscribe: current?.canSubscribe ?? true,
@@ -146,6 +139,12 @@ Deno.serve(async (req: Request) => {
             canPublishSources: nextSources
           }
         });
+        // Locking must stop an already-published track; unlocking must restore it too.
+        for (const track of (participant.tracks || [])) {
+          if (track.source === sourceCode && Boolean(track.muted) !== locked) {
+            await roomService.mutePublishedTrack(session.room_name, participant.identity, track.sid, locked);
+          }
+        }
         changed++;
       }
       return reply({ status: locked ? "media_locked" : "media_allowed", source, changed });
