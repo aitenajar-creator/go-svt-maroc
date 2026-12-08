@@ -2755,10 +2755,18 @@ function openScientificPhotoPreview(card){
               <p class="gs-manager-status" id="gs-manager-status" aria-live="polite">${tr('جارٍ تحميل القائمة…','Chargement de la liste…')}</p>
               <div class="gs-manager-list" id="gs-manager-list"></div>
             </section>
-            <section class="gs-manager-card" id="gs-manager-tutoring">
-              <div class="gs-manager-heading"><div><h4>${tr('إدارة الدروس الخصوصية','Gestion des cours particuliers')}</h4>
-                <p>${tr('إضافة الأساتذة وإدارة المواد والعروض وطلبات التسجيل والأداءات من لوحة مدير الموقع.','Gérer les enseignants, matières, offres, inscriptions et paiements depuis le tableau de bord du site.')}</p></div>
-                <a class="gs-manager-refresh" href="admin.html#tutoring-admin-panel" style="text-decoration:none">${tr('فتح إدارة الدروس','Ouvrir la gestion')}</a></div>
+            <section class="gs-manager-card gs-manager-tutoring-card" id="gs-manager-tutoring" style="border:2px solid #b8d9c3;background:linear-gradient(125deg,#f0f8f1,#ffffff);box-shadow:0 12px 30px rgba(32,91,55,.09)">
+              <div class="gs-manager-heading"><div><span style="display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:99px;background:#dff1e4;color:#205b3b;font-size:12px;font-weight:800">🎓 GO SVT MAROC · TUTORING</span>
+                <h4 style="margin-top:10px">${tr('منصة الدروس الخصوصية — إدارة مساحتي','Plateforme de cours particuliers — Gestionnaire')}</h4>
+                <p>${tr('لوحة مخصصة لتدبير المنصة: دعوة الأساتذة، تنظيم المواد والعروض والأسعار، مراجعة طلبات التسجيل وإثباتات الأداء، تدبير مستحقات الأساتذة، وتتبع تقدم التلاميذ في الموارد المدفوعة.','Votre espace de pilotage : enseignants, matières, offres et tarifs, demandes et paiements, rémunération des enseignants et suivi des ressources payantes.')}</p></div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+                <a class="gs-manager-refresh" href="admin.html#tutoring-admin-panel" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">🎓 ${tr('فتح لوحة إدارة منصة الدروس','Ouvrir la gestion de la plateforme')}</a>
+                <a class="gs-manager-refresh" href="#gs-manager-live-sessions" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;background:#edf5ef;color:#24583b">📅 ${tr('إدارة الحصص المباشرة','Gérer les séances')}</a>
+              </div>
+              <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px">
+                <span class="gs-manager-chip">👩‍🏫 ${tr('الأساتذة','Enseignants')}</span><span class="gs-manager-chip">📚 ${tr('المواد والعروض','Matières et offres')}</span><span class="gs-manager-chip">📝 ${tr('طلبات التسجيل','Inscriptions')}</span><span class="gs-manager-chip">💳 ${tr('الأداءات','Paiements')}</span><span class="gs-manager-chip">💰 ${tr('المستحقات','Rémunérations')}</span><span class="gs-manager-chip">📊 ${tr('تقدم التلاميذ','Progression')}</span>
+              </div>
             </section>
             <section class="gs-manager-card" id="gs-manager-live-sessions">
               <div class="gs-manager-heading"><div><h4>${tr('إدارة الحصص المباشرة','Gestion des séances en direct')}</h4>
