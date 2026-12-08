@@ -71,7 +71,8 @@
         "20261208000600_allow_students_read_own_class_assignments.sql",
         "20261208000700_school_guardian_relationships.sql",
         "20261208000800_guardian_attendance_summary.sql",
-        "20261208000900_enforce_guardian_link_integrity.sql"
+        "20261208000900_enforce_guardian_link_integrity.sql",
+        "20261208030000_fix_school_class_members_rls_recursion.sql"
       ]
     },
     "teacher-community": {
