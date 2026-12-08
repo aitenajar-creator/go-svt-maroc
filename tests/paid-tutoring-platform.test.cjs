@@ -73,3 +73,21 @@ test('student dashboard preserves its existing tabs and adds tutoring as a lazy 
   assert.match(source, /منصة الدروس الخصوصية — إدارة مساحتي/);
   assert.match(source, /فتح لوحة إدارة منصة الدروس/);
 });
+
+
+test('virtual school foundation creates tenant-isolated school administration structures', () => {
+  const sql = read('supabase/migrations/20261208000200_virtual_school_foundation.sql');
+  for (const table of ['virtual_schools','school_memberships','school_academic_years','school_departments','school_classes','school_class_members','school_teacher_assignments','school_timetable_entries']) {
+    assert.ok(sql.includes('create table if not exists public.' + table));
+    assert.ok(sql.includes('alter table public.' + table + ' enable row level security'));
+  }
+  for (const marker of [
+    'private.gosvt_is_school_member',
+    'school_memberships_admin_write',
+    'school_one_current_academic_year',
+    'tutoring_courses_default_school',
+    'tutoring_courses_catalog_read',
+    'tutoring_enrollments_student_request',
+    'foreign key (teacher_assignment_id,class_id,school_id)'
+  ]) assert.ok(sql.includes(marker), 'missing migration marker: ' + marker);
+});

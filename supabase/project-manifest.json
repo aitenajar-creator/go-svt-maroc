@@ -63,7 +63,8 @@
         "20261207000600_tutoring_attendance_reviews.sql",
         "20261207000700_tutoring_teacher_settlements.sql",
         "20261207000800_tutoring_course_resources.sql",
-        "20261208000100_tutoring_resource_progress.sql"
+        "20261208000100_tutoring_resource_progress.sql",
+        "20261208000200_virtual_school_foundation.sql"
       ]
     },
     "teacher-community": {
