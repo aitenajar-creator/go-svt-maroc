@@ -193,3 +193,8 @@ body.sp-platform-active{background:#edf4ef!important}
 .tc-category-grid{gap:16px!important}
 .tc-cat-card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(14,66,49,.12)!important}
 @media(max-width:760px){.tc-hero{grid-template-columns:1fr!important;padding:42px 22px!important}.tc-hero-art{height:230px!important}}
+
+.tc-benefits article>span .gs-svg-icon,.tc-cat-icon .gs-svg-icon,.tc-brand-mark .gs-svg-icon{width:23px;height:23px;color:#176b50}
+.tc-benefits article>span .gs-svg-icon{width:21px;height:21px}
+.tc-cat-icon{background:linear-gradient(145deg,#e6f3e9,#f5f8ee)!important}
+.tc-cat-icon .gs-svg-icon{width:22px;height:22px}
