@@ -2,21 +2,23 @@
 'use strict';
 const client=window.supabaseClient,$=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let mountedFor=null;
+let mountedFor=null,mountVersion=0;
 async function mount(user,classes){
  const root=$('ss-private-lessons-list');if(!root||!user||mountedFor===user.id)return;
- mountedFor=user.id;root.textContent='جارٍ تحميل الدروس المنشورة لمستواك...';
+ const version=mountVersion;mountedFor=user.id;root.textContent='جارٍ تحميل الدروس المنشورة لمستواك...';
  const levels=[...new Set((classes||[]).map(c=>c.study_level).filter(Boolean))];
  const tracks=[...new Set((classes||[]).map(c=>c.study_track).filter(Boolean))];
  if(!levels.length){root.textContent='لم يتم تحديد المستوى الدراسي في تسجيلك المدرسي بعد.';return;}
  const {data,error}=await client.from('private_student_lessons').select('id,title,study_level,study_track,language,description').eq('is_published',true).in('study_level',levels).order('study_level').order('title');
  if(error)throw error;
+ if(version!==mountVersion)return;
  const lessons=(data||[]).filter(x=>!x.study_track||tracks.includes(x.study_track));
  const [progress,favorites]=await Promise.all([
   client.from('student_progress').select('content_key,completed').eq('student_id',user.id).eq('content_type','lesson'),
   client.from('student_favorites').select('content_key').eq('student_id',user.id).eq('content_type','lesson')
  ]);
  if(progress.error)throw progress.error;if(favorites.error)throw favorites.error;
+ if(version!==mountVersion)return;
  const done=new Set((progress.data||[]).filter(x=>x.completed).map(x=>x.content_key));
  const fav=new Set((favorites.data||[]).map(x=>x.content_key));
  function render(){
@@ -41,5 +43,6 @@ async function mount(user,classes){
  });
  render();
 }
-window.GOSVTSchoolLearning={mount};
+function reset(){mountVersion++;mountedFor=null;const root=$('ss-private-lessons-list');if(root)root.replaceChildren();}
+window.GOSVTSchoolLearning={mount,reset};
 })();
