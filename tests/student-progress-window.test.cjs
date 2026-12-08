@@ -9,4 +9,5 @@ test('student lab activity metric uses the same rolling 30-day window as focus t
   assert.match(source,/const events=store\.state\.events\.filter\(x=>Date\.parse\(x\.occurred_at\)>Date\.now\(\)-30\*86400000\)/);
   assert.match(source,/labs:events\.filter\(x=>x\.event_kind==='lab'\)\.length/);
   assert.match(source,/stat\('حالات تجريبية',m\.labs,'حالة','السجل المتاح خلال 30 يومًا'/);
+  assert.match(source,/events_last_30_days:store\.state\.events\.filter\(x=>Date\.parse\(x\.occurred_at\)>Date\.now\(\)-30\*86400000\)/);
 });
