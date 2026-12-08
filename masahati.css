@@ -37,6 +37,19 @@ html.gs-dark .mh{
 .mh-nav button[aria-current=page]{background:var(--mh-brand);color:#fff;box-shadow:0 8px 18px -8px var(--mh-brand)}
 html.gs-dark .mh-nav button[aria-current=page]{color:#08261a}
 .mh-nav .mh-badge-dot{margin-inline-start:auto;background:var(--mh-gold);color:#4a3200;border-radius:99px;font-size:.72rem;padding:0 .45rem;font-weight:800}
+.mh-nav button[data-v="tutoring"]{background:linear-gradient(110deg,rgba(30,126,82,.12),rgba(56,189,130,.08));color:var(--mh-brand2);border:1px solid rgba(35,132,87,.24);font-weight:850}
+.mh-nav button[data-v="tutoring"]:hover{background:rgba(35,132,87,.18)}
+.mh-nav button[data-v="tutoring"][aria-current=page]{background:var(--mh-brand);color:#fff;border-color:transparent}
+.mh-tutoring-promo{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;padding:1.15rem 1.25rem;border:1px solid #b9dfc9;border-radius:18px;background:linear-gradient(115deg,#edf9f1,#f7fcf8 65%,#e4f5eb);box-shadow:var(--mh-shadow)}
+.mh-tutoring-promo-icon{width:54px;height:54px;flex:none;display:grid;place-items:center;border-radius:16px;background:#d4f0df;font-size:1.8rem}
+.mh-tutoring-promo>div:nth-child(2){flex:1;min-width:220px}
+.mh-tutoring-kicker{font-size:.68rem;font-weight:900;letter-spacing:.08em;color:#28734b}
+.mh-tutoring-promo h3{margin:.15rem 0;color:#174b32;font-size:1.12rem}
+.mh-tutoring-promo p{margin:0;color:#557262;font-size:.88rem;line-height:1.7}
+html.gs-dark .mh-tutoring-promo{background:linear-gradient(115deg,#203b2d,#263d31);border-color:#42664d}
+html.gs-dark .mh-tutoring-promo h3{color:#e1f4e7}
+html.gs-dark .mh-tutoring-promo p{color:#bdd2c2}
+@media(max-width:620px){.mh-tutoring-promo{align-items:flex-start}.mh-tutoring-promo .mh-btn{width:100%}}
 .mh-main{min-width:0;display:flex;flex-direction:column;gap:1rem}
 
 /* ---------- البطاقة التعريفية ---------- */
