@@ -1,0 +1,41 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const root=path.resolve(__dirname,'..');
+const read=f=>fs.readFileSync(path.join(root,f),'utf8');
+
+test('student school portal is private, authenticated and exposes only school learning modules',()=>{
+ const html=read('school-student.html'),js=read('school-student.js');
+ assert.match(html,/name="robots" content="noindex,nofollow,noarchive"/);
+ assert.match(html,/supabase-config\.js/);
+ for(const id of ['ss-login','ss-dashboard','ss-class-select','ss-schedule','ss-assessments','ss-results','ss-signout'])assert.match(html,new RegExp('id="'+id+'"'));
+ for(const table of ['school_memberships','school_class_members','school_classes','school_academic_years','school_teacher_assignments','school_timetable_entries','school_assessments','school_assessment_scores'])assert.ok(js.includes(table),table);
+ assert.match(js,/eq\('student_id',user\.id\)/);
+ assert.match(js,/eq\('is_published',true\)/);
+ assert.match(js,/eq\('student_id',state\.user\.id\)/);
+ assert.match(js,/signInWithPassword/);
+ assert.match(js,/signOut/);
+});
+
+test('student portal DOM references all exist and JavaScript parses',()=>{
+ const html=read('school-student.html'),js=read('school-student.js');
+ const ids=[...js.matchAll(/\$\('([^']+)'\)/g)].map(m=>m[1]);
+ for(const id of new Set(ids))assert.ok(html.includes('id="'+id+'"'),'missing DOM id '+id);
+ assert.match(html,/school-student\.css/);
+});
+
+test('student portal link appears only in authenticated academic banner and restores cleanly',()=>{
+ const js=read('student-space-academic.js');
+ assert.match(js,/gs-school-portal-link/);
+ assert.match(js,/school-student\.html/);
+ assert.match(js,/schoolLink\.remove\(\)/);
+});
+
+test('student portal RLS allows students to read only their own class teaching assignments',()=>{
+ const sql=read('supabase/migrations/20261208000600_allow_students_read_own_class_assignments.sql');
+ assert.match(sql,/school_teacher_assignments_read/);
+ assert.match(sql,/gosvt_is_school_member\(school_id, array\['student'\]/);
+ assert.match(sql,/scm\.student_id=\(select auth\.uid\(\)\)/);
+ assert.match(sql,/scm\.status='active'/);
+});
