@@ -14,7 +14,7 @@ test('student lab activity metric uses the same rolling 30-day window as focus t
 
 test('student global search preserves focus and caret while live results rerender',()=>{
   const source=fs.readFileSync(path.join(root,'student-platform.js'),'utf8');
-  assert.match(source,/const activeElement=document\\.activeElement/);
-  assert.match(source,/activeElement\\?\.id==='sp-global-search'/);
-  assert.match(source,/target\\.setSelectionRange\\(searchSelection\\.start,searchSelection\\.end\\)/);
+  assert.ok(source.includes('const activeElement=document.activeElement;'));
+  assert.ok(source.includes("activeElement?.id==='sp-global-search'"));
+  assert.ok(source.includes('target.setSelectionRange(searchSelection.start,searchSelection.end)'));
 });
