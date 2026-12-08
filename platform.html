@@ -3,93 +3,179 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#123f32">
-  <meta name="description" content="بوابة GO SVT Maroc الموحدة للوصول إلى المكتبة العلمية والمدرسة الافتراضية ومجتمع الأساتذة وإدارة المنصة.">
-  <title>بوابة GO SVT Maroc | المنصة الموحدة</title>
+  <meta name="theme-color" content="#071f1b">
+  <meta name="description" content="GO SVT Maroc Platform Hub — بوابة تعليمية متكاملة تجمع المكتبة العلمية والمدرسة الافتراضية ومجتمع الأساتذة والمختبر الرقمي.">
+  <meta property="og:title" content="GO SVT Maroc · Platform Hub">
+  <meta property="og:description" content="اكتشف فضاءات التعلم والتدريس والبحث العلمي في منصة واحدة.">
+  <meta property="og:image" content="https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=1200&q=85">
+  <title>GO SVT Maroc · Platform Hub</title>
+  <link rel="preconnect" href="https://images.unsplash.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
-    :root{color-scheme:light;--ink:#17382f;--deep:#103d31;--green:#176b50;--muted:#64776f;--line:#dce8e1;--soft:#f2f8f4;--paper:#fff;--shadow:0 16px 42px rgba(17,62,47,.08)}
+    :root{color-scheme:dark;--bg:#071f1b;--panel:#0d2c25;--panel2:#12382e;--mint:#b9e5c9;--lime:#d4e8a4;--gold:#f0c778;--white:#f6fbf7;--muted:#b4c9be;--line:rgba(218,241,226,.14);--shadow:0 28px 80px rgba(0,0,0,.28)}
     *{box-sizing:border-box}
-    body{margin:0;background:linear-gradient(145deg,#edf6ef 0%,#f8fbf9 48%,#edf5f2 100%);color:var(--ink);font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--bg);color:var(--white);font-family:'Cairo',Tahoma,Arial,sans-serif;min-height:100vh}
     a{color:inherit}
-    .skip{position:absolute;inset-inline-start:12px;top:-60px;background:#fff;padding:10px 14px;border-radius:9px;z-index:5}
-    .skip:focus{top:12px}
-    .top{background:linear-gradient(112deg,#103d31,#23775a);color:#fff;padding:18px max(5vw,20px);display:flex;align-items:center;justify-content:space-between;gap:18px}
-    .brand{font-weight:800;font-size:20px;text-decoration:none;line-height:1.5}
-    .brand small{display:block;font-size:11px;font-weight:500;opacity:.82}
-    .back{border:1px solid #ffffff70;border-radius:11px;padding:9px 14px;text-decoration:none;font-size:13px;white-space:nowrap}
-    main{width:min(1120px,calc(100% - 36px));margin:44px auto 64px}
-    .intro{text-align:center;max-width:760px;margin:0 auto 32px}
-    .eyebrow{color:var(--green);font-size:12px;font-weight:800;letter-spacing:.08em}
-    h1{font-size:clamp(28px,4vw,43px);line-height:1.35;margin:9px 0 12px;color:var(--deep)}
-    .intro p{color:var(--muted);line-height:2;margin:0}
-    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-    .card{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-height:260px}
-    .card-head{display:flex;align-items:center;gap:14px}
-    .ico{width:56px;height:56px;flex:0 0 56px;border-radius:17px;background:#e8f4eb;display:grid;place-items:center;font-size:27px}
-    h2{font-size:21px;margin:0 0 3px;color:var(--deep)}
-    .en{font-size:11px;color:#82948c;direction:ltr;text-align:right}
-    .card p{color:var(--muted);font-size:14px;line-height:1.9;margin:15px 0 18px}
-    .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:auto}
-    .primary,.secondary{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:11px;padding:11px 15px;font-weight:700;font-size:13px;min-height:42px}
-    .primary{background:var(--green);color:#fff}
-    .primary:hover{background:var(--deep)}
-    .secondary{background:var(--soft);border:1px solid var(--line);color:var(--deep)}
-    a:focus-visible{outline:3px solid #e2a83b;outline-offset:3px}
-    .quick{margin-top:24px;padding:20px 22px;border:1px solid var(--line);border-radius:18px;background:#ffffffc9}
-    .quick h2{font-size:16px;margin-bottom:12px}
-    .quick-links{display:flex;flex-wrap:wrap;gap:10px}
-    .quick-links a{display:inline-flex;text-decoration:none;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:13px}
-    .security{margin:18px 0 0;color:var(--muted);font-size:12px;line-height:1.9;text-align:center}
-    footer{text-align:center;color:#7a8d84;font-size:12px;padding:0 18px 28px}
-    @media(max-width:700px){.grid{grid-template-columns:1fr}.card{min-height:0}main{margin-top:30px}.top{align-items:flex-start}.brand{font-size:17px}}
+    .skip{position:absolute;top:-60px;inset-inline-start:18px;z-index:30;background:#fff;color:#12382e;padding:10px 16px;border-radius:10px}.skip:focus{top:12px}
+    .shell{width:min(1440px,calc(100% - 56px));margin-inline:auto}
+    .topbar{height:82px;display:flex;align-items:center;justify-content:space-between;gap:24px;border-bottom:1px solid var(--line);position:relative;z-index:10}
+    .brand{display:flex;align-items:center;gap:12px;text-decoration:none;font-weight:900;font-size:18px;letter-spacing:-.03em}
+    .brand-mark{width:44px;height:44px;display:grid;place-items:center;border:1px solid rgba(212,232,164,.32);border-radius:14px;background:linear-gradient(145deg,#164c3b,#0d3028);color:var(--gold)}
+    .brand-mark svg{width:26px;height:26px}
+    .brand small{display:block;color:#9ebcaf;font-size:10px;font-weight:600;letter-spacing:.16em;direction:ltr;text-align:right}
+    .top-actions{display:flex;align-items:center;gap:10px}
+    .top-link{padding:10px 16px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:#e1f0e6;font-size:13px;font-weight:700;transition:.2s}
+    .top-link:hover{background:#fff;color:#12382e}
+    .top-link.gold{background:var(--gold);color:#1b2c20;border-color:var(--gold)}
+    .hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(420px,.95fr);align-items:center;gap:clamp(32px,6vw,92px);padding:74px 0 62px;isolation:isolate}
+    .hero:before{content:"";position:absolute;z-index:-2;inset:-1px -30vw 0;background:radial-gradient(ellipse at 14% 22%,rgba(55,133,91,.25),transparent 35%),radial-gradient(ellipse at 80% 90%,rgba(197,165,95,.11),transparent 35%)}
+    .hero-copy{padding-block:14px}
+    .eyebrow{display:inline-flex;align-items:center;gap:10px;color:var(--lime);font-size:12px;font-weight:800;letter-spacing:.15em;direction:ltr}
+    .eyebrow:before{content:"";width:30px;height:1px;background:var(--gold)}
+    h1{font-size:clamp(38px,5vw,70px);line-height:1.25;letter-spacing:-.055em;margin:22px 0 18px;font-weight:900;max-width:760px}
+    h1 span{color:var(--gold);white-space:nowrap}
+    .hero-copy>p{max-width:650px;color:#bdd1c5;font-size:clamp(15px,1.3vw,18px);line-height:2.1;margin:0}
+    .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 21px;border-radius:13px;text-decoration:none;font-size:14px;font-weight:800;transition:transform .2s,box-shadow .2s,background .2s}
+    .btn:hover{transform:translateY(-3px)}
+    .btn-primary{background:linear-gradient(135deg,#f3d58f,#e7b95f);color:#263326;box-shadow:0 12px 30px rgba(226,185,98,.2)}
+    .btn-ghost{border:1px solid rgba(231,245,235,.26);color:#f3faf5;background:rgba(255,255,255,.04)}
+    .btn svg{width:18px;height:18px}
+    .hero-visual{position:relative;min-height:450px;border-radius:30px 8px 30px 30px;overflow:visible}
+    .hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:30px 8px 30px 30px;border:1px solid rgba(255,255,255,.18);box-shadow:var(--shadow)}
+    .hero-visual:after{content:"";position:absolute;inset:0;border-radius:30px 8px 30px 30px;background:linear-gradient(180deg,rgba(5,24,19,.02) 30%,rgba(5,24,19,.72) 100%)}
+    .visual-label{position:absolute;z-index:2;inset:auto 24px 22px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .visual-label strong{font-size:17px}.visual-label small{display:block;color:#d1e3d7;font-size:12px}
+    .live-dot{width:9px;height:9px;border-radius:50%;background:#b9e5c9;display:inline-block;margin-inline-end:7px;box-shadow:0 0 0 6px #b9e5c922}
+    .float-card{position:absolute;z-index:3;top:28px;inset-inline-start:-34px;display:flex;align-items:center;gap:12px;padding:14px 18px;background:rgba(248,252,248,.94);color:#15372a;border:1px solid #fff;border-radius:17px;box-shadow:0 18px 42px rgba(0,0,0,.24);backdrop-filter:blur(14px)}
+    .float-icon{width:42px;height:42px;border-radius:13px;background:#e5f2e7;color:#176447;display:grid;place-items:center}.float-icon svg{width:23px;height:23px}
+    .float-card strong{display:block;font-size:13px}.float-card small{display:block;color:#688174;font-size:11px}
+    .trust-row{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--line);padding:22px 0;margin-bottom:72px}
+    .trust-item{display:flex;align-items:center;justify-content:center;gap:12px;padding:4px 16px;border-inline-start:1px solid var(--line)}
+    .trust-item:first-child{border:0}
+    .trust-icon{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:var(--gold);background:rgba(240,199,120,.1)}
+    .trust-icon svg{width:21px;height:21px}
+    .trust-item strong{display:block;font-size:14px}.trust-item small{display:block;color:#93afa0;font-size:11px}
+    .section-head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:26px}
+    .section-kicker{font-size:11px;letter-spacing:.18em;color:var(--gold);font-weight:800;direction:ltr}
+    h2{font-size:clamp(27px,3vw,40px);line-height:1.3;margin:8px 0 0;font-weight:900;letter-spacing:-.035em}
+    .section-head p{max-width:440px;color:#a9c1b4;line-height:1.9;font-size:13px;margin:0}
+    .hub-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px}
+    .hub-card{position:relative;min-height:350px;grid-column:span 6;isolation:isolate;overflow:hidden;border:1px solid var(--line);border-radius:24px;background:#102f27;box-shadow:0 14px 40px rgba(0,0,0,.13);text-decoration:none;transition:transform .3s,border-color .3s,box-shadow .3s}
+    .hub-card:hover{transform:translateY(-7px);border-color:rgba(212,232,164,.48);box-shadow:0 28px 60px rgba(0,0,0,.28)}
+    .hub-card.wide{grid-column:span 7}.hub-card.narrow{grid-column:span 5}
+    .card-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .7s}
+    .hub-card:hover .card-photo{transform:scale(1.055)}
+    .hub-card:after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,rgba(4,24,18,.05) 0%,rgba(4,24,18,.25) 35%,rgba(4,24,18,.94) 100%)}
+    .card-content{position:absolute;inset:auto 0 0;padding:28px 30px 27px}
+    .card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}
+    .card-icon{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:rgba(245,251,246,.95);color:#155b40;box-shadow:0 8px 25px rgba(0,0,0,.18)}
+    .card-icon svg{width:27px;height:27px}
+    .card-tag{font-size:10px;letter-spacing:.13em;direction:ltr;padding:7px 10px;border-radius:999px;background:rgba(6,28,21,.5);border:1px solid rgba(255,255,255,.28);color:#e7f2e9}
+    .card-content h3{font-size:23px;margin:0 0 6px;font-weight:900}
+    .card-content p{font-size:13px;line-height:1.9;color:#d0e0d6;max-width:570px;margin:0 0 18px}
+    .card-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .card-foot span{font-size:12px;color:#f2d99e;font-weight:800}
+    .arrow{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.42);font-size:20px;transition:.2s}
+    .hub-card:hover .arrow{background:var(--gold);border-color:var(--gold);color:#1b2c20;transform:translateX(-4px)}
+    .extras{margin:78px 0 80px;padding:32px;border:1px solid var(--line);border-radius:25px;background:linear-gradient(120deg,rgba(20,66,49,.82),rgba(11,43,35,.9));display:grid;grid-template-columns:.8fr 1.7fr;gap:30px;align-items:center}
+    .extras h2{font-size:25px}.extras p{color:#a9c1b4;font-size:13px;line-height:1.9;margin:8px 0 0}
+    .extra-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+    .extra-link{min-height:110px;padding:17px 13px;border:1px solid var(--line);border-radius:16px;text-decoration:none;background:rgba(255,255,255,.035);display:flex;flex-direction:column;justify-content:space-between;gap:12px;transition:.2s}
+    .extra-link:hover{background:rgba(255,255,255,.1);border-color:#b9d9c2;transform:translateY(-3px)}
+    .extra-link svg{width:24px;height:24px;color:var(--gold)}
+    .extra-link span{font-size:12px;font-weight:800;line-height:1.6}
+    .security{display:flex;align-items:center;gap:14px;padding:18px 22px;margin-bottom:54px;border:1px solid rgba(185,229,201,.2);border-radius:17px;background:rgba(185,229,201,.055);color:#b8cfc1;font-size:12px;line-height:1.9}
+    .security svg{width:25px;height:25px;flex:0 0 auto;color:var(--mint)}
+    footer{border-top:1px solid var(--line);padding:26px 0 34px;color:#819e8e;font-size:11px}
+    .footer-inner{display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .footer-brand{font-weight:900;color:#d9e9de;direction:ltr}
+    a:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+    @media(max-width:900px){.hero{grid-template-columns:1fr  .9fr;gap:30px}.hero-visual{min-height:380px}.trust-row{grid-template-columns:repeat(2,1fr);row-gap:18px}.trust-item:nth-child(3){border:0}.extras{grid-template-columns:1fr}.extra-grid{grid-template-columns:repeat(4,1fr)}}
+    @media(max-width:680px){.shell{width:min(100% - 32px,560px)}.topbar{height:70px}.brand{font-size:15px}.brand-mark{width:39px;height:39px}.top-link{font-size:11px;padding:8px 10px}.top-link.gold{display:none}.hero{grid-template-columns:1fr;padding:46px 0 42px;gap:28px}.hero-copy{padding:0}h1{font-size:clamp(36px,10vw,52px);margin:17px 0 12px}.hero-copy>p{font-size:14px}.hero-visual{min-height:310px}.float-card{inset-inline-start:10px;top:12px;padding:10px 12px}.float-icon{width:36px;height:36px}.trust-row{margin-bottom:52px;padding:17px 0}.trust-item{justify-content:flex-start;padding:4px 8px;gap:8px}.trust-icon{width:36px;height:36px}.trust-item strong{font-size:12px}.trust-item small{font-size:10px}.section-head{display:block}.section-head p{margin-top:12px}.hub-grid{display:block}.hub-card,.hub-card.wide,.hub-card.narrow{display:block;min-height:320px;margin-bottom:14px}.card-content{padding:22px}.card-content h3{font-size:21px}.extras{padding:23px;margin:54px 0}.extra-grid{grid-template-columns:repeat(2,1fr)}.extra-link{min-height:96px}.security{align-items:flex-start}.footer-inner{align-items:flex-start;flex-direction:column}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
   </style>
-  <link rel="stylesheet" href="premium-portal.css?v=20261208-portal-v1">
 </head>
 <body>
   <a class="skip" href="#main">تجاوز إلى المحتوى</a>
-  <header class="top">
-    <a class="brand" href="index.html"><svg class="portal-brand-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M17 7h13M20 7v11l-9 15a5 5 0 0 0 4.3 7.5h17.4A5 5 0 0 0 37 33L28 18V7M14 31h20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg> GO SVT Maroc<small>بوابة المنصة الموحدة</small></a>
-    <a class="back" href="index.html">العودة إلى الموقع العام ←</a>
+  <header class="shell topbar">
+    <a class="brand" href="index.html" aria-label="GO SVT Maroc — الصفحة الرئيسية">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M11 4h10M13 4v8L6 24a3 3 0 0 0 2.6 4.5h14.8A3 3 0 0 0 26 24l-7-12V4M8 22h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 18h8" stroke="#b9e5c9" stroke-width="2" stroke-linecap="round"/></svg></span>
+      <span>GO SVT MAROC<small>SCIENCE · LEARNING · PROGRESS</small></span>
+    </a>
+    <nav class="top-actions" aria-label="التنقل الرئيسي">
+      <a class="top-link" href="index.html">الموقع العام</a>
+      <a class="top-link gold" href="school-student.html">ابدأ التعلم الآن</a>
+    </nav>
   </header>
-  <main id="main">
-    <section class="intro" aria-labelledby="page-title">
-      <span class="eyebrow">GO SVT MAROC · PLATFORM HUB</span>
-      <h1 id="page-title">كل فضاءات المنصة من بوابة واحدة</h1>
-      <p>اختر الفضاء المناسب لمهمتك. تبقى حسابات كل خدمة وبياناتها وصلاحياتها مستقلة، ويُتحقق من حق الوصول داخل الخدمة نفسها.</p>
-    </section>
-    <section class="grid" aria-label="الفضاءات الرئيسية">
-      <article class="card">
-        <div class="card-head"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5zM4 6h16M8 9h8M8 13h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h2>الموقع العام والمكتبة العلمية</h2><div class="en">PUBLIC WEBSITE & SCIENCE LIBRARY</div></div></div>
-        <p>تصفح دروس علوم الحياة والأرض والتمارين والامتحانات والملخصات والموارد العلمية المنشورة.</p>
-        <div class="actions"><a class="primary" href="index.html#cours">تصفح المكتبة</a><a class="secondary" href="/svt/">فهرس الدروس والامتحانات</a></div>
-      </article>
-      <article class="card">
-        <div class="card-head"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20V8l7-4 7 4v12M9 20v-6h6v6M8 10h.01M16 10h.01" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h2>المدرسة الافتراضية</h2><div class="en">VIRTUAL SCHOOL</div></div></div>
-        <p>فضاءات التلميذ والأستاذ وولي الأمر، مع الجدول الدراسي والتقويمات والنتائج والحضور والدروس الإضافية وعروض الدعم.</p>
-        <div class="actions"><a class="primary" href="virtual-school.html">دخول بوابة المدرسة</a><a class="secondary" href="school-student.html">فضاء التلميذ</a><a class="secondary" href="teacher-school.html">فضاء الأستاذ</a><a class="secondary" href="school-guardian.html">فضاء ولي الأمر</a></div>
-      </article>
-      <article class="card">
-        <div class="card-head"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 20a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><div><h2>مجتمع الأساتذة</h2><div class="en">TEACHER COMMUNITY</div></div></div>
-        <p>فضاء مهني مستقل لطلبات العضوية ومشاركة الموارد التربوية والمهنية والتواصل بين الأساتذة المقبولين.</p>
-        <div class="actions"><a class="primary" href="teacher-community.html">دخول مجتمع الأساتذة</a><a class="secondary" href="teacher-public-library.html">المكتبة المفتوحة للأساتذة</a></div>
-      </article>
-      <article class="card">
-        <div class="card-head"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h2>إدارة المنصة</h2><div class="en">PLATFORM ADMINISTRATION</div></div></div>
-        <p>لوحة مخصصة لإدارة المحتوى والحسابات وطلبات الأدوار ومراقبة خدمات المنصة. يتطلب الدخول حساب مدير معتمداً.</p>
-        <div class="actions"><a class="primary" href="admin.html">الانتقال إلى لوحة الإدارة</a></div>
-      </article>
-    </section>
-    <section class="quick" aria-labelledby="quick-title">
-      <h2 id="quick-title">خدمات وموارد إضافية</h2>
-      <div class="quick-links">
-        <a href="/professional-exam/">التحضير لامتحان الكفاءة المهنية</a>
-        <a href="laboratory.html">المختبر الرقمي</a>
-        <a href="education-updates.html">المستجدات التربوية</a>
-        <a href="index.html#student-space">مساحتي التعليمية</a>
+
+  <main id="main" class="shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <div class="eyebrow">GO SVT MAROC · PLATFORM HUB</div>
+        <h1 id="hero-title">فضاؤك العلمي،<br><span>آفاق بلا حدود.</span></h1>
+        <p>منصة متكاملة تجمع التعلم الذكي، الموارد العلمية، التجارب الرقمية، والتواصل المهني. اكتشف فضاءك، تعلّم بإيقاعك، وتقدّم بثقة — من أول درس إلى التميز.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#spaces">اكتشف فضاءات المنصة <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="btn btn-ghost" href="index.html#cours">تصفح الموارد العلمية</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <img class="hero-photo" src="https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=1500&q=88" alt="باحثون يعملون داخل مختبر علمي حديث" fetchpriority="high" decoding="async">
+        <div class="float-card"><span class="float-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 19h16M7 16V9m5 7V5m5 11v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><strong>رحلة تعلم متكاملة</strong><small>موارد · ممارسة · تتبع التقدم</small></span></div>
+        <div class="visual-label"><div><strong><i class="live-dot"></i>العلم يبدأ بالفضول</strong><small>استكشف المعرفة بالتجربة والاكتشاف</small></div><span class="card-tag">LEARN · EXPLORE · GROW</span></div>
       </div>
     </section>
-    <p class="security">ظهور رابط فضاء ما لا يمنح صلاحية الدخول إليه. تُفرض الصلاحيات بعد تسجيل الدخول، وتظل بيانات المدرسة ومجتمع الأساتذة منفصلة.</p>
+
+    <section class="trust-row" aria-label="مميزات المنصة">
+      <div class="trust-item"><span class="trust-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5h16v14H4zM8 9h8M8 13h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span><strong>محتوى منظم</strong><small>حسب المستوى والمسلك</small></span></div>
+      <div class="trust-item"><span class="trust-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>تعلم نشط</strong><small>تدرب وقيّم تقدمك</small></span></div>
+      <div class="trust-item"><span class="trust-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8m0-12.8L5.6 18.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span><strong>علوم حية</strong><small>مختبرات وصور علمية</small></span></div>
+      <div class="trust-item"><span class="trust-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 19V5m0 14h16M7 15l4-4 3 2 5-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>تقدم مستمر</strong><small>مسارات للتطور والنجاح</small></span></div>
+    </section>
+
+    <section id="spaces" aria-labelledby="spaces-title">
+      <div class="section-head">
+        <div><div class="section-kicker">YOUR LEARNING ECOSYSTEM</div><h2 id="spaces-title">اكتشف عوالم GO SVT</h2></div>
+        <p>كل فضاء صُمم لهدف واضح، مع تجربة وصول سهلة وروابط مباشرة إلى الخدمات والموارد المناسبة.</p>
+      </div>
+      <div class="hub-grid">
+        <a class="hub-card wide" href="index.html#cours">
+          <img class="card-photo" src="https://images.unsplash.com/photo-1579154204601-01588f351e67?auto=format&fit=crop&w=1200&q=85" alt="صورة مجهرية لخلايا في مختبر" loading="lazy" decoding="async">
+          <div class="card-content"><div class="card-top"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5zM4 6h16M8 10h8M8 14h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="card-tag">SCIENCE LIBRARY</span></div><h3>المكتبة العلمية والموقع العام</h3><p>دروس وملخصات وتمارين مصححة وامتحانات وطنية وجهوية، مرتبة لتصل إلى المعلومة التي تحتاجها بسرعة.</p><div class="card-foot"><span>اكتشف آلاف فرص التعلم</span><span class="arrow" aria-hidden="true">←</span></div></div>
+        </a>
+        <a class="hub-card narrow" href="virtual-school.html">
+          <img class="card-photo" src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1100&q=85" alt="قاعة تعليمية حديثة مجهزة للتعلم" loading="lazy" decoding="async">
+          <div class="card-content"><div class="card-top"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3 20h18M5 20V8l7-4 7 4v12M9 20v-6h6v6M8 10h.01M16 10h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="card-tag">VIRTUAL SCHOOL</span></div><h3>المدرسة الافتراضية</h3><p>بيئة مدرسية رقمية للتلميذ والأستاذ وولي الأمر: تتبع، تواصل، تعلم ودعم.</p><div class="card-foot"><span>افتح فضاء المدرسة</span><span class="arrow" aria-hidden="true">←</span></div></div>
+        </a>
+        <a class="hub-card narrow" href="teacher-community.html">
+          <img class="card-photo" src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1100&q=85" alt="فريق تربوي يتعاون حول مشروع تعليمي" loading="lazy" decoding="async">
+          <div class="card-content"><div class="card-top"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3" stroke="currentColor" stroke-width="1.7"/><path d="M3 20a6 6 0 0 1 12 0m1-14a3 3 0 0 1 0 6m2 2a5 5 0 0 1 3 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span class="card-tag">TEACHER NETWORK</span></div><h3>مجتمع الأساتذة</h3><p>مساحة مهنية لتبادل الخبرات والموارد التربوية والتواصل بين المدرسين.</p><div class="card-foot"><span>تواصل وشارك المعرفة</span><span class="arrow" aria-hidden="true">←</span></div></div>
+        </a>
+        <a class="hub-card wide" href="admin.html">
+          <img class="card-photo" src="https://images.unsplash.com/photo-1551434678-e076c223a692?auto=format&fit=crop&w=1200&q=85" alt="فريق عمل يدير منصة رقمية من خلال الحواسيب" loading="lazy" decoding="async">
+          <div class="card-content"><div class="card-top"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="card-tag">CONTROL CENTER</span></div><h3>مركز إدارة المنصة</h3><p>إدارة المحتوى والخدمات والحسابات وطلبات العضوية من فضاء مخصص للمسؤولين المعتمدين.</p><div class="card-foot"><span>دخول مخصص للإدارة</span><span class="arrow" aria-hidden="true">←</span></div></div>
+        </a>
+      </div>
+    </section>
+
+    <section class="extras" aria-labelledby="extras-title">
+      <div><div class="section-kicker">MORE TO DISCOVER</div><h2 id="extras-title">مسارات إضافية<br>لتوسيع تجربتك</h2><p>أدوات وموارد متخصصة تدعم التعلم والتطوير المهني والبحث العلمي.</p></div>
+      <div class="extra-grid">
+        <a class="extra-link" href="laboratory.html"><svg viewBox="0 0 24 24" fill="none"><path d="M9 3h6m-5 0v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M7 16h10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>المختبر الرقمي</span></a>
+        <a class="extra-link" href="/professional-exam/"><svg viewBox="0 0 24 24" fill="none"><path d="M5 3h14v18H5zM8 7h8M8 11h8M8 15h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>التحضير لامتحان الكفاءة المهنية</span></a>
+        <a class="extra-link" href="education-updates.html"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5h16v14H4zM8 9h8M8 13h5M7 3v4m10-4v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>المستجدات التربوية</span></a>
+        <a class="extra-link" href="teacher-public-library.html"><svg viewBox="0 0 24 24" fill="none"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v18H6.5A2.5 2.5 0 0 1 4 17.5zM4 6h16M8 10h8M8 14h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>مكتبة الأساتذة المفتوحة</span></a>
+      </div>
+    </section>
+
+    <div class="security" role="note"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 12h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span><strong>خصوصيتك وأمانك أولاً.</strong> الوصول إلى الفضاءات الإدارية والمدرسية والمهنية يخضع للتحقق من الهوية والصلاحيات داخل كل خدمة. ظهور رابط لا يعني منح صلاحية الدخول.</span></div>
   </main>
-  <footer>© GO SVT Maroc · فضاءات تعليمية ومهنية مترابطة</footer>
+
+  <footer><div class="shell footer-inner"><span class="footer-brand">GO SVT MAROC</span><span>منصة للمعرفة العلمية والتعلم المستمر · © <span id="year"></span></span><a class="top-link" href="index.html">العودة إلى الموقع العام ↑</a></div></footer>
+  <script>document.getElementById('year').textContent=new Date().getFullYear();</script>
 </body>
 </html>
