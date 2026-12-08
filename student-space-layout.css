@@ -51,3 +51,9 @@ html.gs-dark #student-space #student-space-content .gs-student-shell .gs-student
  #student-space #student-space-content .gs-student-shell .space-tab{min-height:38px!important;padding:7px 10px!important;font-size:.84rem!important;white-space:normal!important}
 }
 @media(prefers-reduced-motion:reduce){#student-space #student-space-content .gs-student-shell .space-panel:not([hidden]){animation:none!important}}
+
+
+/* Entry point to the separate virtual-school student portal. */
+.gs-school-portal-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:12px 0 18px;padding:11px 18px;border-radius:12px;background:#17634d;color:#fff!important;text-decoration:none!important;font-weight:800;font-size:13px;box-shadow:0 6px 18px rgba(23,99,77,.14);transition:transform .18s ease,background .18s ease}
+.gs-school-portal-link:hover{background:#124d3c;transform:translateY(-1px)}
+.gs-school-portal-link:focus-visible{outline:3px solid #e0a83c;outline-offset:3px}
