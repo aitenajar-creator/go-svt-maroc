@@ -83,17 +83,14 @@ drop policy if exists school_attendance_read on public.school_attendance_records
 create policy school_attendance_read on public.school_attendance_records
 for select to authenticated using (
   (select gosvt_tutoring_is_admin())
-  or (student_id = (select auth.uid()) and exists (
-    select 1 from public.school_class_members scm
-    where scm.class_id=school_attendance_records.class_id
-      and scm.student_id=(select auth.uid()) and scm.status='active'
-  ))
+  or (select private.gosvt_is_school_member(school_id, array['school_owner','school_admin','academic_director']::text[]))
   or exists (
     select 1 from public.school_teacher_assignments sta
     where sta.id=school_attendance_records.teacher_assignment_id
       and sta.school_id=school_attendance_records.school_id
       and sta.class_id=school_attendance_records.class_id
       and sta.teacher_id=(select auth.uid()) and sta.status='active'
+      and (select private.gosvt_is_school_member(sta.school_id, array['teacher']::text[]))
   )
 );
 
@@ -107,6 +104,7 @@ for insert to authenticated with check (
       and sta.school_id=school_attendance_records.school_id
       and sta.class_id=school_attendance_records.class_id
       and sta.teacher_id=(select auth.uid()) and sta.status='active'
+      and (select private.gosvt_is_school_member(sta.school_id, array['teacher']::text[]))
   )
   and exists (
     select 1 from public.school_class_members scm
@@ -125,6 +123,7 @@ for update to authenticated using (
       and sta.school_id=school_attendance_records.school_id
       and sta.class_id=school_attendance_records.class_id
       and sta.teacher_id=(select auth.uid()) and sta.status='active'
+      and (select private.gosvt_is_school_member(sta.school_id, array['teacher']::text[]))
   )
 ) with check (
   (select gosvt_tutoring_is_admin())
@@ -134,6 +133,7 @@ for update to authenticated using (
       and sta.school_id=school_attendance_records.school_id
       and sta.class_id=school_attendance_records.class_id
       and sta.teacher_id=(select auth.uid()) and sta.status='active'
+      and (select private.gosvt_is_school_member(sta.school_id, array['teacher']::text[]))
   ))
 );
 
@@ -147,6 +147,7 @@ for delete to authenticated using (
       and sta.school_id=school_attendance_records.school_id
       and sta.class_id=school_attendance_records.class_id
       and sta.teacher_id=(select auth.uid()) and sta.status='active'
+      and (select private.gosvt_is_school_member(sta.school_id, array['teacher']::text[]))
   )
 );
 
@@ -154,12 +155,14 @@ drop policy if exists school_assessments_read on public.school_assessments;
 create policy school_assessments_read on public.school_assessments
 for select to authenticated using (
   (select gosvt_tutoring_is_admin())
+  or (select private.gosvt_is_school_member(school_id, array['school_owner','school_admin','academic_director']::text[]))
   or exists (
     select 1 from public.school_teacher_assignments sta
     where sta.id=school_assessments.teacher_assignment_id
       and sta.school_id=school_assessments.school_id
       and sta.class_id=school_assessments.class_id
       and sta.teacher_id=(select auth.uid()) and sta.status='active'
+      and (select private.gosvt_is_school_member(sta.school_id, array['teacher']::text[]))
   )
   or (is_published and exists (
     select 1 from public.school_class_members scm
@@ -177,6 +180,7 @@ for insert to authenticated with check (
       and sta.school_id=school_assessments.school_id
       and sta.class_id=school_assessments.class_id
       and sta.teacher_id=(select auth.uid()) and sta.status='active'
+      and (select private.gosvt_is_school_member(sta.school_id, array['teacher']::text[]))
   )
 );
 
@@ -190,6 +194,7 @@ for update to authenticated using (
       and sta.school_id=school_assessments.school_id
       and sta.class_id=school_assessments.class_id
       and sta.teacher_id=(select auth.uid()) and sta.status='active'
+      and (select private.gosvt_is_school_member(sta.school_id, array['teacher']::text[]))
   )
 ) with check (
   (select gosvt_tutoring_is_admin())
@@ -199,6 +204,7 @@ for update to authenticated using (
       and sta.school_id=school_assessments.school_id
       and sta.class_id=school_assessments.class_id
       and sta.teacher_id=(select auth.uid()) and sta.status='active'
+      and (select private.gosvt_is_school_member(sta.school_id, array['teacher']::text[]))
   ))
 );
 
@@ -212,6 +218,7 @@ for delete to authenticated using (
       and sta.school_id=school_assessments.school_id
       and sta.class_id=school_assessments.class_id
       and sta.teacher_id=(select auth.uid()) and sta.status='active'
+      and (select private.gosvt_is_school_member(sta.school_id, array['teacher']::text[]))
   )
 );
 
@@ -219,6 +226,7 @@ drop policy if exists school_scores_read on public.school_assessment_scores;
 create policy school_scores_read on public.school_assessment_scores
 for select to authenticated using (
   (select gosvt_tutoring_is_admin())
+  or (select private.gosvt_is_school_member(school_id, array['school_owner','school_admin','academic_director']::text[]))
   or exists (
     select 1 from public.school_assessments sa
     join public.school_teacher_assignments sta on sta.id=sa.teacher_assignment_id
@@ -226,6 +234,7 @@ for select to authenticated using (
       and sa.school_id=school_assessment_scores.school_id
       and sa.class_id=school_assessment_scores.class_id
       and sta.teacher_id=(select auth.uid()) and sta.status='active'
+      and (select private.gosvt_is_school_member(sta.school_id, array['teacher']::text[]))
   )
   or (student_id=(select auth.uid()) and exists (
     select 1 from public.school_assessments sa
@@ -244,6 +253,7 @@ for insert to authenticated with check (
       and sa.school_id=school_assessment_scores.school_id
       and sa.class_id=school_assessment_scores.class_id
       and sta.teacher_id=(select auth.uid()) and sta.status='active'
+      and (select private.gosvt_is_school_member(sta.school_id, array['teacher']::text[]))
   )
 );
 
@@ -258,6 +268,7 @@ for update to authenticated using (
       and sa.school_id=school_assessment_scores.school_id
       and sa.class_id=school_assessment_scores.class_id
       and sta.teacher_id=(select auth.uid()) and sta.status='active'
+      and (select private.gosvt_is_school_member(sta.school_id, array['teacher']::text[]))
   )
 ) with check (
   (select gosvt_tutoring_is_admin())
@@ -268,6 +279,7 @@ for update to authenticated using (
       and sa.school_id=school_assessment_scores.school_id
       and sa.class_id=school_assessment_scores.class_id
       and sta.teacher_id=(select auth.uid()) and sta.status='active'
+      and (select private.gosvt_is_school_member(sta.school_id, array['teacher']::text[]))
   ))
 );
 
@@ -282,6 +294,7 @@ for delete to authenticated using (
       and sa.school_id=school_assessment_scores.school_id
       and sa.class_id=school_assessment_scores.class_id
       and sta.teacher_id=(select auth.uid()) and sta.status='active'
+      and (select private.gosvt_is_school_member(sta.school_id, array['teacher']::text[]))
   )
 );
 
