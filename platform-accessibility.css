@@ -2,7 +2,7 @@
 .a11y-skip-link{
  position:fixed;inset-block-start:12px;inset-inline-start:12px;z-index:99999;
  transform:translateY(-160%);padding:12px 18px;border-radius:12px;
- background:#123f30;color:#fff;font:700 15px/1.4 inherit;
+ background:#123f30;color:#fff;font:inherit;font-size:15px;font-weight:700;line-height:1.4;
  text-decoration:none;box-shadow:0 8px 28px rgba(0,0,0,.22)
 }
 .a11y-skip-link:focus{transform:translateY(0);outline:3px solid #d7b96d;outline-offset:3px}
