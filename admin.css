@@ -76,3 +76,23 @@
 #virtual-school-admin-panel .vs-item button{font:inherit;border:1px solid #d8e5de;border-radius:8px;padding:6px 9px;background:#fff;color:#356c5b;cursor:pointer;white-space:nowrap}
 #virtual-school-admin-panel .vs-empty{color:#71847c;font-size:13px;padding:8px}
 @media(max-width:760px){#virtual-school-admin-panel .vs-grid{grid-template-columns:1fr}#virtual-school-admin-panel .vs-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#virtual-school-admin-panel .vs-toolbar{grid-template-columns:1fr}#virtual-school-admin-panel .vs-item{align-items:flex-start;flex-direction:column}}
+
+/* Premium owner console visual layer */
+.admin-shell{width:min(1240px,calc(100% - 40px));padding-top:28px}
+.admin-header{padding:12px 18px;border:1px solid #dfe9e2;border-radius:18px;background:#ffffffd9;backdrop-filter:blur(12px);box-shadow:0 10px 30px #173f350b}
+.brand{gap:12px}.admin-brand-mark{width:44px;height:44px;display:grid;place-items:center;border-radius:13px;background:#174b3d;color:#e7d29a}.admin-brand-mark svg{width:27px;height:27px}
+.back-link{padding:9px 12px;border-radius:10px;background:#edf5ef;font-size:12px}
+.auth-panel{position:relative;overflow:hidden;padding:0 28px 28px;border-radius:24px;box-shadow:0 24px 65px #173f351a}
+.admin-auth-visual{height:190px;margin:0 -28px 22px;background:linear-gradient(90deg,#10392dd9,#174b3d80),url("https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1200&q=88") center/cover}
+.panel-icon{width:52px;height:52px;display:grid;place-items:center;border-radius:15px;background:#e9f2e9;color:#1d654d;font-size:0}.panel-icon svg{width:30px;height:30px}
+.auth-panel h1{font-size:27px;letter-spacing:-.03em}.auth-panel form{max-width:100%}
+.welcome-row{position:relative;overflow:hidden;min-height:210px;padding:26px 30px;border:1px solid #d9e8de;border-radius:23px;background:linear-gradient(105deg,#123e30 0%,#1b6048 62%,#1c6146b5 100%);color:#fff;box-shadow:0 20px 48px #173f3517}
+.welcome-row .eyebrow{color:#d6e8b0}.welcome-row h1{color:#fff;font-size:clamp(24px,3vw,34px)}.welcome-row .muted{color:#d1e2d7}
+.admin-welcome-copy{position:relative;z-index:2;max-width:650px}.admin-welcome-caption{display:inline-flex;margin-top:10px;padding:7px 12px;border:1px solid #ffffff42;border-radius:999px;background:#ffffff12;color:#e6f0e8;font-size:11px;font-weight:700}
+.admin-welcome-image{position:absolute;inset-block:0;inset-inline-end:0;width:42%;background:linear-gradient(90deg,#164b39 0%,#164b3940 65%),url("https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1100&q=85") center/cover;opacity:.9}
+.admin-tabs{background:#e4efe8;border-color:#d3e3d9;box-shadow:0 10px 28px #173f350b}
+.admin-tab{border-color:#d8e5dc}.admin-tab.active{background:#174b3d;border-color:#174b3d}
+.panel{box-shadow:0 12px 34px #173f350a;border-color:#e1ebe4}
+.section-heading h2{color:#1b4838}
+@media(max-width:680px){.admin-shell{width:min(100% - 22px,600px)}.admin-header{flex-wrap:wrap}.admin-welcome-image{width:52%;opacity:.3}.welcome-row{padding:22px;min-height:190px}.admin-welcome-copy{max-width:100%}.auth-panel{padding-inline:19px}.admin-auth-visual{margin-inline:-19px;height:150px}}
+@media(prefers-reduced-motion:reduce){.admin-tab,.back-link{transition:none}}
