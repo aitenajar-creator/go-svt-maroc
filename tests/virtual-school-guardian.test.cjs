@@ -13,7 +13,7 @@ test('guardian portal is private and provides child, timetable, assessments, res
  for(const table of ['school_memberships','school_guardian_students','school_class_members','school_classes','school_teacher_assignments','school_timetable_entries','school_assessments','school_assessment_scores','school_guardian_attendance_summary'])assert.ok(js.includes(table),table);
  assert.match(js,/eq\('role','guardian'\)/);
  assert.match(js,/eq\('status','active'\)/);
- assert.match(js,/eq\('verified_at','is',null\)/);
+ assert.match(js,/not\('verified_at','is',null\)/);
  assert.match(js,/eq\('guardian_id',user\.id\)/);
  assert.match(js,/eq\('student_id',child\.student_id\)/);
  assert.match(js,/eq\('is_published',true\)/);
