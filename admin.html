@@ -13,13 +13,14 @@
 <body>
   <main class="admin-shell">
     <header class="admin-header">
-      <a class="brand" href="/" aria-label="Go SVT Maroc"><span>🔬</span><span>GO SVT Maroc<small>لوحة الإدارة الخاصة</small></span></a>
+      <a class="brand" href="/" aria-label="Go SVT Maroc"><span class="admin-brand-mark"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none"><path d="M17 5h14M20 5v12L9 36a5 5 0 0 0 4.2 7h21.6a5 5 0 0 0 4.2-7L28 17V5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 32h20M19 26h10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></span><span>GO SVT Maroc<small>PRIVATE PLATFORM CONTROL</small></span></a>
       <a class="back-link" href="platform.html">بوابة المنصة</a>
       <a class="back-link" href="/">العودة إلى الموقع ↩</a>
     </header>
 
     <section id="login-panel" class="panel auth-panel">
-      <div class="panel-icon">🔐</div>
+      <div class="admin-auth-visual" role="img" aria-label="مكتب عمل وإدارة تعليمية حديثة"></div>
+      <div class="panel-icon"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none"><path d="M17 5h14M20 5v12L9 36a5 5 0 0 0 4.2 7h21.6a5 5 0 0 0 4.2-7L28 17V5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 32h20M19 26h10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></div>
       <p class="eyebrow">OWNER ACCESS</p>
       <h1>الدخول إلى الإدارة</h1>
       <p class="muted">هذه المساحة مخصصة لمدير المنصة المعتمد فقط.</p>
@@ -35,7 +36,7 @@
 
     <section id="dashboard" hidden>
       <div class="welcome-row">
-        <div><p class="eyebrow">SITE OWNER CONTROL CENTER</p><h1>مرحباً بك في لوحة الإدارة</h1><p id="admin-identity" class="muted"></p></div>
+        <div class="admin-welcome-copy"><p class="eyebrow">SITE OWNER CONTROL CENTER</p><h1>مرحباً بك في لوحة الإدارة</h1><p id="admin-identity" class="muted"></p><span class="admin-welcome-caption">إدارة المحتوى · متابعة الأداء · تطوير تجربة التعلم</span></div><div class="admin-welcome-image" role="img" aria-label="بيئة عمل تعليمية منظمة"></div>
         <button id="signout-btn" class="quiet-btn" type="button">تسجيل الخروج</button>
       </div>
       <nav class="admin-tabs" id="admin-tabs" aria-label="أقسام لوحة المدير">
