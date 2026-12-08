@@ -379,3 +379,26 @@ button:disabled {
 /* Keep the platform return link compact in the shared mobile header. */
 .tc-header-actions .tc-secondary{white-space:nowrap}
 @media(max-width:560px){.tc-header-actions .tc-secondary{padding:8px 7px;font-size:10px}}
+
+
+/* Premium photographic community identity */
+.tc-brand-mark{font-size:0;color:#d9b66e;background:linear-gradient(145deg,#174f3b,#0b3027)}
+.tc-brand-mark svg{width:25px;height:25px;display:block}
+.tc-hero-art{height:365px;overflow:visible;border-radius:25px;isolation:isolate}
+.tc-community-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 48%;border-radius:24px 7px 24px 24px;box-shadow:0 26px 65px rgba(17,61,46,.2);border:1px solid rgba(255,255,255,.65)}
+.tc-hero-art:after{content:"";position:absolute;inset:0;border-radius:24px 7px 24px 24px;background:linear-gradient(180deg,rgba(7,34,25,.03) 20%,rgba(7,34,25,.76) 100%);pointer-events:none}
+.tc-photo-overlay{position:absolute;z-index:2;inset:auto 22px 20px;display:flex;align-items:end;justify-content:space-between;gap:12px;color:#fff}
+.tc-photo-overlay strong{display:block;font-size:18px;font-weight:900}
+.tc-photo-overlay small{display:block;color:#e1eee6;font-size:11px;margin-top:3px}
+.tc-photo-label{font-size:9px;letter-spacing:2px;color:#f1d59b;direction:ltr}
+.tc-photo-float{position:absolute;z-index:3;top:22px;right:-18px;display:flex;align-items:center;gap:10px;padding:13px 16px;border-radius:15px;background:#fff;color:#24583f;box-shadow:0 15px 38px rgba(14,52,38,.2);border:1px solid #e7f0e9}
+.tc-photo-float>svg{width:28px;height:28px;flex:0 0 auto}
+.tc-photo-float b,.tc-photo-float small{display:block}
+.tc-photo-float b{font-size:11px}
+.tc-photo-float small{font-size:8px;color:#81958a;letter-spacing:1px}
+.tc-benefits article>span.tc-benefit-icon{font-size:0;color:#287457}
+.tc-benefit-icon svg{width:22px;height:22px;display:block}
+.tc-cat-icon{display:grid;place-items:center}
+.tc-cat-icon svg{width:25px;height:25px;display:block;stroke:currentColor;fill:none}
+@media(max-width:760px){.tc-hero-art{height:300px}.tc-photo-float{right:8px;top:10px;padding:10px 12px}.tc-photo-overlay{inset-inline:15px;bottom:14px;display:block}.tc-photo-label{display:block;margin-bottom:7px}}
+@media(max-width:560px){.tc-hero-art{height:265px}.tc-photo-overlay strong{font-size:15px}}
