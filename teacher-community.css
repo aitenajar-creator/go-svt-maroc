@@ -375,3 +375,7 @@ button:disabled {
 .tc-facet-group button.active{border-color:#176b54;background:#176b54;color:#fff}
 .tc-facet-group button:focus-visible{outline:3px solid #9acdb8;outline-offset:2px}
 @media(max-width:640px){.tc-resource-facet-nav{padding:12px}.tc-facet-group{align-items:flex-start}.tc-facet-label{width:100%;min-width:0}.tc-facet-group button{padding:7px 10px;font-size:.82rem}}
+
+/* Keep the platform return link compact in the shared mobile header. */
+.tc-header-actions .tc-secondary{white-space:nowrap}
+@media(max-width:560px){.tc-header-actions .tc-secondary{padding:8px 7px;font-size:10px}}
