@@ -72,7 +72,7 @@
         "20261208000700_school_guardian_relationships.sql",
         "20261208000800_guardian_attendance_summary.sql",
         "20261208000900_enforce_guardian_link_integrity.sql",
-        "20261208001000_school_homework_workflow.sql",
+        "20261208162225_school_homework_workflow.sql",
         "20261208024720_fix_school_class_members_rls_recursion.sql"
       ]
     },
