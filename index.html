@@ -71,13 +71,14 @@
     <link rel="stylesheet" href="student-platform.css?v=20261127-topbar-logout-v1">
     <link rel="stylesheet" href="student-space-personal-panels.css?v=20261202-panels-v1">
     <link rel="stylesheet" href="live-meetings.css?v=20261207-fullscreen-stage-v1">
+    <link rel="stylesheet" href="premium-experience.css?v=20261208-premium-home-v1">
 </head>
 <body>
     <!-- Header -->
     <header class="header">
         <div class="container">
             <div class="logo">
-                <h1>🔬 Go SVT Maroc</h1>
+                <h1><svg class="gs-brand-mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M17 7h13M20 7v11l-9 15a5 5 0 0 0 4.3 7.5h17.4A5 5 0 0 0 37 33L28 18V7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 31h20M20 25h8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="24" cy="34" r="2" fill="#e6bd65"/></svg> Go SVT Maroc</h1>
                 <p data-lang-ar="مختبر علوم الحياة والأرض" data-lang-fr="Laboratoire des Sciences de la Vie et de la Terre">مختبر علوم الحياة والأرض</p>
             </div>
             <nav class="main-nav">
@@ -139,10 +140,10 @@
                         </div>
                         <div class="gs-countdown" id="gs-countdown" hidden></div>
                     </div>
-                    <div class="gs-hero-visual" aria-hidden="true">
-                        <svg class="gs-helix" viewBox="0 0 300 380" aria-hidden="true" focusable="false">
-                            <g class="r" style="--i:0" transform="translate(150 18)"><line x1="-86" x2="86"/><circle class="a" r="7"/><circle class="b" r="7"/></g><g class="r" style="--i:1" transform="translate(150 44)"><line x1="-86" x2="86"/><circle class="a" r="7"/><circle class="b" r="7"/></g><g class="r" style="--i:2" transform="translate(150 70)"><line x1="-86" x2="86"/><circle class="a" r="7"/><circle class="b" r="7"/></g><g class="r" style="--i:3" transform="translate(150 96)"><line x1="-86" x2="86"/><circle class="a" r="7"/><circle class="b" r="7"/></g><g class="r" style="--i:4" transform="translate(150 122)"><line x1="-86" x2="86"/><circle class="a" r="7"/><circle class="b" r="7"/></g><g class="r" style="--i:5" transform="translate(150 148)"><line x1="-86" x2="86"/><circle class="a" r="7"/><circle class="b" r="7"/></g><g class="r" style="--i:6" transform="translate(150 174)"><line x1="-86" x2="86"/><circle class="a" r="7"/><circle class="b" r="7"/></g><g class="r" style="--i:7" transform="translate(150 200)"><line x1="-86" x2="86"/><circle class="a" r="7"/><circle class="b" r="7"/></g><g class="r" style="--i:8" transform="translate(150 226)"><line x1="-86" x2="86"/><circle class="a" r="7"/><circle class="b" r="7"/></g><g class="r" style="--i:9" transform="translate(150 252)"><line x1="-86" x2="86"/><circle class="a" r="7"/><circle class="b" r="7"/></g><g class="r" style="--i:10" transform="translate(150 278)"><line x1="-86" x2="86"/><circle class="a" r="7"/><circle class="b" r="7"/></g><g class="r" style="--i:11" transform="translate(150 304)"><line x1="-86" x2="86"/><circle class="a" r="7"/><circle class="b" r="7"/></g><g class="r" style="--i:12" transform="translate(150 330)"><line x1="-86" x2="86"/><circle class="a" r="7"/><circle class="b" r="7"/></g><g class="r" style="--i:13" transform="translate(150 356)"><line x1="-86" x2="86"/><circle class="a" r="7"/><circle class="b" r="7"/></g>
-                        </svg>
+                    <div class="gs-hero-visual">
+                        <img class="gs-hero-photo" src="https://images.unsplash.com/photo-1576086213369-97a306d36557?auto=format&fit=crop&w=1200&q=88" alt="مشهد علمي واقعي لمجهر وأبحاث بيولوجية داخل مختبر" fetchpriority="high" decoding="async">
+                        <div class="gs-photo-caption"><span class="gs-photo-pulse"></span><span data-lang-ar="اكتشف العلم بالتجربة والصورة" data-lang-fr="Explorer les sciences par l’image et l’expérience">اكتشف العلم بالتجربة والصورة</span></div>
+                        <div class="gs-photo-float"><span class="gs-photo-float-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19h16M7 16V9m5 7V5m5 11v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><strong data-lang-ar="تعلّم بذكاء" data-lang-fr="Apprendre mieux">تعلّم بذكاء</strong><small data-lang-ar="خطوة بخطوة نحو التقدم" data-lang-fr="Progresser étape par étape">خطوة بخطوة نحو التقدم</small></span></div>
                     </div>
                 </div>
                 <div class="container">
@@ -154,26 +155,36 @@
                     </div>
                 </div>
             </div>
+            <section class="gs-stats" aria-label="إحصائيات الموارد التعليمية">
+                <div class="container">
+                    <div class="gs-stats-card" id="gs-stats" hidden>
+                        <div class="gs-stat"><strong class="gs-stat-num" data-stat="cours">0</strong><span class="gs-stat-label" data-lang-ar="درس وملف تعليمي" data-lang-fr="Cours et ressources">درس وملف تعليمي</span></div>
+                        <div class="gs-stat"><strong class="gs-stat-num" data-stat="exercices">0</strong><span class="gs-stat-label" data-lang-ar="تمرين للتدرب" data-lang-fr="Exercices pour s’entraîner">تمرين للتدرب</span></div>
+                        <div class="gs-stat"><strong class="gs-stat-num" data-stat="examens">0</strong><span class="gs-stat-label" data-lang-ar="امتحان وطني وجهوي" data-lang-fr="Examens nationaux et régionaux">امتحان وطني وجهوي</span></div>
+                        <div class="gs-stat"><strong class="gs-stat-num" data-stat="quiz">0</strong><span class="gs-stat-label" data-lang-ar="اختبار تفاعلي" data-lang-fr="Quiz interactifs">اختبار تفاعلي</span></div>
+                    </div>
+                </div>
+            </section>
             <div class="features">
                 <div class="container">
                     <div class="feature-grid">
                         <div class="feature-card">
-                            <div class="feature-icon">📚</div>
+                            <div class="feature-icon" aria-hidden="true"></div>
                             <h3 data-lang-ar="دروس شاملة" data-lang-fr="Cours complets">دروس شاملة</h3>
                             <p data-lang-ar="محتوى تعليمي منظم لجميع المستويات" data-lang-fr="Contenu éducatif organisé pour tous les niveaux">محتوى تعليمي منظم لجميع المستويات</p>
                         </div>
                         <div class="feature-card">
-                            <div class="feature-icon">✏️</div>
+                            <div class="feature-icon" aria-hidden="true"></div>
                             <h3 data-lang-ar="تمارين متنوعة" data-lang-fr="Exercices variés">تمارين متنوعة</h3>
                             <p data-lang-ar="تمارين محلولة لمساعدتك على الفهم" data-lang-fr="Exercices corrigés pour vous aider à comprendre">تمارين محلولة لمساعدتك على الفهم</p>
                         </div>
                         <div class="feature-card">
-                            <div class="feature-icon">📝</div>
+                            <div class="feature-icon" aria-hidden="true"></div>
                             <h3 data-lang-ar="امتحانات وطنية" data-lang-fr="Examens nationaux">امتحانات وطنية</h3>
                             <p data-lang-ar="امتحانات السنوات السابقة مرتبة حسب السنة" data-lang-fr="Sujets des années précédentes classés par année">امتحانات السنوات السابقة مرتبة حسب السنة</p>
                         </div>
                         <div class="feature-card">
-                            <div class="feature-icon">🌍</div>
+                            <div class="feature-icon" aria-hidden="true"></div>
                             <h3 data-lang-ar="ثنائية اللغة" data-lang-fr="Bilingue">ثنائية اللغة</h3>
                             <p data-lang-ar="محتوى بالعربية والفرنسية" data-lang-fr="Contenu en arabe et en français">محتوى بالعربية والفرنسية</p>
                         </div>

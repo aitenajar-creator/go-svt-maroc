@@ -6,13 +6,13 @@ const root=path.resolve(__dirname,'..');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 
 test('homework schema enforces school, assignment, roster, one submission and score ceilings',()=>{
- const sql=read('supabase/migrations/20261208001000_school_homework_workflow.sql');
+ const sql=read('supabase/migrations/20261208162225_school_homework_workflow.sql');
  for(const x of ['school_homework','school_homework_submissions','school_homework_assignment_class_fk','school_homework_submission_homework_fk','school_homework_submission_roster_fk','unique (homework_id,student_id)','gosvt_validate_homework_submission_score','new.score > v_max_score','graded_by is null','graded_at is null'])assert.ok(sql.includes(x),x);
  assert.match(sql,/enable row level security/);
 });
 
 test('homework RLS scopes publication and student submissions to active class membership',()=>{
- const sql=read('supabase/migrations/20261208001000_school_homework_workflow.sql');
+ const sql=read('supabase/migrations/20261208162225_school_homework_workflow.sql');
  assert.match(sql,/is_published/);
  assert.match(sql,/scm\.student_id=\(select auth\.uid\(\)\)/);
  assert.match(sql,/scm\.status='active'/);
@@ -21,7 +21,7 @@ test('homework RLS scopes publication and student submissions to active class me
 });
 
 test('teachers can grade only homework created through their own subject assignment',()=>{
- const sql=read('supabase/migrations/20261208001000_school_homework_workflow.sql');
+ const sql=read('supabase/migrations/20261208162225_school_homework_workflow.sql');
  assert.match(sql,/join public\.school_teacher_assignments sta on sta\.id=h\.teacher_assignment_id/);
  assert.match(sql,/sta\.teacher_id=\(select auth\.uid\(\)\)/);
  assert.match(sql,/school_homework_submissions_update/);
@@ -31,7 +31,7 @@ test('teachers can grade only homework created through their own subject assignm
 });
 
 test('guardians can read only published homework and submissions for their verified linked child',()=>{
- const sql=read('supabase/migrations/20261208001000_school_homework_workflow.sql');
+ const sql=read('supabase/migrations/20261208162225_school_homework_workflow.sql');
  assert.match(sql,/g\.guardian_id=\(select auth\.uid\(\)\)/);
  assert.match(sql,/g\.status='active' and g\.verified_at is not null/);
  assert.match(sql,/h\.is_published=true/);
@@ -79,17 +79,17 @@ test('homework workspace scripts parse and all referenced DOM ids exist',()=>{
 
 test('homework migration is registered in the deployment manifest',()=>{
  const manifest=JSON.parse(read('supabase/project-manifest.json'));
- assert.ok(manifest.projects.main.migrations.includes('20261208001000_school_homework_workflow.sql'));
+ assert.ok(manifest.projects.main.migrations.includes('20261208162225_school_homework_workflow.sql'));
 });
 
 test('teacher grading cannot rewrite submission identity, learner response or submission timestamp',()=>{
- const sql=read('supabase/migrations/20261208001000_school_homework_workflow.sql');
+ const sql=read('supabase/migrations/20261208162225_school_homework_workflow.sql');
  for(const guard of ['new.id<>old.id','new.school_id<>old.school_id','new.class_id<>old.class_id','new.homework_id<>old.homework_id','new.student_id<>old.student_id','new.response<>old.response','new.submitted_at<>old.submitted_at','new.graded_by is distinct from auth.uid()','sta.teacher_id=auth.uid()'])assert.ok(sql.includes(guard),guard);
  assert.match(sql,/Only the assigned active teacher may grade this submission/);
 });
 
 test('learner resubmission preserves grading audit fields and cannot change submission identity',()=>{
- const sql=read('supabase/migrations/20261208001000_school_homework_workflow.sql');
+ const sql=read('supabase/migrations/20261208162225_school_homework_workflow.sql');
  assert.match(sql,/old\.status<>'returned'/);
  assert.match(sql,/new\.graded_by is distinct from old\.graded_by/);
  assert.match(sql,/new\.graded_at is distinct from old\.graded_at/);
@@ -97,13 +97,13 @@ test('learner resubmission preserves grading audit fields and cannot change subm
 });
 
 test('authenticated users cannot delete homework submissions',()=>{
- const sql=read('supabase/migrations/20261208001000_school_homework_workflow.sql');
+ const sql=read('supabase/migrations/20261208162225_school_homework_workflow.sql');
  assert.match(sql,/revoke delete on public\.school_homework_submissions from authenticated/);
  assert.doesNotMatch(sql,/create policy school_homework_submissions_delete/);
 });
 
 test('returned-work resubmission policy delegates audit-field immutability to the trigger',()=>{
- const sql=read('supabase/migrations/20261208001000_school_homework_workflow.sql');
+ const sql=read('supabase/migrations/20261208162225_school_homework_workflow.sql');
  const start=sql.indexOf('create policy school_homework_submissions_student_resubmit');
  const end=sql.indexOf('comment on table public.school_homework is',start);
  assert.ok(start>=0&&end>start);
