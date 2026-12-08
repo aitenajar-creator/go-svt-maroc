@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#173f35">
+<title>فضاء التلميذ المدرسي | GO SVT Maroc</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="school-student.css?v=20261208-v1"></head>
+<body><header class="ss-header"><a href="index.html#student-space" class="ss-brand">🔬 <span>GO SVT Maroc<small>فضاء التلميذ · المدرسة الافتراضية</small></span></a><div><span id="ss-identity"></span><button id="ss-signout" class="ss-secondary" type="button" hidden>تسجيل الخروج</button></div></header>
+<main class="ss-main">
+<section id="ss-login" class="ss-login"><div class="ss-mark">🎓</div><p class="ss-kicker">VIRTUAL SCHOOL STUDENT PORTAL</p><h1>فضاء التلميذ المدرسي</h1><p>تابع قسمك وجدولك الدراسي وتقويماتك ونتائجك المنشورة من مكان واحد.</p><form id="ss-login-form"><label for="ss-email">البريد الإلكتروني</label><input id="ss-email" type="email" autocomplete="username" required><label for="ss-password">كلمة المرور</label><input id="ss-password" type="password" autocomplete="current-password" required><button class="ss-primary">تسجيل الدخول</button></form><p id="ss-login-message" class="ss-message" role="status"></p></section>
+<section id="ss-dashboard" hidden>
+<div class="ss-welcome"><div><p class="ss-kicker">MY SCHOOL DASHBOARD</p><h1 id="ss-student-name">مرحباً بك</h1><p id="ss-school-name">المدرسة الافتراضية</p></div><span class="ss-avatar">🧬</span></div>
+<div class="ss-toolbar"><label for="ss-class-select">القسم</label><select id="ss-class-select"></select><span id="ss-academic-year" class="ss-year"></span></div>
+<div class="ss-stats"><article><strong id="ss-stat-schedule">—</strong><span>حصص أسبوعية</span></article><article><strong id="ss-stat-assessments">—</strong><span>تقويمات منشورة</span></article><article><strong id="ss-stat-scores">—</strong><span>نتائج متاحة</span></article><article><strong id="ss-stat-subjects">—</strong><span>مواد دراسية</span></article></div>
+<nav class="ss-tabs"><button type="button" data-ss-tab="schedule" class="active">جدولي الدراسي</button><button type="button" data-ss-tab="assessments">الفروض والتقويمات</button><button type="button" data-ss-tab="results">نتائجي</button></nav>
+<section id="ss-schedule" class="ss-panel"><div class="ss-panel-head"><div><h2>الجدول الدراسي</h2><p>الحصص الخاصة بالقسم المسجل فيه فقط.</p></div></div><div id="ss-schedule-list" class="ss-schedule"></div></section>
+<section id="ss-assessments" class="ss-panel" hidden><div class="ss-panel-head"><div><h2>الفروض والتقويمات</h2><p>التقويمات التي أعلن الأستاذ نشرها للقسم.</p></div></div><div id="ss-assessment-list" class="ss-list"></div></section>
+<section id="ss-results" class="ss-panel" hidden><div class="ss-panel-head"><div><h2>نتائجي الدراسية</h2><p>لا تظهر هنا إلا النقط التي نشرها الأستاذ.</p></div></div><div id="ss-results-list" class="ss-list"></div></section>
+<p id="ss-message" class="ss-message" role="status"></p></section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js?v=20261125-review1"></script><script src="school-student.js?v=20261208-v1"></script></body></html>
