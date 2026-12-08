@@ -36,3 +36,8 @@
 .ss-side-brand>span{font-size:0;color:#17634d}
 .ss-side-brand>span svg{width:26px;height:26px;display:block}
 @media(max-width:700px){.ss-login{padding-top:207px}.ss-login:before{height:168px}.ss-login:after{top:143px;right:20px;font-size:8px}.ss-mark{top:15px;right:17px}}
+
+
+/* Consistent inline SVG heading icon for the student learning library. */
+.ss-learning-title{display:flex;align-items:center;gap:10px}
+.ss-learning-title svg{width:21px;height:21px;flex:0 0 auto;color:#287353}
