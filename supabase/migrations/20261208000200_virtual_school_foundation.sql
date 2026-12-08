@@ -107,7 +107,7 @@ create table if not exists public.school_classes (
   unique (school_id,academic_year_id,code),
   unique (id,school_id),
   foreign key (academic_year_id,school_id) references public.school_academic_years(id,school_id) on delete cascade,
-  foreign key (department_id,school_id) references public.school_departments(id,school_id) on delete set null,
+  foreign key (department_id,school_id) references public.school_departments(id,school_id) on delete restrict,
   check (
     study_track is null
     or (study_level='TC' and study_track in ('TCS','TCL'))
@@ -143,6 +143,7 @@ create table if not exists public.school_teacher_assignments (
   status text not null default 'active' check (status in ('active','paused','ended')),
   created_at timestamptz not null default now(),
   unique (class_id,teacher_id,subject_id),
+  unique (id,class_id,school_id),
   foreign key (class_id,school_id) references public.school_classes(id,school_id) on delete cascade,
   foreign key (school_id,teacher_id,membership_role) references public.school_memberships(school_id,user_id,role) on delete cascade
 );
@@ -152,7 +153,7 @@ create table if not exists public.school_timetable_entries (
   id uuid primary key default gen_random_uuid(),
   school_id uuid not null,
   class_id uuid not null,
-  teacher_assignment_id uuid not null references public.school_teacher_assignments(id) on delete cascade,
+  teacher_assignment_id uuid not null,
   weekday smallint not null check (weekday between 0 and 6),
   starts_at time not null,
   ends_at time not null,
@@ -163,6 +164,7 @@ create table if not exists public.school_timetable_entries (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   foreign key (class_id,school_id) references public.school_classes(id,school_id) on delete cascade,
+  foreign key (teacher_assignment_id,class_id,school_id) references public.school_teacher_assignments(id,class_id,school_id) on delete cascade,
   check (ends_at > starts_at),
   check (meeting_url is null or meeting_url ~ '^https://')
 );
@@ -179,8 +181,33 @@ set school_id=(select id from public.virtual_schools where slug='go-svt-maroc')
 where school_id is null;
 alter table public.tutoring_courses
   add constraint tutoring_courses_class_school_fk
-  foreign key (class_id,school_id) references public.school_classes(id,school_id) on delete set null;
+  foreign key (class_id,school_id) references public.school_classes(id,school_id) on delete restrict;
 create index if not exists tutoring_courses_school_idx on public.tutoring_courses(school_id,status,study_level,study_track);
+
+create or replace function private.gosvt_set_default_tutoring_school()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  if new.school_id is null then
+    select s.id into new.school_id
+    from public.virtual_schools s
+    where s.slug='go-svt-maroc' and s.status='active'
+    limit 1;
+  end if;
+  if new.school_id is null then
+    raise exception 'tutoring_school_required';
+  end if;
+  return new;
+end;
+$;
+revoke all on function private.gosvt_set_default_tutoring_school() from public,anon,authenticated;
+drop trigger if exists tutoring_courses_default_school on public.tutoring_courses;
+create trigger tutoring_courses_default_school
+before insert on public.tutoring_courses
+for each row execute function private.gosvt_set_default_tutoring_school();
 
 -- RLS on all school administration data.
 alter table public.virtual_schools enable row level security;
