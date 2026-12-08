@@ -453,11 +453,22 @@
     if (observer) observer.disconnect();
     observer = new MutationObserver(addLauncher);
     observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden','class'] });
+
+    // The student shell is rendered only after the account/profile lifecycle finishes.
+    // Keep a bounded retry in addition to the observer so delayed auth/profile startup
+    // cannot leave the launcher missing if its final DOM transition was missed.
+    const retry = () => {
+      addLauncher();
+      if (mounted) clearInterval(timer);
+    };
+    const timer = setInterval(retry, 500);
+    const stopRetry = () => clearInterval(timer);
+    setTimeout(stopRetry, 20000);
+
+    window.addEventListener('gosvt:auth-changed', addLauncher);
+    window.addEventListener('pageshow', addLauncher);
+    window.addEventListener('hashchange', addLauncher);
     addLauncher();
-    if (isTeacher) {
-      const timer = setInterval(() => { addLauncher(); if (mounted) clearInterval(timer); }, 500);
-      setTimeout(() => clearInterval(timer), 15000);
-    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true }); else boot();
 })();
