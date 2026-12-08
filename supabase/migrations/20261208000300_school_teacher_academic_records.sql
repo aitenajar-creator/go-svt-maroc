@@ -302,3 +302,51 @@ for select to authenticated using (
 grant select,insert,update,delete on public.school_attendance_records to authenticated;
 grant select,insert,update,delete on public.school_assessments to authenticated;
 grant select,insert,update,delete on public.school_assessment_scores to authenticated;
+
+-- Keep entered marks within the assessment's configured maximum, including later changes.
+create or replace function public.school_validate_assessment_score()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+declare
+  v_max_score numeric(7,2);
+begin
+  if tg_table_name = 'school_assessment_scores' then
+    select sa.max_score into v_max_score
+    from public.school_assessments sa
+    where sa.id = new.assessment_id
+      and sa.school_id = new.school_id
+      and sa.class_id = new.class_id;
+    if v_max_score is null then
+      raise exception 'Assessment is unavailable for this score.';
+    end if;
+    if new.score > v_max_score then
+      raise exception 'Score cannot exceed the assessment maximum (%).', v_max_score;
+    end if;
+    return new;
+  end if;
+
+  if tg_op = 'UPDATE' and new.max_score is distinct from old.max_score then
+    if exists (
+      select 1 from public.school_assessment_scores s
+      where s.assessment_id = new.id and s.score > new.max_score
+    ) then
+      raise exception 'Maximum score cannot be reduced below an already recorded score.';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.school_validate_assessment_score() from public, anon, authenticated;
+
+drop trigger if exists school_assessment_score_validate on public.school_assessment_scores;
+create trigger school_assessment_score_validate
+before insert or update of score, assessment_id, school_id, class_id
+on public.school_assessment_scores
+for each row execute function public.school_validate_assessment_score();
+
+drop trigger if exists school_assessment_max_score_validate on public.school_assessments;
+create trigger school_assessment_max_score_validate
+before update of max_score on public.school_assessments
+for each row execute function public.school_validate_assessment_score();
