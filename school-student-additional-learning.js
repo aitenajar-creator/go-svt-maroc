@@ -2,7 +2,7 @@
 'use strict';
 const client=window.supabaseClient,$=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let mountedFor=null,mountVersion=0;
+let mountedFor=null,mountVersion=0,clickController=null;
 async function mount(user,classes){
  const root=$('ss-private-lessons-list');if(!root||!user||mountedFor===user.id)return;
  const version=mountVersion;mountedFor=user.id;root.textContent='جارٍ تحميل الدروس المنشورة لمستواك...';
@@ -10,7 +10,7 @@ async function mount(user,classes){
  const tracks=[...new Set((classes||[]).map(c=>c.study_track).filter(Boolean))];
  if(!levels.length){root.textContent='لم يتم تحديد المستوى الدراسي في تسجيلك المدرسي بعد.';return;}
  const {data,error}=await client.from('private_student_lessons').select('id,title,study_level,study_track,language,description').eq('is_published',true).in('study_level',levels).order('study_level').order('title');
- if(error)throw error;
+ if(error){mountedFor=null;throw error;}
  if(version!==mountVersion)return;
  const lessons=(data||[]).filter(x=>!x.study_track||tracks.includes(x.study_track));
  const [progress,favorites]=await Promise.all([
@@ -27,6 +27,7 @@ async function mount(user,classes){
    return '<article class="ss-private-card"><strong>'+esc(x.title)+'</strong><small>'+esc(x.study_level)+' · '+esc(x.study_track||'جميع الشعب')+' · '+(x.language==='ar'?'العربية':'Français')+'</small><p>'+esc(x.description||'درس للمراجعة والتعلم الذاتي.')+'</p><small>'+(done.has(key)?'✓ مكتمل':'قيد التعلم')+'</small><button type="button" data-fav="'+esc(x.id)+'" aria-pressed="'+fav.has(key)+'">'+(fav.has(key)?'★ في مفضلتي':'☆ أضف إلى المفضلة')+'</button><a href="lesson-reader.html?reader=20261122-1&id='+encodeURIComponent(x.id)+'">قراءة الدرس ←</a></article>';
   }).join(''):'<div class="ss-empty">لا توجد دروس منشورة مطابقة لمستواك وشعبتك حالياً.</div>';
  }
+ clickController?.abort();clickController=new AbortController();
  root.addEventListener('click',async e=>{
   const b=e.target.closest('[data-fav]');if(!b)return;
   const key='private-lesson:'+b.dataset.fav;b.disabled=true;
@@ -40,9 +41,9 @@ async function mount(user,classes){
    }
    render();
   }catch(err){b.textContent='تعذر تحديث المفضلة';b.disabled=false;}
- });
+ },{signal:clickController.signal});
  render();
 }
-function reset(){mountVersion++;mountedFor=null;const root=$('ss-private-lessons-list');if(root)root.replaceChildren();}
+function reset(){mountVersion++;mountedFor=null;clickController?.abort();clickController=null;const root=$('ss-private-lessons-list');if(root)root.replaceChildren();}
 window.GOSVTSchoolLearning={mount,reset};
 })();
