@@ -190,12 +190,12 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $school_default$
 begin
   if new.school_id is null then
-    select s.id into new.school_id
-    from public.virtual_schools s
-    where s.slug='go-svt-maroc' and s.status='active'
+    select vs.id into new.school_id
+    from public.virtual_schools vs
+    where vs.slug='go-svt-maroc' and vs.status='active'
     limit 1;
   end if;
   if new.school_id is null then
@@ -203,7 +203,7 @@ begin
   end if;
   return new;
 end;
-$;
+$school_default$;
 revoke all on function private.gosvt_set_default_tutoring_school() from public,anon,authenticated;
 drop trigger if exists tutoring_courses_default_school on public.tutoring_courses;
 create trigger tutoring_courses_default_school
