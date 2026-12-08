@@ -198,3 +198,22 @@ body.sp-platform-active{background:#edf4ef!important}
 .tc-benefits article>span .gs-svg-icon{width:21px;height:21px}
 .tc-cat-icon{background:linear-gradient(145deg,#e6f3e9,#f5f8ee)!important}
 .tc-cat-icon .gs-svg-icon{width:22px;height:22px}
+
+/* Respect the site's existing dark appearance preference */
+html.gs-dark body{background:#091b15;color:#e2eee7}
+html.gs-dark .features{background:linear-gradient(180deg,#10251c,#091b15)}
+html.gs-dark .feature-card,html.gs-dark .gs-founder-card,html.gs-dark .sp-panel,html.gs-dark .sp-stat{background:#14291f!important;border-color:#2a4435!important;color:#e2eee7}
+html.gs-dark .feature-card h3,html.gs-dark .gs-founder-copy h3,html.gs-dark .section-title{color:#e2eee7!important}
+html.gs-dark .feature-card p,html.gs-dark .gs-founder-copy>p:not(.gs-founder-role){color:#b2c7ba}
+html.gs-dark .gs-founder{background:#0b1d16}
+html.gs-dark .gs-founder-vision{background:#1a3325;border-color:#3a5944}
+html.gs-dark .section:not(#accueil){background:#091b15}
+html.gs-dark .tab-btn,html.gs-dark .level-tab-btn{background:#14291f;border-color:#2a4435;color:#d6e8dc}
+html.gs-dark .tab-btn.active,html.gs-dark .level-tab-btn.active{background:linear-gradient(135deg,#0b6848,#19835c);color:#fff}
+html.gs-dark .sp-topbar{background:rgba(15,35,26,.92)!important;border-color:#2a4435!important;color:#e4eee7}
+html.gs-dark .sp-welcome-line h1,html.gs-dark .sp-section-heading h2,html.gs-dark .sp-section-heading h3{color:#e4eee7!important}
+html.gs-dark .sp-course-card,html.gs-dark .sp-lab-card,html.gs-dark .sp-assessment-card,html.gs-dark .sp-note-card{background:#14291f!important;border-color:#2a4435!important;color:#e4eee7}
+html.gs-dark .tc-benefits{background:#0e2118;border-color:#294434}
+html.gs-dark .tc-benefits b,html.gs-dark .tc-cat-title{color:#e1eee5}
+html.gs-dark .tc-category-hub{background:#0b1d16}
+html.gs-dark .tc-cat-card{background:#14291f;border-color:#2a4435}
