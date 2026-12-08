@@ -2,7 +2,7 @@
 'use strict';
 const client=window.supabaseClient;
 if(!client)return;
-let mountedPanel=null, loading=false;
+let mountedPanel=null, loading=false, mountVersion=0;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const statusLabel={pending_review:'طلبك بانتظار موافقة المدير',awaiting_payment:'تمت الموافقة على طلبك. أكمل الأداء لتفعيل التسجيل.',active:'اشتراكك مفعل',rejected:'لم تتم الموافقة على الطلب',cancelled:'تم إلغاء التسجيل',completed:'اكتمل البرنامج'};
 function message(root,text,error=false){const el=root.querySelector('[data-tutoring-message]');if(el){el.textContent=text;el.classList.toggle('is-error',!!error);}}
@@ -10,7 +10,7 @@ async function getAcademic(userId){const {data,error}=await client.from('student
 async function mount(panel){
  if(!panel||loading||panel===mountedPanel)return;
  const root=panel.querySelector('#gs-tutoring-student-root');if(!root)return;
- loading=true;mountedPanel=panel;
+ const version=mountVersion;loading=true;mountedPanel=panel;
  root.innerHTML='<p class="gs-tutoring-status">جارٍ تحميل عروض الدروس الخصوصية…</p>';
  try{
   const {data:{user},error:userError}=await client.auth.getUser();if(userError||!user)throw new Error('يرجى تسجيل الدخول إلى حساب التلميذ.');
@@ -21,6 +21,7 @@ async function mount(panel){
    client.from('tutoring_enrollments').select('id,course_id,status,created_at').eq('student_id',user.id).order('created_at',{ascending:false}),
    client.from('tutoring_payments').select('id,enrollment_id,status,payment_method,payment_reference,created_at').eq('student_id',user.id).order('created_at',{ascending:false})
   ]);
+  if(version!==mountVersion)return;
   for(const r of [subjectResult,courseResult,enrollmentResult,paymentResult])if(r.error)throw r.error;
   const subjects=new Map((subjectResult.data||[]).map(x=>[x.id,x.name]));
   let courses=courseResult.data||[];
@@ -65,6 +66,7 @@ async function mount(panel){
   mySessions.append(mySessionsTitle,mySessionsIntro,mySessionsList);
   try{
    const {data:mine,error:mineError}=await client.functions.invoke('livekit-token',{body:{action:'list-my-tutoring-sessions'}});
+   if(version!==mountVersion)return;
    if(mineError)throw mineError;
    if(mine?.error)throw new Error(mine.error);
    const courseMap=new Map((mine?.courses||[]).map(x=>[x.id,x]));
@@ -112,8 +114,8 @@ async function mount(panel){
   const style=document.createElement('style');style.textContent=`
    .gs-tutoring{display:grid;gap:14px}.gs-tutoring-intro{padding:16px;border-radius:13px;background:#f0f6ef;border:1px solid #dce9dc}.gs-tutoring-intro h3{margin:0 0 6px;color:#204d35}.gs-tutoring-intro p,.gs-tutoring-card p{margin:5px 0}.gs-tutoring-my-sessions{display:grid;gap:10px;padding:15px;border:1px solid #dce9dc;border-radius:13px;background:#f8fbf8}.gs-tutoring-my-sessions h3{margin:0;color:#204d35}.gs-tutoring-session-list{display:grid;gap:9px}.gs-tutoring-session{display:grid;gap:7px;padding:13px;border:1px solid #dfe9e1;border-radius:11px;background:#fff}.gs-tutoring-session p{margin:0}.gs-tutoring-review{display:grid;gap:8px;padding-top:8px;border-top:1px solid #e5eee6}.gs-tutoring-review label{display:grid;gap:5px;font-size:.9rem}.gs-tutoring-review select,.gs-tutoring-review textarea{width:100%;padding:9px;border:1px solid #ccd9ce;border-radius:8px;font:inherit}.gs-tutoring-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:13px}.gs-tutoring-card{border:1px solid #dfe9e1;border-radius:14px;padding:15px;background:#fff;display:flex;flex-direction:column;gap:7px;min-width:0}.gs-tutoring-card h4{margin:0;color:#1f4d36;font-size:1.05rem}.gs-tutoring-meta,.gs-tutoring-footer{font-size:.88rem;color:#66786b}.gs-tutoring-price{font-size:1.2rem;color:#17643d;margin-top:4px}.gs-tutoring-button,.gs-tutoring-payment button{border:0;border-radius:9px;padding:10px 14px;background:#216b47;color:#fff;font-weight:700;cursor:pointer;margin-top:auto}.gs-tutoring-button:disabled,.gs-tutoring-payment button:disabled{opacity:.6;cursor:wait}.gs-tutoring-enrollment-state{font-weight:700;color:#245c3d;background:#edf6ef;padding:8px;border-radius:8px}.gs-tutoring-hint{font-size:.88rem;color:#5e6d62}.gs-tutoring-payment{display:grid;gap:8px;padding-top:9px;border-top:1px solid #e6eee7}.gs-tutoring-payment label{display:grid;gap:4px;font-size:.88rem}.gs-tutoring-payment input{max-width:100%;padding:9px;border:1px solid #ccd9ce;border-radius:8px}.gs-tutoring-status{color:#365b42}.gs-tutoring-status.is-error{color:#b42318}.gs-tutoring-empty{padding:20px;border:1px dashed #b9cbbb;border-radius:12px}.gs-tutoring-footer{line-height:1.7}html.gs-dark .gs-tutoring-intro,html.gs-dark .gs-tutoring-card,html.gs-dark .gs-tutoring-my-sessions,html.gs-dark .gs-tutoring-session{background:#25372c;border-color:#405846;color:#e5f1e8}html.gs-dark .gs-tutoring-intro h3,html.gs-dark .gs-tutoring-card h4{color:#e5f1e8}html.gs-dark .gs-tutoring-enrollment-state{background:#294536;color:#d8f0df}@media(max-width:560px){.gs-tutoring-grid{grid-template-columns:1fr}}`;
   if(!document.getElementById('gs-tutoring-style')){style.id='gs-tutoring-style';document.head.append(style);}
- }catch(e){root.innerHTML='<p class="gs-tutoring-status is-error">'+esc(e.message||'تعذر تحميل عروض الدروس.')+'</p>';}
- finally{loading=false;}
+ }catch(e){if(version===mountVersion)root.innerHTML='<p class="gs-tutoring-status is-error">'+esc(e.message||'تعذر تحميل عروض الدروس.')+'</p>';}
+ finally{if(version===mountVersion)loading=false;}
 }
 function makePaymentForm(course,enrollment,userId,root){
  const form=document.createElement('form');form.className='gs-tutoring-payment';
@@ -139,5 +141,6 @@ function makePaymentForm(course,enrollment,userId,root){
  });
  return form;
 }
-window.GOSVTTutoringStudent={mount};
+function reset(){mountVersion++;mountedPanel=null;loading=false;const root=document.querySelector('#gs-tutoring-student-root');if(root)root.replaceChildren();}
+window.GOSVTTutoringStudent={mount,reset};
 })();
