@@ -210,6 +210,52 @@ create trigger tutoring_courses_default_school
 before insert on public.tutoring_courses
 for each row execute function private.gosvt_set_default_tutoring_school();
 
+-- Replace the legacy catalogue/request policies with school-scoped access.
+-- Course policy does not consult enrollments, preventing an RLS cycle.
+drop policy if exists tutoring_courses_catalog_read on public.tutoring_courses;
+create policy tutoring_courses_catalog_read on public.tutoring_courses
+for select to authenticated
+using (
+  teacher_id=(select auth.uid())
+  or (select public.gosvt_tutoring_is_admin())
+  or (select private.gosvt_is_school_member(school_id,null))
+  or (
+    status='published'
+    and exists (
+      select 1
+      from public.student_academic_profiles ap
+      join public.school_memberships sm
+        on sm.user_id=ap.student_id
+       and sm.school_id=tutoring_courses.school_id
+       and sm.role='student'
+       and sm.status='active'
+      where ap.student_id=(select auth.uid())
+        and ap.study_level=tutoring_courses.study_level
+        and (tutoring_courses.study_track is null or ap.study_track=tutoring_courses.study_track)
+    )
+  )
+);
+
+drop policy if exists tutoring_enrollments_student_request on public.tutoring_enrollments;
+create policy tutoring_enrollments_student_request on public.tutoring_enrollments
+for insert to authenticated
+with check (
+  student_id=(select auth.uid())
+  and status='pending_review'
+  and exists (select 1 from public.profiles p where p.id=(select auth.uid()) and p.role='student')
+  and exists (
+    select 1
+    from public.tutoring_courses c
+    join public.student_academic_profiles ap on ap.student_id=(select auth.uid())
+    join public.school_memberships sm
+      on sm.user_id=ap.student_id and sm.school_id=c.school_id
+     and sm.role='student' and sm.status='active'
+    where c.id=course_id and c.status='published'
+      and c.study_level=ap.study_level
+      and (c.study_track is null or c.study_track=ap.study_track)
+  )
+);
+
 -- RLS on all school administration data.
 alter table public.virtual_schools enable row level security;
 alter table public.school_memberships enable row level security;
