@@ -19,3 +19,20 @@
 @media(max-width:480px){.ss-header{height:auto;min-height:76px;padding:12px 14px;flex-wrap:wrap;align-items:flex-start}.ss-brand{min-width:0;flex:1 1 100%;overflow-wrap:anywhere}.ss-header>div{min-width:0;flex:1 1 100%;flex-wrap:wrap;justify-content:space-between;gap:8px}.ss-header>div #ss-identity{min-width:0;max-width:100%;overflow-wrap:anywhere}}
 
 .ss-homework-card{border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px}.ss-homework-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.ss-homework-card>p{margin:0;white-space:pre-wrap;line-height:1.8;font-size:13px}.ss-homework-card>small{color:var(--muted);font-size:11px}.ss-homework-form{display:grid;gap:8px}.ss-homework-form label{font-size:12px;font-weight:700}.ss-homework-form textarea{width:100%;border:1px solid #cfddd5;border-radius:10px;padding:11px;font:inherit;resize:vertical}.ss-homework-form button{justify-self:start}.ss-homework-submitted{padding:12px;background:var(--soft);border-radius:10px}.ss-homework-submitted p{white-space:pre-wrap;line-height:1.8;font-size:13px}.ss-feedback{color:var(--muted)}.ss-status{font-size:11px;font-weight:700;color:var(--g);background:#e9f3ed;padding:5px 9px;border-radius:20px}
+
+
+/* Premium student portal entry and icon system */
+.ss-header{box-shadow:0 5px 24px rgba(22,72,49,.035)}
+.ss-brand>svg{width:27px;height:27px;flex:0 0 auto;color:#277353}
+.ss-login{position:relative;overflow:hidden;padding-top:218px;box-shadow:0 24px 70px rgba(23,76,51,.12)}
+.ss-login:before{content:"";position:absolute;inset:0 0 auto;height:178px;background:linear-gradient(90deg,rgba(7,39,29,.18),rgba(7,39,29,.58)),url("https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1200&q=85") center 44%/cover no-repeat}
+.ss-login:after{content:"VIRTUAL SCHOOL · STUDENT EXPERIENCE";position:absolute;top:151px;right:27px;color:#fff;font-size:9px;letter-spacing:2px;font-weight:800;direction:ltr;text-shadow:0 2px 8px #0008}
+.ss-mark{position:absolute;top:18px;right:22px;z-index:1;width:54px;height:54px;background:#ffffffed;color:#17634d;border:1px solid #ffffffaa;box-shadow:0 7px 20px #0002}
+.ss-mark svg{width:29px;height:29px;display:block}
+.ss-avatar svg{width:26px;height:26px;display:block}
+.ss-side-nav button .ss-nav-icon{width:27px;height:27px;display:grid;place-items:center;flex:0 0 auto}
+.ss-nav-icon svg{width:21px;height:21px;display:block}
+.ss-side-nav button.active .ss-nav-icon{color:#fff}
+.ss-side-brand>span{font-size:0;color:#17634d}
+.ss-side-brand>span svg{width:26px;height:26px;display:block}
+@media(max-width:700px){.ss-login{padding-top:207px}.ss-login:before{height:168px}.ss-login:after{top:143px;right:20px;font-size:8px}.ss-mark{top:15px;right:17px}}
