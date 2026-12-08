@@ -58,5 +58,17 @@ test('school admin can create, verify, revoke and re-verify guardian links',()=>
 
 test('guardian migrations are registered in deployment manifest',()=>{
  const manifest=JSON.parse(read('supabase/project-manifest.json'));
- for(const f of ['20261208000700_school_guardian_relationships.sql','20261208000800_guardian_attendance_summary.sql'])assert.ok(manifest.projects.main.migrations.includes(f),f);
+ for(const f of ['20261208000700_school_guardian_relationships.sql','20261208000800_guardian_attendance_summary.sql','20261208000900_enforce_guardian_link_integrity.sql'])assert.ok(manifest.projects.main.migrations.includes(f),f);
+});
+
+test('guardian relationship database integrity enforces school and active role membership',()=>{
+ const sql=read('supabase/migrations/20261208000900_enforce_guardian_link_integrity.sql');
+ assert.match(sql,/school_guardian_students_school_fk/);
+ assert.match(sql,/references public\.virtual_schools\(id\)/);
+ assert.match(sql,/school_memberships gm/);
+ assert.match(sql,/gm\.role = 'guardian'/);
+ assert.match(sql,/sm\.role = 'student'/);
+ assert.match(sql,/new\.status = 'active'/);
+ assert.match(sql,/new\.verified_by is null or new\.verified_at is null/);
+ assert.match(sql,/create trigger school_guardian_student_link_validate/);
 });
