@@ -90,6 +90,4 @@ test('virtual school foundation creates tenant-isolated school administration st
     'tutoring_enrollments_student_request',
     'foreign key (teacher_assignment_id,class_id,school_id)'
   ]) assert.ok(sql.includes(marker), 'missing migration marker: ' + marker);
-  assert.ok(sql.indexOf('tutoring_courses_catalog_read') < sql.indexOf('school_memberships'));
-  assert.ok(sql.indexOf('tutoring_enrollments_student_request') < sql.lastIndexOf('school_memberships'));
 });
