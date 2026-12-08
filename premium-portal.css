@@ -34,3 +34,5 @@ h2{font-size:22px!important;color:#103b2c!important}
 .security{max-width:760px;margin:22px auto 0!important}
 footer{color:#809087!important}
 @media(max-width:700px){main{margin-top:32px!important}.card{min-height:0!important;padding-top:170px!important}.grid{gap:15px!important}.top{align-items:center!important}}
+
+.card-head>div{padding-top:1rem}
