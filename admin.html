@@ -13,13 +13,14 @@
 <body>
   <main class="admin-shell">
     <header class="admin-header">
-      <a class="brand" href="/" aria-label="Go SVT Maroc"><span>🔬</span><span>GO SVT Maroc<small>لوحة الإدارة الخاصة</small></span></a>
+      <a class="brand" href="/" aria-label="Go SVT Maroc"><span class="admin-brand-mark"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none"><path d="M17 5h14M20 5v12L9 36a5 5 0 0 0 4.2 7h21.6a5 5 0 0 0 4.2-7L28 17V5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 32h20M19 26h10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></span><span>GO SVT Maroc<small>PRIVATE PLATFORM CONTROL</small></span></a>
       <a class="back-link" href="platform.html">بوابة المنصة</a>
       <a class="back-link" href="/">العودة إلى الموقع ↩</a>
     </header>
 
     <section id="login-panel" class="panel auth-panel">
-      <div class="panel-icon">🔐</div>
+      <div class="admin-auth-visual" role="img" aria-label="مكتب عمل وإدارة تعليمية حديثة"></div>
+      <div class="panel-icon"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none"><path d="M17 5h14M20 5v12L9 36a5 5 0 0 0 4.2 7h21.6a5 5 0 0 0 4.2-7L28 17V5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 32h20M19 26h10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></div>
       <p class="eyebrow">OWNER ACCESS</p>
       <h1>الدخول إلى الإدارة</h1>
       <p class="muted">هذه المساحة مخصصة لمدير المنصة المعتمد فقط.</p>
@@ -35,7 +36,7 @@
 
     <section id="dashboard" hidden>
       <div class="welcome-row">
-        <div><p class="eyebrow">SITE OWNER CONTROL CENTER</p><h1>مرحباً بك في لوحة الإدارة</h1><p id="admin-identity" class="muted"></p></div>
+        <div class="admin-welcome-copy"><p class="eyebrow">SITE OWNER CONTROL CENTER</p><h1>مرحباً بك في لوحة الإدارة</h1><p id="admin-identity" class="muted"></p><span class="admin-welcome-caption">إدارة المحتوى · متابعة الأداء · تطوير تجربة التعلم</span></div><div class="admin-welcome-image" role="img" aria-label="بيئة عمل تعليمية منظمة"></div>
         <button id="signout-btn" class="quiet-btn" type="button">تسجيل الخروج</button>
       </div>
       <nav class="admin-tabs" id="admin-tabs" aria-label="أقسام لوحة المدير">
@@ -60,14 +61,12 @@
       <section class="panel admin-tab-content" id="platform-overview">
         <div class="section-heading"><div><p class="eyebrow">GLOBAL PLATFORM OVERVIEW</p><h2>نظرة عامة على المنصة</h2><p class="muted">مؤشرات مباشرة من قاعدة بيانات الموقع الرئيسية.</p></div><button id="overview-refresh" class="quiet-btn" type="button">تحديث المؤشرات ↻</button></div>
         <div class="stats-grid platform-stats">
-          <article class="stat-card"><span>👥</span><strong id="overview-users">—</strong><small>الحسابات المسجلة</small></article>
-          <article class="stat-card"><span>🎓</span><strong id="overview-students">—</strong><small>حسابات التلاميذ</small></article>
-          <article class="stat-card"><span>👩‍🏫</span><strong id="overview-teachers">—</strong><small>حسابات الأساتذة</small></article>
-          <article class="stat-card"><span>🏫</span><strong id="overview-classes">—</strong><small>الأقسام التعليمية</small></article>
-          <article class="stat-card"><span>📝</span><strong id="overview-exercises">—</strong><small>الاختبارات المنشورة</small></article>
-          <article class="stat-card"><span>📨</span><strong id="overview-requests">—</strong><small>طلبات تغيير الدور المعلقة</small></article>
-          <article class="stat-card"><span>📘</span><strong id="overview-private-lessons">—</strong><small>الدروس الخاصة المنشورة</small></article>
-          <article class="stat-card"><span>🗂️</span><strong id="overview-library">—</strong><small>موارد المكتبة العامة النشطة</small></article>
+          <article class="stat-card"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><circle cx="9" cy="7" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M3 20a6 6 0 0 1 12 0M16 5h5v9h-5zM17.5 17h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><strong id="overview-teachers">—</strong><small>حسابات الأساتذة</small></article>
+          <article class="stat-card"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="m3 9 9-6 9 6v12H3V9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 21v-7h6v7M7 10h.1M12 10h.1M17 10h.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><strong id="overview-classes">—</strong><small>الأقسام التعليمية</small></article>
+          <article class="stat-card"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M5 4h10l4 4v12H5zM14 4v5h5M8 13h8M8 17h6" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg></span><strong id="overview-exercises">—</strong><small>الاختبارات المنشورة</small></article>
+          <article class="stat-card"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="m4 7 8 6 8-6" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><strong id="overview-requests">—</strong><small>طلبات تغيير الدور المعلقة</small></article>
+          <article class="stat-card"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19v18H7.5A2.5 2.5 0 0 0 5 22V4.5Z" stroke="currentColor" stroke-width="1.8"/><path d="M8 7h7M8 11h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><strong id="overview-private-lessons">—</strong><small>الدروس الخاصة المنشورة</small></article>
+          <article class="stat-card"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 7h7l2 2h9v11H3zM3 7V4h7l2 3" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><strong id="overview-library">—</strong><small>موارد المكتبة العامة النشطة</small></article>
         </div>
         <p id="overview-message" class="message muted" role="status">سيتم تحميل المؤشرات بعد التحقق من صلاحية المدير.</p>
         <div class="admin-shortcuts">
@@ -84,9 +83,9 @@
       <section class="panel admin-tab-content" id="pedagogical-reports-panel">
         <div class="section-heading"><div><p class="eyebrow">PEDAGOGICAL CONTENT REPORTS</p><h2>التقارير التربوية</h2><p class="muted">مؤشرات إجمالية حول توفر المحتوى المنشور حسب المستوى الدراسي.</p></div><div class="report-actions"><button id="pedagogical-reports-export" class="quiet-btn" type="button" disabled>تصدير التقرير CSV ↓</button><button id="pedagogical-reports-refresh" class="quiet-btn" type="button">تحديث التقرير ↻</button></div></div>
         <div class="stats-grid platform-stats">
-          <article class="stat-card"><span>📘</span><strong id="report-total-lessons">—</strong><small>الدروس الخاصة المنشورة</small></article>
-          <article class="stat-card"><span>📝</span><strong id="report-total-exercises">—</strong><small>التمارين المنشورة</small></article>
-          <article class="stat-card"><span>📚</span><strong id="report-total-resources">—</strong><small>موارد المكتبة النشطة</small></article>
+          <article class="stat-card"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19v18H7.5A2.5 2.5 0 0 0 5 22V4.5Z" stroke="currentColor" stroke-width="1.8"/><path d="M8 7h7M8 11h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><strong id="report-total-lessons">—</strong><small>الدروس الخاصة المنشورة</small></article>
+          <article class="stat-card"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M5 4h10l4 4v12H5zM14 4v5h5M8 13h8M8 17h6" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg></span><strong id="report-total-exercises">—</strong><small>التمارين المنشورة</small></article>
+          <article class="stat-card"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M4 5a2 2 0 0 1 2-2h4v17H6a2 2 0 0 0-2 2V5Zm16 0a2 2 0 0 0-2-2h-4v17h4a2 2 0 0 1 2 2V5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span><strong id="report-total-resources">—</strong><small>موارد المكتبة النشطة</small></article>
         </div>
         <p id="pedagogical-reports-message" class="message muted" role="status">سيتم تحميل التقرير بعد التحقق من صلاحية المدير.</p>
         <div class="table-wrap"><table class="admin-trends-table"><thead><tr><th>المستوى</th><th>الدروس المنشورة</th><th>حصة الدروس</th><th>موارد المكتبة</th></tr></thead><tbody id="pedagogical-reports-body"><tr><td colspan="4">لم يتم تحميل البيانات بعد.</td></tr></tbody></table></div>
@@ -129,13 +128,13 @@
         <button id="role-requests-load-more" class="quiet-btn" type="button" hidden>تحميل 50 طلباً إضافياً ↓</button>
       </section>
       <section class="panel admin-tab-content" id="platform-stats-panel"><div class="stats-grid">
-        <article class="stat-card"><span>📚</span><strong id="resource-count">—</strong><small>ملفاً منشوراً عبر الإدارة</small></article>
-        <article class="stat-card"><span>☁️</span><strong>Supabase</strong><small>التخزين السحابي</small></article>
-        <article class="stat-card"><span>🛡️</span><strong>مدير فقط</strong><small>صلاحيات الرفع والتعديل والحذف</small></article>
+        <article class="stat-card"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M4 5a2 2 0 0 1 2-2h4v17H6a2 2 0 0 0-2 2V5Zm16 0a2 2 0 0 0-2-2h-4v17h4a2 2 0 0 1 2 2V5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span><strong id="resource-count">—</strong><small>ملفاً منشوراً عبر الإدارة</small></article>
+        <article class="stat-card"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M7 18h11a4 4 0 0 0 .5-8A6 6 0 0 0 7 8.5 4.8 4.8 0 0 0 7 18Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><strong>Supabase</strong><small>التخزين السحابي</small></article>
+        <article class="stat-card"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M12 3 20 6v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><strong>مدير فقط</strong><small>صلاحيات الرفع والتعديل والحذف</small></article>
       </div></section>
 
       <section class="panel admin-tab-content" id="founder-editor">
-        <div class="section-heading"><div><p class="eyebrow">FOUNDER PROFILE</p><h2>تعديل نبذة صاحب الموقع</h2><p class="muted">هذه المعلومات تظهر للزوار في الصفحة الرئيسية.</p></div><span class="heading-icon">👨‍🏫</span></div>
+        <div class="section-heading"><div><p class="eyebrow">FOUNDER PROFILE</p><h2>تعديل نبذة صاحب الموقع</h2><p class="muted">هذه المعلومات تظهر للزوار في الصفحة الرئيسية.</p></div><span class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><circle cx="9" cy="7" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M3 20a6 6 0 0 1 12 0M16 5h5v9h-5zM17.5 17h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"</svg></span></div>
         <form id="founder-form" class="upload-grid">
           <div class="field"><label for="founder-name-ar">الاسم بالعربية</label><input id="founder-name-ar" maxlength="120" required></div>
           <div class="field"><label for="founder-name-fr">Nom en français</label><input id="founder-name-fr" maxlength="120" required></div>
@@ -151,7 +150,7 @@
         <p id="founder-message" class="message" role="status"></p>
       </section>
       <section class="panel admin-tab-content" id="site-content-manager">
-        <div class="section-heading"><div><p class="eyebrow">CONTENT PUBLISHER</p><h2>إضافة محتوى جديد</h2></div><span class="heading-icon">📤</span></div>
+        <div class="section-heading"><div><p class="eyebrow">CONTENT PUBLISHER</p><h2>إضافة محتوى جديد</h2></div><span class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M12 15V3m-4 4 4-4 4 4M4 14v6h16v-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"</svg></span></div>
         <form id="upload-form" class="upload-grid">
           <div class="field wide"><label for="resource-title">عنوان الملف</label><input id="resource-title" maxlength="180" required placeholder="مثال: درس التوالد عند النباتات"></div>
           <div class="field"><label for="category">القسم</label><select id="category" required>
@@ -182,7 +181,7 @@
         <div id="resource-list" class="resource-list"><p class="muted">جاري تحميل المحتوى...</p></div>
       </section>
 <section class="panel admin-tab-content" id="private-lessons-panel" hidden>
- <div class="section-heading"><div><p class="eyebrow">PRIVATE STUDENT LESSONS</p><h2>الدروس الخاصة بمساحة التلميذ</h2></div><span class="heading-icon">📚</span></div>
+ <div class="section-heading"><div><p class="eyebrow">PRIVATE STUDENT LESSONS</p><h2>الدروس الخاصة بمساحة التلميذ</h2></div><span class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M4 5a2 2 0 0 1 2-2h4v17H6a2 2 0 0 0-2 2V5Zm16 0a2 2 0 0 0-2-2h-4v17h4a2 2 0 0 1 2 2V5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"</svg></span></div>
  <p class="muted">تُحفظ هذه الدروس في قاعدة بيانات خاصة، ولا تظهر في الفهرس العام. يمكن للمدير نشرها أو إخفاؤها.</p>
  <form id="private-lesson-form" class="upload-grid">
   <div class="field"><label for="private-lesson-title">عنوان الدرس</label><input id="private-lesson-title" required maxlength="180"></div>
@@ -213,7 +212,7 @@
 
 
 <section class="panel admin-tab-content" id="virtual-school-admin-panel" hidden>
- <div class="section-heading"><div><p class="eyebrow">VIRTUAL SCHOOL MANAGEMENT</p><h2>مركز تدبير المدرسة الافتراضية</h2><a class="quiet-btn" href="teacher-school.html" target="_blank" rel="noopener">فتح فضاء الأستاذ ↗</a> <a class="quiet-btn" href="school-guardian.html" target="_blank" rel="noopener">فتح فضاء ولي الأمر ↗</a><p class="muted">المؤسسات والسنوات الدراسية والأقسام والانتماءات والتسجيلات والإسناد والجداول.</p></div><span class="heading-icon">🏫</span></div>
+ <div class="section-heading"><div><p class="eyebrow">VIRTUAL SCHOOL MANAGEMENT</p><h2>مركز تدبير المدرسة الافتراضية</h2><a class="quiet-btn" href="teacher-school.html" target="_blank" rel="noopener">فتح فضاء الأستاذ ↗</a> <a class="quiet-btn" href="school-guardian.html" target="_blank" rel="noopener">فتح فضاء ولي الأمر ↗</a><p class="muted">المؤسسات والسنوات الدراسية والأقسام والانتماءات والتسجيلات والإسناد والجداول.</p></div><span class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="m3 9 9-6 9 6v12H3V9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 21v-7h6v7M7 10h.1M12 10h.1M17 10h.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"</svg></span></div>
  <div class="vs-toolbar"><label for="vs-school-select">المؤسسة</label><select id="vs-school-select"></select><button id="vs-refresh" class="quiet-btn" type="button">تحديث ↻</button></div><p id="vs-message" class="message muted" role="status">بانتظار التحقق من جلسة المدير.</p>
  <div class="vs-stats"><article><strong id="vs-stat-years">—</strong><span>السنوات</span></article><article><strong id="vs-stat-classes">—</strong><span>الأقسام</span></article><article><strong id="vs-stat-members">—</strong><span>المنخرطون</span></article><article><strong id="vs-stat-assignments">—</strong><span>الإسنادات</span></article></div>
  <div class="vs-grid">
@@ -291,7 +290,7 @@
 </style>
 
 <section class="panel admin-tab-content" id="admin-live-sessions-panel" hidden>
-  <div class="section-heading"><div><p class="eyebrow">GO SVT LIVE SCHEDULER</p><h2>برمجة حصص المراجعة والدروس الخصوصية</h2><p class="muted">تُدار الحصص من لوحة الموقع، وتظهر تلقائياً في الفضاء المناسب حسب المستوى والشعبة أو قائمة التلاميذ المدعوين.</p></div><span class="heading-icon">📅</span></div>
+  <div class="section-heading"><div><p class="eyebrow">GO SVT LIVE SCHEDULER</p><h2>برمجة حصص المراجعة والدروس الخصوصية</h2><p class="muted">تُدار الحصص من لوحة الموقع، وتظهر تلقائياً في الفضاء المناسب حسب المستوى والشعبة أو قائمة التلاميذ المدعوين.</p></div><span class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M7 3v4M17 3v4M3 10h18M8 14h3M8 17h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"</svg></span></div>
   <form id="admin-live-session-form" class="upload-grid">
     <div class="field"><label for="admin-live-session-kind">نوع الحصة</label><select id="admin-live-session-kind"><option value="revision">حصة مراجعة عامة</option><option value="private_tutoring">درس خصوصي لتلاميذ محددين</option></select></div>
     <div class="field"><label for="admin-live-session-area">الفضاء</label><select id="admin-live-session-area"><option value="student-space">مساحة التلميذ</option><option value="professional-exam">التحضير للامتحان المهني</option></select></div>
@@ -325,7 +324,7 @@
 </section>
 
 <section class="panel admin-tab-content" id="learning-platform-admin-panel" hidden>
-  <div class="section-heading"><div><p class="eyebrow">STUDENT LEARNING PLATFORM</p><h2>إدارة الموارد والاختبارات</h2><p class="muted">إنشاء الموارد والاختبارات ومراجعتها ونشرها للتلاميذ حسب المستوى والشعبة.</p></div><span class="heading-icon">🧪</span></div>
+  <div class="section-heading"><div><p class="eyebrow">STUDENT LEARNING PLATFORM</p><h2>إدارة الموارد والاختبارات</h2><p class="muted">إنشاء الموارد والاختبارات ومراجعتها ونشرها للتلاميذ حسب المستوى والشعبة.</p></div><span class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M7.5 16h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"</svg></span></div>
   <p class="message muted" id="learning-admin-status" role="status">تُحمّل هذه الأدوات بعد التحقق من صلاحية المدير.</p>
   <div class="learning-admin-grid">
     <section class="learning-admin-card">
@@ -396,7 +395,7 @@
 <section class="panel admin-tab-content" id="teacher-community-admin-panel" hidden>
   <div class="section-heading">
     <div><p class="eyebrow">TEACHER COMMUNITY CONTROL</p><h2>إدارة مجتمع الأساتذة</h2><p class="muted">لوحة مستقلة لإدارة الموارد المشتركة ومتابعة نشاط مجتمع الأساتذة.</p></div>
-    <span class="heading-icon">👩‍🏫</span>
+    <span class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><circle cx="9" cy="7" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M3 20a6 6 0 0 1 12 0M16 5h5v9h-5zM17.5 17h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"</svg></span>
   </div>
   <p class="muted">يعمل مجتمع الأساتذة على مشروع Supabase مستقل عن قاعدة بيانات الموقع الرئيسية. افتح المجتمع من هنا، ثم سجّل الدخول بحساب الإدارة المعتمد الخاص بالمجتمع. تبقى صلاحياته وبياناته منفصلة ولا تتغير صلاحيات لوحة الموقع الرئيسية.</p>
   <p><a class="primary-btn" href="teacher-community.html" target="_blank" rel="noopener noreferrer">فتح مجتمع الأساتذة في نافذة مستقلة ↗</a></p>
@@ -417,7 +416,7 @@
 #private-lessons-panel .private-admin-actions a,#private-lessons-panel .private-admin-actions button{border:0;border-radius:8px;padding:.5rem .75rem;background:#eaf2e8;color:#28563a;text-decoration:none;font-weight:700;cursor:pointer}
 </style>
 
-      <p class="security-note">🔒 لا تمنح هذه الصفحة صلاحيات بحد ذاتها؛ يتم التحقق من دور admin في قاعدة البيانات عند كل عملية، كما تحمي سياسات التخزين والبيانات عمليات الرفع والحذف.</p>
+      <p class="security-note"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><rect x="4" y="10" width="16" height="11" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> لا تمنح هذه الصفحة صلاحيات بحد ذاتها؛ يتم التحقق من دور admin في قاعدة البيانات عند كل عملية، كما تحمي سياسات التخزين والبيانات عمليات الرفع والحذف.</p>
     </section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -431,3 +430,6 @@
   <script src="admin-live-sessions.js?v=20261207-scheduler-v1"></script>
 </body>
 </html>
+
+/* SVG icon sizing */
+.stat-card span svg,.heading-icon svg{width:25px;height:25px;display:block}.heading-icon{display:grid;place-items:center;color:#34775a}.security-note svg{width:15px;height:15px;vertical-align:middle}
