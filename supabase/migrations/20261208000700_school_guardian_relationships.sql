@@ -98,7 +98,8 @@ for select to authenticated using (
       and c.academic_year_id=school_academic_years.id
       and g.guardian_id=(select auth.uid())
       and g.status='active'
-      and (select private.gosvt_is_school_member(g.school_id,array['guardian']::text[])) and g.verified_at is not null and scm.status='active'\n      and (select private.gosvt_is_school_member(g.school_id,array['guardian']::text[]))
+      and (select private.gosvt_is_school_member(g.school_id,array['guardian']::text[])) and g.verified_at is not null and scm.status='active'
+      and (select private.gosvt_is_school_member(g.school_id,array['guardian']::text[]))
   )
 );
 drop policy if exists school_teacher_assignments_read_guardians on public.school_teacher_assignments;
