@@ -65,7 +65,8 @@
         "20261207000800_tutoring_course_resources.sql",
         "20261208000100_tutoring_resource_progress.sql",
         "20261208000200_virtual_school_foundation.sql",
-        "20261208000300_school_teacher_academic_records.sql"
+        "20261208000300_school_teacher_academic_records.sql",
+        "20261208000400_scope_virtual_school_academic_reads.sql"
       ]
     },
     "teacher-community": {
