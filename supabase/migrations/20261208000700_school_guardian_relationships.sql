@@ -22,6 +22,41 @@ create index if not exists school_guardian_students_guardian_idx
   on public.school_guardian_students(school_id,guardian_id,status);
 create index if not exists school_guardian_students_student_idx
   on public.school_guardian_students(school_id,student_id,status);
+
+-- A relationship is activated only after both accounts hold the correct active school roles.
+create or replace function private.gosvt_validate_guardian_student_link()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  if not exists (
+    select 1 from public.school_memberships gm
+    where gm.school_id=new.school_id and gm.user_id=new.guardian_id
+      and gm.role='guardian' and gm.status='active'
+  ) then
+    raise exception 'Guardian must have an active guardian membership in this school';
+  end if;
+  if not exists (
+    select 1 from public.school_memberships sm
+    where sm.school_id=new.school_id and sm.user_id=new.student_id
+      and sm.role='student' and sm.status='active'
+  ) then
+    raise exception 'Learner must have an active student membership in this school';
+  end if;
+  if new.status='active' and (new.verified_at is null or new.verified_by is null) then
+    raise exception 'Active guardian links require school verification';
+  end if;
+  return new;
+end;
+$;
+revoke all on function private.gosvt_validate_guardian_student_link() from public,anon,authenticated;
+drop trigger if exists school_guardian_student_link_validate on public.school_guardian_students;
+create trigger school_guardian_student_link_validate
+before insert or update on public.school_guardian_students
+for each row execute function private.gosvt_validate_guardian_student_link();
+
 alter table public.school_guardian_students enable row level security;
 
 drop policy if exists school_guardian_students_read on public.school_guardian_students;
@@ -55,6 +90,18 @@ for select to authenticated using (
   )
 );
 
+drop policy if exists school_class_members_read_guardians on public.school_class_members;
+create policy school_class_members_read_guardians on public.school_class_members
+for select to authenticated using (
+  exists (
+    select 1 from public.school_guardian_students g
+    where g.school_id=school_class_members.school_id
+      and g.student_id=school_class_members.student_id
+      and g.guardian_id=(select auth.uid())
+      and g.status='active' and g.verified_at is not null
+      and (select private.gosvt_is_school_member(g.school_id,array['guardian']::text[]))
+  )
+);
 drop policy if exists school_classes_read_guardians on public.school_classes;
 create policy school_classes_read_guardians on public.school_classes
 for select to authenticated using (
@@ -79,7 +126,7 @@ for select to authenticated using (
     where g.school_id=school_academic_years.school_id
       and c.academic_year_id=school_academic_years.id
       and g.guardian_id=(select auth.uid())
-      and g.status='active' and g.verified_at is not null and scm.status='active'
+      and g.status='active' and g.verified_at is not null and scm.status='active'\n      and (select private.gosvt_is_school_member(g.school_id,array['guardian']::text[]))
   )
 );
 drop policy if exists school_teacher_assignments_read_guardians on public.school_teacher_assignments;
