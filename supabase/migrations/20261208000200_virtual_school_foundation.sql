@@ -179,6 +179,7 @@ alter table public.tutoring_courses
 update public.tutoring_courses
 set school_id=(select id from public.virtual_schools where slug='go-svt-maroc')
 where school_id is null;
+alter table public.tutoring_courses alter column school_id set not null;
 alter table public.tutoring_courses
   add constraint tutoring_courses_class_school_fk
   foreign key (class_id,school_id) references public.school_classes(id,school_id) on delete restrict;
