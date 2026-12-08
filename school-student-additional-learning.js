@@ -17,7 +17,7 @@ async function mount(user,classes){
   client.from('student_progress').select('content_key,completed').eq('student_id',user.id).eq('content_type','lesson'),
   client.from('student_favorites').select('content_key').eq('student_id',user.id).eq('content_type','lesson')
  ]);
- if(progress.error)throw progress.error;if(favorites.error)throw favorites.error;
+ if(progress.error||favorites.error){mountedFor=null;throw progress.error||favorites.error;}
  if(version!==mountVersion)return;
  const done=new Set((progress.data||[]).filter(x=>x.completed).map(x=>x.content_key));
  const fav=new Set((favorites.data||[]).map(x=>x.content_key));
