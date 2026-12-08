@@ -69,7 +69,8 @@
         "20261208000400_scope_virtual_school_academic_reads.sql",
         "20261208000500_harden_teacher_student_profile_visibility.sql",
         "20261208000600_allow_students_read_own_class_assignments.sql",
-        "20261208000700_school_guardian_relationships.sql"
+        "20261208000700_school_guardian_relationships.sql",
+        "20261208000800_guardian_attendance_summary.sql"
       ]
     },
     "teacher-community": {
