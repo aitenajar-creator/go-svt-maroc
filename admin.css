@@ -61,3 +61,18 @@
 #pedagogical-reports-panel .admin-trends-table{min-width:540px}
 
 #role-requests-load-more{margin-top:14px}#role-requests-load-more[hidden]{display:none}#role-requests-load-more:disabled{opacity:.6;cursor:wait}
+
+/* Virtual school administration */
+#virtual-school-admin-panel .vs-toolbar{display:grid;grid-template-columns:auto minmax(180px,1fr) auto;align-items:center;gap:12px;margin:18px 0}
+#virtual-school-admin-panel .vs-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+#virtual-school-admin-panel .vs-stats article{background:#edf5f0;border:1px solid #dce9e1;border-radius:14px;padding:14px;display:grid;gap:3px}
+#virtual-school-admin-panel .vs-stats strong{font-size:24px;color:#1e654f}#virtual-school-admin-panel .vs-stats span{font-size:12px;color:#647b70}
+#virtual-school-admin-panel .vs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#virtual-school-admin-panel .vs-card{min-width:0;border:1px solid #e0ebe5;border-radius:16px;padding:18px;background:#fbfdfc}
+#virtual-school-admin-panel .vs-card h3{margin:0 0 12px;font-size:17px}
+#virtual-school-admin-panel .vs-list{display:grid;gap:8px;margin-top:14px}
+#virtual-school-admin-panel .vs-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px;border:1px solid #e4ece7;border-radius:11px;background:#fff;font-size:13px}
+#virtual-school-admin-panel .vs-item small{display:block;color:#71847c;margin-top:3px;overflow-wrap:anywhere}
+#virtual-school-admin-panel .vs-item button{font:inherit;border:1px solid #d8e5de;border-radius:8px;padding:6px 9px;background:#fff;color:#356c5b;cursor:pointer;white-space:nowrap}
+#virtual-school-admin-panel .vs-empty{color:#71847c;font-size:13px;padding:8px}
+@media(max-width:760px){#virtual-school-admin-panel .vs-grid{grid-template-columns:1fr}#virtual-school-admin-panel .vs-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#virtual-school-admin-panel .vs-toolbar{grid-template-columns:1fr}#virtual-school-admin-panel .vs-item{align-items:flex-start;flex-direction:column}}
