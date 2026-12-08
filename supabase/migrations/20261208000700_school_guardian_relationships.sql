@@ -23,40 +23,6 @@ create index if not exists school_guardian_students_guardian_idx
 create index if not exists school_guardian_students_student_idx
   on public.school_guardian_students(school_id,student_id,status);
 
--- A relationship is activated only after both accounts hold the correct active school roles.
-create or replace function private.gosvt_validate_guardian_student_link()
-returns trigger
-language plpgsql
-security definer
-set search_path = ''
-as $
-begin
-  if not exists (
-    select 1 from public.school_memberships gm
-    where gm.school_id=new.school_id and gm.user_id=new.guardian_id
-      and gm.role='guardian' and gm.status='active'
-  ) then
-    raise exception 'Guardian must have an active guardian membership in this school';
-  end if;
-  if not exists (
-    select 1 from public.school_memberships sm
-    where sm.school_id=new.school_id and sm.user_id=new.student_id
-      and sm.role='student' and sm.status='active'
-  ) then
-    raise exception 'Learner must have an active student membership in this school';
-  end if;
-  if new.status='active' and (new.verified_at is null or new.verified_by is null) then
-    raise exception 'Active guardian links require school verification';
-  end if;
-  return new;
-end;
-$;
-revoke all on function private.gosvt_validate_guardian_student_link() from public,anon,authenticated;
-drop trigger if exists school_guardian_student_link_validate on public.school_guardian_students;
-create trigger school_guardian_student_link_validate
-before insert or update on public.school_guardian_students
-for each row execute function private.gosvt_validate_guardian_student_link();
-
 alter table public.school_guardian_students enable row level security;
 grant select,insert,update,delete on public.school_guardian_students to authenticated;
 grant all on public.school_guardian_students to service_role;
@@ -64,8 +30,8 @@ grant all on public.school_guardian_students to service_role;
 drop policy if exists school_guardian_students_read on public.school_guardian_students;
 create policy school_guardian_students_read on public.school_guardian_students
 for select to authenticated using (
-  guardian_id=(select auth.uid())
-  or student_id=(select auth.uid())
+  (guardian_id=(select auth.uid()) and (select private.gosvt_is_school_member(school_id,array['guardian']::text[])))
+  or (student_id=(select auth.uid()) and (select private.gosvt_is_school_member(school_id,array['student']::text[])))
   or (select gosvt_tutoring_is_admin())
   or (select private.gosvt_is_school_member(school_id,array['school_owner','school_admin','academic_director','coordinator']::text[]))
 );
