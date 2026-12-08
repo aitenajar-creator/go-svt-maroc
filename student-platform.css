@@ -212,3 +212,13 @@ body.sp-platform-active #student-space{background:#f5f7f3;min-height:100vh}
 .sp-topbar-logout .sp-icon{width:16px;height:16px}
 @media(max-width:720px){.sp-topbar-logout{min-height:34px;padding:5px 8px;gap:4px;font-size:9px}.sp-topbar-search{min-width:0}}
 @media(max-width:390px){.sp-topbar-logout{padding:4px 6px;font-size:8px}}
+
+
+/* Daily plan progress: calculated only from tasks the learner has saved and checked off. */
+.sp-daily-progress{margin:0 0 14px;padding:12px 13px;border:1px solid #e5ecdf;border-radius:12px;background:linear-gradient(135deg,#f8fbf5,#fff)}
+.sp-daily-progress-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:9px;color:#385a42;font-size:11px}
+.sp-daily-progress-heading strong{font-weight:800}
+.sp-daily-progress-heading span{color:#657a63;font-size:10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sp-daily-progress-track{height:8px;overflow:hidden;border-radius:99px;background:#e8eee4}
+.sp-daily-progress-track span{display:block;height:100%;min-width:0;border-radius:inherit;background:linear-gradient(90deg,#7da56c,#397653);transition:width .25s ease}
+@media(prefers-reduced-motion:reduce){.sp-daily-progress-track span{transition:none}}
