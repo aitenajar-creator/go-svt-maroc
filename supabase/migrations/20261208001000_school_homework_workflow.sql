@@ -55,7 +55,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare v_max_score numeric; v_teacher_allowed boolean;
 begin
   select h.max_score into v_max_score
@@ -130,7 +130,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 revoke all on function private.gosvt_validate_homework_submission_score() from public,anon,authenticated;
 drop trigger if exists school_homework_submission_score_validate on public.school_homework_submissions;
 create trigger school_homework_submission_score_validate
