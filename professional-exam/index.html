@@ -24,11 +24,11 @@ body{margin:0;background:#f5f7f3;font-family:'Cairo',Tahoma,Arial,sans-serif}
 .pexam-content{max-width:1450px}
 .pexam-empty-state{margin:18px 0;padding:18px 20px;border:1px dashed #bdc9b2;border-radius:14px;background:#fbfcf8;color:#53634f;font-size:13px;text-align:center}.pexam-empty-state[hidden]{display:none}
 .pexam-hero{background:#f1f2e6;border-color:#e7e9d8;min-height:245px}
-.pexam-hero .sp-hero-visual{display:grid;place-items:center;background:radial-gradient(circle at 52% 45%,#e3e9d0 0 22%,transparent 23%),linear-gradient(145deg,#eef1e2,#e3ead6)}
+.pexam-hero .sp-hero-visual{display:grid;place-items:center;position:relative;overflow:hidden;background:linear-gradient(135deg,#143d30aa,#143d3070),url("https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=1200&q=88") center/cover;border-radius:0 22px 22px 0;min-height:250px}.pexam-hero .sp-hero-visual:after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#123c2b30,#123c2b70);pointer-events:none}.pexam-hero-art{z-index:1}.pexam-hero-art:before,.pexam-hero-art:after{border-color:#ffffff70}.pexam-hero-orbit{background:#ffffffed;color:#254b38;border-color:#ffffffaa}
 .pexam-hero-art{width:min(78%,330px);aspect-ratio:1;display:grid;place-items:center;position:relative}
 .pexam-hero-art:before,.pexam-hero-art:after{content:"";position:absolute;border:1px solid #9fb48c80;border-radius:50%;inset:8%}
 .pexam-hero-art:after{inset:20%}
-.pexam-hero-symbol{width:118px;height:118px;border-radius:34px 34px 48px 34px;background:#174a35;color:#e5edc9;display:grid;place-items:center;font-size:58px;box-shadow:0 18px 38px #244d3026;transform:rotate(-7deg);z-index:1}
+.pexam-hero-symbol{width:118px;height:118px;border-radius:34px 34px 48px 34px;background:#174a35;color:#e5edc9;display:grid;place-items:center;box-shadow:0 18px 38px #244d3026;transform:rotate(-7deg);z-index:1}.pexam-hero-symbol svg{width:62px;height:62px}
 .pexam-hero-symbol span{transform:rotate(7deg)}
 .pexam-hero-orbit{position:absolute;z-index:2;border:1px solid #d5dfc5;background:#ffffffdc;border-radius:12px;padding:8px 12px;font-size:10px;color:#58724b;box-shadow:0 6px 20px #314a2610}
 .pexam-hero-orbit.one{top:15%;right:0}.pexam-hero-orbit.two{bottom:14%;left:0}
@@ -92,7 +92,7 @@ body.pexam-auth-pending .pexam-shell{display:none!important}
 
 <section class="pexam-auth-gate" id="pexam-auth-gate" aria-labelledby="pexam-auth-title">
  <div class="pexam-auth-card">
-  <div class="pexam-auth-brand"><div class="pexam-auth-brand-mark">🔬</div><div><strong>GO SVT MAROC</strong><div style="font-size:10px;color:#83917c">فضاء التحضير المهني</div></div></div>
+  <div class="pexam-auth-brand"><div class="pexam-auth-brand-mark"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none"><path d="M17 5h14M20 5v12L9 36a5 5 0 0 0 4.2 7h21.6a5 5 0 0 0 4.2-7L28 17V5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 32h20M19 26h10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></div><div><strong>GO SVT MAROC</strong><div style="font-size:10px;color:#83917c">فضاء التحضير المهني</div></div></div>
   <h1 id="pexam-auth-title">مرحباً بك في فضاء التحضير</h1>
   <p>يتطلب الولوج إلى موارد التحضير لامتحان الكفاءة المهنية إنشاء حساب أو تسجيل الدخول بحسابك.</p>
   <div class="pexam-auth-tabs" role="tablist" aria-label="اختيار الدخول أو التسجيل">
@@ -114,7 +114,7 @@ body.pexam-auth-pending .pexam-shell{display:none!important}
 <div class="gs-learning-platform pexam-shell">
 <aside class="sp-sidebar pexam-sidebar" aria-label="التنقل الرئيسي">
 <a class="sp-brand" href="/" style="text-decoration:none;color:inherit">
-<span class="sp-brand-mark"><span>🔬</span></span><span><b>GO SVT MAROC</b><small>فضاء الأستاذ · التحضير المهني</small></span>
+<span class="sp-brand-mark"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none"><path d="M17 5h14M20 5v12L9 36a5 5 0 0 0 4.2 7h21.6a5 5 0 0 0 4.2-7L28 17V5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 32h20M19 26h10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></span><span><b>GO SVT MAROC</b><small>فضاء الأستاذ · التحضير المهني</small></span>
 </a>
 <div class="sp-nav-label">مسار التحضير</div>
 <nav class="sp-nav">
@@ -142,7 +142,7 @@ body.pexam-auth-pending .pexam-shell{display:none!important}
 <div class="sp-welcome-line"><div><h1>فضاء التحضير لامتحان الكفاءة المهنية</h1><p>كل موارد المراجعة والتكوين في مساحة واحدة، منظمة حسب مجالات الاستعداد.</p></div><div class="sp-level-chip"><span>✦</span>مسار الثانوي التأهيلي · SVT</div></div>
 <section class="sp-hero pexam-hero">
 <div class="sp-hero-copy"><div class="sp-eyebrow"><span></span>مسار المراجعة المهنية</div><h2>استعد بثقة، <em>محوراً بعد محور</em></h2><p>ابدأ من المفاهيم الأساسية، عزز مكتسباتك بالتدريب، ثم انتقل إلى المحاكاة والتطبيق على الوضعيات المهنية.</p><div class="sp-hero-actions"><a class="sp-button primary" href="#didactics">ابدأ المراجعة <span>←</span></a><a class="sp-button" href="../training/exam-center.html">تصفح الاختبارات</a></div></div>
-<div class="sp-hero-visual"><div class="pexam-hero-art"><div class="pexam-hero-symbol"><span>🎓</span></div><div class="pexam-hero-orbit one">تعلم · تدرب · تقوّم</div><div class="pexam-hero-orbit two">GO SVT Maroc</div></div></div>
+<div class="sp-hero-visual"><div class="pexam-hero-art"><div class="pexam-hero-symbol"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none"><path d="m4 18 20-10 20 10-20 10L4 18Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M12 23v10c7 6 17 6 24 0V23M44 19v13" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></div><div class="pexam-hero-orbit one">تعلم · تدرب · تقوّم</div><div class="pexam-hero-orbit two">GO SVT Maroc</div></div></div>
 </section>
 <section class="sp-stats pexam-stats" aria-label="مكونات مسار التحضير">
 <div class="sp-stat"><div class="sp-stat-icon">🧬</div><div class="sp-stat-label">المحور الأول</div><div class="sp-stat-number">01</div><div class="sp-stat-detail">ديداكتيك SVT</div></div>
