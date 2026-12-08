@@ -58,6 +58,8 @@ before insert or update on public.school_guardian_students
 for each row execute function private.gosvt_validate_guardian_student_link();
 
 alter table public.school_guardian_students enable row level security;
+grant select,insert,update,delete on public.school_guardian_students to authenticated;
+grant all on public.school_guardian_students to service_role;
 
 drop policy if exists school_guardian_students_read on public.school_guardian_students;
 create policy school_guardian_students_read on public.school_guardian_students
@@ -86,6 +88,7 @@ for select to authenticated using (
     where g.student_id=profiles.id
       and g.guardian_id=(select auth.uid())
       and g.status='active'
+      and (select private.gosvt_is_school_member(g.school_id,array['guardian']::text[]))
       and g.verified_at is not null
   )
 );
@@ -98,7 +101,8 @@ for select to authenticated using (
     where g.school_id=school_class_members.school_id
       and g.student_id=school_class_members.student_id
       and g.guardian_id=(select auth.uid())
-      and g.status='active' and g.verified_at is not null
+      and g.status='active'
+      and (select private.gosvt_is_school_member(g.school_id,array['guardian']::text[])) and g.verified_at is not null
       and (select private.gosvt_is_school_member(g.school_id,array['guardian']::text[]))
   )
 );
@@ -112,7 +116,8 @@ for select to authenticated using (
     where g.school_id=school_classes.school_id
       and scm.class_id=school_classes.id
       and g.guardian_id=(select auth.uid())
-      and g.status='active' and g.verified_at is not null
+      and g.status='active'
+      and (select private.gosvt_is_school_member(g.school_id,array['guardian']::text[])) and g.verified_at is not null
       and scm.status='active'
   )
 );
@@ -126,7 +131,8 @@ for select to authenticated using (
     where g.school_id=school_academic_years.school_id
       and c.academic_year_id=school_academic_years.id
       and g.guardian_id=(select auth.uid())
-      and g.status='active' and g.verified_at is not null and scm.status='active'\n      and (select private.gosvt_is_school_member(g.school_id,array['guardian']::text[]))
+      and g.status='active'
+      and (select private.gosvt_is_school_member(g.school_id,array['guardian']::text[])) and g.verified_at is not null and scm.status='active'\n      and (select private.gosvt_is_school_member(g.school_id,array['guardian']::text[]))
   )
 );
 drop policy if exists school_teacher_assignments_read_guardians on public.school_teacher_assignments;
@@ -138,7 +144,8 @@ for select to authenticated using (
     where g.school_id=school_teacher_assignments.school_id
       and scm.class_id=school_teacher_assignments.class_id
       and g.guardian_id=(select auth.uid())
-      and g.status='active' and g.verified_at is not null and scm.status='active'
+      and g.status='active'
+      and (select private.gosvt_is_school_member(g.school_id,array['guardian']::text[])) and g.verified_at is not null and scm.status='active'
   )
 );
 drop policy if exists school_timetable_read_guardians on public.school_timetable_entries;
@@ -150,7 +157,8 @@ for select to authenticated using (
     where g.school_id=school_timetable_entries.school_id
       and scm.class_id=school_timetable_entries.class_id
       and g.guardian_id=(select auth.uid())
-      and g.status='active' and g.verified_at is not null and scm.status='active'
+      and g.status='active'
+      and (select private.gosvt_is_school_member(g.school_id,array['guardian']::text[])) and g.verified_at is not null and scm.status='active'
   )
 );
 drop policy if exists school_assessments_read_guardians on public.school_assessments;
@@ -162,7 +170,8 @@ for select to authenticated using (
     where g.school_id=school_assessments.school_id
       and scm.class_id=school_assessments.class_id
       and g.guardian_id=(select auth.uid())
-      and g.status='active' and g.verified_at is not null and scm.status='active'
+      and g.status='active'
+      and (select private.gosvt_is_school_member(g.school_id,array['guardian']::text[])) and g.verified_at is not null and scm.status='active'
   )
 );
 drop policy if exists school_scores_read_guardians on public.school_assessment_scores;
@@ -178,7 +187,8 @@ for select to authenticated using (
       and sa.id=school_assessment_scores.assessment_id
       and sa.is_published=true
       and g.guardian_id=(select auth.uid())
-      and g.status='active' and g.verified_at is not null and scm.status='active'
+      and g.status='active'
+      and (select private.gosvt_is_school_member(g.school_id,array['guardian']::text[])) and g.verified_at is not null and scm.status='active'
   )
 );
 comment on table public.school_guardian_students is 'School-verified guardian-to-student relationships; guardian access is limited to linked children.';
