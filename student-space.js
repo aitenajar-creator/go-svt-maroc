@@ -2761,7 +2761,8 @@ function openScientificPhotoPreview(card){
                 <p>${tr('لوحة مخصصة لتدبير المنصة: دعوة الأساتذة، تنظيم المواد والعروض والأسعار، مراجعة طلبات التسجيل وإثباتات الأداء، تدبير مستحقات الأساتذة، وتتبع تقدم التلاميذ في الموارد المدفوعة.','Votre espace de pilotage : enseignants, matières, offres et tarifs, demandes et paiements, rémunération des enseignants et suivi des ressources payantes.')}</p></div>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
-                <a class="gs-manager-refresh" href="admin.html#tutoring-admin-panel" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">🎓 ${tr('فتح لوحة إدارة منصة الدروس','Ouvrir la gestion de la plateforme')}</a>
+                <a class="gs-manager-refresh" href="admin.html#virtual-school-admin-panel" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;background:#e8f1eb;color:#24583b">🏫 ${tr('تدبير المدرسة الافتراضية','Gérer l’école virtuelle')}</a>
+                <a class="gs-manager-refresh" href="admin.html#tutoring-admin-panel" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">🎓 ${tr('إدارة منصة الدروس الخصوصية','Gérer les cours particuliers')}</a>
                 <a class="gs-manager-refresh" href="#gs-manager-live-sessions" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;background:#edf5ef;color:#24583b">📅 ${tr('إدارة الحصص المباشرة','Gérer les séances')}</a>
               </div>
               <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px">

@@ -71,7 +71,7 @@ test('student dashboard preserves its existing tabs and adds tutoring as a lazy 
   assert.match(modernSpace, /mh-tutoring-promo/);
   assert.match(modernSpace, /data-a="go" data-v="tutoring"/);
   assert.match(source, /منصة الدروس الخصوصية — إدارة مساحتي/);
-  assert.match(source, /فتح لوحة إدارة منصة الدروس/);
+  assert.match(source, /إدارة منصة الدروس الخصوصية/);
 });
 
 
