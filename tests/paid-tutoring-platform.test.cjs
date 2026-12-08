@@ -67,7 +67,7 @@ test('student dashboard preserves its existing tabs and adds tutoring as a lazy 
   assert.match(source, /data-lazy-panel="tutoring"/);
   assert.match(source, /case 'tutoring'/);
   const modernSpace = read('masahati.js');
-  assert.match(modernSpace, /mh-nav button\[data-v="tutoring"\]/);
+  assert.match(read('masahati.css'), /mh-nav button\[data-v="tutoring"\]/);
   assert.match(modernSpace, /mh-tutoring-promo/);
   assert.match(modernSpace, /data-a="go" data-v="tutoring"/);
   assert.match(source, /منصة الدروس الخصوصية — إدارة مساحتي/);
