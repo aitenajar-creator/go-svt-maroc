@@ -65,13 +65,15 @@
   function navigate(next){if(!NAV.some(x=>x[0]===next))return;uiRevision++;view=next;store.preference('view',view);container.querySelector('.gs-learning-platform')?.classList.remove('sp-sidebar-open');container.querySelector('.sp-mobile-menu')?.setAttribute('aria-expanded','false');container.querySelector('[data-sp-breadcrumb]').textContent=NAV.find(x=>x[0]===view)[1];container.querySelectorAll('.sp-nav button').forEach(el=>{el.setAttribute('aria-current',el.dataset.spRoute===view?'page':'false');el.querySelector('.sp-nav-dot')?.remove();if(el.dataset.spRoute===view){const dot=document.createElement('span');dot.className='sp-nav-dot';el.append(dot);}});renderView();window.scrollTo({top:0,behavior:'instant'});}
   function renderView(){
     const main=container?.querySelector('#sp-main');if(!main||!store?.current())return;
-    const focus=document.activeElement?.dataset.spFocus;
+    const activeElement=document.activeElement;
+    const focus=activeElement?.dataset.spFocus;
+    const searchSelection=activeElement?.id==='sp-global-search'?{start:activeElement.selectionStart,end:activeElement.selectionEnd}:null;
     const userName=container.querySelector('.sp-user strong');if(userName)userName.textContent=store.state.profile.name;
     const avatar=container.querySelector('.sp-avatar');if(avatar)avatar.textContent=Array.from(store.state.profile.name)[0]||'م';
     const content=!store.state.ready?'<div class="sp-loading">نجهّز مساحتك حسب المستوى والمسلك المسجّلين…</div><div class="sp-grid-two"><div class="sp-skeleton"></div><div class="sp-skeleton"></div></div>':({dashboard:dashboard,learning:learning,library:library,labs:labs,quizzes:quizzes,exams:papers,planner:planner,notes:notes,progress:progress,classroom:classroom}[view]||dashboard)();
     const sync=window.StudentAccount?.getSyncStatus?.();
     main.innerHTML=(sync?.phase==='partial'?'<div class="sp-notice">'+I('cloud')+' بعض بيانات الحساب لم تكتمل مزامنتها. يمكنك العمل محليًا وإعادة المحاولة. <button type="button" class="sp-text-link" data-gs-sync-retry>إعادة المحاولة</button></div>':'')+(store.state.errors.includes('catalog')?'<div class="sp-notice">تعذر تحميل الفهرس. '+btn('إعادة المحاولة','refresh')+'</div>':'')+(exams?.getActive()?'<div class="sp-notice">'+I('clock')+' لديك محاولة موقّتة قيد الإنجاز. <b data-active-exam-time dir="ltr"></b>'+btn('استكمال المحاولة','resume')+'</div>':'')+content+'<footer class="sp-footer-note"><span>GO SVT Maroc · تعلّم بفهم، وتقدّم بثقة.</span><span>'+(window.GoSVTPlatformPreview?'معاينة محلية · لا بيانات أو نقط إنتاجية':'بيانات مساحتك تخص حسابك · المؤشرات للتعلّم الذاتي')+'</span></footer>';
-    if(focus)main.querySelector('[data-sp-focus="'+CSS.escape(focus)+'"]')?.focus();
+    if(focus){const target=main.querySelector('[data-sp-focus="'+CSS.escape(focus)+'"]');target?.focus();if(searchSelection&&target?.id==='sp-global-search')target.setSelectionRange(searchSelection.start,searchSelection.end);}
     if(view==='classroom'&&store.client)window.GoSVTClassroom?.mount?.();
     scopeLayout();
   }
