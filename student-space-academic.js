@@ -87,6 +87,18 @@
         const markup = '<span>🎓 ' + t.badge + '</span><strong>' + name + '</strong><small>' +
             t.level + ': ' + profile.level + ' · ' + t.track + ': ' + profile.track + '</small>';
         if (badge.innerHTML !== markup) badge.innerHTML = markup;
+
+        // A separate school portal is shown only inside the authenticated student space.
+        // Existing public learning resources and navigation remain untouched.
+        let schoolLink = root.querySelector('.gs-school-portal-link');
+        if (!schoolLink) {
+            schoolLink = document.createElement('a');
+            schoolLink.className = 'gs-school-portal-link';
+            schoolLink.href = 'school-student.html';
+            schoolLink.textContent = '🎓 فتح فضاء المدرسة الافتراضية';
+            schoolLink.setAttribute('aria-label', 'فتح فضاء المدرسة الافتراضية');
+            badge.insertAdjacentElement('afterend', schoolLink);
+        }
     }
 
     function setTrack(section, profile) {
@@ -143,6 +155,8 @@
             const notice = root.querySelector('.gs-academic-notice');
             if (badge) badge.remove();
             if (notice) notice.remove();
+            const schoolLink = root.querySelector('.gs-school-portal-link');
+            if (schoolLink) schoolLink.remove();
         }
         lastKey = '';
     }
