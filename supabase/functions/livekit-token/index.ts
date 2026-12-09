@@ -283,10 +283,20 @@ Deno.serve(async (req: Request) => {
       const privateIds = (invited || []).map((x: any) => x.session_id);
       if (privateIds.length) {
         const { data, error } = await admin.from("live_sessions")
-          .select("id,title,description,area,status,starts_at,session_kind,study_level,study_track,duration_minutes")
+          .select("id,title,description,area,status,starts_at,session_kind,study_level,study_track,duration_minutes,school_id,class_id")
           .in("id", privateIds).eq("area", requestedArea).in("status", ["scheduled", "live"]).gte("starts_at", now);
         if (error) throw error;
         privateSessions = data || [];
+        const classSessionIds = privateSessions.filter((x: any) => x.session_kind === "class_lesson").map((x: any) => x.class_id);
+        if (classSessionIds.length) {
+          const { data: activeClassMemberships, error: rosterError } = await admin.from("school_class_members")
+            .select("school_id,class_id").eq("student_id", user.id).eq("status", "active").in("class_id", [...new Set(classSessionIds)]);
+          if (rosterError) throw rosterError;
+          const activeKeys = new Set((activeClassMemberships || []).map((x: any) => x.school_id + ":" + x.class_id));
+          privateSessions = privateSessions.filter((x: any) =>
+            x.session_kind !== "class_lesson" || activeKeys.has(x.school_id + ":" + x.class_id)
+          );
+        }
       }
       const matchingPublic = requestedArea === "professional-exam"
         ? ((isAdmin || approved) ? (publicSessions || []) : [])
@@ -297,6 +307,75 @@ Deno.serve(async (req: Request) => {
         .sort((a: any, b: any) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
       return reply({ sessions: combined });
     }
+    if (action === "schedule-school-class") {
+      if (COMMUNITY_MODE || !approved || isAdmin) return reply({ error: "An active school teacher account is required." }, 403);
+      const assignmentId = String(body.teacherAssignmentId || "");
+      if (!/^[0-9a-f-]{36}$/i.test(assignmentId)) return reply({ error: "Choose a valid class and subject assignment." }, 400);
+      const { data: assignment, error: assignmentError } = await admin.from("school_teacher_assignments")
+        .select("id,school_id,class_id,teacher_id,status").eq("id", assignmentId).eq("teacher_id", user.id).eq("status", "active").maybeSingle();
+      if (assignmentError) throw assignmentError;
+      if (!assignment) return reply({ error: "This class is not actively assigned to your account." }, 403);
+      const { data: membership, error: membershipError } = await admin.from("school_memberships")
+        .select("id").eq("school_id", assignment.school_id).eq("user_id", user.id).eq("role", "teacher").eq("status", "active").maybeSingle();
+      if (membershipError) throw membershipError;
+      if (!membership) return reply({ error: "Your school teacher membership is not active." }, 403);
+      const { data: classRow, error: classError } = await admin.from("school_classes")
+        .select("id,name,study_level,study_track,status").eq("id", assignment.class_id).eq("school_id", assignment.school_id).maybeSingle();
+      if (classError) throw classError;
+      if (!classRow || classRow.status !== "active") return reply({ error: "The assigned class is not active." }, 409);
+      const startsAt = new Date(String(body.startsAt || ""));
+      const duration = Number(body.durationMinutes || 60);
+      const title = String(body.title || "").trim().slice(0, 140);
+      const description = String(body.description || "").trim().slice(0, 2000);
+      if (title.length < 3) return reply({ error: "The meeting title must contain at least 3 characters." }, 400);
+      if (!Number.isInteger(duration) || duration < 15 || duration > 240) return reply({ error: "Duration must be between 15 and 240 minutes." }, 400);
+      if (!Number.isFinite(startsAt.getTime()) || startsAt.getTime() < Date.now() + 5 * 60 * 1000 || startsAt.getTime() > Date.now() + 365 * 86400000) {
+        return reply({ error: "Choose a start time at least five minutes from now and within one year." }, 400);
+      }
+      const { data: roster, error: rosterError } = await admin.from("school_class_members")
+        .select("student_id").eq("school_id", assignment.school_id).eq("class_id", assignment.class_id).eq("status", "active").limit(501);
+      if (rosterError) throw rosterError;
+      const studentIds = [...new Set((roster || []).map((x: any) => x.student_id))];
+      if (!studentIds.length) return reply({ error: "There are no active students in this class to invite yet." }, 409);
+      if (studentIds.length > 500) return reply({ error: "This class exceeds the maximum of 500 meeting participants." }, 409);
+      const id = crypto.randomUUID();
+      const code = randomCode();
+      const roomName = "go-" + id.replace(/-/g, "");
+      const studyTrack = classRow.study_track || null;
+      const { error: insertError } = await admin.from("live_sessions").insert({
+        id, title, description, room_name: roomName, join_code_hash: await sha256(code),
+        created_by: user.id, area: "student-space", status: "scheduled", starts_at: startsAt.toISOString(),
+        session_kind: "class_lesson", audience: "private", study_level: studyTrack ? classRow.study_level : null,
+        study_track: studyTrack, duration_minutes: duration, is_published: true,
+        school_id: assignment.school_id, class_id: assignment.class_id, teacher_assignment_id: assignment.id
+      });
+      if (insertError) throw insertError;
+      const { error: inviteError } = await admin.from("live_session_invitees").insert(
+        studentIds.map((studentId: string) => ({ session_id: id, user_id: studentId, invited_by: user.id }))
+      );
+      if (inviteError) {
+        await admin.from("live_sessions").delete().eq("id", id);
+        throw inviteError;
+      }
+      return reply({ status: "scheduled", sessionId: id, joinCode: code, title, startsAt: startsAt.toISOString(), durationMinutes: duration, invitedStudents: studentIds.length, className: classRow.name }, 201);
+    }
+
+    if (action === "list-school-class-sessions") {
+      if (COMMUNITY_MODE || !approved || isAdmin) return reply({ error: "An active school teacher account is required." }, 403);
+      const assignmentId = String(body.teacherAssignmentId || "");
+      if (!/^[0-9a-f-]{36}$/i.test(assignmentId)) return reply({ error: "Choose a valid class assignment." }, 400);
+      const { data: assignment, error: assignmentError } = await admin.from("school_teacher_assignments")
+        .select("id").eq("id", assignmentId).eq("teacher_id", user.id).eq("status", "active").maybeSingle();
+      if (assignmentError) throw assignmentError;
+      if (!assignment) return reply({ error: "This class is not actively assigned to your account." }, 403);
+      const { data: sessions, error } = await admin.from("live_sessions")
+        .select("id,title,description,starts_at,status,duration_minutes,created_at,teacher_assignment_id")
+        .eq("teacher_assignment_id", assignmentId).eq("session_kind", "class_lesson")
+        .order("starts_at", { ascending: true }).limit(100);
+      if (error) throw error;
+      return reply({ sessions: sessions || [] });
+    }
+
     if (action === "create") {
       if (!approved && !isAdmin) return reply({ error: "Only an authorized teacher or administrator can host a session." }, 403);
       const title = String(body.title || "").trim().slice(0, 140);
@@ -321,10 +400,23 @@ Deno.serve(async (req: Request) => {
     }
     const sessionId = String(body.sessionId || "");
     if (!/^[0-9a-f-]{36}$/i.test(sessionId)) return reply({ error: "A valid session ID is required." }, 400);
-    const sessionFields = COMMUNITY_MODE ? "id,room_name,created_by,status,join_code_hash,starts_at" : "id,room_name,created_by,status,join_code_hash,area,starts_at,session_kind,audience,study_level,study_track";
+    const sessionFields = COMMUNITY_MODE ? "id,room_name,created_by,status,join_code_hash,starts_at" : "id,room_name,created_by,status,join_code_hash,area,starts_at,session_kind,audience,study_level,study_track,teacher_assignment_id,school_id,class_id";
     const { data: session, error: sessionError } = await admin.from("live_sessions").select(sessionFields).eq("id", sessionId).maybeSingle();
     if (sessionError) throw sessionError;
     if (!session) return reply({ error: "This session is not available." }, 404);
+    if (action === "cancel-school-class-session") {
+      if (COMMUNITY_MODE || !approved || isAdmin || session.created_by !== user.id || session.session_kind !== "class_lesson") {
+        return reply({ error: "You cannot cancel this class session." }, 403);
+      }
+      const { data: assignment, error: assignmentError } = await admin.from("school_teacher_assignments")
+        .select("id").eq("id", session.teacher_assignment_id).eq("teacher_id", user.id).eq("status", "active").maybeSingle();
+      if (assignmentError) throw assignmentError;
+      if (!assignment) return reply({ error: "The class assignment is no longer active." }, 403);
+      if (session.status !== "scheduled") return reply({ error: "Only scheduled class sessions can be cancelled." }, 409);
+      const { error } = await admin.from("live_sessions").update({ status: "cancelled" }).eq("id", sessionId).eq("status", "scheduled");
+      if (error) throw error;
+      return reply({ status: "cancelled" });
+    }
     if (action === "cancel") {
       if (!isAdmin) return reply({ error: "Only the site manager can cancel a scheduled session." }, 403);
       if (session.status !== "scheduled") return reply({ error: "Only scheduled sessions can be cancelled." }, 409);
@@ -414,7 +506,26 @@ Deno.serve(async (req: Request) => {
     }
     const suppliedCode = String(body.joinCode || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
     let authorizedToJoin = session.created_by === user.id;
-    if (!authorizedToJoin && session.session_kind === "private_tutoring" && session.audience === "private") {
+    if (session.session_kind === "class_lesson") {
+      const { data: assignment, error: assignmentError } = await admin.from("school_teacher_assignments")
+        .select("id").eq("id", session.teacher_assignment_id).eq("school_id", session.school_id)
+        .eq("class_id", session.class_id).eq("teacher_id", session.created_by).eq("status", "active").maybeSingle();
+      if (assignmentError) throw assignmentError;
+      if (!assignment) return reply({ error: "This class meeting is no longer available because its teacher assignment is inactive." }, 403);
+      if (session.created_by === user.id) {
+        const { data: teacherMembership, error: teacherMembershipError } = await admin.from("school_memberships")
+          .select("id").eq("school_id", session.school_id).eq("user_id", user.id).eq("role", "teacher").eq("status", "active").maybeSingle();
+        if (teacherMembershipError) throw teacherMembershipError;
+        authorizedToJoin = !!teacherMembership;
+      } else {
+        const [{ data: invitee, error: inviteError }, { data: rosterMember, error: rosterError }] = await Promise.all([
+          admin.from("live_session_invitees").select("user_id").eq("session_id", sessionId).eq("user_id", user.id).maybeSingle(),
+          admin.from("school_class_members").select("student_id").eq("school_id", session.school_id).eq("class_id", session.class_id).eq("student_id", user.id).eq("status", "active").maybeSingle()
+        ]);
+        if (inviteError || rosterError) throw inviteError || rosterError;
+        authorizedToJoin = !!invitee && !!rosterMember;
+      }
+    } else if (!authorizedToJoin && session.session_kind === "private_tutoring" && session.audience === "private") {
       const { data: invitee, error: inviteError } = await admin.from("live_session_invitees")
         .select("user_id").eq("session_id", sessionId).eq("user_id", user.id).maybeSingle();
       if (inviteError) throw inviteError;
