@@ -112,11 +112,11 @@ jobs:
               if "/language-system.js" in source:
                   continue
               if "</body>" in source:
-                  source = source.replace("</body>", script + "\\n</body>", 1)
+                  source = source.replace("</body>", script + "\n</body>", 1)
               elif "</html>" in source:
-                  source = source.replace("</html>", script + "\\n</html>", 1)
+                  source = source.replace("</html>", script + "\n</html>", 1)
               else:
-                  source += "\\n" + script + "\\n"
+                  source += "\n" + script + "\n"
               page.write_text(source, encoding="utf-8")
           missing = [str(page) for page in root.rglob("*.html") if "/language-system.js" not in page.read_text(encoding="utf-8")]
           if missing:
