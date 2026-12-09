@@ -396,6 +396,9 @@
     try {
       var saved = localStorage.getItem(STORAGE_KEY);
       if (LANGS.indexOf(saved) >= 0) return saved;
+      // Migrate the former homepage language preference without losing it.
+      var legacy = localStorage.getItem('gosvt-lang');
+      if (LANGS.indexOf(legacy) >= 0) return legacy;
     } catch (e) {}
     return 'ar';
   }
@@ -523,6 +526,10 @@
   }
   function mountSelector() {
     if (!document.body || document.getElementById('gosvt-language-control')) return;
+    // Replace the former two-language homepage button to avoid showing
+    // two competing language controls in the same header.
+    var legacyButton = document.querySelector('.lang-switcher');
+    if (legacyButton) legacyButton.remove();
     var wrap = document.createElement('div');
     wrap.id = 'gosvt-language-control';
     wrap.setAttribute('aria-label', current === 'ar' ? 'اختيار اللغة' : (current === 'fr' ? 'Sélecteur de langue' : 'Language selector'));
