@@ -25,3 +25,9 @@ test('one-click enrollment only creates or reactivates student memberships', () 
   assert.match(js, /\['invited','suspended','left'\]/);
   assert.match(js, /data-add-school-student/);
 });
+
+test('class enrollment accepts multiple selected students in one database insert', () => {
+  assert.match(html, /id="vs-roster-student" required multiple/);
+  assert.match(js, /selectedOptions/);
+  assert.match(js, /insert\(rows\)/);
+});
