@@ -20,7 +20,8 @@ function localDateTimeValue(date){const d=new Date(date.getTime()-date.getTimezo
 async function loadClassMeetings(){
  const box=$('ts-meeting-sessions');if(!box)return;
  const {data,error}=await client.functions.invoke('livekit-token',{body:{action:'list-school-class-sessions',teacherAssignmentId:state.assignment.id}});
- if(error)throw error;state.meetingSessions=data?.sessions||[];
+ if(error){state.meetingSessions=[];box.innerHTML='<div class="ts-empty">تعذر تحديث قائمة الحصص الآن. يمكنك المحاولة مجدداً من زر التحديث.</div>';return;}
+ state.meetingSessions=data?.sessions||[];
  box.innerHTML=state.meetingSessions.length?state.meetingSessions.map(s=>{
   const starts=new Date(s.starts_at),canStart=s.status==='live'||(s.status==='scheduled'&&starts.getTime()<=Date.now()+15*60*1000);
   const status=s.status==='scheduled'?'مجدولة':s.status==='live'?'مباشرة':s.status==='ended'?'منتهية':'ملغاة';
