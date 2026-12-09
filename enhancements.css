@@ -788,7 +788,7 @@ html.gs-dark #student-space-content .gs-pa-review {
 .gs-manager-stats{display:flex;gap:12px;margin:20px 0}
 .gs-manager-stats>div{flex:1;padding:14px;border-radius:14px;background:rgba(45,120,85,.08);display:flex;flex-direction:column;gap:3px}
 .gs-manager-stats strong{font-size:1.6rem;color:#23734f}.gs-manager-stats span,.gs-manager-status{font-size:.86rem;color:var(--text-muted,#718078)}
-.gs-manager-tools{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.gs-manager-tools{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
 .gs-manager-tools input,.gs-manager-tools select{width:100%;min-width:0;padding:12px;border:1px solid #d7e2dc;border-radius:12px;background:var(--card-bg,#fff);color:inherit;font:inherit}
 .gs-manager-list{display:grid;gap:10px}
 .gs-manager-student{display:flex;justify-content:space-between;gap:18px;padding:15px;border:1px solid rgba(110,140,125,.2);border-radius:14px}

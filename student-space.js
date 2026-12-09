@@ -2775,6 +2775,11 @@ function openScientificPhotoPreview(card){
                   <option value="TCS">TCS — ${tr('الجذع المشترك العلمي','Tronc commun scientifique')}</option><option value="TCL">TCL — ${tr('الجذع المشترك الأدبي','Tronc commun lettres')}</option>
                   <option value="1BACSE">1BACSE — ${tr('العلوم التجريبية','Sciences expérimentales')}</option><option value="1BACSM">1BACSM — ${tr('العلوم الرياضية','Sciences mathématiques')}</option><option value="1BACL">1BACL — ${tr('الآداب','Lettres')}</option>
                   <option value="2BACSVT">2BACSVT — ${tr('علوم الحياة والأرض','Sciences de la vie et de la Terre')}</option><option value="2BACSP">2BACSP — ${tr('العلوم الفيزيائية','Sciences physiques')}</option><option value="2BACSM">2BACSM — ${tr('العلوم الرياضية','Sciences mathématiques')}</option>
+                </select>
+                <select id="gs-manager-sort" aria-label="${tr('ترتيب قائمة التلاميذ','Trier la liste des élèves')}">
+                  <option value="newest">${tr('الأحدث تسجيلاً أولاً','Plus récemment inscrits')}</option>
+                  <option value="oldest">${tr('الأقدم تسجيلاً أولاً','Plus anciennement inscrits')}</option>
+                  <option value="name">${tr('الترتيب حسب الاسم','Ordre alphabétique')}</option>
                 </select></div>
               <p class="gs-manager-status" id="gs-manager-status" aria-live="polite">${tr('جارٍ تحميل القائمة…','Chargement de la liste…')}</p>
               <div class="gs-manager-list" id="gs-manager-list"></div>
@@ -2846,7 +2851,18 @@ function openScientificPhotoPreview(card){
         const trackNames={TCS:tr('الجذع المشترك العلمي','Tronc commun scientifique'),TCL:tr('الجذع المشترك الأدبي','Tronc commun lettres'),'1BACSE':tr('العلوم التجريبية','Sciences expérimentales'),'1BACSM':tr('العلوم الرياضية','Sciences mathématiques'),'1BACL':tr('الآداب','Lettres'),'2BACSVT':tr('علوم الحياة والأرض','Sciences de la vie et de la Terre'),'2BACSP':tr('العلوم الفيزيائية','Sciences physiques'),'2BACSM':tr('العلوم الرياضية','Sciences mathématiques')};
         function render(){
           const q=search.value.trim().toLocaleLowerCase(), lv=levelFilter.value, track=trackFilter.value;
+          const sortBy=container.querySelector('#gs-manager-sort').value;
           const rows=students.filter(s=>(!lv||s.study_level===lv)&&(!track||s.study_track===track)&&(!q||[s.display_name,s.email,s.study_level,s.study_track].some(v=>String(v||'').toLocaleLowerCase().includes(q))));
+          const collator=new Intl.Collator(fr?'fr':'ar',{sensitivity:'base',numeric:true});
+          rows.sort((a,b)=>{
+            if(sortBy==='name') return collator.compare(String(a.display_name||a.email||''),String(b.display_name||b.email||''));
+            const timeA=Date.parse(a.registered_at||''),timeB=Date.parse(b.registered_at||'');
+            const validA=Number.isFinite(timeA),validB=Number.isFinite(timeB);
+            if(!validA&&!validB) return 0;
+            if(!validA) return 1;
+            if(!validB) return -1;
+            return sortBy==='oldest'?timeA-timeB:timeB-timeA;
+          });
           container.querySelector('#gs-manager-count').textContent=String(students.length);
           container.querySelector('#gs-manager-shown').textContent=String(rows.length);
           list.replaceChildren();
@@ -2891,7 +2907,7 @@ function openScientificPhotoPreview(card){
             if(refreshButton) refreshButton.disabled=false;
           }
         }
-        search.addEventListener('input',render);levelFilter.addEventListener('change',render);trackFilter.addEventListener('change',render);
+        search.addEventListener('input',render);levelFilter.addEventListener('change',render);trackFilter.addEventListener('change',render);container.querySelector('#gs-manager-sort').addEventListener('change',render);
         container.querySelector('#gs-manager-refresh').addEventListener('click',load);
         status.textContent=tr('اختر «حسابات التلاميذ» لعرض القائمة وتحميلها.','Ouvrez « Comptes élèves » pour charger la liste.');
     }
