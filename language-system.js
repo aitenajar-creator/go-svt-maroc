@@ -8,6 +8,21 @@
   var LANGS = ['ar', 'fr', 'en'];
   var labels = { ar: 'اللغة', fr: 'Langue', en: 'Language' };
   var dict = {
+    'مختبر علوم الحياة والأرض': {fr:'Laboratoire des Sciences de la Vie et de la Terre',en:'Life and Earth Sciences Laboratory'},
+    'الاختبارات': {fr:'Quiz',en:'Quizzes'},
+    'اتصل بنا': {fr:'Contact',en:'Contact us'},
+    'معلومات الاتصال': {fr:'Informations de contact',en:'Contact information'},
+    'أرسل لنا رسالة': {fr:'Envoyez-nous un message',en:'Send us a message'},
+    'الرسالة': {fr:'Message',en:'Message'},
+    'روابط سريعة': {fr:'Liens rapides',en:'Quick links'},
+    'المغرب': {fr:'Maroc',en:'Morocco'},
+    'منصة تعليمية متكاملة لعلوم الحياة والأرض': {fr:'Plateforme éducative complète en SVT',en:'Complete Life and Earth Sciences learning platform'},
+    '✨ مجاني بالكامل · عربي وفرنسي': {fr:'✨ 100 % gratuit · arabe et français',en:'✨ Completely free · Arabic and French'},
+    'دروس، تمارين، امتحانات وطنية واختبارات تفاعلية في مكان واحد، لتنجح في الباكالوريا بثقة.': {fr:'Cours, exercices, examens nationaux et quiz interactifs au même endroit, pour réussir le Bac avec confiance.',en:'Lessons, exercises, national exams and interactive quizzes in one place to help you succeed in the baccalaureate with confidence.'},
+    'تصفح الدروس': {fr:'Voir les cours',en:'Browse lessons'},
+    'جرّب اختباراً': {fr:'Tester un quiz',en:'Try a quiz'},
+    'الامتحانات الوطنية': {fr:'Examens nationaux',en:'National exams'},
+    '✨ شارك الموقع مع أصدقائك': {fr:'✨ Partager le site avec vos amis',en:'✨ Share the site with your friends'},
 
 
     'الوثائق': {fr:'Documents',en:'Documents'},
