@@ -112,6 +112,29 @@ jobs:
       # The Pages Jekyll action omits this public root-level runtime config from _site.
       - name: Include public Supabase browser configuration
         run: sudo cp supabase-config.js _site/supabase-config.js
+      # Install the same trilingual UI selector on every published HTML platform/page.
+      - name: Inject site-wide Arabic French English language system
+        run: |
+          sudo cp language-system.js _site/language-system.js
+          python3 - <<'PYEOF'
+          from pathlib import Path
+          root = Path("_site")
+          script = '<script src="/language-system.js?v=20261209-trilingual-v1" defer></script>'
+          changed = 0
+          for page in root.rglob("*.html"):
+              source = page.read_text(encoding="utf-8")
+              if "/language-system.js" in source:
+                  continue
+              if "</body>" in source:
+                  source = source.replace("</body>", script + "\\n</body>", 1)
+              elif "</html>" in source:
+                  source = source.replace("</html>", script + "\\n</html>", 1)
+              else:
+                  source += "\\n" + script + "\\n"
+              page.write_text(source, encoding="utf-8")
+              changed += 1
+          print(f"Installed the trilingual selector on {changed} HTML pages")
+          PYEOF
       - name: Dates des fichiers
         run: |
           python3 - <<'PYEOF'
