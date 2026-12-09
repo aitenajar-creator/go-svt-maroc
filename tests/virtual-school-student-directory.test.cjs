@@ -31,3 +31,12 @@ test('class enrollment accepts multiple selected students in one database insert
   assert.match(js, /selectedOptions/);
   assert.match(js, /insert\(rows\)/);
 });
+
+test('CSV import is client-side, bounded, and matches only the admin student registry', () => {
+  assert.match(html, /id="vs-student-csv" type="file" accept="\.csv,text\/csv"/);
+  assert.match(js, /function parseStudentCsv/);
+  assert.match(js, /file\.size>1024\*1024/);
+  assert.match(js, /emails\.length>200/);
+  assert.match(js, /gosvt_admin_student_registry/);
+  assert.match(js, /from\('school_memberships'\)\.insert\(rows\)/);
+});
