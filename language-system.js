@@ -395,10 +395,16 @@
   }
   function applyElement(el, lang) {
     if (!el || el.nodeType !== 1) return;
-    if (el.hasAttribute('data-ar')) {
-      var attr = lang === 'ar' ? 'data-ar' : (lang === 'fr' ? 'data-fr' : 'data-en');
+    // Support both the legacy data-ar/data-fr attributes and the homepage's
+    // data-lang-ar/data-lang-fr attributes. The latter were previously ignored,
+    // leaving many homepage headings in Arabic after switching to French.
+    if (el.hasAttribute('data-ar') || el.hasAttribute('data-lang-ar')) {
+      var prefix = el.hasAttribute('data-lang-ar') ? 'data-lang-' : 'data-';
+      var attr = prefix + lang;
       var val = el.getAttribute(attr);
-      if (val == null && lang === 'en') val = el.getAttribute('data-fr');
+      if (val == null && lang === 'en') val = el.getAttribute(prefix + 'fr');
+      if (val == null && lang !== 'ar') val = el.getAttribute('data-lang-' + lang);
+      if (val == null && lang === 'ar') val = el.getAttribute('data-ar') || el.getAttribute('data-lang-ar');
       if (val != null) {
         if (el.children.length === 0) el.textContent = val;
         else {
