@@ -570,17 +570,17 @@ function startPdfThumbnailAutoObserver() {
 function getTrackInfo(path) {
     const parts = String(path).replace(/^\/+/, '').split('/');
     const trackLabels = {
-        TCS: ['الجذع المشترك العلمي', 'Tronc commun scientifique'],
-        TCL: ['الجذع المشترك الأدبي', 'Tronc commun littéraire'],
-        '1BACSE': ['الأولى باكالوريا: علوم تجريبية', '1ère Bac : Sciences expérimentales'],
-        '1BACL': ['الأولى باكالوريا: الآداب', '1ère Bac : Lettres'],
-        '1BACSM': ['الأولى باكالوريا: علوم رياضية', '1ère Bac : Sciences mathématiques'],
-        '2BACSVT': ['الثانية باكالوريا: علوم الحياة والأرض', '2ème Bac : Sciences de la vie et de la Terre'],
-        '2BACSP': ['الثانية باكالوريا: علوم فيزيائية', '2ème Bac : Sciences physiques'],
-        '2BACSM': ['الثانية باكالوريا: علوم رياضية', '2ème Bac : Sciences mathématiques'],
-        '2BAC SVT': ['الثانية باكالوريا: علوم الحياة والأرض', '2ème Bac : Sciences de la vie et de la Terre'],
-        '2BAC SP': ['الثانية باكالوريا: علوم فيزيائية', '2ème Bac : Sciences physiques'],
-        '2BAC SM': ['الثانية باكالوريا: علوم رياضية', '2ème Bac : Sciences mathématiques']
+        TCS: ['الجذع المشترك العلمي', 'Tronc commun scientifique', 'Common Core – Science'],
+        TCL: ['الجذع المشترك الأدبي', 'Tronc commun littéraire', 'Common Core – Arts'],
+        '1BACSE': ['الأولى باكالوريا: علوم تجريبية', '1ère Bac : Sciences expérimentales', '1st Bac – Experimental Sciences'],
+        '1BACL': ['الأولى باكالوريا: الآداب', '1ère Bac : Lettres', '1st Bac – Arts'],
+        '1BACSM': ['الأولى باكالوريا: علوم رياضية', '1ère Bac : Sciences mathématiques', '1st Bac – Mathematics'],
+        '2BACSVT': ['الثانية باكالوريا: علوم الحياة والأرض', '2ème Bac : Sciences de la vie et de la Terre', '2nd Bac – Life and Earth Sciences'],
+        '2BACSP': ['الثانية باكالوريا: علوم فيزيائية', '2ème Bac : Sciences physiques', '2nd Bac – Physical Sciences'],
+        '2BACSM': ['الثانية باكالوريا: علوم رياضية', '2ème Bac : Sciences mathématiques', '2nd Bac – Mathematics'],
+        '2BAC SVT': ['الثانية باكالوريا: علوم الحياة والأرض', '2ème Bac : Sciences de la vie et de la Terre', '2nd Bac – Life and Earth Sciences'],
+        '2BAC SP': ['الثانية باكالوريا: علوم فيزيائية', '2ème Bac : Sciences physiques', '2nd Bac – Physical Sciences'],
+        '2BAC SM': ['الثانية باكالوريا: علوم رياضية', '2ème Bac : Sciences mathématiques', '2nd Bac – Mathematics']
     };
     const index = parts.findIndex(part => Object.prototype.hasOwnProperty.call(trackLabels, part));
     if (index < 0) return null;
