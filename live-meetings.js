@@ -4,6 +4,7 @@
   const VERSION = '20261207-live-classroom-moderation-v2';
   const isTeacher = document.body?.dataset?.teacherCommunity === 'true';
   const isExam = location.pathname.includes('/professional-exam/');
+  const isSchoolTeacher = !!document.getElementById('ts-dashboard');
   const fnName = isTeacher ? 'teacher-livekit-token' : 'livekit-token';
   let room = null, dialog = null, sdkPromise = null, currentSession = null;
   let mounted = false, observer = null, closing = false;
@@ -127,7 +128,7 @@
       const copyAll = $('button', { type: 'button', className: 'gsl-copy gsl-copy-all' }, 'نسخ الدعوة كاملة');
       copyCode.addEventListener('click', () => copyValue(data.joinCode, copyCode));
       copyId.addEventListener('click', () => copyValue(data.sessionId, copyId));
-      copyAll.addEventListener('click', () => copyValue('دعوة اجتماع GO SVT Live\\nالعنوان: ' + title + '\\nمعرّف الاجتماع: ' + data.sessionId + '\\nرمز الدعوة: ' + data.joinCode + '\\nافتح الفضاء المناسب في GO SVT Maroc ثم اختر الانضمام إلى اجتماع.', copyAll));
+      copyAll.addEventListener('click', () => copyValue('دعوة اجتماع GO SVT Live\nالعنوان: ' + title + '\nمعرّف الاجتماع: ' + data.sessionId + '\nرمز الدعوة: ' + data.joinCode + '\nافتح الفضاء المناسب في GO SVT Maroc ثم اختر الانضمام إلى اجتماع.', copyAll));
       invite.append(inviteText, copyCode, sessionText, copyId, copyAll);
     }
     const workspace = $('div', { className: 'gsl-workspace' });
@@ -441,6 +442,7 @@
     if (mounted || !document.body) return;
     if (isTeacher) { if (!document.querySelector('.tc-header') || !window.GoSVTTeacherSupabase) return; }
     else if (isExam) { if (!document.querySelector('.pexam-topbar') || document.getElementById('pexam-auth-gate')?.hidden !== true || !window.supabaseClient) return; }
+    else if (isSchoolTeacher) { if (document.getElementById('ts-dashboard')?.hidden !== false || !window.supabaseClient) return; }
     else if (!document.querySelector('.gs-learning-platform') || !window.supabaseClient) return;
     const button = $('button', { type: 'button', className: 'gsl-launcher' }, '● الاجتماعات المباشرة');
     button.addEventListener('click', async () => {

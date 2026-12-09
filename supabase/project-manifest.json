@@ -74,7 +74,8 @@
         "20261208000900_enforce_guardian_link_integrity.sql",
         "20261208024720_fix_school_class_members_rls_recursion.sql",
         "20261208162225_school_homework_workflow.sql",
-        "20261209000100_admin_teacher_registry.sql"
+        "20261209000100_admin_teacher_registry.sql",
+        "20261209000200_school_teacher_lesson_plans.sql"
       ]
     },
     "teacher-community": {
