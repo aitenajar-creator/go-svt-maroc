@@ -379,6 +379,16 @@ button:disabled {
 /* Keep the platform return link compact in the shared mobile header. */
 .tc-header-actions .tc-secondary{white-space:nowrap}
 @media(max-width:560px){.tc-header-actions .tc-secondary{padding:8px 7px;font-size:10px}}
+@media(max-width:560px){
+  .tc-header{height:auto;min-height:68px;flex-wrap:wrap;gap:8px;padding:8px 12px}
+  .tc-brand{min-width:0;flex:1 1 125px}
+  .tc-header-actions{min-width:0;max-width:100%;flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end;gap:5px}
+  .tc-header-actions>*{min-width:0;max-width:100%}
+  .tc-header-actions .tc-invite{padding:8px 7px;font-size:10px;white-space:normal}
+  .tc-header-actions .tc-account{padding:8px 7px;font-size:10px;white-space:normal}
+  .tc-profile-form,.tc-profile-form *{min-width:0;max-width:100%}
+  .tc-profile-form :is(input,textarea,button){box-sizing:border-box}
+}
 
 
 /* Premium photographic community identity */
