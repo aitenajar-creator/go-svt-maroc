@@ -1143,3 +1143,14 @@ html.gs-dark .gs-manager-space .gs-manager-tutoring-card{background:linear-gradi
 @media(max-width:1000px){.gs-manager-launcher{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.gs-manager-space{padding-top:8px}.gs-manager-hero{display:grid;gap:18px;padding:21px;border-radius:20px}.gs-manager-account-actions{justify-content:space-between}.gs-manager-welcome-strip{align-items:flex-start;flex-direction:column}.gs-manager-launcher{grid-template-columns:1fr;gap:9px}.gs-manager-launch-card{min-height:0;padding:14px}.gs-manager-tools{grid-template-columns:1fr}.gs-manager-student{flex-direction:column}.gs-manager-academic{align-items:flex-start;text-align:start}.gs-manager-heading{align-items:flex-start;flex-direction:column}.gs-manager-governance-cards{grid-template-columns:1fr}.gs-manager-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.gs-manager-launch-card,.gs-manager-governance-card{transition:none;transform:none}.gs-manager-workspace{animation:none}}
+
+
+/* Clear feedback while the Masahati registry refresh is running. */
+.gs-manager-refresh:disabled {
+  cursor: progress;
+  opacity: .62;
+  box-shadow: none;
+}
+.gs-manager-refresh:disabled svg {
+  opacity: .7;
+}
