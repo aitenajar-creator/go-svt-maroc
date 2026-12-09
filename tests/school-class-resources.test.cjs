@@ -42,7 +42,7 @@ test('class resource file storage is private, size-limited and membership-scoped
  assert.match(sql,/scm\.student_id=\(select auth\.uid\(\)\)/);
  assert.match(sql,/r\.is_published/);
  assert.match(sql,/r\.storage_path=objects\.name/);
- assert.match(sql,/resource_source_check/);
+ assert.match(sql,/school_class_resources_source_check/);
 });
 test('teacher can upload private files and students receive short-lived signed access',()=>{
  const teacher=read('teacher-school.js'),teacherHtml=read('teacher-school.html');
