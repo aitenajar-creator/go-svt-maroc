@@ -352,7 +352,14 @@
       var attr = lang === 'ar' ? 'data-ar' : (lang === 'fr' ? 'data-fr' : 'data-en');
       var val = el.getAttribute(attr);
       if (val == null && lang === 'en') val = el.getAttribute('data-fr');
-      if (val != null) {\n        if (el.children.length === 0) el.textContent = val;\n        else {\n          var directText = Array.prototype.filter.call(el.childNodes, function (node) { return node.nodeType === 3; });\n          if (directText.length) { directText[0].nodeValue = val; directText.slice(1).forEach(function (node) { node.nodeValue = ''; }); }\n          else el.insertBefore(document.createTextNode(val), el.firstChild);\n        }\n      }
+      if (val != null) {
+        if (el.children.length === 0) el.textContent = val;
+        else {
+          var directText = Array.prototype.filter.call(el.childNodes, function (node) { return node.nodeType === 3; });
+          if (directText.length) { directText[0].nodeValue = val; directText.slice(1).forEach(function (node) { node.nodeValue = ''; }); }
+          else el.insertBefore(document.createTextNode(val), el.firstChild);
+        }
+      }
     }
     ['placeholder','title','aria-label'].forEach(function (name) {
       if (el.hasAttribute(name)) {
