@@ -216,3 +216,9 @@ input:focus,select:focus,textarea:focus{outline:3px solid #cfe8d8;border-color:#
 @media(max-width:1050px){.admin-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.admin-tabs{grid-template-columns:1fr;position:static}.admin-launcher-group{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-command-hero{min-height:0;padding:22px}.admin-command-orbit{flex-basis:76px;width:76px}.admin-platform-cards{grid-template-columns:1fr}.admin-platform-card{min-height:0}.admin-home-section-heading h3{font-size:20px}.admin-home-section-mark{font-size:30px}}
 @media(prefers-reduced-motion:reduce){.admin-tab,.admin-launch-action{transition:none;transform:none}}
+
+/* Keep dashboard SVGs constrained; these rules belong in the stylesheet, not after </html>. */
+.stat-card span svg,.heading-icon svg{width:25px;height:25px;display:block}
+.heading-icon{display:grid;place-items:center;color:#34775a}
+.security-note svg{width:15px;height:15px;display:inline-block;vertical-align:middle;flex:0 0 15px}
+.security-note{display:flex;align-items:center;justify-content:center;gap:7px}
