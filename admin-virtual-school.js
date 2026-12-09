@@ -28,31 +28,31 @@ state.studentRegistry=Array.isArray(data)?data:[];
 renderStudentDirectory();
 }
 function parseStudentCsv(source){
-const firstLine=String(source).replace(/^\\uFEFF/,'').split(/\\r?\\n/,1)[0]||'';
+const firstLine=String(source).replace(/^\uFEFF/,'').split(/\r?\n/,1)[0]||'';
 const delimiter=(firstLine.match(/;/g)||[]).length>(firstLine.match(/,/g)||[]).length?';':',';
 const rows=[];let row=[],field='',quoted=false;
-const input=String(source).replace(/^\\uFEFF/,'');
+const input=String(source).replace(/^\uFEFF/,'');
 for(let i=0;i<input.length;i++){
 const ch=input[i];
 if(quoted){if(ch==='"'&&input[i+1]==='"'){field+='"';i++;}else if(ch==='"')quoted=false;else field+=ch;}
 else if(ch==='"')quoted=true;
 else if(ch===delimiter){row.push(field.trim());field='';}
-else if(ch==='\\n'||ch==='\\r'){if(ch==='\\r'&&input[i+1]==='\\n')i++;row.push(field.trim());if(row.some(Boolean))rows.push(row);row=[];field='';}
+else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&input[i+1]==='\n')i++;row.push(field.trim());if(row.some(Boolean))rows.push(row);row=[];field='';}
 else field+=ch;
 }
 row.push(field.trim());if(row.some(Boolean))rows.push(row);
 if(!rows.length)return [];
-const norm=v=>String(v||'').trim().toLocaleLowerCase('ar').replace(/[\\s_-]+/g,'');
+const norm=v=>String(v||'').trim().toLocaleLowerCase('ar').replace(/[\s_-]+/g,'');
 const headers=rows[0].map(norm);
 const emailIndex=headers.findIndex(x=>['email','e-mail','البريدالالكتروني','البريدالإلكتروني','courriel'].includes(x));
 const dataRows=emailIndex>=0?rows.slice(1):rows;
 const index=emailIndex>=0?emailIndex:0;
-return [...new Set(dataRows.map(r=>String(r[index]||'').trim().toLocaleLowerCase()).filter(x=>/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(x)))];
+return [...new Set(dataRows.map(r=>String(r[index]||'').trim().toLocaleLowerCase()).filter(x=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)))];
 }
 async function importStudentCsv(file,button){
 if(!file)throw new Error('اختر ملف CSV أولاً.');
 if(file.size>1024*1024)throw new Error('حجم الملف يتجاوز 1 ميغابايت.');
-if(!/\\.csv$/i.test(file.name))throw new Error('احفظ لائحة Excel بصيغة CSV ثم أعد اختيارها.');
+if(!/\.csv$/i.test(file.name))throw new Error('احفظ لائحة Excel بصيغة CSV ثم أعد اختيارها.');
 if(!state.school||!state.userId||!await verify(state.userId))throw new Error('انتهت صلاحية جلسة الإدارة. أعد تسجيل الدخول.');
 const emails=parseStudentCsv(await file.text());
 if(!emails.length)throw new Error('لم نعثر على عناوين بريد إلكتروني صالحة في الملف.');
