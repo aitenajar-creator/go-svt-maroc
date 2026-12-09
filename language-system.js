@@ -251,7 +251,7 @@
     'العربية': {fr:'Arabe',en:'Arabic'},
     'Aa — متغاير الزيجوت': {fr:'Aa — hétérozygote',en:'Aa — heterozygous'},
     'AA — متماثل سائد': {fr:'AA — homozygote dominant',en:'AA — homozygous dominant'},
-    'aa — متماثل متنحٍ': {fr:'aa — homozygote récessif',en:'aa — homozygous recessive'}
+    'aa — متماثل متنحٍ': {fr:'aa — homozygote récessif',en:'aa — homozygous recessive'},
     'الرئيسية': {fr:'Accueil',en:'Home'},
     'بوابة المنصة': {fr:'Portail de la plateforme',en:'Platform portal'},
     'الدروس': {fr:'Cours',en:'Lessons'},
