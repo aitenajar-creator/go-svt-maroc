@@ -105,7 +105,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           root = Path("_site")
-          script = '<script src="/language-system.js?v=20261209-trilingual-v1" defer></script>'
+          script = '<script src="/language-system.js?v=20261209-trilingual-v2" defer></script>'
           pages = list(root.rglob("*.html"))
           for page in pages:
               source = page.read_text(encoding="utf-8")
