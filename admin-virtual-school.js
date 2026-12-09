@@ -27,6 +27,52 @@ if(error)throw error;
 state.studentRegistry=Array.isArray(data)?data:[];
 renderStudentDirectory();
 }
+function parseStudentCsv(source){
+const firstLine=String(source).replace(/^\\uFEFF/,'').split(/\\r?\\n/,1)[0]||'';
+const delimiter=(firstLine.match(/;/g)||[]).length>(firstLine.match(/,/g)||[]).length?';':',';
+const rows=[];let row=[],field='',quoted=false;
+const input=String(source).replace(/^\\uFEFF/,'');
+for(let i=0;i<input.length;i++){
+const ch=input[i];
+if(quoted){if(ch==='"'&&input[i+1]==='"'){field+='"';i++;}else if(ch==='"')quoted=false;else field+=ch;}
+else if(ch==='"')quoted=true;
+else if(ch===delimiter){row.push(field.trim());field='';}
+else if(ch==='\\n'||ch==='\\r'){if(ch==='\\r'&&input[i+1]==='\\n')i++;row.push(field.trim());if(row.some(Boolean))rows.push(row);row=[];field='';}
+else field+=ch;
+}
+row.push(field.trim());if(row.some(Boolean))rows.push(row);
+if(!rows.length)return [];
+const norm=v=>String(v||'').trim().toLocaleLowerCase('ar').replace(/[\\s_-]+/g,'');
+const headers=rows[0].map(norm);
+const emailIndex=headers.findIndex(x=>['email','e-mail','البريدالالكتروني','البريدالإلكتروني','courriel'].includes(x));
+const dataRows=emailIndex>=0?rows.slice(1):rows;
+const index=emailIndex>=0?emailIndex:0;
+return [...new Set(dataRows.map(r=>String(r[index]||'').trim().toLocaleLowerCase()).filter(x=>/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(x)))];
+}
+async function importStudentCsv(file,button){
+if(!file)throw new Error('اختر ملف CSV أولاً.');
+if(file.size>1024*1024)throw new Error('حجم الملف يتجاوز 1 ميغابايت.');
+if(!/\\.csv$/i.test(file.name))throw new Error('احفظ لائحة Excel بصيغة CSV ثم أعد اختيارها.');
+if(!state.school||!state.userId||!await verify(state.userId))throw new Error('انتهت صلاحية جلسة الإدارة. أعد تسجيل الدخول.');
+const emails=parseStudentCsv(await file.text());
+if(!emails.length)throw new Error('لم نعثر على عناوين بريد إلكتروني صالحة في الملف.');
+if(emails.length>200)throw new Error('الحد الأقصى للاستيراد في العملية الواحدة هو 200 تلميذ.');
+const {data:registry,error}=await client.rpc('gosvt_admin_student_registry');
+if(error)throw error;
+const byEmail=new Map((registry||[]).map(x=>[String(x.email||'').toLocaleLowerCase(),x]));
+const existing=new Set(state.members.map(x=>x.user_id));
+const matched=emails.map(email=>byEmail.get(email)).filter(Boolean);
+const unique=[...new Map(matched.map(x=>[x.student_id,x])).values()];
+const fresh=unique.filter(x=>!existing.has(x.student_id));
+const unknown=emails.filter(email=>!byEmail.has(email));
+if(!fresh.length)throw new Error('لم يتم العثور على تلاميذ جدد للإضافة. تحقق من البريد الإلكتروني أو من الانتماءات الحالية.');
+const rows=fresh.map(x=>({school_id:state.school,user_id:x.student_id,role:'student',status:'active',invited_by:state.userId}));
+const {error:insertError}=await client.from('school_memberships').insert(rows);
+if(insertError)throw insertError;
+$('vs-student-csv').value='';
+await loadAll();
+say('تم استيراد '+fresh.length+' تلميذ(ة) بنجاح. '+unknown.length+' بريد غير مطابق لحساب تلميذ تم تجاهله.');
+}
 function options(id,items,label,placeholder,value){const el=$(id),old=el.value;el.innerHTML='<option value="">'+placeholder+'</option>'+items.map(x=>'<option value="'+esc(x[value])+'">'+esc(label(x))+'</option>').join('');if(items.some(x=>String(x[value])===old))el.value=old;}
 async function verify(userId){const {data:{user},error}=await client.auth.getUser();if(error||!user||user.id!==userId)return false;const {data,error:e}=await client.from('profiles').select('role').eq('id',user.id).maybeSingle();return !e&&data?.role==='admin';}
 async function loadSchools(){const {data,error}=await client.from('virtual_schools').select('id,name,slug,status').order('created_at');if(error)throw error;state.schools=data||[];options('vs-school-select',state.schools,x=>x.name+' · '+x.slug,'اختر المؤسسة','id');if(!state.school)state.school=state.schools.find(x=>x.slug==='go-svt-maroc')?.id||state.schools[0]?.id||null;if(state.school)$('vs-school-select').value=state.school;await loadAll();}
@@ -56,6 +102,9 @@ $('vs-class-level').addEventListener('change',trackOptions);trackOptions();
 $('vs-class-form').addEventListener('submit',e=>{e.preventDefault();run(e.submitter,async()=>{const row={school_id:state.school,academic_year_id:$('vs-class-year').value,department_id:$('vs-class-department').value||null,name:$('vs-class-name').value.trim(),code:$('vs-class-code').value.trim(),study_level:$('vs-class-level').value,study_track:$('vs-class-track').value||null,capacity:Number($('vs-class-capacity').value),status:'active'};if(!row.academic_year_id)throw new Error('أضف سنة دراسية قبل إنشاء الأقسام.');const {error}=await client.from('school_classes').insert(row);if(error)throw error;$('vs-class-form').reset();trackOptions();await loadAll();});});
 $('vs-member-form').addEventListener('submit',e=>{e.preventDefault();run(e.submitter,async()=>{const row={school_id:state.school,user_id:$('vs-member-user').value.trim(),role:$('vs-member-role').value,status:$('vs-member-status').value,invited_by:state.userId};const {error}=await client.from('school_memberships').insert(row);if(error)throw error;$('vs-member-form').reset();await loadAll();});});
 $('vs-student-search').addEventListener('input',renderStudentDirectory);
+$('vs-student-csv-import').addEventListener('click',e=>run(e.currentTarget,async()=>{
+const file=$('vs-student-csv').files?.[0];await importStudentCsv(file,e.currentTarget);
+}));
 panel.addEventListener('click',e=>{
 const add=e.target.closest('[data-add-school-student]');if(!add)return;
 run(add,async()=>{
