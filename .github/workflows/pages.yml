@@ -130,7 +130,7 @@ jobs:
               elif "</html>" in source:
                   source = source.replace("</html>", script + "\\n</html>", 1)
               else:
-                  source += "\\n" + script + "\\n"
+                  source += "\n" + script + "\n"
               page.write_text(source, encoding="utf-8")
               changed += 1
           print(f"Installed the trilingual selector on {changed} HTML pages")
