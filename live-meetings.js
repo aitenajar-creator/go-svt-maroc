@@ -128,11 +128,7 @@
       const copyAll = $('button', { type: 'button', className: 'gsl-copy gsl-copy-all' }, 'نسخ الدعوة كاملة');
       copyCode.addEventListener('click', () => copyValue(data.joinCode, copyCode));
       copyId.addEventListener('click', () => copyValue(data.sessionId, copyId));
-      copyAll.addEventListener('click', () => copyValue('دعوة اجتماع GO SVT Live
-العنوان: ' + title + '
-معرّف الاجتماع: ' + data.sessionId + '
-رمز الدعوة: ' + data.joinCode + '
-افتح الفضاء المناسب في GO SVT Maroc ثم اختر الانضمام إلى اجتماع.', copyAll));
+      copyAll.addEventListener('click', () => copyValue('دعوة اجتماع GO SVT Live\nالعنوان: ' + title + '\nمعرّف الاجتماع: ' + data.sessionId + '\nرمز الدعوة: ' + data.joinCode + '\nافتح الفضاء المناسب في GO SVT Maroc ثم اختر الانضمام إلى اجتماع.', copyAll));
       invite.append(inviteText, copyCode, sessionText, copyId, copyAll);
     }
     const workspace = $('div', { className: 'gsl-workspace' });
