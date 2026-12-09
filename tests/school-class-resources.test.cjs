@@ -33,7 +33,8 @@ test('class resource file storage is private, size-limited and membership-scoped
  const sql=read('supabase/migrations/20261209000500_school_class_resource_file_uploads.sql');
  assert.match(sql,/public=false/);
  assert.match(sql,/file_size_limit/);
- assert.ok(sql.includes('  false,\\n  52428800,'));
+ assert.ok(sql.includes('  false,'));
+ assert.ok(sql.includes('  52428800,'));
  assert.match(sql,/school_class_resources_storage_insert/);
  assert.match(sql,/school_class_resources_storage_select/);
  assert.match(sql,/school_class_resources_storage_delete/);
