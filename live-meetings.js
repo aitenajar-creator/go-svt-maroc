@@ -3,7 +3,7 @@
   'use strict';
   const VERSION = '20261207-live-classroom-moderation-v2';
   const isTeacher = document.body?.dataset?.teacherCommunity === 'true';
-  const isExam = location.pathname.includes('/professional-exam/');
+  const isExam = location.pathname.includes('/professional-exam/');\n  const isSchoolTeacher = !!document.getElementById('ts-dashboard');
   const fnName = isTeacher ? 'teacher-livekit-token' : 'livekit-token';
   let room = null, dialog = null, sdkPromise = null, currentSession = null;
   let mounted = false, observer = null, closing = false;
