@@ -49,3 +49,6 @@
 .ss-live-status.is-live{background:#e1f5e9;color:#187148}
 .ss-live-session button{white-space:nowrap;font-size:11px}
 @media(max-width:650px){.ss-live-session{align-items:stretch;flex-direction:column}.ss-live-session button{width:100%}}
+
+/* Class-scoped didactic resource cards */
+#ts-resource-list .ts-row a,#ss-resource-list a{display:inline-flex;align-items:center;gap:.35rem;color:#176b54;font-weight:800;text-decoration:none;margin-top:.45rem}#ts-resource-list .ts-row a:hover,#ss-resource-list a:hover{text-decoration:underline}#ts-resource-list .ts-row>div:first-child,#ss-resource-list .ss-row>div:first-child{min-width:0}#ss-resource-list .ss-row p{margin:.45rem 0;color:#64748b;line-height:1.7;white-space:pre-wrap}

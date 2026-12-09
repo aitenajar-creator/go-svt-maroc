@@ -34,3 +34,6 @@
 .ts-meeting-session-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.ts-meeting-session-actions button{font-size:11px;white-space:nowrap}
 .ts-meeting-invite{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;padding:16px;border:1px solid #b9dfc9;border-radius:13px;background:#eff9f2}.ts-meeting-invite>div{display:grid;gap:6px}.ts-meeting-invite strong{color:#176b46}.ts-meeting-invite p,.ts-meeting-invite small{margin:0;font-size:11px;line-height:1.8;color:#506b5b;overflow-wrap:anywhere}.ts-meeting-invite b{font-family:monospace;font-size:12px;color:#174b35}
 @media(max-width:700px){.ts-meeting-session,.ts-meeting-invite{align-items:stretch;flex-direction:column}.ts-meeting-session-actions{justify-content:flex-start}.ts-meeting-sessions-head{align-items:flex-start;flex-direction:column}}
+
+/* Class-scoped didactic resource cards */
+#ts-resource-list .ts-row a,#ss-resource-list a{display:inline-flex;align-items:center;gap:.35rem;color:#176b54;font-weight:800;text-decoration:none;margin-top:.45rem}#ts-resource-list .ts-row a:hover,#ss-resource-list a:hover{text-decoration:underline}#ts-resource-list .ts-row>div:first-child,#ss-resource-list .ss-row>div:first-child{min-width:0}#ss-resource-list .ss-row p{margin:.45rem 0;color:#64748b;line-height:1.7;white-space:pre-wrap}

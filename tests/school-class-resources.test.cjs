@@ -1,0 +1,30 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const root=path.resolve(__dirname,'..');
+const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+test('class resources are scoped to a valid teacher assignment and active class roster',()=>{
+ const sql=read('supabase/migrations/20261209000400_school_class_didactic_resources.sql');
+ assert.match(sql,/foreign key \(teacher_assignment_id,class_id,school_id\)/);
+ assert.match(sql,/sta\.teacher_id=\(select auth\.uid\(\)\)/);
+ assert.match(sql,/sta\.status='active'/);
+ assert.match(sql,/private\.gosvt_is_school_member\(sta\.school_id,array\['teacher'\]/);
+ assert.match(sql,/scm\.student_id=\(select auth\.uid\(\)\)/);
+ assert.match(sql,/scm\.status='active'/);
+ assert.match(sql,/is_published/);
+ assert.match(sql,/resource_url ~\* '\^https\?:\/\/'/);
+ assert.match(sql,/alter table public\.school_class_resources enable row level security/);
+});
+test('teacher and student portals expose class resource workflows',()=>{
+ const teacherHtml=read('teacher-school.html'),teacherJs=read('teacher-school.js');
+ const studentHtml=read('school-student.html'),studentJs=read('school-student.js');
+ assert.match(teacherHtml,/data-ts-tab="resources"/);
+ assert.match(teacherHtml,/id="ts-resource-form"/);
+ assert.match(teacherJs,/schedule|createResource/);
+ assert.match(teacherJs,/toggleResource/);
+ assert.match(studentHtml,/data-ss-tab="resources"/);
+ assert.match(studentHtml,/id="ss-resource-list"/);
+ assert.match(studentJs,/loadClassResources/);
+ assert.match(studentJs,/is_published',true/);
+});

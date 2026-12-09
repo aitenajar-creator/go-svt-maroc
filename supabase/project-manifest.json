@@ -76,7 +76,8 @@
         "20261208162225_school_homework_workflow.sql",
         "20261209000100_admin_teacher_registry.sql",
         "20261209000200_school_teacher_lesson_plans.sql",
-        "20261209000300_school_class_live_sessions.sql"
+        "20261209000300_school_class_live_sessions.sql",
+        "20261209000400_school_class_didactic_resources.sql"
       ]
     },
     "teacher-community": {
