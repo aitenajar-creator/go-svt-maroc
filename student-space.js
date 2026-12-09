@@ -2751,6 +2751,12 @@ function openScientificPhotoPreview(card){
               <div class="gs-manager-tools"><input id="gs-manager-search" type="search" placeholder="${tr('ابحث بالاسم أو البريد الإلكتروني','Rechercher par nom ou e-mail')}" aria-label="${tr('البحث عن تلميذ','Rechercher un élève')}">
                 <select id="gs-manager-level" aria-label="${tr('تصفية حسب المستوى','Filtrer par niveau')}">
                   <option value="">${tr('جميع المستويات','Tous les niveaux')}</option><option value="TC">TC — ${tr('الجذع المشترك','Tronc commun')}</option><option value="1BAC">1BAC — ${tr('الأولى باكالوريا','1ère Bac')}</option><option value="2BAC">2BAC — ${tr('الثانية باكالوريا','2ème Bac')}</option>
+                </select>
+                <select id="gs-manager-track" aria-label="${tr('تصفية حسب المسلك','Filtrer par filière')}">
+                  <option value="">${tr('جميع المسالك','Toutes les filières')}</option>
+                  <option value="TCS">TCS — ${tr('الجذع المشترك العلمي','Tronc commun scientifique')}</option><option value="TCL">TCL — ${tr('الجذع المشترك الأدبي','Tronc commun lettres')}</option>
+                  <option value="1BACSE">1BACSE — ${tr('العلوم التجريبية','Sciences expérimentales')}</option><option value="1BACSM">1BACSM — ${tr('العلوم الرياضية','Sciences mathématiques')}</option><option value="1BACL">1BACL — ${tr('الآداب','Lettres')}</option>
+                  <option value="2BACSVT">2BACSVT — ${tr('علوم الحياة والأرض','Sciences de la vie et de la Terre')}</option><option value="2BACSP">2BACSP — ${tr('العلوم الفيزيائية','Sciences physiques')}</option><option value="2BACSM">2BACSM — ${tr('العلوم الرياضية','Sciences mathématiques')}</option>
                 </select></div>
               <p class="gs-manager-status" id="gs-manager-status" aria-live="polite">${tr('جارٍ تحميل القائمة…','Chargement de la liste…')}</p>
               <div class="gs-manager-list" id="gs-manager-list"></div>
@@ -2794,13 +2800,13 @@ function openScientificPhotoPreview(card){
           }
         });
         const list=container.querySelector('#gs-manager-list'), status=container.querySelector('#gs-manager-status');
-        const search=container.querySelector('#gs-manager-search'), levelFilter=container.querySelector('#gs-manager-level');
+        const search=container.querySelector('#gs-manager-search'), levelFilter=container.querySelector('#gs-manager-level'), trackFilter=container.querySelector('#gs-manager-track');
         let students=[];
         const levelNames={TC:tr('الجذع المشترك','Tronc commun'),'1BAC':tr('الأولى باكالوريا','1ère Bac'),'2BAC':tr('الثانية باكالوريا','2ème Bac')};
         const trackNames={TCS:tr('الجذع المشترك العلمي','Tronc commun scientifique'),TCL:tr('الجذع المشترك الأدبي','Tronc commun lettres'), '1BACSE':tr('العلوم التجريبية','Sciences expérimentales'),'1BACSM':tr('العلوم الرياضية','Sciences mathématiques'),'1BACL':tr('الآداب','Lettres'),'2BACSVT':tr('علوم الحياة والأرض','Sciences de la vie et de la Terre'),'2BACSP':tr('العلوم الفيزيائية','Sciences physiques'),'2BACSM':tr('العلوم الرياضية','Sciences mathématiques')};
         function render(){
-          const q=search.value.trim().toLocaleLowerCase(), lv=levelFilter.value;
-          const rows=students.filter(s=>(!lv||s.study_level===lv)&&(!q||[s.display_name,s.email].some(v=>String(v||'').toLocaleLowerCase().includes(q))));
+          const q=search.value.trim().toLocaleLowerCase(), lv=levelFilter.value, track=trackFilter.value;
+          const rows=students.filter(s=>(!lv||s.study_level===lv)&&(!track||s.study_track===track)&&(!q||[s.display_name,s.email,s.study_level,s.study_track].some(v=>String(v||'').toLocaleLowerCase().includes(q))));
           container.querySelector('#gs-manager-count').textContent=String(students.length);
           container.querySelector('#gs-manager-shown').textContent=String(rows.length);
           list.replaceChildren();
@@ -2825,7 +2831,7 @@ function openScientificPhotoPreview(card){
           if(error){status.textContent=tr('تعذر تحميل القائمة: ','Impossible de charger la liste : ')+error.message;return;}
           students=Array.isArray(data)?data:[];status.textContent='';render();
         }
-        search.addEventListener('input',render);levelFilter.addEventListener('change',render);
+        search.addEventListener('input',render);levelFilter.addEventListener('change',render);trackFilter.addEventListener('change',render);
         container.querySelector('#gs-manager-refresh').addEventListener('click',load);
         await load();
         document.dispatchEvent(new CustomEvent('gosvt:masahati-manager-ready', { detail: { container } }));
