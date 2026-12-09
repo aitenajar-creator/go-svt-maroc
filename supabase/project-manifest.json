@@ -13,7 +13,6 @@
         "20261110000800_teacher_question_pins.sql",
         "20261112000100_private_site_admin_content.sql",
         "20261112000200_admin_student_registry.sql",
-        "20261209000100_admin_teacher_registry.sql",
         "20261112000300_editable_founder_profile.sql",
         "20261112000400_prevent_duplicate_admin_uploads.sql",
         "20261113000100_restrict_student_submission_fields.sql",
@@ -74,7 +73,8 @@
         "20261208000800_guardian_attendance_summary.sql",
         "20261208000900_enforce_guardian_link_integrity.sql",
         "20261208024720_fix_school_class_members_rls_recursion.sql",
-        "20261208162225_school_homework_workflow.sql"
+        "20261208162225_school_homework_workflow.sql",
+        "20261209000100_admin_teacher_registry.sql"
       ]
     },
     "teacher-community": {
