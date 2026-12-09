@@ -39,3 +39,24 @@ test('live meeting launcher supports the authenticated teacher school portal wit
  assert.match(js,/const fnName = isTeacher \? 'teacher-livekit-token' : 'livekit-token'/);
  assert.match(js,/screen/);assert.match(js,/microphone|mic/);
 });
+
+test('class live sessions are scheduled against the active assignment and invite the active roster',()=>{
+ const html=read('teacher-school.html'),js=read('teacher-school.js'),edge=read('supabase/functions/livekit-token/index.ts');
+ for(const id of ['ts-meeting-schedule-form','ts-meeting-title','ts-meeting-start','ts-meeting-duration','ts-meeting-sessions','ts-meeting-invite'])assert.ok(html.includes('id="'+id+'"'),id);
+ assert.match(js,/schedule-school-class/);assert.match(js,/list-school-class-sessions/);assert.match(js,/cancel-school-class-session/);
+ assert.match(js,/state\.assignment\.id/);assert.match(js,/data\.invitedStudents/);assert.match(js,/GoSVTLive\?\.openScheduledSession/);
+ assert.match(edge,/assignment\.teacher_id, user\.id/);assert.match(edge,/school_memberships/);assert.match(edge,/school_class_members/);
+ assert.match(edge,/session_kind: "class_lesson"/);assert.match(edge,/live_session_invitees/);
+ assert.match(edge,/session\.session_kind === "class_lesson"/);
+ new Function(js);
+});
+
+test('class live session schema uses the existing private LiveKit registry and assignment foreign key',()=>{
+ const sql=read('supabase/migrations/20261209000300_school_class_live_sessions.sql');
+ assert.match(sql,/add column if not exists school_id/);assert.match(sql,/add column if not exists class_id/);
+ assert.match(sql,/add column if not exists teacher_assignment_id/);assert.match(sql,/class_lesson/);
+ assert.match(sql,/foreign key \(teacher_assignment_id,class_id,school_id\)/);
+ assert.match(sql,/live_sessions_school_assignment_idx/);
+ const manifest=JSON.parse(read('supabase/project-manifest.json'));
+ assert.ok(manifest.projects.main.migrations.includes('20261209000300_school_class_live_sessions.sql'));
+});
