@@ -162,3 +162,17 @@ input:focus,select:focus,textarea:focus{outline:3px solid #cfe8d8;border-color:#
 }
 @media(max-width:420px){.admin-tabs{grid-template-columns:1fr}.admin-header{gap:8px}.back-link{font-size:11px;padding:8px}.admin-welcome-caption{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.admin-tab-content,.stat-card,.admin-shortcuts a,.primary-btn{animation:none;transition:none}}
+
+
+/* Command-center quick launch cards */
+.admin-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-top:26px}
+.admin-shortcut-card{display:grid!important;grid-template-columns:46px minmax(0,1fr) 16px;align-items:center;gap:12px;min-height:92px!important;padding:15px!important;text-decoration:none;color:#214b3a!important;background:linear-gradient(145deg,#fff,#f7fbf8)!important;border:1px solid #e0ebe3!important;border-radius:17px!important;box-shadow:0 7px 20px #173f3508}
+.admin-shortcut-card:hover{background:#f0f7f2!important;border-color:#a9cbb5!important;box-shadow:0 13px 26px #173f3512}
+.admin-shortcut-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:13px;background:#e8f2eb;color:#23694e}
+.admin-shortcut-icon svg{width:24px;height:24px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.admin-shortcut-card strong,.admin-shortcut-card small{display:block}
+.admin-shortcut-card strong{font-size:13px;line-height:1.55;font-weight:800}
+.admin-shortcut-card small{margin-top:3px;color:#74877c;font-size:10px;line-height:1.6}
+.admin-shortcut-arrow{color:#9a8351;font-size:16px;font-weight:800}
+@media(max-width:1050px){.admin-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.admin-shortcuts{grid-template-columns:1fr;gap:9px}.admin-shortcut-card{min-height:78px!important}}
