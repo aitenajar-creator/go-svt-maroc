@@ -410,11 +410,17 @@
     // leaving many homepage headings in Arabic after switching to French.
     if (el.hasAttribute('data-ar') || el.hasAttribute('data-lang-ar')) {
       var prefix = el.hasAttribute('data-lang-ar') ? 'data-lang-' : 'data-';
-      var attr = prefix + lang;
-      var val = el.getAttribute(attr);
-      if (val == null && lang === 'en') val = el.getAttribute(prefix + 'fr');
-      if (val == null && lang !== 'ar') val = el.getAttribute('data-lang-' + lang);
-      if (val == null && lang === 'ar') val = el.getAttribute('data-ar') || el.getAttribute('data-lang-ar');
+      var arabicSource = el.getAttribute('data-lang-ar') || el.getAttribute('data-ar');
+      var val = el.getAttribute(prefix + lang);
+      // Never silently show French when English is selected. If a page element
+      // has only Arabic/French attributes, use its Arabic source with the
+      // shared dictionary for English; keep Arabic only when no translation
+      // is available yet.
+      if (val == null && lang === 'en' && arabicSource != null) {
+        var englishValue = translate(arabicSource, 'en');
+        val = englishValue !== arabicSource ? englishValue : arabicSource;
+      }
+      if (val == null && lang === 'ar') val = arabicSource;
       if (val != null) {
         if (el.children.length === 0) el.textContent = val;
         else {
