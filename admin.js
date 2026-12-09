@@ -129,7 +129,7 @@
         if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });
-    activate('platform-overview');
+    activate('platform-home');
   }
 
   async function enter(user) {
