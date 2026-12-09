@@ -442,6 +442,7 @@
     if (mounted || !document.body) return;
     if (isTeacher) { if (!document.querySelector('.tc-header') || !window.GoSVTTeacherSupabase) return; }
     else if (isExam) { if (!document.querySelector('.pexam-topbar') || document.getElementById('pexam-auth-gate')?.hidden !== true || !window.supabaseClient) return; }
+    else if (isSchoolTeacher) { if (document.getElementById('ts-dashboard')?.hidden !== false || !window.supabaseClient) return; }
     else if (!document.querySelector('.gs-learning-platform') || !window.supabaseClient) return;
     const button = $('button', { type: 'button', className: 'gsl-launcher' }, '● الاجتماعات المباشرة');
     button.addEventListener('click', async () => {
