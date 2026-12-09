@@ -24,14 +24,9 @@ function resourceFileType(file){if(file.type&&RESOURCE_MIME_TYPES.has(file.type)
 async function loadResources(){
  const a=state.assignment;
  const {data,error}=await client.from('school_class_resources').select('id,title,lesson_topic,description,resource_type,resource_url,storage_path,file_name,file_size,mime_type,is_published,created_at').eq('teacher_assignment_id',a.id).order('created_at',{ascending:false});
- if(error)throw error;state.resources=data||[];
+ if(error)throw error;state.resources=await Promise.all((data||[]).map(async r=>{if(!r.storage_path)return r;const {data:signed,error:signedError}=await client.storage.from(RESOURCE_BUCKET).createSignedUrl(r.storage_path,600);return {...r,signed_url:signedError?null:signed?.signedUrl||null};}));
  const labels={document:'وثيقة / ملف',video:'فيديو',simulation:'محاكاة',article:'مقال علمي',link:'رابط تعليمي'};
- $('ts-resource-list').innerHTML=state.resources.length?state.resources.map(r=>'<article class="ts-row"><div><strong>'+esc(r.title)+'</strong><small>'+esc(r.lesson_topic||'مورد عام')+' · '+labels[r.resource_type]+'</small><small>'+esc(r.description||'')+'</small>'+(r.file_name?'<small>📎 '+esc(r.file_name)+' · '+(Math.max(1,Math.round((r.file_size||0)/1024)))+' كيلوبايت</small>':'')+(r.resource_url?'<a href="'+esc(r.resource_url)+'" target="_blank" rel="noopener noreferrer">فتح الرابط ↗</a>':'')+(r.storage_path?'<button type="button" class="ts-secondary" data-resource-open="'+r.id+'">فتح الملف ↗</button>':'')+'</div><div><span class="ts-status">'+(r.is_published?'منشور للتلاميذ':'مسودة')+'</span><button type="button" class="ts-secondary" data-resource-publish="'+r.id+'">'+(r.is_published?'إيقاف النشر':'نشر')+'</button> <button type="button" class="ts-danger-link" data-resource-delete="'+r.id+'">حذف</button></div></article>').join(''):'<div class="ts-empty">لم تضف موارد لهذا القسم بعد.</div>';
-}
-async function openResourceFile(id){
- const r=state.resources.find(x=>x.id===id);if(!r?.storage_path)return;
- const {data,error}=await client.storage.from(RESOURCE_BUCKET).createSignedUrl(r.storage_path,600);
- if(error)throw error;window.open(data.signedUrl,'_blank','noopener,noreferrer');
+ $('ts-resource-list').innerHTML=state.resources.length?state.resources.map(r=>'<article class="ts-row"><div><strong>'+esc(r.title)+'</strong><small>'+esc(r.lesson_topic||'مورد عام')+' · '+labels[r.resource_type]+'</small><small>'+esc(r.description||'')+'</small>'+(r.file_name?'<small>📎 '+esc(r.file_name)+' · '+(Math.max(1,Math.round((r.file_size||0)/1024)))+' كيلوبايت</small>':'')+(r.resource_url?'<a href="'+esc(r.resource_url)+'" target="_blank" rel="noopener noreferrer">فتح الرابط ↗</a>':'')+(r.storage_path&&r.signed_url?'<a href="'+esc(r.signed_url)+'" target="_blank" rel="noopener noreferrer">فتح الملف ↗</a>':r.storage_path?'<small>تعذر إنشاء رابط مؤقت للملف.</small>':'')+'</div><div><span class="ts-status">'+(r.is_published?'منشور للتلاميذ':'مسودة')+'</span><button type="button" class="ts-secondary" data-resource-publish="'+r.id+'">'+(r.is_published?'إيقاف النشر':'نشر')+'</button> <button type="button" class="ts-danger-link" data-resource-delete="'+r.id+'">حذف</button></div></article>').join(''):'<div class="ts-empty">لم تضف موارد لهذا القسم بعد.</div>';
 }
 async function createResource(e){
  e.preventDefault();const a=state.assignment,url=$('ts-resource-url').value.trim(),file=$('ts-resource-file').files[0]||null;
@@ -112,7 +107,7 @@ document.querySelectorAll('[data-ts-tab]').forEach(b=>b.addEventListener('click'
 $('ts-homework-form').addEventListener('submit',e=>action(e.submitter,()=>createHomework(e)));
 $('ts-plan-form').addEventListener('submit',e=>action(e.submitter,()=>saveLessonPlan(e)));
 $('ts-resource-form').addEventListener('submit',e=>action(e.submitter,()=>createResource(e)));
-$('ts-resource-list').addEventListener('click',e=>{const pub=e.target.closest('[data-resource-publish]'),del=e.target.closest('[data-resource-delete]'),open=e.target.closest('[data-resource-open]');if(pub)action(pub,()=>toggleResource(pub.dataset.resourcePublish));if(del)action(del,()=>deleteResource(del.dataset.resourceDelete));if(open)action(open,()=>openResourceFile(open.dataset.resourceOpen));});
+$('ts-resource-list').addEventListener('click',e=>{const pub=e.target.closest('[data-resource-publish]'),del=e.target.closest('[data-resource-delete]');if(pub)action(pub,()=>toggleResource(pub.dataset.resourcePublish));if(del)action(del,()=>deleteResource(del.dataset.resourceDelete));});
 $('ts-plan-list').addEventListener('click',e=>{const open=e.target.closest('[data-plan-open]'),del=e.target.closest('[data-plan-delete]'),back=e.target.closest('[data-plan-back]');if(open)showLessonPlan(open.dataset.planOpen);if(del)action(del,()=>deleteLessonPlan(del.dataset.planDelete));if(back)loadLessonPlans();});
 $('ts-open-meeting').addEventListener('click',()=>{const launcher=document.querySelector('.gsl-launcher');if(launcher)launcher.click();else msg('خدمة الاجتماعات لم تجهز بعد. أعد تحميل الصفحة بعد تسجيل الدخول.',true);});
 $('ts-meeting-schedule-form').addEventListener('submit',e=>action(e.submitter,()=>scheduleClassMeeting(e)));
