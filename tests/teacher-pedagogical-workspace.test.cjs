@@ -60,3 +60,12 @@ test('class live session schema uses the existing private LiveKit registry and a
  const manifest=JSON.parse(read('supabase/project-manifest.json'));
  assert.ok(manifest.projects.main.migrations.includes('20261209000300_school_class_live_sessions.sql'));
 });
+
+test('school students can see their invited class sessions and join from their own portal',()=>{
+ const html=read('school-student.html'),js=read('school-student.js'),edge=read('supabase/functions/livekit-token/index.ts');
+ assert.ok(html.includes('data-ss-tab="meetings"'));assert.ok(html.includes('id="ss-meeting-list"'));
+ assert.match(html,/live-meetings\.js/);assert.match(js,/action:'list-upcoming'/);
+ assert.match(js,/GoSVTLive\?\.openScheduledSession/);assert.match(js,/function tab\(name\)/);
+ assert.match(edge,/live_session_invitees/);assert.match(edge,/session\.session_kind === "class_lesson"/);
+ new Function(js);
+});
