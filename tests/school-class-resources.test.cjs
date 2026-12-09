@@ -28,3 +28,29 @@ test('teacher and student portals expose class resource workflows',()=>{
  assert.match(studentJs,/loadClassResources/);
  assert.match(studentJs,/is_published',true/);
 });
+
+test('class resource file storage is private, size-limited and membership-scoped',()=>{
+ const sql=read('supabase/migrations/20261209000500_school_class_resource_file_uploads.sql');
+ assert.match(sql,/public=false/);
+ assert.match(sql,/file_size_limit/);
+ assert.ok(sql.includes('  false,'));
+ assert.ok(sql.includes('  52428800,'));
+ assert.match(sql,/school_class_resources_storage_insert/);
+ assert.match(sql,/school_class_resources_storage_select/);
+ assert.match(sql,/school_class_resources_storage_delete/);
+ assert.match(sql,/sta\.teacher_id=\(select auth\.uid\(\)\)/);
+ assert.match(sql,/scm\.student_id=\(select auth\.uid\(\)\)/);
+ assert.match(sql,/r\.is_published/);
+ assert.match(sql,/r\.storage_path=objects\.name/);
+ assert.match(sql,/school_class_resources_source_check/);
+});
+test('teacher can upload private files and students receive short-lived signed access',()=>{
+ const teacher=read('teacher-school.js'),teacherHtml=read('teacher-school.html');
+ const student=read('school-student.js');
+ assert.match(teacherHtml,/id="ts-resource-file"/);
+ assert.match(teacher,/storage\.from\(RESOURCE_BUCKET\)\.upload/);
+ assert.match(teacher,/RESOURCE_MAX_BYTES=50\*1024\*1024/);
+ assert.match(teacher,/upsert:false/);
+ assert.match(student,/createSignedUrl\(r\.storage_path,600\)/);
+ assert.match(student,/is_published',true/);
+});
