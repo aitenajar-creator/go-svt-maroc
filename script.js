@@ -10,16 +10,16 @@ const CONFIG = {
 };
 
 const SECTION_NAMES = {
-    cours: { ar: 'الدروس', fr: 'Cours' },
-    exercices: { ar: 'التمارين', fr: 'Exercices' },
-    examens: { ar: 'الامتحانات', fr: 'Examens' },
-    fiches: { ar: 'الملخصات', fr: 'Fiches' },
-    resumes: { ar: 'الملخصات', fr: 'Résumés' },
-    documents: { ar: 'الوثائق', fr: 'Documents' },
-    ressources: { ar: 'الموارد', fr: 'Ressources' },
-    divers: { ar: 'متنوعات', fr: 'Divers' }
+    cours: { ar: 'الدروس', fr: 'Cours', en: 'Lessons' },
+    exercices: { ar: 'التمارين', fr: 'Exercices', en: 'Exercises' },
+    examens: { ar: 'الامتحانات', fr: 'Examens', en: 'Exams' },
+    fiches: { ar: 'الملخصات', fr: 'Fiches', en: 'Study sheets' },
+    resumes: { ar: 'الملخصات', fr: 'Résumés', en: 'Summaries' },
+    documents: { ar: 'الوثائق', fr: 'Documents', en: 'Documents' },
+    ressources: { ar: 'الموارد', fr: 'Ressources', en: 'Resources' },
+    divers: { ar: 'متنوعات', fr: 'Divers', en: 'Other resources' }
 };
-const SUBJECT_NAMES = { francais: 'Français', arabe: 'العربية' };
+const SUBJECT_NAMES = { francais: { ar: 'الفرنسية', fr: 'Français', en: 'French' }, arabe: { ar: 'العربية', fr: 'Arabe', en: 'Arabic' } };
 const FILE_ICONS = {
     pdf: '📕', html: '🌐', htm: '🌐', doc: '📘', docx: '📘', ppt: '📙', pptx: '📙', xls: '📗', xlsx: '📗',
     jpg: '🖼️', jpeg: '🖼️', png: '🖼️', gif: '🖼️', webp: '🖼️',
@@ -178,7 +178,7 @@ function describePath(path) {
     const [type, subject, ...rest] = path.split('/').slice(1, -1);
     const labels = [];
     if (SECTION_NAMES[type]) labels.push(SECTION_NAMES[type][currentLang]);
-    if (subject) labels.push(SUBJECT_NAMES[subject] || subject);
+    if (subject) labels.push((SUBJECT_NAMES[subject] && SUBJECT_NAMES[subject][currentLang]) || subject);
     return labels.concat(rest.filter(segment => !isCloudInternalSegment(segment))).join(' · ');
 }
 
@@ -584,7 +584,8 @@ function getTrackInfo(path) {
     };
     const index = parts.findIndex(part => Object.prototype.hasOwnProperty.call(trackLabels, part));
     if (index < 0) return null;
-    return { key: parts[index], label: trackLabels[parts[index]][currentLang === 'fr' ? 1 : 0], index };
+    const trackLabel = trackLabels[parts[index]];
+    return { key: parts[index], label: trackLabel[currentLang === 'ar' ? 0 : currentLang === 'fr' ? 1 : 2] || trackLabel[0], index };
 }
 
 // ---------- عرض الأقسام ----------
@@ -1250,7 +1251,8 @@ document.addEventListener('gosvt:languagechange', function (event) {
 document.addEventListener('DOMContentLoaded', function () {
     currentLang = detectInitialLang();
     const savedLang = storage.get('gosvt-lang');
-    if ((savedLang === 'ar' || savedLang === 'fr') && savedLang !== currentLang) applyLanguage(savedLang);
+    const unifiedLang = storage.get('gosvt-language');
+    if (!['ar', 'fr', 'en'].includes(unifiedLang) && ['ar', 'fr', 'en'].includes(savedLang) && savedLang !== currentLang) applyLanguage(savedLang);
 
     buildUI();
     applyTheme(storage.get('gosvt-theme') === 'dark');
