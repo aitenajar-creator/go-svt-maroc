@@ -488,7 +488,8 @@
     "فتح في نافذة جديدة ↗": {fr:"Ouvrir dans un nouvel onglet ↗",en:"Open in a new tab ↗"},
     "شكراً لك! تم إرسال رسالتك بنجاح.": {fr:"Merci ! Votre message a été envoyé avec succès.",en:"Thank you! Your message was sent successfully."},
     "تعذر تحميل معاينة الصورة": {fr:"Aperçu de l’image indisponible",en:"The image preview could not be loaded"},
-    "جاري إعادة إعداد المعاينة...": {fr:"Nouvelle tentative de préparation...",en:"Retrying preview preparation..."}
+    "جاري إعادة إعداد المعاينة...": {fr:"Nouvelle tentative de préparation...",en:"Retrying preview preparation..."},
+    'متنوعات': {fr:'Divers',en:'Miscellaneous'}
   };
 
   function getLanguage() {
