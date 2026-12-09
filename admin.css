@@ -96,3 +96,69 @@
 .section-heading h2{color:#1b4838}
 @media(max-width:680px){.admin-shell{width:min(100% - 22px,600px)}.admin-header{flex-wrap:wrap}.admin-welcome-image{width:52%;opacity:.3}.welcome-row{padding:22px;min-height:190px}.admin-welcome-copy{max-width:100%}.auth-panel{padding-inline:19px}.admin-auth-visual{margin-inline:-19px;height:150px}}
 @media(prefers-reduced-motion:reduce){.admin-tab,.back-link{transition:none}}
+
+
+/* =========================================================
+   ADMIN + MASAHATI MANAGER — unified premium workspace
+   Visual-only layer: existing tabs, forms, IDs and data flows stay intact.
+   ========================================================= */
+:root{--console-ink:#142f28;--console-green:#14543f;--console-gold:#d7b66d;--console-line:#dce8e0}
+body{background:radial-gradient(ellipse at 88% 2%,#e2eee7 0,transparent 34%),linear-gradient(180deg,#f4f8f5 0%,#eef4f0 100%)}
+.admin-shell{width:min(1380px,calc(100% - 48px));padding:24px 0 72px}
+.admin-header{min-height:74px;padding:12px 20px;border-radius:18px;background:#ffffffed;border-color:#dce8e0;box-shadow:0 12px 36px #143f2d0b}
+.brand{font-size:19px}.brand small{letter-spacing:.12em;font-size:9px}
+.welcome-row{min-height:270px;padding:clamp(28px,4vw,52px);border:0;border-radius:28px;background:#103b30;box-shadow:0 24px 58px #123d2d24}
+.welcome-row:after{content:"";position:absolute;inset:0;background:linear-gradient(270deg,#103b30 0%,#103b30f2 36%,#103b3070 72%,#103b3030 100%);pointer-events:none}
+.admin-welcome-image{width:58%;opacity:1;background-image:url("https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1800&q=90");background-position:center 44%}
+.admin-welcome-copy{max-width:690px}.welcome-row h1{font-size:clamp(28px,3.2vw,42px);line-height:1.35}.admin-welcome-caption{margin-top:16px;padding:9px 14px;border-color:#ffffff35;background:#ffffff12;font-size:12px}
+#signout-btn{position:relative;z-index:3;align-self:flex-start;background:#fff8ef;border-color:#f0d8c1;color:#9a4d32;white-space:nowrap}
+.admin-tabs{position:sticky;top:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:18px 0 24px;padding:12px;background:#fff;border:1px solid #dce8e0;border-radius:20px;box-shadow:0 14px 34px #153d2c10}
+.admin-tab{min-height:48px;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px 12px;border-radius:12px;background:#f7faf8;border-color:#e5ede7;color:#355b4a;line-height:1.5}
+.admin-tab:hover{background:#edf5ef;border-color:#a9c9b5}
+.admin-tab.active{background:linear-gradient(135deg,#174b3b,#237153);border-color:#174b3b;box-shadow:0 8px 18px #174b3b25}
+.panel{padding:clamp(20px,2.5vw,34px);border-radius:23px;border-color:#e0eae3;box-shadow:0 14px 40px #143e2c0a}
+.admin-tab-content{animation:console-panel-in .22s ease-out}
+@keyframes console-panel-in{from{opacity:.45;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.section-heading{align-items:center;padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid #edf2ee}
+.section-heading h2{font-size:clamp(21px,2.2vw,28px);letter-spacing:-.025em}
+.section-heading .eyebrow{letter-spacing:.14em;color:#8a7546}
+.stats-grid{gap:14px}.stat-card{position:relative;overflow:hidden;min-height:132px;padding:20px;border-radius:18px;background:linear-gradient(145deg,#fff,#f7faf8);border-color:#e3ece6;transition:transform .18s,box-shadow .18s}
+.stat-card:hover{transform:translateY(-3px);box-shadow:0 14px 28px #173f3514}
+.stat-card span{width:43px;height:43px;display:grid;place-items:center;border-radius:13px;background:#eaf3ed;color:#1c684d}
+.stat-card span svg{width:24px;height:24px}.stat-card strong{font-size:26px;font-variant-numeric:tabular-nums}
+.admin-shortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:11px;margin-top:22px}
+.admin-shortcuts a{min-height:66px;align-items:center;justify-content:space-between;padding:15px 17px;border:1px solid #e0ebe3;border-radius:14px;background:#f8fbf9;transition:.18s}
+.admin-shortcuts a:hover{background:#edf6ef;border-color:#a8c9b3;transform:translateY(-2px)}
+#accounts-panel{position:relative;overflow:hidden}
+#accounts-panel:before{content:"";display:block;height:178px;margin:-34px -34px 26px;border-radius:20px 20px 0 0;background:linear-gradient(90deg,#0e3c30f2 0%,#0e3c30b0 55%,#0e3c3030 100%),url("https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1600&q=88") center 42%/cover}
+#accounts-panel .section-heading{margin-top:-2px}
+#accounts-panel .section-heading h2{font-size:clamp(23px,2.4vw,30px)}
+#accounts-panel .upload-grid{padding:18px;border:1px solid #e4ece6;border-radius:16px;background:#f8fbf9}
+#accounts-panel #accounts-list{gap:12px}
+#accounts-panel .resource-row{padding:17px 19px;border-radius:15px;background:linear-gradient(120deg,#fff,#f9fcfa);border-color:#e2ebe5;box-shadow:0 5px 18px #163e2c08}
+#accounts-panel .resource-row:hover{border-color:#b5d1be}
+#accounts-panel .resource-row strong{font-size:15px;color:#173f32}
+#accounts-panel .resource-row small{line-height:1.75;color:#71857a}
+#accounts-panel .student-academic span{border:1px solid #dcebe0;background:#edf6f0}
+#accounts-panel #accounts-count{padding:10px 13px;border-radius:10px;background:#edf5ef;color:#315f49;font-weight:800}
+#accounts-panel #accounts-load-more{margin-top:14px;min-height:44px}
+#role-requests-panel .upload-grid,#activity-panel .upload-grid{padding:16px;border:1px solid #e5ede7;border-radius:15px;background:#f8fbf9}
+#site-content-manager .upload-grid,#private-lessons-panel .upload-grid{padding:18px;border:1px solid #e4ece6;border-radius:16px;background:#f8fbf9}
+#virtual-school-admin-panel .vs-card{background:linear-gradient(145deg,#fff,#f8fbf9);box-shadow:0 7px 22px #163e2c08}
+input,select,textarea{border-color:#d7e4dc;background:#fbfdfb}
+input:focus,select:focus,textarea:focus{outline:3px solid #cfe8d8;border-color:#4b9872}
+.primary-btn{background:linear-gradient(135deg,#174f3b,#237454);box-shadow:0 7px 16px #174f3b20}
+.primary-btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.quiet-btn{transition:.18s}.quiet-btn:hover{background:#edf5ef;border-color:#b8d2c0}
+.admin-tab:focus-visible,.primary-btn:focus-visible,.quiet-btn:focus-visible,.admin-shortcuts a:focus-visible{outline:3px solid #d9b96d;outline-offset:3px}
+@media(max-width:760px){
+ .admin-shell{width:min(100% - 24px,680px);padding-top:12px}
+ .welcome-row{min-height:235px;padding:24px}.admin-welcome-image{width:100%;opacity:.55}
+ .welcome-row:after{background:linear-gradient(270deg,#103b30ed,#103b30a8)}
+ .admin-tabs{position:static;grid-template-columns:repeat(2,minmax(0,1fr));padding:9px}
+ .admin-tab{min-height:46px;font-size:12px}
+ #accounts-panel:before{height:135px;margin:-20px -20px 20px}
+ .section-heading{align-items:flex-start;flex-direction:column}
+}
+@media(max-width:420px){.admin-tabs{grid-template-columns:1fr}.admin-header{gap:8px}.back-link{font-size:11px;padding:8px}.admin-welcome-caption{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.admin-tab-content,.stat-card,.admin-shortcuts a,.primary-btn{animation:none;transition:none}}
