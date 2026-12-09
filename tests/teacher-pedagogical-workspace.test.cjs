@@ -33,7 +33,7 @@ test('lesson planning migration enforces active assignment ownership and private
 });
 
 test('live meeting launcher supports the authenticated teacher school portal without changing community mode',()=>{
- const js=read('live-meetings.js');
+ const js=read('live-meetings.js');new Function(js);
  assert.match(js,/const isSchoolTeacher = !!document\.getElementById\('ts-dashboard'\)/);
  assert.match(js,/ts-dashboard'\)\?\.hidden !== false/);
  assert.match(js,/const fnName = isTeacher \? 'teacher-livekit-token' : 'livekit-token'/);
