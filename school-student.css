@@ -41,3 +41,11 @@
 /* Consistent inline SVG heading icon for the student learning library. */
 .ss-learning-title{display:flex;align-items:center;gap:10px}
 .ss-learning-title svg{width:21px;height:21px;flex:0 0 auto;color:#287353}
+
+/* Invited school live lessons */
+.ss-live-session{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px;border:1px solid var(--line);border-radius:13px;background:#fff}
+.ss-live-session>div{display:grid;gap:5px;min-width:0}.ss-live-session strong{font-size:13px}.ss-live-session small{font-size:11px;color:var(--muted)}
+.ss-live-status{justify-self:start;padding:3px 9px;border-radius:20px;background:#edf1ef;color:#61736a;font-size:10px;font-weight:800}
+.ss-live-status.is-live{background:#e1f5e9;color:#187148}
+.ss-live-session button{white-space:nowrap;font-size:11px}
+@media(max-width:650px){.ss-live-session{align-items:stretch;flex-direction:column}.ss-live-session button{width:100%}}
