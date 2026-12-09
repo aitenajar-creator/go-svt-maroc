@@ -35,7 +35,15 @@ let deferredInstallPrompt = null;
 let searchTimer = null;
 let searchRequestCounter = 0;
 
-const t = (ar, fr) => (currentLang === 'ar' ? ar : fr);
+const t = (ar, fr) => {
+    if (currentLang === 'ar') return ar;
+    if (currentLang === 'en') {
+        return window.GOSVTLanguage && typeof window.GOSVTLanguage.t === 'function'
+            ? window.GOSVTLanguage.t(ar)
+            : ar;
+    }
+    return fr;
+};
 
 // ---------- تخزين آمن ----------
 const storage = {
@@ -993,6 +1001,11 @@ function applyTheme(dark) {
 
 // ---------- اللغة ----------
 function detectInitialLang() {
+    const supported = ['ar', 'fr', 'en'];
+    const unified = storage.get('gosvt-language');
+    if (supported.includes(unified)) return unified;
+    const legacy = storage.get('gosvt-lang');
+    if (supported.includes(legacy)) return legacy;
     const btn = document.getElementById('lang-btn-text');
     if (btn) return btn.textContent.trim() === 'Français' ? 'ar' : 'fr';
     return document.documentElement.getAttribute('dir') === 'rtl' ? 'ar' : 'fr';
@@ -1220,6 +1233,18 @@ if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('/sw.js').catch(err => console.warn('SW:', err));
     });
 }
+
+// Keep dynamically generated homepage content in sync with the site-wide selector.
+document.addEventListener('gosvt:languagechange', function (event) {
+    const lang = event && event.detail && event.detail.language;
+    if (!['ar', 'fr', 'en'].includes(lang)) return;
+    currentLang = lang;
+    storage.set('gosvt-lang', lang);
+    refreshUiTexts();
+    reloadAllSections();
+    const search = document.getElementById('gs-search');
+    if (search && !search.hidden) runSearch(document.getElementById('gs-search-input')?.value || '');
+});
 
 // ---------- التشغيل ----------
 document.addEventListener('DOMContentLoaded', function () {
