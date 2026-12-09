@@ -2827,6 +2827,7 @@ function openScientificPhotoPreview(card){
           platforms: container.querySelector('#gs-manager-platforms-panel')
         };
         const managerButtons = Array.from(container.querySelectorAll('[data-manager-panel]'));
+        let students=[], studentsLoaded=false;
         managerButtons.forEach(button => button.addEventListener('click', () => {
           const selected = button.dataset.managerPanel;
           Object.entries(managerPanels).forEach(([key, panel]) => { panel.hidden = key !== selected; });
@@ -2835,11 +2836,12 @@ function openScientificPhotoPreview(card){
             item.classList.toggle('is-active', active);
             item.setAttribute('aria-expanded', active ? 'true' : 'false');
           });
+          if(selected==='students'&&!studentsLoaded) load();
+          if(selected==='live') document.dispatchEvent(new CustomEvent('gosvt:masahati-manager-ready', { detail: { container } }));
           managerPanels[selected].scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
         }));
         const list=container.querySelector('#gs-manager-list'), status=container.querySelector('#gs-manager-status');
         const search=container.querySelector('#gs-manager-search'), levelFilter=container.querySelector('#gs-manager-level'), trackFilter=container.querySelector('#gs-manager-track');
-        let students=[];
         const levelNames={TC:tr('الجذع المشترك','Tronc commun'),'1BAC':tr('الأولى باكالوريا','1ère Bac'),'2BAC':tr('الثانية باكالوريا','2ème Bac')};
         const trackNames={TCS:tr('الجذع المشترك العلمي','Tronc commun scientifique'),TCL:tr('الجذع المشترك الأدبي','Tronc commun lettres'),'1BACSE':tr('العلوم التجريبية','Sciences expérimentales'),'1BACSM':tr('العلوم الرياضية','Sciences mathématiques'),'1BACL':tr('الآداب','Lettres'),'2BACSVT':tr('علوم الحياة والأرض','Sciences de la vie et de la Terre'),'2BACSP':tr('العلوم الفيزيائية','Sciences physiques'),'2BACSM':tr('العلوم الرياضية','Sciences mathématiques')};
         function render(){
@@ -2867,12 +2869,11 @@ function openScientificPhotoPreview(card){
           status.textContent=tr('جارٍ تحميل القائمة…','Chargement de la liste…');
           const {data,error}=await window.supabaseClient.rpc('gosvt_admin_student_registry');
           if(error){status.textContent=tr('تعذر تحميل القائمة: ','Impossible de charger la liste : ')+error.message;return;}
-          students=Array.isArray(data)?data:[];status.textContent='';render();
+          students=Array.isArray(data)?data:[];studentsLoaded=true;status.textContent='';render();
         }
         search.addEventListener('input',render);levelFilter.addEventListener('change',render);trackFilter.addEventListener('change',render);
         container.querySelector('#gs-manager-refresh').addEventListener('click',load);
-        await load();
-        document.dispatchEvent(new CustomEvent('gosvt:masahati-manager-ready', { detail: { container } }));
+        status.textContent=tr('اختر «حسابات التلاميذ» لعرض القائمة وتحميلها.','Ouvrez « Comptes élèves » pour charger la liste.');
     }
 
     function renderStudentSpace() {
