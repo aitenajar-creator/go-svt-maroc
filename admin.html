@@ -469,8 +469,12 @@
   <script src="tutoring-resource-progress-ui.js?v=20261208-progress-ui-v1"></script>
   <script src="admin-learning-platform.js?v=20261202-assessment-import3"></script>
   <script src="admin-live-sessions.js?v=20261207-scheduler-v1"></script>
+  <style>
+    /* Keep inline administration icons at their intended compact size. */
+    .stat-card span svg,.heading-icon svg{width:25px;height:25px;display:block}
+    .heading-icon{display:grid;place-items:center;color:#34775a}
+    .security-note{display:flex;align-items:center;gap:8px;line-height:1.7}
+    .security-note svg{display:block;flex:0 0 15px;width:15px;height:15px;max-width:15px;max-height:15px;vertical-align:middle}
+  </style>
 </body>
 </html>
-
-/* SVG icon sizing */
-.stat-card span svg,.heading-icon svg{width:25px;height:25px;display:block}.heading-icon{display:grid;place-items:center;color:#34775a}.security-note svg{width:15px;height:15px;vertical-align:middle}
