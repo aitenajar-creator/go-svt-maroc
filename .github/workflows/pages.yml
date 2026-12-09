@@ -116,6 +116,7 @@ jobs:
       - name: Inject site-wide Arabic French English language system
         run: |
           sudo cp language-system.js _site/language-system.js
+          sudo chmod -R u+w _site
           python3 - <<'PYEOF'
           from pathlib import Path
           root = Path("_site")
