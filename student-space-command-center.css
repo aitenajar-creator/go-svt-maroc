@@ -24,3 +24,34 @@ html.gs-dark .gs-cc-inventory-item strong{color:#a9dda5}
 
 .gs-cc-inventory-item small{color:#77877b;font-size:.66rem;line-height:1.45;font-weight:600}
 html.gs-dark .gs-cc-inventory-item small{color:#b8cbb8}
+
+/* Management command-centre keyboard accessibility */
+.gs-manager-launch-card:focus-visible,
+.gs-manager-action-link:focus-visible,
+.gs-manager-governance-card:focus-visible,
+.gs-manager-refresh:focus-visible,
+.gs-manager-logout:focus-visible {
+  outline: 3px solid #b87922;
+  outline-offset: 4px;
+  box-shadow: 0 0 0 2px rgba(255,255,255,.92);
+}
+.gs-manager-launch-card[aria-expanded="true"] {
+  border-color: #79a987;
+  box-shadow: 0 0 0 2px rgba(64,130,82,.14);
+}
+@media (prefers-reduced-motion: reduce) {
+  .gs-manager-launch-card,
+  .gs-manager-action-link,
+  .gs-manager-governance-card,
+  .gs-manager-refresh {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+  .gs-manager-launch-card:hover,
+  .gs-manager-action-link:hover,
+  .gs-manager-governance-card:hover,
+  .gs-manager-refresh:hover {
+    transform: none !important;
+  }
+}
