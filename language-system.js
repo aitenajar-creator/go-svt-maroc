@@ -528,9 +528,17 @@
     wrap.setAttribute('aria-label', current === 'ar' ? 'اختيار اللغة' : (current === 'fr' ? 'Sélecteur de langue' : 'Language selector'));
     wrap.innerHTML = '<label for="gosvt-language-select" class="gosvt-language-label">🌐 <span>' + labels[current] + '</span></label><select id="gosvt-language-select"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select>';
     var style = document.createElement('style');
-    style.textContent = '#gosvt-language-control{position:fixed;z-index:2147483000;top:12px;inset-inline-end:12px;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:0;border-radius:8px;background:#ffc107;color:#183c2b;box-shadow:none;font:700 14px/1.3 system-ui,sans-serif;transition:background-color .2s,transform .2s}#gosvt-language-control:hover{background:#ffb300;transform:translateY(-2px)}#gosvt-language-control select{max-width:118px;border:0;border-radius:5px;background:transparent;color:#183c2b;padding:4px 3px;font:inherit;font-weight:700;cursor:pointer}#gosvt-language-control select option{background:#fff;color:#183c2b}#gosvt-language-control select:focus-visible{outline:3px solid #183c2b;outline-offset:2px}#gosvt-language-control .gosvt-language-label{white-space:nowrap}@media(max-width:520px){#gosvt-language-control{top:7px;inset-inline-end:7px;padding:6px 9px;font-size:13px}#gosvt-language-control .gosvt-language-label span{display:none}#gosvt-language-control select{max-width:105px}}body[data-gosvt-language="ar"]{--gosvt-language-dir:rtl}';
+    style.textContent = '#gosvt-language-control{position:relative;inset:auto;z-index:2;display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;max-width:100%;margin-inline-start:10px;padding:6px 10px;border:1px solid rgba(24,60,43,.18);border-radius:8px;background:#ffc107;color:#183c2b;box-shadow:0 2px 7px rgba(24,60,43,.12);font:700 13px/1.25 system-ui,sans-serif;vertical-align:middle;transition:background-color .2s,box-shadow .2s}#gosvt-language-control:hover{background:#ffb300;box-shadow:0 3px 9px rgba(24,60,43,.16)}#gosvt-language-control select{width:auto;max-width:112px;min-width:0;border:0;border-radius:5px;background:transparent;color:#183c2b;padding:3px 2px;font:inherit;font-weight:700;cursor:pointer}#gosvt-language-control select option{background:#fff;color:#183c2b}#gosvt-language-control select:focus-visible{outline:2px solid #183c2b;outline-offset:2px}#gosvt-language-control .gosvt-language-label{white-space:nowrap}@media(max-width:520px){#gosvt-language-control{gap:3px;margin-inline-start:5px;padding:5px 7px;font-size:12px}#gosvt-language-control .gosvt-language-label span{display:none}#gosvt-language-control select{max-width:92px}}body[data-gosvt-language="ar"]{--gosvt-language-dir:rtl}';
     document.head.appendChild(style);
-    document.body.appendChild(wrap);
+    // Prefer the real header action area so the language picker participates
+    // in layout instead of floating above and obscuring page content.
+    var host = document.querySelector('.header-actions, .topbar-actions, .navbar-actions');
+    if (!host) {
+      var header = document.querySelector('header .container, .header .container, header');
+      host = header || document.body;
+    }
+    wrap.classList.add('gosvt-language-integrated');
+    host.appendChild(wrap);
     var select = document.getElementById('gosvt-language-select');
     select.value = current;
     select.addEventListener('change', function () { setLanguage(select.value); });
