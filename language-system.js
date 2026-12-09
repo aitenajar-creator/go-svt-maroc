@@ -6,8 +6,110 @@
 
   var STORAGE_KEY = 'gosvt-language';
   var LANGS = ['ar', 'fr', 'en'];
-  var labels = { ar: 'العربية', fr: 'Français', en: 'English' };
+  var labels = { ar: 'اللغة', fr: 'Langue', en: 'Language' };
   var dict = {
+
+    'المكتبة العلمية': {fr:'Bibliothèque scientifique',en:'Science library'},
+    'المكتبة التربوية': {fr:'Bibliothèque pédagogique',en:'Pedagogical library'},
+    'موارد الأستاذ': {fr:'Ressources de l’enseignant',en:'Teacher resources'},
+    'فضاء الإدارة': {fr:'Espace administration',en:'Administration space'},
+    'فضاء التكوين': {fr:'Espace de formation',en:'Training space'},
+    'التكوين المستمر': {fr:'Formation continue',en:'Continuing professional development'},
+    'الدعم التربوي': {fr:'Soutien pédagogique',en:'Educational support'},
+    'التعلم الذاتي': {fr:'Apprentissage autonome',en:'Self-directed learning'},
+    'الامتحانات الوطنية': {fr:'Examens nationaux',en:'National exams'},
+    'فروض محروسة': {fr:'Devoirs surveillés',en:'Class tests'},
+    'ملخصات': {fr:'Résumés',en:'Summaries'},
+    'جميع المستويات': {fr:'Tous les niveaux',en:'All grade levels'},
+    'الجذع المشترك': {fr:'Tronc commun',en:'Common core'},
+    'الأولى باكالوريا': {fr:'1ère année du baccalauréat',en:'First-year baccalaureate'},
+    'الثانية باكالوريا': {fr:'2ème année du baccalauréat',en:'Second-year baccalaureate'},
+    'علوم الحياة والأرض': {fr:'Sciences de la vie et de la Terre',en:'Life and Earth Sciences'},
+    'علوم الحياة والأرض - SVT': {fr:'Sciences de la vie et de la Terre - SVT',en:'Life and Earth Sciences - SVT'},
+    'تلميذ': {fr:'Élève',en:'Student'},
+    'أستاذ': {fr:'Enseignant',en:'Teacher'},
+    'ولي الأمر': {fr:'Parent / tuteur',en:'Parent / guardian'},
+    'المدير': {fr:'Directeur',en:'Principal'},
+    'المسؤول': {fr:'Responsable',en:'Administrator'},
+    'الحضور والغياب': {fr:'Présence et absences',en:'Attendance and absences'},
+    'الحضور': {fr:'Présence',en:'Attendance'},
+    'الغياب': {fr:'Absence',en:'Absence'},
+    'التأخر': {fr:'Retard',en:'Late arrival'},
+    'المواظبة': {fr:'Assiduité',en:'Attendance record'},
+    'الجدول الدراسي': {fr:'Emploi du temps',en:'Timetable'},
+    'جدول الحصص': {fr:'Emploi du temps',en:'Class timetable'},
+    'الحصة': {fr:'Séance',en:'Session'},
+    'الحصص': {fr:'Séances',en:'Sessions'},
+    'الحصة المباشرة': {fr:'Cours en direct',en:'Live lesson'},
+    'إنشاء حصة': {fr:'Créer une séance',en:'Create session'},
+    'بدء الحصة': {fr:'Démarrer la séance',en:'Start session'},
+    'الانضمام إلى الحصة': {fr:'Rejoindre la séance',en:'Join session'},
+    'الواجبات': {fr:'Devoirs',en:'Assignments'},
+    'واجب جديد': {fr:'Nouveau devoir',en:'New assignment'},
+    'إضافة مورد': {fr:'Ajouter une ressource',en:'Add resource'},
+    'عنوان المورد': {fr:'Titre de la ressource',en:'Resource title'},
+    'نوع المورد': {fr:'Type de ressource',en:'Resource type'},
+    'اختر نوع المورد': {fr:'Choisir le type de ressource',en:'Choose resource type'},
+    'درس': {fr:'Cours',en:'Lesson'},
+    'ملف': {fr:'Fichier',en:'File'},
+    'صورة': {fr:'Image',en:'Image'},
+    'فيديو': {fr:'Vidéo',en:'Video'},
+    'صوت': {fr:'Audio',en:'Audio'},
+    'عرض تقديمي': {fr:'Présentation',en:'Presentation'},
+    'وثيقة': {fr:'Document',en:'Document'},
+    'نشاط': {fr:'Activité',en:'Activity'},
+    'تمرين': {fr:'Exercice',en:'Exercise'},
+    'فرض': {fr:'Devoir surveillé',en:'Test'},
+    'منشور': {fr:'Publié',en:'Published'},
+    'مسودة': {fr:'Brouillon',en:'Draft'},
+    'قيد الانتظار': {fr:'En attente',en:'Pending'},
+    'مكتمل': {fr:'Terminé',en:'Completed'},
+    'نشط': {fr:'Actif',en:'Active'},
+    'غير نشط': {fr:'Inactif',en:'Inactive'},
+    'متاح': {fr:'Disponible',en:'Available'},
+    'غير متاح': {fr:'Indisponible',en:'Unavailable'},
+    'كل المواد': {fr:'Toutes les matières',en:'All subjects'},
+    'كل الأقسام': {fr:'Toutes les classes',en:'All classes'},
+    'كل المستويات': {fr:'Tous les niveaux',en:'All grade levels'},
+    'الكل': {fr:'Tout',en:'All'},
+    'أخرى': {fr:'Autre',en:'Other'},
+    'بدون': {fr:'Aucun',en:'None'},
+    'نعم': {fr:'Oui',en:'Yes'},
+    'لا': {fr:'Non',en:'No'},
+    'موافق': {fr:'D’accord',en:'OK'},
+    'غير محدد': {fr:'Non défini',en:'Not specified'},
+    'تاريخ': {fr:'Date',en:'Date'},
+    'الوقت': {fr:'Heure',en:'Time'},
+    'المدة': {fr:'Durée',en:'Duration'},
+    'النقطة': {fr:'Note',en:'Grade'},
+    'المعدل': {fr:'Moyenne',en:'Average'},
+    'ملاحظة': {fr:'Remarque',en:'Note'},
+    'ملاحظات': {fr:'Remarques',en:'Notes'},
+    'التقدم': {fr:'Progression',en:'Progress'},
+    'نسبة الإنجاز': {fr:'Taux de réalisation',en:'Completion rate'},
+    'المزيد': {fr:'Plus',en:'More'},
+    'عرض الكل': {fr:'Tout afficher',en:'View all'},
+    'عرض التفاصيل': {fr:'Voir les détails',en:'View details'},
+    'إظهار': {fr:'Afficher',en:'Show'},
+    'إخفاء': {fr:'Masquer',en:'Hide'},
+    'تصفية': {fr:'Filtrer',en:'Filter'},
+    'ترتيب حسب': {fr:'Trier par',en:'Sort by'},
+    'الأحدث': {fr:'Les plus récents',en:'Newest'},
+    'الأقدم': {fr:'Les plus anciens',en:'Oldest'},
+    'من الألف إلى الياء': {fr:'De A à Z',en:'A to Z'},
+    'من الياء إلى الألف': {fr:'De Z à A',en:'Z to A'},
+    'اسم المستخدم': {fr:'Nom d’utilisateur',en:'Username'},
+    'الاسم الكامل': {fr:'Nom complet',en:'Full name'},
+    'رقم الهاتف': {fr:'Numéro de téléphone',en:'Phone number'},
+    'تغيير كلمة المرور': {fr:'Changer le mot de passe',en:'Change password'},
+    'تحديث البيانات': {fr:'Mettre à jour les données',en:'Update information'},
+    'حسابي': {fr:'Mon compte',en:'My account'},
+    'ملفي الشخصي': {fr:'Mon profil',en:'My profile'},
+    'المساعدة': {fr:'Aide',en:'Help'},
+    'الدعم التقني': {fr:'Support technique',en:'Technical support'},
+    'شروط الاستخدام': {fr:'Conditions d’utilisation',en:'Terms of use'},
+    'سياسة الخصوصية': {fr:'Politique de confidentialité',en:'Privacy policy'},
+    'اللغة': {fr:'Langue',en:'Language'}
     'الرئيسية': {fr:'Accueil',en:'Home'},
     'بوابة المنصة': {fr:'Portail de la plateforme',en:'Platform portal'},
     'الدروس': {fr:'Cours',en:'Lessons'},
@@ -167,6 +269,8 @@
     applyTextNodes(document.body, lang);
     var selector = document.getElementById('gosvt-language-select');
     if (selector) selector.value = lang;
+    var languageLabel = document.querySelector('#gosvt-language-control .gosvt-language-label span');
+    if (languageLabel) languageLabel.textContent = labels[lang];
     document.dispatchEvent(new CustomEvent('gosvt:languagechange', { detail: { language: lang } }));
   }
   function mountSelector() {
@@ -174,7 +278,7 @@
     var wrap = document.createElement('div');
     wrap.id = 'gosvt-language-control';
     wrap.setAttribute('aria-label', 'Language selector');
-    wrap.innerHTML = '<label for="gosvt-language-select" class="gosvt-language-label">🌐 <span>Language / اللغة</span></label><select id="gosvt-language-select"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select>';
+    wrap.innerHTML = '<label for="gosvt-language-select" class="gosvt-language-label">🌐 <span>' + labels[current] + '</span></label><select id="gosvt-language-select"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select>';
     var style = document.createElement('style');
     style.textContent = '#gosvt-language-control{position:fixed;z-index:2147483000;top:12px;inset-inline-end:12px;display:flex;align-items:center;gap:7px;padding:6px 9px;border:1px solid #b8c9bd;border-radius:12px;background:rgba(255,255,255,.96);color:#183c2b;box-shadow:0 5px 22px rgba(0,0,0,.14);font:600 12px/1.3 system-ui,sans-serif;backdrop-filter:blur(10px)}#gosvt-language-control select{max-width:118px;border:1px solid #c8d6cc;border-radius:8px;background:#fff;color:#183c2b;padding:6px 8px;font:inherit;cursor:pointer}#gosvt-language-control select:focus-visible{outline:3px solid #d5a53c;outline-offset:2px}#gosvt-language-control .gosvt-language-label{white-space:nowrap}@media(max-width:520px){#gosvt-language-control{top:7px;inset-inline-end:7px;padding:5px 7px}#gosvt-language-control .gosvt-language-label span{display:none}#gosvt-language-control select{max-width:105px}}body[data-gosvt-language="ar"]{--gosvt-language-dir:rtl}';
     document.head.appendChild(style);
