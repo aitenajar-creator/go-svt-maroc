@@ -2827,7 +2827,7 @@ function openScientificPhotoPreview(card){
           platforms: container.querySelector('#gs-manager-platforms-panel')
         };
         const managerButtons = Array.from(container.querySelectorAll('[data-manager-panel]'));
-        let students=[], studentsLoaded=false;
+        let students=[], studentsLoaded=false, registryLoadInFlight=false;
         managerButtons.forEach(button => button.addEventListener('click', () => {
           const selected = button.dataset.managerPanel;
           Object.entries(managerPanels).forEach(([key, panel]) => { panel.hidden = key !== selected; });
@@ -2866,10 +2866,30 @@ function openScientificPhotoPreview(card){
           });
         }
         async function load(){
-          status.textContent=tr('جارٍ تحميل القائمة…','Chargement de la liste…');
-          const {data,error}=await window.supabaseClient.rpc('gosvt_admin_student_registry');
-          if(error){status.textContent=tr('تعذر تحميل القائمة: ','Impossible de charger la liste : ')+error.message;return;}
-          students=Array.isArray(data)?data:[];studentsLoaded=true;status.textContent='';render();
+          if(registryLoadInFlight) return;
+          const refreshButton=container.querySelector('#gs-manager-refresh');
+          registryLoadInFlight=true;
+          if(refreshButton) refreshButton.disabled=true;
+          status.textContent=tr('جارٍ تحميل قائمة التلاميذ…','Chargement de l’annuaire des élèves…');
+          try {
+            if(!window.supabaseClient || typeof window.supabaseClient.rpc!=='function') {
+              throw new Error(tr('خدمة البيانات غير متاحة حالياً. تحقق من الاتصال ثم أعد المحاولة.','Le service de données est momentanément indisponible. Vérifiez la connexion puis réessayez.'));
+            }
+            const {data,error}=await window.supabaseClient.rpc('gosvt_admin_student_registry');
+            if(error) throw error;
+            students=Array.isArray(data)?data:[];
+            studentsLoaded=true;
+            render();
+            status.textContent=tr('تم تحميل القائمة بنجاح. عدد الحسابات: ','Annuaire chargé. Nombre de comptes : ')+students.length;
+          } catch(error) {
+            console.error('[GoSVT] Student registry load failed:',error);
+            const detail=error&&error.message?String(error.message):tr('خطأ غير معروف','Erreur inconnue');
+            status.textContent=tr('تعذر تحميل القائمة: ','Impossible de charger l’annuaire : ')+detail+
+              (studentsLoaded?tr(' — تُعرض آخر قائمة تم تحميلها بنجاح.',' — La dernière liste chargée reste affichée.'):tr(' — يمكنك إعادة المحاولة عبر زر تحديث القائمة.',' — Vous pouvez réessayer avec le bouton Actualiser.'));
+          } finally {
+            registryLoadInFlight=false;
+            if(refreshButton) refreshButton.disabled=false;
+          }
         }
         search.addEventListener('input',render);levelFilter.addEventListener('change',render);trackFilter.addEventListener('change',render);
         container.querySelector('#gs-manager-refresh').addEventListener('click',load);
