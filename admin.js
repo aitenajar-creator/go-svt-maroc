@@ -116,7 +116,7 @@
         activate(tabs[nextIndex].dataset.adminTab, true);
       });
     });
-    document.querySelectorAll('.admin-shortcuts a[href^="#"]').forEach(link => {
+    document.querySelectorAll('.admin-shortcuts a[href^="#"], .admin-launch-action[href^="#"]').forEach(link => {
       if (link.dataset.shortcutBound === 'true') return;
       link.dataset.shortcutBound = 'true';
       link.addEventListener('click', event => {
@@ -129,7 +129,7 @@
         if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });
-    activate('platform-overview');
+    activate('platform-home');
   }
 
   async function enter(user) {

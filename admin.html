@@ -8,7 +8,7 @@
   <title>إدارة GO SVT Maroc</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="admin.css?v=20261122-roles2">
+  <link rel="stylesheet" href="admin.css?v=20261209-command-centres-v1">
 <link rel="stylesheet" href="platform-accessibility.css?v=20261209-a11y-v1">
 </head>
 <body>
@@ -41,25 +41,57 @@
         <div class="admin-welcome-copy"><p class="eyebrow">SITE OWNER CONTROL CENTER</p><h1>مرحباً بك في لوحة الإدارة</h1><p id="admin-identity" class="muted"></p><span class="admin-welcome-caption">إدارة المحتوى · متابعة الأداء · تطوير تجربة التعلم</span></div><div class="admin-welcome-image" role="img" aria-label="بيئة عمل تعليمية منظمة"></div>
         <button id="signout-btn" class="quiet-btn" type="button">تسجيل الخروج</button>
       </div>
-      <nav class="admin-tabs" id="admin-tabs" aria-label="أقسام لوحة المدير">
-        <button type="button" class="admin-tab active" data-admin-tab="platform-overview" aria-selected="true">نظرة عامة</button>
-        <button type="button" class="admin-tab" data-admin-tab="platform-trends-panel" aria-selected="false">مؤشرات النمو</button>
-        <button type="button" class="admin-tab" data-admin-tab="platform-health-panel" aria-selected="false">سلامة المنصة</button>
-        <button type="button" class="admin-tab" data-admin-tab="pedagogical-reports-panel" aria-selected="false">التقارير التربوية</button>
-        <button type="button" class="admin-tab" data-admin-tab="activity-panel" aria-selected="false">سجل الأنشطة</button>
-        <button type="button" class="admin-tab" data-admin-tab="accounts-panel" aria-selected="false">الحسابات</button>
-        <button type="button" class="admin-tab" data-admin-tab="role-requests-panel" aria-selected="false">طلبات الأدوار</button>
-        <button type="button" class="admin-tab" data-admin-tab="platform-stats-panel" aria-selected="false">إحصاءات المحتوى</button>
-        <button type="button" class="admin-tab" data-admin-tab="founder-editor" aria-selected="false">هوية صاحب الموقع</button>
-        <button type="button" class="admin-tab" data-admin-tab="site-content-manager" aria-selected="false">إضافة محتوى</button>
-        <button type="button" class="admin-tab" data-admin-tab="published-library-panel" aria-selected="false">مكتبة المحتوى</button>
-        <button type="button" class="admin-tab" data-admin-tab="private-lessons-panel" aria-selected="false">دروس مساحة التلميذ</button>
-        <button type="button" class="admin-tab" data-admin-tab="virtual-school-admin-panel" aria-selected="false">إدارة المدرسة الافتراضية</button>
-        <button type="button" class="admin-tab" data-admin-tab="tutoring-admin-panel" aria-selected="false">منصة الدروس الخصوصية</button>
-        <button type="button" class="admin-tab" data-admin-tab="admin-live-sessions-panel" aria-selected="false">إدارة الحصص المباشرة</button>
-        <button type="button" class="admin-tab" data-admin-tab="learning-platform-admin-panel" aria-selected="false">إدارة التعلم والاختبارات</button>
-        <button type="button" class="admin-tab" data-admin-tab="teacher-community-admin-panel" aria-selected="false">إدارة مجتمع الأساتذة</button>
+      <nav class="admin-tabs" id="admin-tabs" aria-label="مركز إطلاق وحدات الإدارة">
+        <div class="admin-launcher-group">
+          <span class="admin-launcher-label">مركز القيادة</span>
+          <button type="button" class="admin-tab active" data-admin-tab="platform-home" aria-selected="true">الرئيسية وإدارة المنصتين</button>
+          <button type="button" class="admin-tab" data-admin-tab="platform-overview" aria-selected="false">لوحة المؤشرات</button>
+          <button type="button" class="admin-tab" data-admin-tab="platform-trends-panel" aria-selected="false">مؤشرات النمو</button>
+          <button type="button" class="admin-tab" data-admin-tab="platform-health-panel" aria-selected="false">سلامة المنصة</button>
+          <button type="button" class="admin-tab" data-admin-tab="pedagogical-reports-panel" aria-selected="false">التقارير التربوية</button>
+          <button type="button" class="admin-tab" data-admin-tab="activity-panel" aria-selected="false">سجل الأنشطة</button>
+        </div>
+        <div class="admin-launcher-group">
+          <span class="admin-launcher-label">الحسابات والتدبير التعليمي</span>
+          <button type="button" class="admin-tab" data-admin-tab="accounts-panel" aria-selected="false">دليل الحسابات</button>
+          <button type="button" class="admin-tab" data-admin-tab="role-requests-panel" aria-selected="false">طلبات الأدوار</button>
+          <button type="button" class="admin-tab" data-admin-tab="private-lessons-panel" aria-selected="false">دروس مساحة التلميذ</button>
+          <button type="button" class="admin-tab" data-admin-tab="virtual-school-admin-panel" aria-selected="false">المدرسة الافتراضية</button>
+          <button type="button" class="admin-tab" data-admin-tab="tutoring-admin-panel" aria-selected="false">الدروس الخصوصية</button>
+          <button type="button" class="admin-tab" data-admin-tab="admin-live-sessions-panel" aria-selected="false">الحصص المباشرة</button>
+          <button type="button" class="admin-tab" data-admin-tab="learning-platform-admin-panel" aria-selected="false">التعلم والاختبارات</button>
+        </div>
+        <div class="admin-launcher-group">
+          <span class="admin-launcher-label">المحتوى والهوية والشراكة</span>
+          <button type="button" class="admin-tab" data-admin-tab="site-content-manager" aria-selected="false">نشر محتوى جديد</button>
+          <button type="button" class="admin-tab" data-admin-tab="published-library-panel" aria-selected="false">مكتبة المحتوى</button>
+          <button type="button" class="admin-tab" data-admin-tab="platform-stats-panel" aria-selected="false">إحصاءات المحتوى</button>
+          <button type="button" class="admin-tab" data-admin-tab="teacher-community-admin-panel" aria-selected="false">مجتمع الأساتذة</button>
+          <button type="button" class="admin-tab" data-admin-tab="founder-editor" aria-selected="false">هوية صاحب المنصة</button>
+        </div>
       </nav>
+      <section class="panel admin-tab-content admin-command-home" id="platform-home" hidden>
+        <div class="admin-command-hero">
+          <div><p class="eyebrow">GO SVT MAROC · EXECUTIVE CONTROL</p><h2>منظومة القيادة والتدبير التعليمي</h2><p>فضاء موحد لتدبير الخدمات التعليمية والمحتوى والحسابات ومتابعة أداء المنصة. اختر الوحدة المطلوبة من مركز الإطلاق؛ لا تظهر تفاصيلها إلا عند فتحها.</p></div>
+          <div class="admin-command-orbit" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none"><circle cx="60" cy="60" r="47" stroke="currentColor" stroke-width="1.5" opacity=".3"/><circle cx="60" cy="60" r="31" stroke="currentColor" stroke-width="1.5" opacity=".5"/><path d="M60 13v94M13 60h94M27 27l66 66M93 27 27 93" stroke="currentColor" opacity=".25"/><path d="M60 38 79 49v22L60 82 41 71V49l19-11Z" stroke="currentColor" stroke-width="2.5"/><circle cx="60" cy="60" r="7" fill="#d9bd7c"/></svg></div>
+        </div>
+        <div class="admin-platform-management">
+          <div class="admin-home-section-heading"><div><span class="admin-home-kicker">DUAL PLATFORM GOVERNANCE</span><h3>إدارة المنصتين</h3><p>بوابتان مستقلتان ضمن منظومة تدبير واحدة، مع الحفاظ على صلاحيات وبيانات كل فضاء.</p></div><span class="admin-home-section-mark">01</span></div>
+          <div class="admin-platform-cards">
+            <article class="admin-platform-card admin-platform-card-main">
+              <span class="admin-platform-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span>
+              <span class="admin-platform-card-kicker">PLATFORM CONTROL CENTRE</span><h4>مركز إدارة المنصة</h4><p>تدبير المحتوى، الحسابات، الخدمات التعليمية، التقارير، مؤشرات الأداء، وهوية المنصة.</p>
+              <a class="admin-launch-action" href="#platform-overview">فتح مركز القيادة <span aria-hidden="true">←</span></a>
+            </article>
+            <article class="admin-platform-card admin-platform-card-secondary">
+              <span class="admin-platform-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3 20h18M5 20V8l7-5 7 5v12M9 20v-6h6v6M8 10h.1M12 10h.1M16 10h.1"/></svg></span>
+              <span class="admin-platform-card-kicker">MASAHATI MANAGER SPACE</span><h4>فضاء مدير مساحتي</h4><p>تدبير حسابات التلاميذ ومستوياتهم ومسالكهم، والوصول إلى أدوات التدبير الخاصة بمساحتي.</p>
+              <a class="admin-launch-action" href="/#student-space">فتح فضاء مدير مساحتي <span aria-hidden="true">↗</span></a>
+            </article>
+          </div>
+        </div>
+        <div class="admin-home-guidance"><span class="admin-home-guidance-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg></span><div><strong>طريقة العمل</strong><p>استخدم مجموعات الأزرار المصنفة أعلاه لفتح وحدة واحدة في كل مرة. عند اختيار وحدة، تُخفى بقية مساحات العمل لتبقى الواجهة مركزة وواضحة.</p></div></div>
+      </section>
       <section class="panel admin-tab-content" id="platform-overview">
         <div class="section-heading"><div><p class="eyebrow">GLOBAL PLATFORM OVERVIEW</p><h2>نظرة عامة على المنصة</h2><p class="muted">مؤشرات مباشرة من قاعدة بيانات الموقع الرئيسية.</p></div><button id="overview-refresh" class="quiet-btn" type="button">تحديث المؤشرات ↻</button></div>
         <div class="stats-grid platform-stats">
@@ -430,7 +462,7 @@
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js?v=20261125-review1"></script>
-  <script src="admin.js?v=20261125-review1"></script>
+  <script src="admin.js?v=20261209-command-centres-v1"></script>
   <script src="admin-private-lessons.js?v=20261125-review1"></script>
   <script src="admin-virtual-school.js?v=20261208-school-console-v1"></script>
   <script src="admin-tutoring-platform.js?v=20261207-settlements-v1"></script>
