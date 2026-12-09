@@ -2738,7 +2738,7 @@ function openScientificPhotoPreview(card){
                 <p>${tr('متابعة حسابات التلاميذ المسجلين ومستوياتهم ومسالكهم الدراسية.','Suivi des comptes élèves inscrits, de leurs niveaux et filières.')}</p>
               </div>
               <div class="gs-manager-account-actions" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-                <span class="gs-manager-icon" aria-hidden="true">🎓</span>
+                <span class="gs-manager-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M5 17 24 7l19 10-19 10L5 17Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M13 22v10c6 5 16 5 22 0V22M43 18v13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="43" cy="34" r="2.5" fill="currentColor"/></svg></span>
                 <button type="button" class="gs-manager-logout" id="gs-manager-logout" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border:1px solid #d97757;border-radius:12px;background:#fff7f3;color:#9b341d;font:700 14px inherit;cursor:pointer;white-space:nowrap">🚪 ${tr('تسجيل الخروج','Se déconnecter')}</button>
               </div>
             </section>
@@ -2755,7 +2755,7 @@ function openScientificPhotoPreview(card){
               <p class="gs-manager-status" id="gs-manager-status" aria-live="polite">${tr('جارٍ تحميل القائمة…','Chargement de la liste…')}</p>
               <div class="gs-manager-list" id="gs-manager-list"></div>
             </section>
-            <section class="gs-manager-card gs-manager-tutoring-card" id="gs-manager-tutoring" style="border:2px solid #b8d9c3;background:linear-gradient(125deg,#f0f8f1,#ffffff);box-shadow:0 12px 30px rgba(32,91,55,.09)">
+            <details class="gs-manager-module"><summary><span class="gs-manager-module-icon" aria-hidden="true">✦</span><span><strong>${tr("إدارة منظومة الدروس الخصوصية","Gestion des cours particuliers")}</strong><small>${tr("الأساتذة والعروض والتسجيلات والأداءات","Enseignants, offres, inscriptions et paiements")}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><section class="gs-manager-card gs-manager-tutoring-card" id="gs-manager-tutoring" style="border:2px solid #b8d9c3;background:linear-gradient(125deg,#f0f8f1,#ffffff);box-shadow:0 12px 30px rgba(32,91,55,.09)">
               <div class="gs-manager-heading"><div><span style="display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:99px;background:#dff1e4;color:#205b3b;font-size:12px;font-weight:800">🎓 GO SVT MAROC · TUTORING</span>
                 <h4 style="margin-top:10px">${tr('منصة الدروس الخصوصية — إدارة مساحتي','Plateforme de cours particuliers — Gestionnaire')}</h4>
                 <p>${tr('لوحة مخصصة لتدبير المنصة: دعوة الأساتذة، تنظيم المواد والعروض والأسعار، مراجعة طلبات التسجيل وإثباتات الأداء، تدبير مستحقات الأساتذة، وتتبع تقدم التلاميذ في الموارد المدفوعة.','Votre espace de pilotage : enseignants, matières, offres et tarifs, demandes et paiements, rémunération des enseignants et suivi des ressources payantes.')}</p></div>
@@ -2769,11 +2769,11 @@ function openScientificPhotoPreview(card){
                 <span class="gs-manager-chip">👩‍🏫 ${tr('الأساتذة','Enseignants')}</span><span class="gs-manager-chip">📚 ${tr('المواد والعروض','Matières et offres')}</span><span class="gs-manager-chip">📝 ${tr('طلبات التسجيل','Inscriptions')}</span><span class="gs-manager-chip">💳 ${tr('الأداءات','Paiements')}</span><span class="gs-manager-chip">💰 ${tr('المستحقات','Rémunérations')}</span><span class="gs-manager-chip">📊 ${tr('تقدم التلاميذ','Progression')}</span>
               </div>
             </section>
-            <section class="gs-manager-card" id="gs-manager-live-sessions">
+            </details><details class="gs-manager-module"><summary><span class="gs-manager-module-icon" aria-hidden="true">◷</span><span><strong>${tr("إدارة الحصص المباشرة","Gestion des séances en direct")}</strong><small>${tr("برمجة وتتبع الحصص التعليمية","Planifier et suivre les séances")}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><section class="gs-manager-card" id="gs-manager-live-sessions">
               <div class="gs-manager-heading"><div><h4>${tr('إدارة الحصص المباشرة','Gestion des séances en direct')}</h4>
                 <p>${tr('برمجة حصص المراجعة والدروس الخصوصية من فضاء مدير مساحتي.','Programmer les révisions et les cours particuliers depuis l’espace gestionnaire.')}</p></div></div>
               <div id="gs-manager-live-sessions-mount"></div>
-            </section>
+            </section></details>
           </div>`;
         const logoutButton = container.querySelector('#gs-manager-logout');
         if (logoutButton) logoutButton.addEventListener('click', async () => {
