@@ -21,7 +21,7 @@ test('teacher and student portals expose class resource workflows',()=>{
  const studentHtml=read('school-student.html'),studentJs=read('school-student.js');
  assert.match(teacherHtml,/data-ts-tab="resources"/);
  assert.match(teacherHtml,/id="ts-resource-form"/);
- assert.match(teacherJs,/schedule|createResource/);
+ assert.match(teacherJs,/createResource/);
  assert.match(teacherJs,/toggleResource/);
  assert.match(studentHtml,/data-ss-tab="resources"/);
  assert.match(studentHtml,/id="ss-resource-list"/);
