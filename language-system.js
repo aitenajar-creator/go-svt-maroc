@@ -109,7 +109,7 @@
     'الدعم التقني': {fr:'Support technique',en:'Technical support'},
     'شروط الاستخدام': {fr:'Conditions d’utilisation',en:'Terms of use'},
     'سياسة الخصوصية': {fr:'Politique de confidentialité',en:'Privacy policy'},
-    'اللغة': {fr:'Langue',en:'Language'}
+    'اللغة': {fr:'Langue',en:'Language'},
     'الرئيسية': {fr:'Accueil',en:'Home'},
     'بوابة المنصة': {fr:'Portail de la plateforme',en:'Platform portal'},
     'الدروس': {fr:'Cours',en:'Lessons'},
