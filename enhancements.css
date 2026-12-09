@@ -1084,3 +1084,62 @@ html.gs-dark .gs-manager-space .gs-manager-tutoring-card{background:linear-gradi
   .gs-manager-space .gs-manager-tools{grid-template-columns:1fr!important}
 }
 @media(prefers-reduced-motion:reduce){.gs-manager-space *{transition:none!important}}
+
+/* Masahati manager — button-first executive workspace */
+.gs-manager-space{max-width:1280px;padding:18px 0 42px}
+.gs-manager-hero{position:relative;min-height:210px;padding:clamp(22px,4vw,40px);border-radius:26px;background:linear-gradient(112deg,#123d32 0%,#1c5a43 58%,#2c7858 100%);box-shadow:0 18px 44px rgba(18,61,50,.18);overflow:hidden}
+.gs-manager-hero:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 18%,#ffffff1c,transparent 30%),linear-gradient(90deg,transparent,#0b302522);pointer-events:none}
+.gs-manager-hero-copy{position:relative;z-index:1;max-width:780px}
+.gs-manager-kicker{color:#dfc887;font-size:.7rem;letter-spacing:.15em;font-weight:900}
+.gs-manager-hero h3{font-size:clamp(1.5rem,3vw,2.25rem);line-height:1.35;margin:10px 0;color:#fff}
+.gs-manager-hero p{max-width:700px;line-height:1.9;color:#e1eee7}
+.gs-manager-account-actions{position:relative;z-index:2;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.gs-manager-icon{display:grid;place-items:center;width:62px;height:62px;border:1px solid #ffffff40;border-radius:18px;background:#ffffff16;color:#e5cb88}
+.gs-manager-icon svg{width:42px;height:42px}
+.gs-manager-logout{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 14px;border:1px solid #e8c9b9;border-radius:12px;background:#fff7f3;color:#933e28;font:inherit;font-size:13px;font-weight:900;cursor:pointer}
+.gs-manager-logout svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gs-manager-welcome-strip{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:16px 0 20px;padding:16px 19px;border:1px solid #dfe9e2;border-radius:16px;background:linear-gradient(110deg,#fff,#f6faf7)}
+.gs-manager-welcome-strip>div{display:grid;gap:5px}.gs-manager-welcome-strip>div span,.gs-manager-panel-kicker{color:#987b45;font-size:10px;font-weight:900;letter-spacing:.13em}
+.gs-manager-welcome-strip>div strong{color:#1b4937;font-size:14px}
+.gs-manager-secure{display:inline-flex;align-items:center;gap:7px;color:#3c7358;font-size:12px;font-weight:800;white-space:nowrap}
+.gs-manager-secure svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.8}
+.gs-manager-launcher{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:0 0 20px}
+.gs-manager-launch-card{display:flex;align-items:flex-start;gap:12px;min-width:0;min-height:145px;padding:17px 15px;border:1px solid #dfe9e2;border-radius:18px;background:linear-gradient(145deg,#fff,#f7faf8);color:#1b4535;text-align:start;font:inherit;cursor:pointer;box-shadow:0 8px 22px #163e2c08;transition:transform .18s,border-color .18s,box-shadow .18s}
+.gs-manager-launch-card:hover{transform:translateY(-3px);border-color:#9fc6ae;box-shadow:0 14px 28px #163e2c12}
+.gs-manager-launch-card.is-active{border-color:#287451;background:linear-gradient(145deg,#edf7f0,#fff);box-shadow:inset 0 0 0 1px #28745130,0 10px 24px #163e2c0c}
+.gs-manager-launch-card-governance{border-top:3px solid #c7a96b}
+.gs-manager-launch-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:#eaf3ed;color:#23664a}
+.gs-manager-launch-icon svg{width:23px;height:23px;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.gs-manager-launch-copy{display:grid;gap:6px;min-width:0;flex:1}
+.gs-manager-launch-copy strong{font-size:14px;line-height:1.55;color:#183f30}
+.gs-manager-launch-copy small{font-size:11px;line-height:1.7;color:#728278}
+.gs-manager-launch-arrow{align-self:center;color:#a28a5b;font-size:20px}
+.gs-manager-workspace[hidden]{display:none!important}
+.gs-manager-workspace{margin-top:18px;scroll-margin-top:18px;animation:gs-manager-panel-in .22s ease-out}
+@keyframes gs-manager-panel-in{from{opacity:.4;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.gs-manager-workspace .gs-manager-heading{margin:7px 0 18px}
+.gs-manager-workspace .gs-manager-heading h4,.gs-manager-governance h4{margin:5px 0;color:#183f30;font-size:1.35rem}
+.gs-manager-workspace .gs-manager-heading p,.gs-manager-governance>p{line-height:1.85}
+.gs-manager-refresh{display:inline-flex;align-items:center;gap:7px;min-height:42px}
+.gs-manager-refresh svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.8}
+.gs-manager-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gs-manager-stats>div{border:1px solid #e4ede6;background:linear-gradient(140deg,#f1f7f2,#fff)}
+.gs-manager-tools{grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr))}
+.gs-manager-list{margin-top:12px}
+.gs-manager-student{background:linear-gradient(120deg,#fff,#f8fbf9);border-color:#e0eae3;box-shadow:0 5px 18px #173f3508}
+.gs-manager-tutoring-actions{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
+.gs-manager-action-link{display:inline-flex;align-items:center;justify-content:space-between;gap:15px;min-height:46px;padding:11px 15px;border-radius:11px;background:#174f3c;color:#fff;text-decoration:none;font-size:13px;font-weight:900}
+.gs-manager-action-link:hover{background:#246d51;color:#fff}
+.gs-manager-chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.gs-manager-chip{padding:7px 11px;border:1px solid #e0eae3;border-radius:9px;background:#f5f9f6;color:#426a54;font-size:11px;font-weight:800}
+.gs-manager-governance>p{max-width:900px;color:#718078}
+.gs-manager-governance-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}
+.gs-manager-governance-card{display:grid;gap:8px;align-content:start;min-height:190px;padding:20px;border:1px solid #e0eae3;border-radius:17px;background:linear-gradient(145deg,#fff,#f7faf8);color:#1b4937;text-decoration:none}
+.gs-manager-governance-card:hover{border-color:#a5c9b2;transform:translateY(-2px)}
+.gs-manager-governance-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#eaf3ed;color:#23664a}
+.gs-manager-governance-icon svg{width:23px;height:23px;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.gs-manager-governance-card strong{font-size:16px}.gs-manager-governance-card small{color:#718078;line-height:1.7}
+.gs-manager-governance-open{margin-top:8px;color:#286d4d;font-size:12px;font-weight:900}
+@media(max-width:1000px){.gs-manager-launcher{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.gs-manager-space{padding-top:8px}.gs-manager-hero{display:grid;gap:18px;padding:21px;border-radius:20px}.gs-manager-account-actions{justify-content:space-between}.gs-manager-welcome-strip{align-items:flex-start;flex-direction:column}.gs-manager-launcher{grid-template-columns:1fr;gap:9px}.gs-manager-launch-card{min-height:0;padding:14px}.gs-manager-tools{grid-template-columns:1fr}.gs-manager-student{flex-direction:column}.gs-manager-academic{align-items:flex-start;text-align:start}.gs-manager-heading{align-items:flex-start;flex-direction:column}.gs-manager-governance-cards{grid-template-columns:1fr}.gs-manager-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.gs-manager-launch-card,.gs-manager-governance-card{transition:none;transform:none}.gs-manager-workspace{animation:none}}
