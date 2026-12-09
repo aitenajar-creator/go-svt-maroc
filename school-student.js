@@ -27,7 +27,8 @@ async function loadLiveSessions(){
  const box=$('ss-meeting-list');if(!box||!state.user)return;
  box.innerHTML='<div class="ss-empty">جارٍ تحميل الحصص القادمة...</div>';
  const {data,error}=await client.functions.invoke('livekit-token',{body:{action:'list-upcoming',area:'student-space'}});
- if(error)throw error;state.liveSessions=data?.sessions||[];renderLiveSessions();
+ if(error){state.liveSessions=[];box.innerHTML='<div class="ss-empty">تعذر تحديث قائمة الحصص الآن. يمكنك المحاولة مجدداً من زر التحديث.</div>';return;}
+ state.liveSessions=data?.sessions||[];renderLiveSessions();
 }
 function renderLiveSessions(){
  const box=$('ss-meeting-list');if(!box)return;
