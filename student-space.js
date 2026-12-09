@@ -2733,21 +2733,39 @@ function openScientificPhotoPreview(card){
         container.innerHTML = `
           <div class="student-space gs-manager-space">
             <section class="gs-manager-hero">
-              <div><span class="gs-manager-kicker">GO SVT MAROC · ADMIN</span>
+              <div class="gs-manager-hero-copy"><span class="gs-manager-kicker">GO SVT MAROC · MASAHATI CONTROL</span>
                 <h3>${tr('فضاء مدير مساحتي','Espace gestionnaire de Mon espace')}</h3>
-                <p>${tr('متابعة حسابات التلاميذ المسجلين ومستوياتهم ومسالكهم الدراسية.','Suivi des comptes élèves inscrits, de leurs niveaux et filières.')}</p>
+                <p>${tr('مركز قيادة مستقل لتدبير حسابات التلاميذ والخدمات التعليمية المرتبطة بمساحتي. اختر مجال العمل لفتح أدواته.','Un centre de pilotage indépendant pour les comptes élèves et les services éducatifs de Mon espace. Choisissez un domaine pour ouvrir ses outils.')}</p>
               </div>
-              <div class="gs-manager-account-actions" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-                <span class="gs-manager-icon" aria-hidden="true">🎓</span>
-                <button type="button" class="gs-manager-logout" id="gs-manager-logout" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border:1px solid #d97757;border-radius:12px;background:#fff7f3;color:#9b341d;font:700 14px inherit;cursor:pointer;white-space:nowrap">🚪 ${tr('تسجيل الخروج','Se déconnecter')}</button>
+              <div class="gs-manager-account-actions">
+                <span class="gs-manager-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M24 5 41 14v12c0 9-7 14-17 18C14 40 7 35 7 26V14L24 5Z" stroke="currentColor" stroke-width="2.2"/><circle cx="24" cy="20" r="6" stroke="currentColor" stroke-width="2.2"/><path d="M13 35c2-6 7-9 11-9s9 3 11 9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+                <button type="button" class="gs-manager-logout" id="gs-manager-logout"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M8 12h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>${tr('تسجيل الخروج','Se déconnecter')}</button>
               </div>
             </section>
-            <section class="gs-manager-card">
-              <div class="gs-manager-heading"><div><h4>${tr('التلاميذ المسجلون','Élèves inscrits')}</h4>
-                <p>${tr('هذه البيانات خاصة بحساب المدير فقط.','Ces informations sont réservées au compte gestionnaire.')}</p></div>
-                <button type="button" class="gs-manager-refresh" id="gs-manager-refresh">↻ ${tr('تحديث','Actualiser')}</button>
+            <section class="gs-manager-welcome-strip">
+              <div><span>${tr('مساحة عمل المدير','ESPACE DE PILOTAGE')}</span><strong>${tr('كل أداة في مكانها. كل مهمة بواجهة مستقلة.','Chaque outil à sa place. Chaque mission dans son espace.')}</strong></div>
+              <span class="gs-manager-secure"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.7"/></svg>${tr('وصول إداري محمي','Accès gestionnaire sécurisé')}</span>
+            </section>
+            <nav class="gs-manager-launcher" aria-label="${tr('أقسام فضاء مدير مساحتي','Modules du gestionnaire')}">
+              <button type="button" class="gs-manager-launch-card" data-manager-panel="students" aria-controls="gs-manager-students-panel" aria-expanded="false">
+                <span class="gs-manager-launch-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0M17 8h4M19 6v4M17 15h4" stroke-linecap="round"/></svg></span><span class="gs-manager-launch-copy"><strong>${tr('حسابات التلاميذ','Comptes élèves')}</strong><small>${tr('الدليل، المستويات، المسالك، وحالة تأكيد البريد.','Annuaire, niveaux, filières et confirmation e-mail.')}</small></span><span class="gs-manager-launch-arrow">←</span>
+              </button>
+              <button type="button" class="gs-manager-launch-card" data-manager-panel="tutoring" aria-controls="gs-manager-tutoring-panel" aria-expanded="false">
+                <span class="gs-manager-launch-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5h16v14H4zM8 9h8M8 13h5M7 3v4M17 3v4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="gs-manager-launch-copy"><strong>${tr('منصة الدروس الخصوصية','Cours particuliers')}</strong><small>${tr('الأساتذة، العروض، التسجيلات، الأداءات والمستحقات.','Enseignants, offres, inscriptions, paiements et rémunérations.')}</small></span><span class="gs-manager-launch-arrow">←</span>
+              </button>
+              <button type="button" class="gs-manager-launch-card" data-manager-panel="live" aria-controls="gs-manager-live-panel" aria-expanded="false">
+                <span class="gs-manager-launch-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M8 14h3M8 17h6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="gs-manager-launch-copy"><strong>${tr('الحصص المباشرة','Séances en direct')}</strong><small>${tr('برمجة الحصص ومتابعة جدولها.','Planification et suivi du calendrier des séances.')}</small></span><span class="gs-manager-launch-arrow">←</span>
+              </button>
+              <button type="button" class="gs-manager-launch-card gs-manager-launch-card-governance" data-manager-panel="platforms" aria-controls="gs-manager-platforms-panel" aria-expanded="false">
+                <span class="gs-manager-launch-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span><span class="gs-manager-launch-copy"><strong>${tr('إدارة المنصتين','Gouvernance des deux plateformes')}</strong><small>${tr('التنقل المنظم بين مركز إدارة المنصة وفضاء مدير مساحتي.','Accès coordonné au centre de gestion et à l’espace Masahati.')}</small></span><span class="gs-manager-launch-arrow">←</span>
+              </button>
+            </nav>
+            <section class="gs-manager-card gs-manager-workspace" id="gs-manager-students-panel" hidden>
+              <div class="gs-manager-heading"><div><span class="gs-manager-panel-kicker">STUDENT DIRECTORY</span><h4>${tr('دليل حسابات التلاميذ','Annuaire des comptes élèves')}</h4>
+                <p>${tr('تصفية حسب المستوى والمسلك والبحث بالاسم أو البريد الإلكتروني.','Filtrez par niveau, filière et recherchez par nom ou e-mail.')}</p></div>
+                <button type="button" class="gs-manager-refresh" id="gs-manager-refresh"><svg viewBox="0 0 24 24" fill="none"><path d="M20 7v5h-5M4 17v-5h5M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>${tr('تحديث القائمة','Actualiser')}</button>
               </div>
-              <div class="gs-manager-stats"><div><strong id="gs-manager-count">—</strong><span>${tr('إجمالي التلاميذ','Total élèves')}</span></div><div><strong id="gs-manager-shown">—</strong><span>${tr('نتائج معروضة','Résultats affichés')}</span></div></div>
+              <div class="gs-manager-stats"><div><strong id="gs-manager-count">—</strong><span>${tr('إجمالي التلاميذ','Total élèves')}</span></div><div><strong id="gs-manager-shown">—</strong><span>${tr('نتائج مطابقة','Résultats affichés')}</span></div></div>
               <div class="gs-manager-tools"><input id="gs-manager-search" type="search" placeholder="${tr('ابحث بالاسم أو البريد الإلكتروني','Rechercher par nom ou e-mail')}" aria-label="${tr('البحث عن تلميذ','Rechercher un élève')}">
                 <select id="gs-manager-level" aria-label="${tr('تصفية حسب المستوى','Filtrer par niveau')}">
                   <option value="">${tr('جميع المستويات','Tous les niveaux')}</option><option value="TC">TC — ${tr('الجذع المشترك','Tronc commun')}</option><option value="1BAC">1BAC — ${tr('الأولى باكالوريا','1ère Bac')}</option><option value="2BAC">2BAC — ${tr('الثانية باكالوريا','2ème Bac')}</option>
@@ -2761,49 +2779,69 @@ function openScientificPhotoPreview(card){
               <p class="gs-manager-status" id="gs-manager-status" aria-live="polite">${tr('جارٍ تحميل القائمة…','Chargement de la liste…')}</p>
               <div class="gs-manager-list" id="gs-manager-list"></div>
             </section>
-            <section class="gs-manager-card gs-manager-tutoring-card" id="gs-manager-tutoring" style="border:2px solid #b8d9c3;background:linear-gradient(125deg,#f0f8f1,#ffffff);box-shadow:0 12px 30px rgba(32,91,55,.09)">
-              <div class="gs-manager-heading"><div><span style="display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:99px;background:#dff1e4;color:#205b3b;font-size:12px;font-weight:800">🎓 GO SVT MAROC · TUTORING</span>
-                <h4 style="margin-top:10px">${tr('منصة الدروس الخصوصية — إدارة مساحتي','Plateforme de cours particuliers — Gestionnaire')}</h4>
-                <p>${tr('لوحة مخصصة لتدبير المنصة: دعوة الأساتذة، تنظيم المواد والعروض والأسعار، مراجعة طلبات التسجيل وإثباتات الأداء، تدبير مستحقات الأساتذة، وتتبع تقدم التلاميذ في الموارد المدفوعة.','Votre espace de pilotage : enseignants, matières, offres et tarifs, demandes et paiements, rémunération des enseignants et suivi des ressources payantes.')}</p></div>
+            <section class="gs-manager-card gs-manager-workspace gs-manager-tutoring-card" id="gs-manager-tutoring-panel" hidden>
+              <span class="gs-manager-panel-kicker">TUTORING OPERATIONS</span><div class="gs-manager-heading"><div><h4>${tr('منصة الدروس الخصوصية — إدارة مساحتي','Cours particuliers — Gestionnaire')}</h4>
+                <p>${tr('لوحة مخصصة لتدبير الأساتذة والمواد والعروض والأسعار وطلبات التسجيل وإثباتات الأداء ومستحقات الأساتذة وتتبع تقدم التلاميذ في الموارد المدفوعة.','Pilotage des enseignants, matières, offres, tarifs, inscriptions, paiements, rémunérations et progression des élèves.')}</p></div></div>
+              <div class="gs-manager-tutoring-actions">
+                <a class="gs-manager-action-link" href="admin.html#virtual-school-admin-panel">${tr('تدبير المدرسة الافتراضية','Gérer l’école virtuelle')} <span>↗</span></a>
+                <a class="gs-manager-action-link" href="admin.html#tutoring-admin-panel">${tr('إدارة منصة الدروس الخصوصية','Gérer les cours particuliers')} <span>↗</span></a>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
-                <a class="gs-manager-refresh" href="admin.html#virtual-school-admin-panel" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;background:#e8f1eb;color:#24583b">🏫 ${tr('تدبير المدرسة الافتراضية','Gérer l’école virtuelle')}</a>
-                <a class="gs-manager-refresh" href="admin.html#tutoring-admin-panel" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">🎓 ${tr('إدارة منصة الدروس الخصوصية','Gérer les cours particuliers')}</a>
-                <a class="gs-manager-refresh" href="#gs-manager-live-sessions" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;background:#edf5ef;color:#24583b">📅 ${tr('إدارة الحصص المباشرة','Gérer les séances')}</a>
-              </div>
-              <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px">
-                <span class="gs-manager-chip">👩‍🏫 ${tr('الأساتذة','Enseignants')}</span><span class="gs-manager-chip">📚 ${tr('المواد والعروض','Matières et offres')}</span><span class="gs-manager-chip">📝 ${tr('طلبات التسجيل','Inscriptions')}</span><span class="gs-manager-chip">💳 ${tr('الأداءات','Paiements')}</span><span class="gs-manager-chip">💰 ${tr('المستحقات','Rémunérations')}</span><span class="gs-manager-chip">📊 ${tr('تقدم التلاميذ','Progression')}</span>
-              </div>
+              <div class="gs-manager-chip-row"><span class="gs-manager-chip">${tr('الأساتذة','Enseignants')}</span><span class="gs-manager-chip">${tr('المواد والعروض','Matières et offres')}</span><span class="gs-manager-chip">${tr('طلبات التسجيل','Inscriptions')}</span><span class="gs-manager-chip">${tr('الأداءات','Paiements')}</span><span class="gs-manager-chip">${tr('المستحقات','Rémunérations')}</span><span class="gs-manager-chip">${tr('تقدم التلاميذ','Progression')}</span></div>
             </section>
-            <section class="gs-manager-card" id="gs-manager-live-sessions">
-              <div class="gs-manager-heading"><div><h4>${tr('إدارة الحصص المباشرة','Gestion des séances en direct')}</h4>
+            <section class="gs-manager-card gs-manager-workspace" id="gs-manager-live-panel" hidden>
+              <span class="gs-manager-panel-kicker">LIVE LEARNING SESSIONS</span><div class="gs-manager-heading"><div><h4>${tr('إدارة الحصص المباشرة','Gestion des séances en direct')}</h4>
                 <p>${tr('برمجة حصص المراجعة والدروس الخصوصية من فضاء مدير مساحتي.','Programmer les révisions et les cours particuliers depuis l’espace gestionnaire.')}</p></div></div>
               <div id="gs-manager-live-sessions-mount"></div>
+              <div id="gs-manager-live-sessions"></div>
+            </section>
+            <section class="gs-manager-card gs-manager-workspace gs-manager-governance" id="gs-manager-platforms-panel" hidden>
+              <span class="gs-manager-panel-kicker">DUAL PLATFORM GOVERNANCE</span><h4>${tr('إدارة المنصتين من بوابتين مستقلتين','Deux espaces indépendants, une gouvernance claire')}</h4>
+              <p>${tr('يظل مركز إدارة المنصة مسؤولاً عن إدارة الموقع وخدماته العامة، بينما يختص فضاء مدير مساحتي بتدبير حسابات التلاميذ والخدمات المرتبطة بها. اختر البوابة المناسبة دون دمج الصلاحيات أو البيانات.','Le centre de gestion pilote le site et ses services généraux. L’espace Masahati gère les comptes élèves et ses services dédiés. Les accès et données restent séparés.')}</p>
+              <div class="gs-manager-governance-cards">
+                <a href="admin.html" class="gs-manager-governance-card"><span class="gs-manager-governance-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span><strong>${tr('مركز إدارة المنصة','Centre de gestion')}</strong><small>${tr('المحتوى والخدمات والمؤشرات العامة','Contenus, services et indicateurs globaux')}</small><span class="gs-manager-governance-open">${tr('فتح المركز','Ouvrir')} ↗</span></a>
+                <a href="/#student-space" class="gs-manager-governance-card"><span class="gs-manager-governance-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 21 8v8l-9 5-9-5V8l9-5Z"/><path d="M8 12h8M12 8v8"/></svg></span><strong>${tr('فضاء مدير مساحتي','Gestionnaire Masahati')}</strong><small>${tr('حسابات التلاميذ والمسالك والخدمات الخاصة','Comptes élèves, filières et services dédiés')}</small><span class="gs-manager-governance-open">${tr('فتح الفضاء','Ouvrir')} ↗</span></a>
+              </div>
             </section>
           </div>`;
         const logoutButton = container.querySelector('#gs-manager-logout');
         if (logoutButton) logoutButton.addEventListener('click', async () => {
           logoutButton.disabled = true;
-          logoutButton.textContent = tr('جارٍ تسجيل الخروج…','Déconnexion…');
+          logoutButton.innerHTML = tr('جارٍ تسجيل الخروج…','Déconnexion…');
           try {
             const account = window.StudentAccount;
-            if (account && typeof account.logout === 'function') {
-              await account.logout();
-            } else if (window.supabaseClient) {
+            if (account && typeof account.logout === 'function') await account.logout();
+            else if (window.supabaseClient) {
               const { error } = await window.supabaseClient.auth.signOut();
               if (error) throw error;
             }
           } catch (error) {
             console.error('[GoSVT] Manager sign out failed:', error);
             logoutButton.disabled = false;
-            logoutButton.textContent = '🚪 ' + tr('إعادة المحاولة','Réessayer');
+            logoutButton.textContent = tr('إعادة المحاولة','Réessayer');
           }
         });
+        const managerPanels = {
+          students: container.querySelector('#gs-manager-students-panel'),
+          tutoring: container.querySelector('#gs-manager-tutoring-panel'),
+          live: container.querySelector('#gs-manager-live-panel'),
+          platforms: container.querySelector('#gs-manager-platforms-panel')
+        };
+        const managerButtons = Array.from(container.querySelectorAll('[data-manager-panel]'));
+        managerButtons.forEach(button => button.addEventListener('click', () => {
+          const selected = button.dataset.managerPanel;
+          Object.entries(managerPanels).forEach(([key, panel]) => { panel.hidden = key !== selected; });
+          managerButtons.forEach(item => {
+            const active = item === button;
+            item.classList.toggle('is-active', active);
+            item.setAttribute('aria-expanded', active ? 'true' : 'false');
+          });
+          managerPanels[selected].scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+        }));
         const list=container.querySelector('#gs-manager-list'), status=container.querySelector('#gs-manager-status');
         const search=container.querySelector('#gs-manager-search'), levelFilter=container.querySelector('#gs-manager-level'), trackFilter=container.querySelector('#gs-manager-track');
         let students=[];
         const levelNames={TC:tr('الجذع المشترك','Tronc commun'),'1BAC':tr('الأولى باكالوريا','1ère Bac'),'2BAC':tr('الثانية باكالوريا','2ème Bac')};
-        const trackNames={TCS:tr('الجذع المشترك العلمي','Tronc commun scientifique'),TCL:tr('الجذع المشترك الأدبي','Tronc commun lettres'), '1BACSE':tr('العلوم التجريبية','Sciences expérimentales'),'1BACSM':tr('العلوم الرياضية','Sciences mathématiques'),'1BACL':tr('الآداب','Lettres'),'2BACSVT':tr('علوم الحياة والأرض','Sciences de la vie et de la Terre'),'2BACSP':tr('العلوم الفيزيائية','Sciences physiques'),'2BACSM':tr('العلوم الرياضية','Sciences mathématiques')};
+        const trackNames={TCS:tr('الجذع المشترك العلمي','Tronc commun scientifique'),TCL:tr('الجذع المشترك الأدبي','Tronc commun lettres'),'1BACSE':tr('العلوم التجريبية','Sciences expérimentales'),'1BACSM':tr('العلوم الرياضية','Sciences mathématiques'),'1BACL':tr('الآداب','Lettres'),'2BACSVT':tr('علوم الحياة والأرض','Sciences de la vie et de la Terre'),'2BACSP':tr('العلوم الفيزيائية','Sciences physiques'),'2BACSM':tr('العلوم الرياضية','Sciences mathématiques')};
         function render(){
           const q=search.value.trim().toLocaleLowerCase(), lv=levelFilter.value, track=trackFilter.value;
           const rows=students.filter(s=>(!lv||s.study_level===lv)&&(!track||s.study_track===track)&&(!q||[s.display_name,s.email,s.study_level,s.study_track].some(v=>String(v||'').toLocaleLowerCase().includes(q))));
