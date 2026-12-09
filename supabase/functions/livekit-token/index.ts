@@ -283,10 +283,20 @@ Deno.serve(async (req: Request) => {
       const privateIds = (invited || []).map((x: any) => x.session_id);
       if (privateIds.length) {
         const { data, error } = await admin.from("live_sessions")
-          .select("id,title,description,area,status,starts_at,session_kind,study_level,study_track,duration_minutes")
+          .select("id,title,description,area,status,starts_at,session_kind,study_level,study_track,duration_minutes,school_id,class_id")
           .in("id", privateIds).eq("area", requestedArea).in("status", ["scheduled", "live"]).gte("starts_at", now);
         if (error) throw error;
         privateSessions = data || [];
+        const classSessionIds = privateSessions.filter((x: any) => x.session_kind === "class_lesson").map((x: any) => x.class_id);
+        if (classSessionIds.length) {
+          const { data: activeClassMemberships, error: rosterError } = await admin.from("school_class_members")
+            .select("school_id,class_id").eq("student_id", user.id).eq("status", "active").in("class_id", [...new Set(classSessionIds)]);
+          if (rosterError) throw rosterError;
+          const activeKeys = new Set((activeClassMemberships || []).map((x: any) => x.school_id + ":" + x.class_id));
+          privateSessions = privateSessions.filter((x: any) =>
+            x.session_kind !== "class_lesson" || activeKeys.has(x.school_id + ":" + x.class_id)
+          );
+        }
       }
       const matchingPublic = requestedArea === "professional-exam"
         ? ((isAdmin || approved) ? (publicSessions || []) : [])
@@ -390,7 +400,7 @@ Deno.serve(async (req: Request) => {
     }
     const sessionId = String(body.sessionId || "");
     if (!/^[0-9a-f-]{36}$/i.test(sessionId)) return reply({ error: "A valid session ID is required." }, 400);
-    const sessionFields = COMMUNITY_MODE ? "id,room_name,created_by,status,join_code_hash,starts_at" : "id,room_name,created_by,status,join_code_hash,area,starts_at,session_kind,audience,study_level,study_track,teacher_assignment_id";
+    const sessionFields = COMMUNITY_MODE ? "id,room_name,created_by,status,join_code_hash,starts_at" : "id,room_name,created_by,status,join_code_hash,area,starts_at,session_kind,audience,study_level,study_track,teacher_assignment_id,school_id,class_id";
     const { data: session, error: sessionError } = await admin.from("live_sessions").select(sessionFields).eq("id", sessionId).maybeSingle();
     if (sessionError) throw sessionError;
     if (!session) return reply({ error: "This session is not available." }, 404);
@@ -496,7 +506,26 @@ Deno.serve(async (req: Request) => {
     }
     const suppliedCode = String(body.joinCode || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
     let authorizedToJoin = session.created_by === user.id;
-    if (!authorizedToJoin && (session.session_kind === "private_tutoring" || session.session_kind === "class_lesson") && session.audience === "private") {
+    if (session.session_kind === "class_lesson") {
+      const { data: assignment, error: assignmentError } = await admin.from("school_teacher_assignments")
+        .select("id").eq("id", session.teacher_assignment_id).eq("school_id", session.school_id)
+        .eq("class_id", session.class_id).eq("teacher_id", session.created_by).eq("status", "active").maybeSingle();
+      if (assignmentError) throw assignmentError;
+      if (!assignment) return reply({ error: "This class meeting is no longer available because its teacher assignment is inactive." }, 403);
+      if (session.created_by === user.id) {
+        const { data: teacherMembership, error: teacherMembershipError } = await admin.from("school_memberships")
+          .select("id").eq("school_id", session.school_id).eq("user_id", user.id).eq("role", "teacher").eq("status", "active").maybeSingle();
+        if (teacherMembershipError) throw teacherMembershipError;
+        authorizedToJoin = !!teacherMembership;
+      } else {
+        const [{ data: invitee, error: inviteError }, { data: rosterMember, error: rosterError }] = await Promise.all([
+          admin.from("live_session_invitees").select("user_id").eq("session_id", sessionId).eq("user_id", user.id).maybeSingle(),
+          admin.from("school_class_members").select("student_id").eq("school_id", session.school_id).eq("class_id", session.class_id).eq("student_id", user.id).eq("status", "active").maybeSingle()
+        ]);
+        if (inviteError || rosterError) throw inviteError || rosterError;
+        authorizedToJoin = !!invitee && !!rosterMember;
+      }
+    } else if (!authorizedToJoin && session.session_kind === "private_tutoring" && session.audience === "private") {
       const { data: invitee, error: inviteError } = await admin.from("live_session_invitees")
         .select("user_id").eq("session_id", sessionId).eq("user_id", user.id).maybeSingle();
       if (inviteError) throw inviteError;
