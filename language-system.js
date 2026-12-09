@@ -387,11 +387,21 @@
   var current = getLanguage();
 
   function translate(value, lang) {
-    var key = String(value == null ? '' : value).trim();
+    var source = String(value == null ? '' : value);
+    var key = source.trim();
     if (!key) return value;
-    if (lang === 'ar') return key;
+    if (lang === 'ar') return source;
     var item = dict[key];
-    return item && item[lang] ? item[lang] : value;
+    if (item && item[lang]) return source.replace(key, item[lang]);
+
+    // Preserve leading/trailing symbols (including emoji icons) around a
+    // translatable label, e.g. "📚 الدروس" or "✓ تم الحفظ بنجاح".
+    var match = key.match(/^([^\\p{L}\\p{N}]*)([\\p{L}\\p{N}][\\s\\S]*?[\\p{L}\\p{N}])([^\\p{L}\\p{N}]*)$/u);
+    if (match) {
+      var wrapped = dict[match[2].trim()];
+      if (wrapped && wrapped[lang]) return source.replace(key, match[1] + wrapped[lang] + match[3]);
+    }
+    return value;
   }
   function applyElement(el, lang) {
     if (!el || el.nodeType !== 1) return;
@@ -456,16 +466,21 @@
     var nodes = [], n;
     while ((n = walker.nextNode())) nodes.push(n);
     nodes.forEach(function (node) {
-      if (!node.__gosvtOriginal) node.__gosvtOriginal = node.nodeValue;
+      // If application code changed an existing text node since our last pass,
+      // treat the new value as its fresh source text.
+      if (!Object.prototype.hasOwnProperty.call(node, '__gosvtOriginal') ||
+          (node.__gosvtLastApplied != null && node.nodeValue !== node.__gosvtLastApplied)) {
+        node.__gosvtOriginal = node.nodeValue;
+      }
       var original = node.__gosvtOriginal;
       var trimmed = original.trim();
       var translated = translate(trimmed, lang);
-      if (translated !== trimmed) {
-        var start = original.indexOf(trimmed);
-        node.nodeValue = original.slice(0, start) + translated + original.slice(start + trimmed.length);
-      } else if (lang === 'ar') {
-        node.nodeValue = original;
-      }
+      var start = original.indexOf(trimmed);
+      var nextValue = translated !== trimmed
+        ? original.slice(0, start) + translated + original.slice(start + trimmed.length)
+        : original;
+      if (node.nodeValue !== nextValue) node.nodeValue = nextValue;
+      node.__gosvtLastApplied = nextValue;
     });
   }
   function setLanguage(lang) {
@@ -511,20 +526,44 @@
         Promise.resolve().then(function () {
           queued = false;
           records.forEach(function (record) {
+            // Re-translate text updated in place by app scripts/frameworks.
+            if (record.type === 'characterData' && record.target && record.target.parentElement) {
+              var changed = record.target;
+              if (!Object.prototype.hasOwnProperty.call(changed, '__gosvtOriginal') ||
+                  (changed.__gosvtLastApplied != null && changed.nodeValue !== changed.__gosvtLastApplied)) {
+                changed.__gosvtOriginal = changed.nodeValue;
+              }
+              var original = changed.__gosvtOriginal || changed.nodeValue;
+              var trimmed = original.trim();
+              var translated = translate(trimmed, current);
+              var start = original.indexOf(trimmed);
+              var nextValue = translated !== trimmed
+                ? original.slice(0, start) + translated + original.slice(start + trimmed.length)
+                : original;
+              if (changed.nodeValue !== nextValue) changed.nodeValue = nextValue;
+              changed.__gosvtLastApplied = nextValue;
+              return;
+            }
             Array.prototype.forEach.call(record.addedNodes || [], function (node) {
               if (node.nodeType === 1) {
                 applyElement(node, current);
                 applyTextNodes(node, current);
               } else if (node.nodeType === 3 && node.nodeValue && node.nodeValue.trim()) {
-                if (!node.__gosvtOriginal) node.__gosvtOriginal = node.nodeValue;
+                node.__gosvtOriginal = node.nodeValue;
                 var translated = translate(node.__gosvtOriginal.trim(), current);
-                if (translated !== node.__gosvtOriginal.trim()) node.nodeValue = node.__gosvtOriginal.replace(node.__gosvtOriginal.trim(), translated);
+                var trimmedOriginal = node.__gosvtOriginal.trim();
+                var start = node.__gosvtOriginal.indexOf(trimmedOriginal);
+                var nextValue = translated !== trimmedOriginal
+                  ? node.__gosvtOriginal.slice(0, start) + translated + node.__gosvtOriginal.slice(start + trimmedOriginal.length)
+                  : node.__gosvtOriginal;
+                node.nodeValue = nextValue;
+                node.__gosvtLastApplied = nextValue;
               }
             });
           });
         });
       });
-      observer.observe(document.body, { childList: true, subtree: true });
+      observer.observe(document.body, { childList: true, characterData: true, subtree: true });
     }
   }
   window.GOSVTLanguage = { get: function () { return current; }, set: setLanguage, t: function (value) { return translate(value, current); }, languages: LANGS.slice() };
