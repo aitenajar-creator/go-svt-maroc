@@ -9,6 +9,53 @@
   var labels = { ar: 'اللغة', fr: 'Langue', en: 'Language' };
   var dict = {
 
+
+    'الوثائق': {fr:'Documents',en:'Documents'},
+    'جذاذة': {fr:'Fiche pédagogique',en:'Lesson plan'},
+    'العروض': {fr:'Offres',en:'Offers'},
+    'التخطيط': {fr:'Planification',en:'Planning'},
+    'جميع المواد': {fr:'Toutes les matières',en:'All subjects'},
+    'جميع الأقسام': {fr:'Toutes les classes',en:'All classes'},
+    'كل أنواع الموارد': {fr:'Tous les types de ressources',en:'All resource types'},
+    'كل أنواع المحتوى': {fr:'Tous les types de contenu',en:'All content types'},
+    'كل أنواع الأنشطة': {fr:'Tous les types d’activités',en:'All activity types'},
+    'كل الفئات': {fr:'Toutes les catégories',en:'All categories'},
+    'جميع الفئات': {fr:'Toutes les catégories',en:'All categories'},
+    'كل المستخدمين': {fr:'Tous les utilisateurs',en:'All users'},
+    'جميع المستخدمين': {fr:'Tous les utilisateurs',en:'All users'},
+    'كل الأساتذة': {fr:'Tous les enseignants',en:'All teachers'},
+    'كل التلاميذ': {fr:'Tous les élèves',en:'All students'},
+    'كل الأولياء': {fr:'Tous les parents',en:'All parents'},
+    'اختر المستوى': {fr:'Choisir le niveau',en:'Choose grade level'},
+    'اختر الشعبة': {fr:'Choisir la filière',en:'Choose stream'},
+    'اختر المادة': {fr:'Choisir la matière',en:'Choose subject'},
+    'اختر القسم': {fr:'Choisir la classe',en:'Choose class'},
+    'اختر اللغة': {fr:'Choisir la langue',en:'Choose language'},
+    'اختر التصنيف': {fr:'Choisir la catégorie',en:'Choose category'},
+    'اختر الحالة': {fr:'Choisir le statut',en:'Choose status'},
+    'اختر النوع': {fr:'Choisir le type',en:'Choose type'},
+    'اختر التاريخ': {fr:'Choisir la date',en:'Choose date'},
+    'اختر الملف': {fr:'Choisir le fichier',en:'Choose file'},
+    'كل الفترات': {fr:'Toutes les périodes',en:'All periods'},
+    'هذا الأسبوع': {fr:'Cette semaine',en:'This week'},
+    'هذا الشهر': {fr:'Ce mois',en:'This month'},
+    'هذا العام': {fr:'Cette année',en:'This year'},
+    'اليوم': {fr:'Aujourd’hui',en:'Today'},
+    'أمس': {fr:'Hier',en:'Yesterday'},
+    'غداً': {fr:'Demain',en:'Tomorrow'},
+    'قيد الإنجاز': {fr:'En cours',en:'In progress'},
+    'مؤجل': {fr:'Reporté',en:'Postponed'},
+    'ملغى': {fr:'Annulé',en:'Cancelled'},
+    'مفعل': {fr:'Activé',en:'Enabled'},
+    'معطل': {fr:'Désactivé',en:'Disabled'},
+    'متصل': {fr:'En ligne',en:'Online'},
+    'غير متصل': {fr:'Hors ligne',en:'Offline'},
+    'خاص': {fr:'Privé',en:'Private'},
+    'عام': {fr:'Public',en:'Public'},
+    'مجاني': {fr:'Gratuit',en:'Free'},
+    'مدفوع': {fr:'Payant',en:'Paid'},
+    'مفتوح': {fr:'Ouvert',en:'Open'},
+    'مغلق': {fr:'Fermé',en:'Closed'}
     'المكتبة العلمية': {fr:'Bibliothèque scientifique',en:'Science library'},
     'المكتبة التربوية': {fr:'Bibliothèque pédagogique',en:'Pedagogical library'},
     'موارد الأستاذ': {fr:'Ressources de l’enseignant',en:'Teacher resources'},
@@ -361,6 +408,14 @@
         }
       }
     }
+    if (el.tagName === 'INPUT' && /^(button|submit|reset)$/i.test(el.type)) {
+      var inputOriginal = el.getAttribute('data-gosvt-original-value');
+      if (inputOriginal == null) {
+        inputOriginal = el.value;
+        el.setAttribute('data-gosvt-original-value', inputOriginal);
+      }
+      el.value = translate(inputOriginal, lang);
+    }
     ['placeholder','title','aria-label'].forEach(function (name) {
       if (el.hasAttribute(name)) {
         var original = el.getAttribute('data-gosvt-original-' + name);
@@ -413,6 +468,8 @@
     try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) {}
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    var languageControl = document.getElementById('gosvt-language-control');
+    if (languageControl) languageControl.setAttribute('aria-label', lang === 'ar' ? 'اختيار اللغة' : (lang === 'fr' ? 'Sélecteur de langue' : 'Language selector'));
     document.body && document.body.setAttribute('data-gosvt-language', lang);
     applyElement(document.body, lang);
     applyTextNodes(document.body, lang);
@@ -426,7 +483,7 @@
     if (!document.body || document.getElementById('gosvt-language-control')) return;
     var wrap = document.createElement('div');
     wrap.id = 'gosvt-language-control';
-    wrap.setAttribute('aria-label', 'Language selector');
+    wrap.setAttribute('aria-label', current === 'ar' ? 'اختيار اللغة' : (current === 'fr' ? 'Sélecteur de langue' : 'Language selector'));
     wrap.innerHTML = '<label for="gosvt-language-select" class="gosvt-language-label">🌐 <span>' + labels[current] + '</span></label><select id="gosvt-language-select"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select>';
     var style = document.createElement('style');
     style.textContent = '#gosvt-language-control{position:fixed;z-index:2147483000;top:12px;inset-inline-end:12px;display:flex;align-items:center;gap:7px;padding:6px 9px;border:1px solid #b8c9bd;border-radius:12px;background:rgba(255,255,255,.96);color:#183c2b;box-shadow:0 5px 22px rgba(0,0,0,.14);font:600 12px/1.3 system-ui,sans-serif;backdrop-filter:blur(10px)}#gosvt-language-control select{max-width:118px;border:1px solid #c8d6cc;border-radius:8px;background:#fff;color:#183c2b;padding:6px 8px;font:inherit;cursor:pointer}#gosvt-language-control select:focus-visible{outline:3px solid #d5a53c;outline-offset:2px}#gosvt-language-control .gosvt-language-label{white-space:nowrap}@media(max-width:520px){#gosvt-language-control{top:7px;inset-inline-end:7px;padding:5px 7px}#gosvt-language-control .gosvt-language-label span{display:none}#gosvt-language-control select{max-width:105px}}body[data-gosvt-language="ar"]{--gosvt-language-dir:rtl}';
