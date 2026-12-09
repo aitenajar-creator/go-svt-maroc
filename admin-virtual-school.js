@@ -2,11 +2,31 @@
 'use strict';
 const client=window.supabaseClient,$=id=>document.getElementById(id),panel=$('virtual-school-admin-panel');
 if(!client||!panel)return;
-const state={userId:null,school:null,schools:[],years:[],departments:[],classes:[],members:[],teachers:[],students:[],classMembers:[],subjects:[],assignments:[],times:[],guardianLinks:[]};
+const state={userId:null,school:null,schools:[],years:[],departments:[],classes:[],members:[],teachers:[],students:[],classMembers:[],subjects:[],assignments:[],times:[],guardianLinks:[],studentRegistry:[]};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const say=(msg,error=false)=>{const el=$('vs-message');el.textContent=msg;el.className='message '+(error?'error':'muted');};
 const empty='لا توجد بيانات مسجلة بعد.';
 function list(id,items,render){$(id).innerHTML=items.length?items.map(render).join(''):'<div class="vs-empty">'+empty+'</div>';}
+function renderStudentDirectory(){
+const host=$('vs-student-directory');if(!host)return;
+const query=String($('vs-student-search')?.value||'').trim().toLocaleLowerCase('ar');
+if(!state.studentRegistry.length){host.innerHTML='<div class="vs-empty">لا توجد حسابات تلاميذ متاحة، أو تعذر تحميل الدليل.</div>';return;}
+const matches=state.studentRegistry.filter(x=>[x.display_name,x.email,x.study_level,x.study_track].some(v=>String(v||'').toLocaleLowerCase('ar').includes(query))).slice(0,15);
+if(!matches.length){host.innerHTML='<div class="vs-empty">لم نعثر على تلميذ بهذا الاسم أو البريد الإلكتروني.</div>';return;}
+host.innerHTML=matches.map(x=>{
+const member=state.members.find(m=>m.user_id===x.student_id);
+const canActivate=member&&member.role==='student'&&['invited','suspended','left'].includes(member.status);
+const status=member?(member.role!=='student'?'له دور آخر داخل المؤسسة':member.status==='active'?'منخرط بالفعل':member.status==='invited'?'دعوة معلقة':member.status==='suspended'?'انتماء موقوف':'انتماء سابق'):'غير منخرط';
+const action=member?(canActivate?'<button type="button" class="primary-btn" data-add-school-student="'+esc(x.student_id)+'">تفعيل الانتماء</button>':'<span class="muted">'+esc(status)+'</span>'):'<button type="button" class="primary-btn" data-add-school-student="'+esc(x.student_id)+'">إضافة للمؤسسة</button>';
+return '<div class="vs-item"><div><strong>'+esc(x.display_name||'تلميذ بدون اسم')+'</strong><small>'+esc(x.email||'')+' · '+esc([x.study_level,x.study_track].filter(Boolean).join(' / ')||'المستوى غير محدد')+'</small><small>'+esc(status)+(x.email_confirmed?' · البريد مؤكد':' · البريد غير مؤكد')+'</small></div>'+action+'</div>';
+}).join('');
+}
+async function loadStudentRegistry(){
+const {data,error}=await client.rpc('gosvt_admin_student_registry');
+if(error)throw error;
+state.studentRegistry=Array.isArray(data)?data:[];
+renderStudentDirectory();
+}
 function options(id,items,label,placeholder,value){const el=$(id),old=el.value;el.innerHTML='<option value="">'+placeholder+'</option>'+items.map(x=>'<option value="'+esc(x[value])+'">'+esc(label(x))+'</option>').join('');if(items.some(x=>String(x[value])===old))el.value=old;}
 async function verify(userId){const {data:{user},error}=await client.auth.getUser();if(error||!user||user.id!==userId)return false;const {data,error:e}=await client.from('profiles').select('role').eq('id',user.id).maybeSingle();return !e&&data?.role==='admin';}
 async function loadSchools(){const {data,error}=await client.from('virtual_schools').select('id,name,slug,status').order('created_at');if(error)throw error;state.schools=data||[];options('vs-school-select',state.schools,x=>x.name+' · '+x.slug,'اختر المؤسسة','id');if(!state.school)state.school=state.schools.find(x=>x.slug==='go-svt-maroc')?.id||state.schools[0]?.id||null;if(state.school)$('vs-school-select').value=state.school;await loadAll();}
@@ -14,6 +34,7 @@ async function loadAll(){if(!state.school)return;const school=state.school;const
 client.from('school_academic_years').select('*').eq('school_id',school).order('starts_on',{ascending:false}),client.from('school_departments').select('*').eq('school_id',school).order('name'),client.from('school_classes').select('*').eq('school_id',school).order('name'),client.from('school_memberships').select('*').eq('school_id',school).order('created_at',{ascending:false}).limit(500),client.from('school_class_members').select('*').eq('school_id',school).order('enrolled_at',{ascending:false}),client.from('tutoring_subjects').select('id,name,is_active').eq('is_active',true).order('name'),client.from('school_teacher_assignments').select('*').eq('school_id',school).order('created_at',{ascending:false}),client.from('school_timetable_entries').select('*').eq('school_id',school).eq('is_active',true).order('weekday').order('starts_at'),client.from('school_guardian_students').select('*').eq('school_id',school).order('created_at',{ascending:false})]);
 const failed=requests.find(x=>x.error);if(failed)throw failed.error;[state.years,state.departments,state.classes,state.members,state.classMembers,state.subjects,state.assignments,state.times,state.guardianLinks]=requests.map(x=>x.data||[]);state.teachers=state.members.filter(x=>x.role==='teacher'&&x.status==='active');state.students=state.members.filter(x=>x.role==='student'&&x.status==='active');render();say('تم تحميل بيانات المؤسسة. يمكنك الآن تدبير السنة الدراسية والأقسام والانتماءات والإسنادات والجدول.');}
 function render(){
+renderStudentDirectory();
 $('vs-stat-years').textContent=state.years.length;$('vs-stat-classes').textContent=state.classes.length;$('vs-stat-members').textContent=state.members.length;$('vs-stat-assignments').textContent=state.assignments.length;
 list('vs-years-list',state.years,x=>'<div class="vs-item"><div><strong>'+esc(x.name)+'</strong><small>'+esc(x.starts_on)+' ← '+esc(x.ends_on)+' · '+esc(x.status)+'</small></div>'+(x.status==='current'?'<span>السنة الحالية</span>':'<button type="button" data-year-current="'+x.id+'">اعتماد كسنة حالية</button>')+'</div>');
 list('vs-departments-list',state.departments,x=>'<div class="vs-item"><div><strong>'+esc(x.name)+'</strong><small>'+esc(x.slug)+'</small></div></div>');
@@ -34,11 +55,34 @@ function trackOptions(){const tracks={TC:['TCS','TCL'],'1BAC':['1BACSE','1BACSM'
 $('vs-class-level').addEventListener('change',trackOptions);trackOptions();
 $('vs-class-form').addEventListener('submit',e=>{e.preventDefault();run(e.submitter,async()=>{const row={school_id:state.school,academic_year_id:$('vs-class-year').value,department_id:$('vs-class-department').value||null,name:$('vs-class-name').value.trim(),code:$('vs-class-code').value.trim(),study_level:$('vs-class-level').value,study_track:$('vs-class-track').value||null,capacity:Number($('vs-class-capacity').value),status:'active'};if(!row.academic_year_id)throw new Error('أضف سنة دراسية قبل إنشاء الأقسام.');const {error}=await client.from('school_classes').insert(row);if(error)throw error;$('vs-class-form').reset();trackOptions();await loadAll();});});
 $('vs-member-form').addEventListener('submit',e=>{e.preventDefault();run(e.submitter,async()=>{const row={school_id:state.school,user_id:$('vs-member-user').value.trim(),role:$('vs-member-role').value,status:$('vs-member-status').value,invited_by:state.userId};const {error}=await client.from('school_memberships').insert(row);if(error)throw error;$('vs-member-form').reset();await loadAll();});});
+$('vs-student-search').addEventListener('input',renderStudentDirectory);
+panel.addEventListener('click',e=>{
+const add=e.target.closest('[data-add-school-student]');if(!add)return;
+run(add,async()=>{
+if(!state.school||!state.userId||!await verify(state.userId))throw new Error('انتهت صلاحية جلسة الإدارة. أعد تسجيل الدخول.');
+const studentId=add.dataset.addSchoolStudent;
+const {data:registry,error:registryError}=await client.rpc('gosvt_admin_student_registry');
+if(registryError)throw registryError;
+if(!(registry||[]).some(x=>x.student_id===studentId))throw new Error('لم يعد هذا الحساب ضمن دليل التلاميذ المسموح بإدارته.');
+const existing=state.members.find(m=>m.user_id===studentId);
+if(existing&&existing.role!=='student')throw new Error('هذا الحساب مرتبط بالمؤسسة بدور آخر؛ راجع الانتماء الحالي قبل تغييره.');
+if(existing){
+if(!['invited','suspended','left'].includes(existing.status))throw new Error('هذا التلميذ منخرط بالفعل في المؤسسة.');
+const {error}=await client.from('school_memberships').update({status:'active',invited_by:state.userId,updated_at:new Date().toISOString()}).eq('id',existing.id).eq('school_id',state.school).eq('role','student');
+if(error)throw error;
+}else{
+const {error}=await client.from('school_memberships').insert({school_id:state.school,user_id:studentId,role:'student',status:'active',invited_by:state.userId});
+if(error)throw error;
+}
+await loadAll();
+say('تم تسجيل التلميذ في المؤسسة. يمكنك الآن إلحاقه بقسم دراسي من قائمة التسجيل في الأقسام.');
+});
+});
 $('vs-roster-form').addEventListener('submit',e=>{e.preventDefault();run(e.submitter,async()=>{const row={school_id:state.school,class_id:$('vs-roster-class').value,student_id:$('vs-roster-student').value,membership_role:'student',status:'active',enrolled_at:new Date().toISOString().slice(0,10)};const {error}=await client.from('school_class_members').insert(row);if(error)throw error;await loadAll();});});
 $('vs-assignment-form').addEventListener('submit',e=>{e.preventDefault();run(e.submitter,async()=>{const row={school_id:state.school,class_id:$('vs-assignment-class').value,teacher_id:$('vs-assignment-teacher').value,subject_id:$('vs-assignment-subject').value,weekly_hours:Number($('vs-assignment-hours').value),status:'active'};const {error}=await client.from('school_teacher_assignments').insert(row);if(error)throw error;await loadAll();});});
 $('vs-timetable-form').addEventListener('submit',e=>{e.preventDefault();run(e.submitter,async()=>{const a=state.assignments.find(x=>x.id===$('vs-time-assignment').value);if(!a)throw new Error('اختر إسناداً صحيحاً.');const start=$('vs-time-start').value,end=$('vs-time-end').value;if(end<=start)throw new Error('وقت نهاية الحصة يجب أن يكون بعد بدايتها.');const url=$('vs-time-url').value.trim()||null;if(url&&!url.startsWith('https://'))throw new Error('يجب أن يبدأ رابط اللقاء بـ HTTPS.');const row={school_id:state.school,class_id:a.class_id,teacher_assignment_id:a.id,weekday:Number($('vs-time-day').value),starts_at:start,ends_at:end,room_label:$('vs-time-room').value.trim()||'قاعة افتراضية',delivery_mode:$('vs-time-mode').value,meeting_url:url,is_active:true};const {error}=await client.from('school_timetable_entries').insert(row);if(error)throw error;$('vs-timetable-form').reset();await loadAll();});});
 panel.addEventListener('click',e=>{const guardianVerify=e.target.closest('[data-guardian-verify]'),guardianRevoke=e.target.closest('[data-guardian-revoke]');if(guardianVerify)run(guardianVerify,async()=>{const {error}=await client.from('school_guardian_students').update({status:'active',verified_by:state.userId,verified_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',guardianVerify.dataset.guardianVerify).eq('status','pending');if(error)throw error;await loadAll();say('تم اعتماد العلاقة. أصبح بإمكان ولي الأمر الاطلاع على البيانات المسموح بها.');});if(guardianRevoke)run(guardianRevoke,async()=>{const {error}=await client.from('school_guardian_students').update({status:'revoked',updated_at:new Date().toISOString()}).eq('id',guardianRevoke.dataset.guardianRevoke);if(error)throw error;await loadAll();say('تم إلغاء الربط وإيقاف صلاحيات ولي الأمر.');});const year=e.target.closest('[data-year-current]'),archived=e.target.closest('[data-class-archive]');if(year)run(year,async()=>{const {error:first}=await client.from('school_academic_years').update({status:'planned',updated_at:new Date().toISOString()}).eq('school_id',state.school).eq('status','current');if(first)throw first;const {error}=await client.from('school_academic_years').update({status:'current',updated_at:new Date().toISOString()}).eq('id',year.dataset.yearCurrent).eq('school_id',state.school);if(error)throw error;await loadAll();});if(archived)run(archived,async()=>{const {error}=await client.from('school_classes').update({status:'archived',updated_at:new Date().toISOString()}).eq('id',archived.dataset.classArchive).eq('school_id',state.school);if(error)throw error;await loadAll();});});
 $('vs-school-select').addEventListener('change',e=>{state.school=e.target.value;run($('vs-refresh'),loadAll);});$('vs-refresh').addEventListener('click',()=>run($('vs-refresh'),loadAll));
-document.addEventListener('gosvt:admin-session',e=>{const id=e.detail?.userId||null;state.userId=id;if(!id){state.school=null;return;}run($('vs-refresh'),async()=>{if(!await verify(id))throw new Error('انتهت صلاحية جلسة مدير المنصة.');await loadSchools();if(location.hash==='#virtual-school-admin-panel')document.querySelector('[data-admin-tab="virtual-school-admin-panel"]')?.click();});});
+document.addEventListener('gosvt:admin-session',e=>{const id=e.detail?.userId||null;state.userId=id;if(!id){state.school=null;return;}run($('vs-refresh'),async()=>{if(!await verify(id))throw new Error('انتهت صلاحية جلسة مدير المنصة.');await loadSchools();await loadStudentRegistry();if(location.hash==='#virtual-school-admin-panel')document.querySelector('[data-admin-tab="virtual-school-admin-panel"]')?.click();});});
 document.addEventListener('DOMContentLoaded',()=>{if(location.hash==='#virtual-school-admin-panel')document.querySelector('[data-admin-tab="virtual-school-admin-panel"]')?.click();},{once:true});
 })();
