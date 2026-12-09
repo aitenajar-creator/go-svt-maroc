@@ -55,7 +55,7 @@
     'مجاني': {fr:'Gratuit',en:'Free'},
     'مدفوع': {fr:'Payant',en:'Paid'},
     'مفتوح': {fr:'Ouvert',en:'Open'},
-    'مغلق': {fr:'Fermé',en:'Closed'}
+    'مغلق': {fr:'Fermé',en:'Closed'},
     'المكتبة العلمية': {fr:'Bibliothèque scientifique',en:'Science library'},
     'المكتبة التربوية': {fr:'Bibliothèque pédagogique',en:'Pedagogical library'},
     'موارد الأستاذ': {fr:'Ressources de l’enseignant',en:'Teacher resources'},
