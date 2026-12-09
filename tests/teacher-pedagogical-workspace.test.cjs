@@ -45,7 +45,7 @@ test('class live sessions are scheduled against the active assignment and invite
  for(const id of ['ts-meeting-schedule-form','ts-meeting-title','ts-meeting-start','ts-meeting-duration','ts-meeting-sessions','ts-meeting-invite'])assert.ok(html.includes('id="'+id+'"'),id);
  assert.match(js,/schedule-school-class/);assert.match(js,/list-school-class-sessions/);assert.match(js,/cancel-school-class-session/);
  assert.match(js,/state\.assignment\.id/);assert.match(js,/data\.invitedStudents/);assert.match(js,/GoSVTLive\?\.openScheduledSession/);
- assert.match(edge,/assignment\.teacher_id, user\.id/);assert.match(edge,/school_memberships/);assert.match(edge,/school_class_members/);
+ assert.match(edge,/eq\("teacher_id", user\.id\)/);assert.match(edge,/school_memberships/);assert.match(edge,/school_class_members/);
  assert.match(edge,/session_kind: "class_lesson"/);assert.match(edge,/live_session_invitees/);
  assert.match(edge,/session\.session_kind === "class_lesson"/);
  new Function(js);
