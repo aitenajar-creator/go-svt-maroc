@@ -108,7 +108,7 @@
       var attr = lang === 'ar' ? 'data-ar' : (lang === 'fr' ? 'data-fr' : 'data-en');
       var val = el.getAttribute(attr);
       if (val == null && lang === 'en') val = el.getAttribute('data-fr');
-      if (val != null) el.textContent = val;
+      if (val != null && el.children.length === 0) el.textContent = val;
     }
     ['placeholder','title','aria-label'].forEach(function (name) {
       if (el.hasAttribute(name)) {
