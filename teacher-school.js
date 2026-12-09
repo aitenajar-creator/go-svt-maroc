@@ -32,6 +32,7 @@ async function createResource(e){
  e.preventDefault();const a=state.assignment,url=$('ts-resource-url').value.trim(),file=$('ts-resource-file').files[0]||null;
  if(Boolean(url)===Boolean(file))throw new Error('أدخل رابطاً خارجياً أو اختر ملفاً واحداً للرفع.');
  if(url&&!/^https:\/\//i.test(url))throw new Error('يجب أن يبدأ الرابط الخارجي بـ HTTPS.');
+ if(file&&file.size<1)throw new Error('الملف فارغ. اختر ملفاً يحتوي على بيانات.');
  if(file&&file.size>RESOURCE_MAX_BYTES)throw new Error('حجم الملف يتجاوز الحد المسموح (50 ميغابايت).');
  const id=crypto.randomUUID();let storagePath=null;
  if(file){
