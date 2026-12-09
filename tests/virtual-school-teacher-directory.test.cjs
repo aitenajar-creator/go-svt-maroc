@@ -10,30 +10,30 @@ const html = read('admin.html');
 const migration = read('supabase/migrations/20261209000100_admin_teacher_registry.sql');
 
 test('teacher directory is backed by an administrator-only registry RPC', () => {
-  assert.match(js, /client\\.rpc\\('gosvt_admin_teacher_registry'\\)/);
-  assert.match(migration, /public\\.gosvt_is_site_admin\\(\\)/);
-  assert.match(migration, /from auth\\.users u/);
-  assert.match(migration, /where p\\.role = 'teacher'/);
-  assert.match(migration, /revoke all on function public\\.gosvt_admin_teacher_registry\\(\\) from anon/);
+  assert.ok(js.includes("client.rpc('gosvt_admin_teacher_registry')"));
+  assert.ok(migration.includes('public.gosvt_is_site_admin()'));
+  assert.ok(migration.includes('from auth.users u'));
+  assert.ok(migration.includes("where p.role = 'teacher'"));
+  assert.ok(migration.includes('revoke all on function public.gosvt_admin_teacher_registry() from anon'));
 });
 
 test('teacher search displays names and email and offers one-click institution enrollment', () => {
-  assert.match(html, /id="vs-teacher-search"/);
-  assert.match(html, /id="vs-teacher-directory"/);
-  assert.match(js, /data-add-school-teacher/);
-  assert.match(js, /x\\.display_name/);
-  assert.match(js, /x\\.email/);
+  assert.ok(html.includes('id="vs-teacher-search"'));
+  assert.ok(html.includes('id="vs-teacher-directory"'));
+  assert.ok(js.includes('data-add-school-teacher'));
+  assert.ok(js.includes('x.display_name'));
+  assert.ok(js.includes('x.email'));
 });
 
 test('teacher enrollment only accepts accounts in the admin registry and never changes another membership role', () => {
-  assert.match(js, /await verify\\(state\\.userId\\)/);
-  assert.match(js, /registry\\|\\|\\[\\]\\)\\.some\\(x=>x\\.teacher_id===teacherId/);
-  assert.match(js, /existing\\.role!=='teacher'/);
-  assert.match(js, /role:'teacher',status:'active'/);
-  assert.match(js, /\\['invited','suspended','left'\\]/);
+  assert.ok(js.includes('await verify(state.userId)'));
+  assert.ok(js.includes("(registry||[]).some(x=>x.teacher_id===teacherId)"));
+  assert.ok(js.includes("existing.role!=='teacher'"));
+  assert.ok(js.includes("role:'teacher',status:'active'"));
+  assert.ok(js.includes("['invited','suspended','left']"));
 });
 
 test('teacher names replace UUIDs in assignment and timetable selection labels', () => {
-  assert.match(js, /teacherRegistry\\.find\\(p=>p\\.teacher_id===x\\.user_id\\)/);
-  assert.match(js, /teacherRegistry\\.find\\(t=>t\\.teacher_id===x\\.teacher_id\\)/);
+  assert.ok(js.includes('teacherRegistry.find(p=>p.teacher_id===x.user_id)'));
+  assert.ok(js.includes('teacherRegistry.find(t=>t.teacher_id===x.teacher_id)'));
 });
