@@ -99,6 +99,30 @@ jobs:
         run: |
           test -s supabase-config.js
           install -m 0644 supabase-config.js _site/supabase-config.js
+      - name: Inject and verify the site-wide trilingual interface
+        run: |
+          install -m 0644 language-system.js _site/language-system.js
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path("_site")
+          script = '<script src="/language-system.js?v=20261209-trilingual-v1" defer></script>'
+          pages = list(root.rglob("*.html"))
+          for page in pages:
+              source = page.read_text(encoding="utf-8")
+              if "/language-system.js" in source:
+                  continue
+              if "</body>" in source:
+                  source = source.replace("</body>", script + "\\n</body>", 1)
+              elif "</html>" in source:
+                  source = source.replace("</html>", script + "\\n</html>", 1)
+              else:
+                  source += "\\n" + script + "\\n"
+              page.write_text(source, encoding="utf-8")
+          missing = [str(page) for page in root.rglob("*.html") if "/language-system.js" not in page.read_text(encoding="utf-8")]
+          if missing:
+              raise SystemExit("Language runtime missing from: " + ", ".join(missing[:10]))
+          print(f"Verified trilingual runtime on {len(pages)} generated HTML pages")
+          PY
 
       - name: Add deployment dates metadata
         run: |
