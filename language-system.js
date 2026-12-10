@@ -5265,6 +5265,10 @@
     "— تنبيه: الملف يشمل الحسابات المحمّلة فقط، ولم تكتمل القائمة.": {fr:"— Attention : le fichier ne contient que les comptes chargés ; la liste est incomplète.",en:"— Warning: the file includes only the loaded accounts; the list is incomplete."},
     "— الملف يشمل القائمة كاملة.": {fr:"— Le fichier contient la liste complète.",en:"— The file includes the complete list."},
     "حساباً مطابقاً من": {fr:"compte(s) correspondant(s) sur",en:"matching account(s) out of"}
+,
+    "تغيرت جلسة المدير أو صلاحياته أثناء الاستيراد.": {fr:"La session de l’administrateur ou ses autorisations ont changé pendant l’importation.",en:"The administrator session or permissions changed during the import."},
+    "تم رفض مصدر خارج نطاق الموقع.": {fr:"Une source située hors du domaine du site a été refusée.",en:"A source outside the website domain was rejected."},
+    "، والمتجاوز لوجود نسخة": {fr:", ignorée(s) car une copie existe déjà",en:", skipped because a copy already exists"}
   };
 
   function getLanguage() {
