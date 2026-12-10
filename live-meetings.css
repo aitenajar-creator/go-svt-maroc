@@ -79,3 +79,8 @@
 .gsl-dialog.gsl-expanded .gsl-stage:has(.gsl-screen-tile) .gsl-tile:not(.gsl-screen-tile){display:none}
 .gsl-dialog:fullscreen .gsl-stage:has(.gsl-screen-tile) .gsl-screen-tile,
 .gsl-dialog.gsl-expanded .gsl-stage:has(.gsl-screen-tile) .gsl-screen-tile{grid-row:1/-1}
+
+/* Camera selection: available devices on desktop and mobile. */
+.gsl-camera-picker{max-width:190px;min-width:125px;padding:10px 9px;border:1px solid #d8e5da;border-radius:11px;background:#f4f7f4;color:#31513e;font:700 10px Cairo,Arial,sans-serif}
+.gsl-camera-picker:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:680px){.gsl-camera-picker{order:6;flex:1 1 100%;max-width:none;min-width:0}}
