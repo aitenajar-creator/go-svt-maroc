@@ -164,3 +164,70 @@
 /* Double-click / double-tap gesture target for immersive meeting view. */
 .gsl-stage{touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .gsl-stage video{touch-action:manipulation}
+
+
+/* Reliable viewport-filling stage mode with YouTube-style auto-hiding chrome. */
+.gsl-dialog.gsl-presentation{
+ position:fixed!important;inset:0!important;left:0!important;top:0!important;
+ transform:none!important;margin:0!important;padding:0!important;
+ width:100vw!important;height:100vh!important;height:100dvh!important;
+ max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;
+ border:0!important;border-radius:0!important;overflow:hidden!important;
+ background:#050a0e!important;color:#f3f7fa!important;z-index:2147483000!important;
+}
+.gsl-dialog.gsl-presentation::backdrop{background:#050a0e!important}
+.gsl-dialog.gsl-presentation .gsl-shell{display:flex!important;flex-direction:column!important;width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important}
+.gsl-dialog.gsl-presentation .gsl-head{
+ position:absolute!important;z-index:40;top:0;left:0;right:0;
+ min-height:52px;padding:8px 16px!important;
+ background:linear-gradient(180deg,rgba(0,0,0,.78),transparent)!important;
+ border:0!important;opacity:1;transform:translateY(0);
+ transition:opacity .25s ease,transform .25s ease;pointer-events:auto;
+}
+.gsl-dialog.gsl-presentation .gsl-body{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;gap:0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;overflow:hidden!important;padding:0!important;background:#050a0e!important}
+.gsl-dialog.gsl-presentation .gsl-room-top{position:absolute!important;z-index:35;top:58px;left:18px;right:18px;display:flex;align-items:center;gap:12px;margin:0!important;padding:0!important;opacity:1;transition:opacity .25s ease;pointer-events:none}
+.gsl-dialog.gsl-presentation .gsl-room-top>*{pointer-events:auto}
+.gsl-dialog.gsl-presentation .gsl-room-title h3{color:#fff!important;text-shadow:0 1px 5px #000;font-size:14px}
+.gsl-dialog.gsl-presentation .gsl-room-top .gsl-eyebrow{color:#d1dce4!important}
+.gsl-dialog.gsl-presentation .gsl-connection{background:#12232dcc!important;color:#e9f2f8!important}
+.gsl-dialog.gsl-presentation .gsl-workspace{display:flex!important;position:relative!important;flex:1 1 auto!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;overflow:hidden!important}
+.gsl-dialog.gsl-presentation .gsl-main{display:flex!important;flex:1 1 100%!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important}
+.gsl-dialog.gsl-presentation .gsl-stage{display:flex!important;flex:1 1 auto!important;align-items:center!important;justify-content:center!important;flex-wrap:wrap!important;gap:8px!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;padding:0!important;border:0!important;border-radius:0!important;background:#050a0e!important;overflow:hidden!important;touch-action:pan-y!important}
+.gsl-dialog.gsl-presentation .gsl-stage:has(.gsl-screen-tile){display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) auto!important;gap:8px!important;padding:0 0 10px!important}
+.gsl-dialog.gsl-presentation .gsl-tile{min-width:0!important;min-height:0!important;max-height:none!important;border:0!important;border-radius:0!important;background:#050a0e!important;box-shadow:none!important}
+.gsl-dialog.gsl-presentation .gsl-tile video{display:block!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;object-fit:contain!important;background:#050a0e!important}
+.gsl-dialog.gsl-presentation .gsl-screen-tile{grid-column:1/-1!important;grid-row:1!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important}
+.gsl-dialog.gsl-presentation .gsl-stage:has(.gsl-screen-tile) .gsl-tile:not(.gsl-screen-tile){grid-row:2!important;grid-column:auto!important;width:clamp(112px,15vw,210px)!important;height:clamp(68px,12vh,125px)!important;min-height:0!important;max-height:125px!important;aspect-ratio:16/9!important;border:1px solid #ffffff55!important;border-radius:9px!important;overflow:hidden!important}
+.gsl-dialog.gsl-presentation .gsl-stage-empty{width:100%;height:100%;min-height:0!important;background:#050a0e}
+.gsl-dialog.gsl-presentation .gsl-sidebar{position:absolute!important;z-index:45!important;top:72px!important;right:14px!important;bottom:90px!important;display:none!important;width:min(360px,88vw)!important;padding:10px!important;border:1px solid #ffffff30!important;border-radius:14px!important;background:#111d27f5!important;box-shadow:0 16px 50px #0009!important;overflow:auto!important}
+.gsl-dialog.gsl-presentation .gsl-sidebar.gsl-sidebar-open{display:flex!important}
+.gsl-dialog.gsl-presentation .gsl-panel[hidden],.gsl-dialog.gsl-presentation .gsl-invite[hidden]{display:none!important}
+.gsl-dialog.gsl-presentation .gsl-invite:not([hidden]){position:absolute!important;z-index:50!important;top:74px!important;left:14px!important;right:14px!important;margin:0!important;background:#12232df2!important;color:#fff!important}
+.gsl-dialog.gsl-presentation .gsl-controls{
+ position:absolute!important;z-index:60!important;left:50%!important;bottom:max(18px,env(safe-area-inset-bottom))!important;
+ transform:translateX(-50%)!important;display:flex!important;flex-wrap:wrap!important;justify-content:center!important;align-items:center!important;
+ width:max-content!important;max-width:calc(100vw - 24px)!important;gap:7px!important;margin:0!important;padding:9px 12px!important;
+ border:1px solid #ffffff24!important;border-radius:18px!important;background:rgba(12,20,28,.82)!important;
+ backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important;
+ box-shadow:0 8px 32px #0008!important;opacity:1;transition:opacity .25s ease,transform .25s ease;pointer-events:auto;
+}
+.gsl-dialog.gsl-presentation .gsl-control{min-width:74px!important;padding:9px 11px!important;border:1px solid #ffffff20!important;border-radius:12px!important;background:#263743e8!important;color:#fff!important;font-size:11px!important}
+.gsl-dialog.gsl-presentation .gsl-control:hover,.gsl-dialog.gsl-presentation .gsl-control.is-active{background:#345467!important}
+.gsl-dialog.gsl-presentation .gsl-panel-toggle{display:flex!important}
+.gsl-dialog.gsl-presentation .gsl-ui-hidden .gsl-head,
+.gsl-dialog.gsl-presentation.gsl-ui-hidden .gsl-head,
+.gsl-dialog.gsl-presentation.gsl-ui-hidden .gsl-room-top,
+.gsl-dialog.gsl-presentation.gsl-ui-hidden .gsl-controls{opacity:0!important;pointer-events:none!important}
+.gsl-dialog.gsl-presentation.gsl-ui-hidden .gsl-head{transform:translateY(-100%)}
+.gsl-dialog.gsl-presentation.gsl-ui-hidden .gsl-controls{transform:translate(-50%,18px)!important}
+.gsl-dialog.gsl-presentation .gsl-window-action{background:#1a2a35!important;color:#fff!important}
+@media(max-width:680px){
+ .gsl-dialog.gsl-presentation .gsl-head{min-height:44px;padding:5px 8px!important}
+ .gsl-dialog.gsl-presentation .gsl-room-top{top:50px;left:8px;right:8px}
+ .gsl-dialog.gsl-presentation .gsl-controls{bottom:max(8px,env(safe-area-inset-bottom))!important;width:calc(100vw - 16px)!important;max-width:calc(100vw - 16px)!important;gap:4px!important;padding:6px!important;border-radius:14px!important}
+ .gsl-dialog.gsl-presentation .gsl-control{min-width:0!important;flex:1 1 18%!important;padding:8px 4px!important;font-size:9px!important}
+ .gsl-dialog.gsl-presentation .gsl-control span{font-size:8px!important}
+ .gsl-dialog.gsl-presentation .gsl-camera-picker{flex:1 1 100%!important;max-width:none!important}
+ .gsl-dialog.gsl-presentation .gsl-stage:has(.gsl-screen-tile) .gsl-tile:not(.gsl-screen-tile){width:96px!important;height:60px!important}
+}
+@media(prefers-reduced-motion:reduce){.gsl-dialog.gsl-presentation .gsl-head,.gsl-dialog.gsl-presentation .gsl-controls{transition:none!important}}
