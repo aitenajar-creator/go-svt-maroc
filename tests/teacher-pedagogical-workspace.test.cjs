@@ -45,6 +45,12 @@ test('live meeting launcher supports the authenticated teacher school portal wit
  assert.match(js,/room\.switchActiveDevice\('videoinput'/);
  assert.match(js,/gsl-camera-picker/);
  assert.match(js,/!\/iriun\/i\.test\(device\.label\)/);
+ assert.match(js,/async function enableBestAvailableCamera\(\)/);
+ assert.match(js,/navigator\.mediaDevices\.enumerateDevices\(\)/);
+ assert.match(js,/setCameraEnabled\(true, \{ deviceId: device\.deviceId \}\)/);
+ assert.match(js,/const aVirtual = \/iriun\/i\.test\(a\.label \|\| ''\)/);
+ assert.match(js,/لم نتمكن من تشغيل أي كاميرا متاحة/);
+
 });
 
 test('class live sessions are scheduled against the active assignment and invite the active roster',()=>{
