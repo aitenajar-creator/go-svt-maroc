@@ -2552,7 +2552,21 @@
     "مراجعة أخطائي": {fr:"Réviser mes erreurs",en:"Review my mistakes"},
     "التحفيز والأهداف": {fr:"Motivation et objectifs",en:"Motivation and goals"},
     "خطة المراجعة": {fr:"Plan de révision",en:"Revision plan"},
-    "ملاحظاتي": {fr:"Mes notes",en:"My notes"}
+    "ملاحظاتي": {fr:"Mes notes",en:"My notes"},
+    "لم يتم العثور على المستوى والمسلك الدراسي المرتبطين بحسابك. يرجى التواصل مع إدارة المنصة لتحديث بيانات الحساب.": {fr:"Impossible de trouver le niveau et la filière associés à votre compte. Veuillez contacter l’administration de la plateforme pour mettre à jour vos informations.",en:"The grade level and stream linked to your account could not be found. Please contact the platform administration to update your account details."},
+    "مسارك الدراسي": {fr:"Votre parcours scolaire",en:"Your academic pathway"},
+    "الأولى باكالوريا - علوم تجريبية": {fr:"Première année du baccalauréat – Sciences expérimentales",en:"First-year baccalaureate – Experimental Sciences"},
+    "الأولى باكالوريا - علوم رياضية": {fr:"Première année du baccalauréat – Sciences mathématiques",en:"First-year baccalaureate – Mathematical Sciences"},
+    "الأولى باكالوريا - آداب": {fr:"Première année du baccalauréat – Lettres",en:"First-year baccalaureate – Arts and Humanities"},
+    "الثانية باكالوريا - علوم الحياة والأرض": {fr:"Deuxième année du baccalauréat – Sciences de la vie et de la Terre",en:"Second-year baccalaureate – Life and Earth Sciences"},
+    "الثانية باكالوريا - علوم فيزيائية": {fr:"Deuxième année du baccalauréat – Sciences physiques",en:"Second-year baccalaureate – Physical Sciences"},
+    "الثانية باكالوريا - علوم رياضية": {fr:"Deuxième année du baccalauréat – Sciences mathématiques",en:"Second-year baccalaureate – Mathematical Sciences"},
+    "🎓 فتح فضاء المدرسة الافتراضية": {fr:"🎓 Ouvrir l’école virtuelle",en:"🎓 Open the virtual school"},
+    "فتح فضاء المدرسة الافتراضية": {fr:"Ouvrir l’école virtuelle",en:"Open the virtual school"},
+    "المرحلة 1 · الملاحظة والتفسير": {fr:"Étape 1 · Observation et explication",en:"Stage 1 · Observation and explanation"},
+    "المرحلة 2 · اختبار الفهم والتطبيق": {fr:"Étape 2 · Vérifier la compréhension et appliquer",en:"Stage 2 · Test understanding and apply"},
+    "المرحلة 3 · تتبع التقدم والإنجازات": {fr:"Étape 3 · Suivi des progrès et des réalisations",en:"Stage 3 · Track progress and achievements"},
+    "الصورة الموثقة غير متاحة حالياً. لن نعرض صورة بديلة غير موثوقة أو رسماً على أنه صورة حقيقية.": {fr:"L’image vérifiée est momentanément indisponible. Nous n’afficherons pas de remplacement non vérifié ni de dessin présenté comme une image réelle.",en:"The verified image is currently unavailable. We will not display an unverified substitute or present an illustration as a real image."}
   };
 
   function getLanguage() {
