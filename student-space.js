@@ -678,19 +678,94 @@
     // 2. LANGUAGE SYSTEM (نظام اللغة)
     // ============================================
     function lang() {
-        return document.documentElement.getAttribute('lang') === 'fr' ? 'fr' : 'ar';
+        const current = (document.documentElement.getAttribute('lang') || '').toLowerCase();
+        return current === 'en' ? 'en' : (current === 'fr' ? 'fr' : 'ar');
     }
 
     function t(key) {
         const currentLang = lang();
         const texts = TEXTS[currentLang];
-        if (texts && texts[key]) {
-            return texts[key];
+        if (texts && texts[key]) return texts[key];
+        if (currentLang === 'en' && TEXTS.ar[key] && window.GOSVTLanguage && typeof window.GOSVTLanguage.t === 'function') {
+            const translated = window.GOSVTLanguage.t(TEXTS.ar[key]);
+            if (translated && translated !== TEXTS.ar[key]) return translated;
         }
-        return key;
+        return TEXTS.ar[key] || key;
     }
 
     const TEXTS = {
+        en: {
+            title: "My Space",
+            dashboard: "Dashboard",
+            progress: "Learning Progress",
+            history: "Assessment History",
+            mistakes: "My Mistakes",
+            favorites: "My Favorites",
+            motivation: "Motivation",
+            planner: "Study Planner",
+            notesTab: "My Notes",
+            libraryTab: "My Resources",
+            welcome: "Welcome to Your Learning Space",
+            continueLearning: "Continue Learning",
+            quickAccess: "Quick Access",
+            addTask: "Add a Study Session",
+            taskTitle: "Study Session Title",
+            taskDate: "Study Date",
+            duration: "Duration (minutes)",
+            addNote: "Add a Note",
+            noteTitle: "Note Title",
+            noteBody: "Write your note here...",
+            save: "Save",
+            delete: "Delete",
+            done: "Completed",
+            pending: "In Progress",
+            noTasks: "No study sessions yet",
+            noNotes: "No notes yet",
+            resources: "Lessons and Resources",
+            exercises: "Exercises",
+            exams: "Exams",
+            interactiveQuiz: "Interactive Quizzes",
+            summaries: "Summaries",
+            profiles: "Profiles",
+            settings: "Settings",
+            lessonsViewed: "Lessons Viewed",
+            exercisesDone: "Exercises Viewed",
+            testsTaken: "Tests Taken",
+            averageScore: "Average Score",
+            uniqueTests: "Different Tests",
+            globalProgress: "Completion Rate of Viewed Lessons",
+            completedLessons: "Completed Lessons",
+            byTrack: "By Grade and Stream",
+            pendingLessons: "Remaining Lessons",
+            markAsComplete: "Mark as Completed",
+            noData: "No data yet",
+            streak: "Consecutive Days",
+            goals: "Learning Goals",
+            encouragement: "Keep up the excellent work!",
+            date: "Date",
+            score: "Score",
+            best: "Best",
+            review: "Review",
+            retry: "Try Again",
+            addToFavorites: "Add to Favorites",
+            removeFromFavorites: "Remove from Favorites",
+            createProfile: "Create Profile",
+            switchProfile: "Switch Profile",
+            deleteProfile: "Delete Profile",
+            profileName: "Profile Name",
+            currentProfile: "Current Profile",
+            exportData: "Export Data",
+            importData: "Import Data",
+            confirmDelete: "Are you sure you want to delete this profile?",
+            profileCreated: "Profile created successfully",
+            profileDeleted: "Profile deleted",
+            profileSwitched: "Switched to profile",
+            invalidFile: "Invalid JSON file",
+            confirmReplace: "This file already exists. Do you want to replace it?",
+            retryMistakes: "Retry Incorrect Questions Only",
+            enterProfileName: "Enter the new profile name:",
+            mistakesLoaded: "Incorrect questions loaded. Answer only the questions you previously got wrong."
+        },
         ar: {
             title: 'مساحتي',
             dashboard: 'لوحة القيادة',
