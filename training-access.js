@@ -50,7 +50,7 @@
     // document so the selected Arabic/French/English preference survives.
     window.__GOSVT_LANGUAGE_SYSTEM__ = false;
     const languageScript = doc.createElement('script');
-    languageScript.src = '/language-system.js?v=20261210-english-dictionary-v11';
+    languageScript.src = '/language-system.js?v=20261210-english-dictionary-v12';
     languageScript.defer = true;
     doc.head.appendChild(languageScript);
     doc.documentElement.classList.remove('training-auth-pending');
