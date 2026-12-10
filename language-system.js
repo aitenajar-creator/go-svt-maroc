@@ -3849,7 +3849,20 @@
     "فضاء منظم للتحضير لامتحان الكفاءة المهنية في علوم الحياة والأرض: الديداكتيك وعلوم التربية والوضعية المهنية والاختبارات التفاعلية.": {fr:"Espace structuré pour préparer l’examen de compétence professionnelle en sciences de la vie et de la Terre : didactique, sciences de l’éducation, situation professionnelle et évaluations interactives.",en:"A structured space to prepare for the professional competency examination in Life and Earth Sciences: didactics, educational sciences, professional situations and interactive tests."},
     "اختيار الدخول أو التسجيل": {fr:"Choisir la connexion ou l’inscription",en:"Choose sign-in or registration"},
     "فتح قائمة التنقل": {fr:"Ouvrir le menu de navigation",en:"Open navigation menu"},
-    "إنشاء الحساب والدخول": {fr:"Créer un compte et se connecter",en:"Create account and sign in"}
+    "إنشاء الحساب والدخول": {fr:"Créer un compte et se connecter",en:"Create account and sign in"},
+    "خدمة المراسلة غير مفعّلة حالياً.": {fr:"Le service de messagerie n’est pas activé pour le moment.",en:"The messaging service is not currently enabled."},
+    "تعذر إرسال الرسالة، حاول مرة أخرى.": {fr:"Impossible d’envoyer le message. Réessayez.",en:"Could not send the message. Please try again."},
+    "تعذر تحميل محتوى الدرس للمعاينة (": {fr:"Impossible de charger le contenu du cours pour l’aperçu (",en:"Could not load lesson content for preview ("},
+    "تعذر حفظ بيانات الوثيقة، كما تعذر تنظيف الملف المؤقت تلقائياً. أبلغ إدارة المنصة ليتم تنظيفه بأمان.": {fr:"Impossible d’enregistrer les données du document et de nettoyer automatiquement le fichier temporaire. Contactez l’administration de la plateforme pour qu’il soit supprimé en toute sécurité.",en:"Could not save the document details or automatically clean up the temporary file. Notify the platform administrator so it can be safely removed."},
+    "فشل رفع الملف.": {fr:"Échec du téléversement du fichier.",en:"File upload failed."},
+    "تعذر قبول الملفات التالية: يجب أن تكون بصيغة HTML أو HTM وألا يتجاوز حجم الملف الواحد 50 MB:": {fr:"Les fichiers suivants ne peuvent pas être acceptés : seuls les formats HTML ou HTM sont autorisés, avec une taille maximale de 50 Mo par fichier :",en:"The following files cannot be accepted: files must be HTML or HTM and no larger than 50 MB each:"},
+    "توجد أسماء مكررة ضمن الملفات المختارة. احتفظ بنسخة واحدة من كل اسم ثم أعد المحاولة:": {fr:"Des noms de fichiers sont en double dans la sélection. Conservez une seule copie de chaque nom puis réessayez :",en:"Duplicate file names were found in the selection. Keep only one copy of each name and try again:"},
+    "جارٍ التحقق من الملفات وتجهيز الرفع...": {fr:"Vérification des fichiers et préparation du téléversement…",en:"Checking files and preparing upload…"},
+    "جارٍ تحديث بيانات الملفات:": {fr:"Mise à jour des informations des fichiers :",en:"Updating file information:"},
+    "اكتملت إعادة المعالجة: تم تحديث": {fr:"Retraitement terminé : fichiers mis à jour :",en:"Reprocessing complete: files updated:"},
+    "ملفاً.": {fr:"fichiers.",en:"files."},
+    "تعذر تحديث": {fr:"Impossible de mettre à jour",en:"Could not update"},
+    "ملف:": {fr:"Fichier :",en:"File:"}
   };
 
   function getLanguage() {
@@ -3878,6 +3891,26 @@
     if (match) {
       var wrapped = dict[match[2].trim()];
       if (wrapped && wrapped[lang]) return source.replace(key, match[1] + wrapped[lang] + match[3]);
+    }
+
+    // Translate known phrase fragments inside dynamic messages that include
+    // IDs, counts, filenames or server-generated details.
+    var hasArabic = false;
+    for (var ci = 0; ci < source.length; ci++) {
+      var code = source.charCodeAt(ci);
+      if (code >= 0x0600 && code <= 0x06FF) { hasArabic = true; break; }
+    }
+    if (hasArabic) {
+      var fragments = Object.keys(dict).filter(function (candidate) {
+        return candidate.length >= 12 && source.indexOf(candidate) !== -1 && dict[candidate] && dict[candidate][lang];
+      }).sort(function (a, b) { return b.length - a.length; });
+      if (fragments.length) {
+        var partial = source;
+        fragments.forEach(function (candidate) {
+          partial = partial.split(candidate).join(dict[candidate][lang]);
+        });
+        if (partial !== source) return partial;
+      }
     }
     return value;
   }
