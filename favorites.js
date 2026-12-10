@@ -3,9 +3,13 @@
     var KEY = 'gosvt_favs';
     var T = {
         ar: { add: '☆ حفظ', added: '★ محفوظ', empty: 'لم تحفظ أي ملف بعد. تنقّل إلى الدروس أو الامتحانات واضغط ☆ لحفظه هنا.', open: '📥 فتح', remove: '🗑️ حذف' },
-        fr: { add: '☆ Garder', added: '★ Gardé', empty: "Aucun fichier gardé. Parcourez les cours ou examens et cliquez sur ☆.", open: '📥 Ouvrir', remove: '🗑️ Retirer' }
+        fr: { add: '☆ Garder', added: '★ Gardé', empty: "Aucun fichier gardé. Parcourez les cours ou examens et cliquez sur ☆.", open: '📥 Ouvrir', remove: '🗑️ Retirer' },
+        en: { add: '☆ Save', added: '★ Saved', empty: "You haven't saved any files yet. Browse lessons or exams and click ☆ to save them here.", open: '📥 Open', remove: '🗑️ Remove' }
     };
-    function lang() { return document.documentElement.getAttribute('lang') === 'fr' ? 'fr' : 'ar'; }
+    function lang() {
+        var value = (document.documentElement.getAttribute('lang') || 'ar').toLowerCase();
+        return value === 'en' ? 'en' : (value === 'fr' ? 'fr' : 'ar');
+    }
     function all() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } }
     function saveList(a) { localStorage.setItem(KEY, JSON.stringify(a)); }
     function has(url) { return all().some(function (f) { return f.url === url; }); }
@@ -92,5 +96,9 @@
     var langBtn = document.querySelector('.lang-switcher');
     if (langBtn) langBtn.addEventListener('click', function () {
         setTimeout(function () { refreshCardButtons(); renderList(); }, 80);
+    });
+    window.addEventListener('gosvt:languagechange', function () {
+        refreshCardButtons();
+        renderList();
     });
 })();
