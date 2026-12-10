@@ -2896,7 +2896,21 @@
     "؛ والباقي لا ينتقل إلى المستوى التالي.": {fr:"; le reste n’est pas transféré au niveau suivant.",en:"; the remainder is not transferred to the next level."},
     "يُقطّع الغذاء ويمتزج باللعاب، فتبدأ عملية الهضم.": {fr:"Les aliments sont fragmentés et mélangés à la salive, ce qui amorce la digestion.",en:"Food is broken down and mixed with saliva, beginning digestion."},
     "البلعوم": {fr:"Pharynx",en:"Pharynx"},
-    "يمر عبره الغذاء من الفم نحو المريء أثناء البلع.": {fr:"Les aliments le traversent de la bouche vers l’œsophage lors de la déglutition.",en:"Food passes through it from the mouth to the oesophagus during swallowing."}
+    "يمر عبره الغذاء من الفم نحو المريء أثناء البلع.": {fr:"Les aliments le traversent de la bouche vers l’œsophage lors de la déglutition.",en:"Food passes through it from the mouth to the oesophagus during swallowing."},
+    "ينقل الغذاء إلى المعدة بواسطة حركات عضلية.": {fr:"Il transporte les aliments vers l’estomac grâce à des contractions musculaires.",en:"It moves food to the stomach through muscular contractions."},
+    "يخلط الغذاء بالعصارة المعدية ويواصل تفكيكه.": {fr:"Il mélange les aliments au suc gastrique et poursuit leur dégradation.",en:"It mixes food with gastric juice and continues breaking it down."},
+    "يكتمل معظم الهضم ويتم امتصاص أغلب المغذيات.": {fr:"La majeure partie de la digestion s’achève et la plupart des nutriments sont absorbés.",en:"Most digestion is completed and most nutrients are absorbed."},
+    "يُمتص جزء كبير من الماء وتتكوّن الفضلات.": {fr:"Une grande partie de l’eau est absorbée et les matières fécales se forment.",en:"Much of the water is absorbed and faeces are formed."},
+    "المحطة": {fr:"Étape",en:"Stage"},
+    "من 6": {fr:"sur 6",en:"of 6"},
+    "ما المحطة رقم": {fr:"Quelle est l’étape numéro",en:"What is stage number"},
+    "في مسار الغذاء؟": {fr:"dans le trajet des aliments ?",en:"in the food pathway?"},
+    "اختر العضو الذي يأتي في هذا الترتيب.": {fr:"Choisissez l’organe qui vient ensuite dans cette séquence.",en:"Choose the organ that comes next in this sequence."},
+    "اختر إجابة لعرض التفسير.": {fr:"Choisissez une réponse pour afficher l’explication.",en:"Choose an answer to see the explanation."},
+    "ليس تماماً. المحطة الصحيحة هي:": {fr:"Pas tout à fait. L’étape correcte est :",en:"Not quite. The correct stage is:"},
+    "عرض النتيجة": {fr:"Afficher le résultat",en:"View result"},
+    "أكملت رحلة الغذاء!": {fr:"Vous avez terminé le parcours des aliments !",en:"You completed the food journey!"},
+    "أحسنت استكشاف محطات الجهاز الهضمي.": {fr:"Bravo pour l’exploration des étapes du système digestif.",en:"Well done exploring the stages of the digestive system."}
   };
 
   function getLanguage() {
