@@ -3,7 +3,15 @@
   const client = window.supabaseClient;
   if (!client) return;
 
-  const tr = (ar, fr) => document.documentElement.lang === 'fr' ? fr : ar;
+  const tr = (ar, fr) => {
+    const language = (document.documentElement.lang || 'ar').toLowerCase();
+    if (language === 'fr') return fr;
+    if (language === 'en' && window.GOSVTLanguage && typeof window.GOSVTLanguage.t === 'function') {
+      const translated = window.GOSVTLanguage.t(ar);
+      if (translated && translated !== ar) return translated;
+    }
+    return ar;
+  };
   const statusText = status => status === 'completed'
     ? tr('مكتمل', 'Terminé')
     : tr('قيد التقدم', 'En cours');
