@@ -225,6 +225,23 @@
     const inviteToggle = $('button', { type: 'button', className: 'gsl-control gsl-panel-toggle', 'aria-expanded': 'false' }, '🔗 الدعوة');
     const fullscreen = $('button', { type: 'button', className: 'gsl-control gsl-fullscreen' }); fullscreen.innerHTML = '⛶ <span>ملء الشاشة</span>';
     const resizeWindow = $('button', { type: 'button', className: 'gsl-control gsl-resize-window', 'aria-pressed': 'false' }); resizeWindow.innerHTML = '▱ <span>تصغير النافذة</span>';
+    // Double-click on the presentation area toggles immersive mode; double-tap provides the same behavior on touch devices.
+    let lastStageTap = 0;
+    const toggleStageFullscreen = () => fullscreen.click();
+    stage.addEventListener('dblclick', event => {
+      if (event.target.closest('button, a, input, select, textarea')) return;
+      event.preventDefault();
+      toggleStageFullscreen();
+    });
+    stage.addEventListener('touchend', event => {
+      if (event.target.closest('button, a, input, select, textarea')) return;
+      const now = Date.now();
+      if (now - lastStageTap < 360) {
+        event.preventDefault();
+        lastStageTap = 0;
+        toggleStageFullscreen();
+      } else lastStageTap = now;
+    }, { passive: false });
     const mic = $('button', { type: 'button', className: 'gsl-control' }); mic.innerHTML = '🎙️ <span>الميكروفون</span>';
     const camera = $('button', { type: 'button', className: 'gsl-control' }); camera.innerHTML = '📷 <span>الكاميرا</span>';
     const cameraPicker = $('select', { className: 'gsl-camera-picker', 'aria-label': 'اختيار الكاميرا', title: 'اختيار كاميرا الهاتف أو الحاسوب' });
