@@ -2307,7 +2307,10 @@
     "بدون اتصال | Go SVT Maroc": {fr:"Hors ligne | Go SVT Maroc",en:"Offline | Go SVT Maroc"},
     "مختبر وظائف الأعضاء | Go SVT Maroc": {fr:"Laboratoire de physiologie | Go SVT Maroc",en:"Physiology Lab | Go SVT Maroc"},
     "مختبر الخلية والوراثة ثلاثي الأبعاد | Go SVT Maroc": {fr:"Laboratoire 3D de la cellule et de la génétique | Go SVT Maroc",en:"3D Cell and Genetics Lab | Go SVT Maroc"},
-    "Go SVT Maroc · تعلم بالاستكشاف": {fr:"Go SVT Maroc · Apprendre par l’exploration",en:"Go SVT Maroc · Learn through exploration"}
+    "Go SVT Maroc · تعلم بالاستكشاف": {fr:"Go SVT Maroc · Apprendre par l’exploration",en:"Go SVT Maroc · Learn through exploration"},
+    "✓ تم تأكيد الإنجاز": {fr:"✓ Réalisation confirmée",en:"✓ Completion confirmed"},
+    "تحتوي على معظم المادة الوراثية وتساهم في تنظيم أنشطة الخلية.": {fr:"Contient la majeure partie du matériel génétique et contribue à réguler les activités cellulaires.",en:"Contains most of the genetic material and helps regulate cell activities."},
+    "تحتوي على المادة الوراثية وتساهم في تنظيم نشاط الخلية.": {fr:"Contient le matériel génétique et contribue à réguler l’activité cellulaire.",en:"Contains genetic material and helps regulate cell activity."}
   };
 
   function getLanguage() {
