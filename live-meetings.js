@@ -740,6 +740,20 @@
     try {
       // Privacy by default: participants explicitly enable microphone/camera after joining.
       await room.connect(data.serverUrl, data.token);
+      try {
+        const recordingState = await invoke({ action: 'recording-state', sessionId: data.sessionId });
+        if (recordingState.active) {
+          recordingId = recordingState.recordingId;
+          recordingBanner.hidden = false;
+          recordingBanner.textContent = 'تنبيه: هذا الاجتماع قيد التسجيل حالياً. يتم تسجيل الصوت والصورة ومشاركة الشاشة المنشورة.';
+          recordingBanner.classList.add('is-recording');
+          if (data.role === 'host') {
+            recordingActive = true;
+            recordStart.hidden = true;
+            recordStop.hidden = false;
+          }
+        }
+      } catch (_) {}
       setConnection('متصل — الميكروفون والكاميرا متوقفان حتى تفعّلهما', 'is-connected');
       updateParticipant(room.localParticipant);
       room.remoteParticipants.forEach(updateParticipant);
