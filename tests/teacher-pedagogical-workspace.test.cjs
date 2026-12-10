@@ -40,6 +40,11 @@ test('live meeting launcher supports the authenticated teacher school portal wit
  assert.match(js,/const fnName = isTeacher \? 'teacher-livekit-token' : 'livekit-token'/);
  assert.match(js,/function getClient\(\) \{ return isTeacher \? window\.GoSVTTeacherSupabase \|\| null : window\.supabaseClient \|\| null; \}/);
  assert.match(js,/screen/);assert.match(js,/microphone|mic/);
+ assert.match(js,/navigator\.mediaDevices\.enumerateDevices/);
+ assert.match(js,/filter\(device => device\.kind === 'videoinput'\)/);
+ assert.match(js,/room\.switchActiveDevice\('videoinput'/);
+ assert.match(js,/gsl-camera-picker/);
+ assert.match(js,/!\/iriun\/i\.test\(device\.label\)/);
 });
 
 test('class live sessions are scheduled against the active assignment and invite the active roster',()=>{
