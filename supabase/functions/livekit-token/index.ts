@@ -518,12 +518,26 @@ Deno.serve(async (req: Request) => {
         if (teacherMembershipError) throw teacherMembershipError;
         authorizedToJoin = !!teacherMembership;
       } else {
-        const [{ data: invitee, error: inviteError }, { data: rosterMember, error: rosterError }] = await Promise.all([
-          admin.from("live_session_invitees").select("user_id").eq("session_id", sessionId).eq("user_id", user.id).maybeSingle(),
-          admin.from("school_class_members").select("student_id").eq("school_id", session.school_id).eq("class_id", session.class_id).eq("student_id", user.id).eq("status", "active").maybeSingle()
+        const [
+          { data: invitee, error: inviteError },
+          { data: rosterMember, error: rosterError },
+          { data: studentMembership, error: studentMembershipError }
+        ] = await Promise.all([
+          admin.from("live_session_invitees").select("user_id")
+            .eq("session_id", sessionId).eq("user_id", user.id).maybeSingle(),
+          admin.from("school_class_members").select("student_id")
+            .eq("school_id", session.school_id).eq("class_id", session.class_id)
+            .eq("student_id", user.id).eq("status", "active").maybeSingle(),
+          admin.from("school_memberships").select("id")
+            .eq("school_id", session.school_id).eq("user_id", user.id)
+            .eq("role", "student").eq("status", "active").maybeSingle()
         ]);
-        if (inviteError || rosterError) throw inviteError || rosterError;
-        authorizedToJoin = !!invitee && !!rosterMember;
+        if (inviteError || rosterError || studentMembershipError) {
+          throw inviteError || rosterError || studentMembershipError;
+        }
+        // A valid invitation is never sufficient by itself: the student must still
+        // be an active member of this exact school AND this exact class.
+        authorizedToJoin = !!invitee && !!rosterMember && !!studentMembership;
       }
     } else if (!authorizedToJoin && session.session_kind === "private_tutoring" && session.audience === "private") {
       const { data: invitee, error: inviteError } = await admin.from("live_session_invitees")
