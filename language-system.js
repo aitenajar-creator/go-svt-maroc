@@ -3580,7 +3580,26 @@
     "تلميذاً": {fr:"élèves",en:"students"},
     "عرضاً": {fr:"offres",en:"offers"},
     "لا توجد سجلات تقدم بعد. ستظهر هنا بعد استخدام التلاميذ للموارد.": {fr:"Aucun relevé de progression pour le moment. Ils apparaîtront ici après l’utilisation des ressources par les élèves.",en:"There are no progress records yet. They will appear here after students use the resources."},
-    "تعذر تحميل مؤشرات التقدم.": {fr:"Impossible de charger les indicateurs de progression.",en:"Could not load progress indicators."}
+    "تعذر تحميل مؤشرات التقدم.": {fr:"Impossible de charger les indicateurs de progression.",en:"Could not load progress indicators."},
+    "Go SVT Maroc | Cours, Exercices et Examens SVT - دروس وامتحانات علوم الحياة والأرض": {fr:"Go SVT Maroc | Cours, exercices et examens de sciences de la vie et de la Terre",en:"Go SVT Maroc | Life and Earth Sciences Lessons, Exercises and Exams"},
+    "مكتبة الأساتذة المفتوحة | GO SVT Maroc": {fr:"Bibliothèque ouverte des enseignants | GO SVT Maroc",en:"Open Teachers’ Library | GO SVT Maroc"},
+    "معرفة تربوية": {fr:"Connaissances pédagogiques",en:"Educational knowledge"},
+    "تتشاركها الأجيال": {fr:"Partagées entre les générations",en:"Shared across generations"},
+    "اكتشف موارد تعليمية موثوقة اختار أصحابها إتاحتها للجميع، وراجعتها إدارة المنصة قبل نشرها. ابحث وصنّف واعثر على ما تحتاجه بسرعة.": {fr:"Découvrez des ressources pédagogiques fiables que leurs propriétaires ont choisi de rendre publiques et que l’administration de la plateforme a vérifiées avant publication. Recherchez, filtrez et trouvez rapidement ce dont vous avez besoin.",en:"Discover trusted educational resources whose owners chose to make them public and which were reviewed by the platform administration before publication. Search, filter, and quickly find what you need."},
+    "موارد منتقاة": {fr:"Ressources sélectionnées",en:"Selected resources"},
+    "مجتمع مهني": {fr:"Communauté professionnelle",en:"Professional community"},
+    "تعلم مستمر": {fr:"Apprentissage continu",en:"Lifelong learning"},
+    "البحث": {fr:"Rechercher",en:"Search"},
+    "جارٍ تحميل الموارد المنشورة...": {fr:"Chargement des ressources publiées…",en:"Loading published resources…"},
+    "GO SVT Maroc · مكتبة مفتوحة بموافقة أصحاب الموارد": {fr:"GO SVT Maroc · Bibliothèque ouverte avec l’accord des propriétaires des ressources",en:"GO SVT Maroc · An open library with resource owners’ consent"},
+    "تصنيفات مهام التلميذ | GO SVT Maroc": {fr:"Catégories des tâches de l’élève | GO SVT Maroc",en:"Student Task Categories | GO SVT Maroc"},
+    "العودة إلى مساحتي": {fr:"Retour à Mon espace",en:"Back to My Space"},
+    "فتح المهمة | GO SVT Maroc": {fr:"Ouvrir une tâche | GO SVT Maroc",en:"Open Task | GO SVT Maroc"},
+    "مستجدات التربية والتعليم | GO SVT Maroc": {fr:"Actualités de l’éducation | GO SVT Maroc",en:"Education Updates | GO SVT Maroc"},
+    "فضاء لمتابعة البلاغات والمذكرات والمباريات والامتحانات والتكوينات، مع الإحالة إلى المصادر الرسمية حتى تصل المعلومة من مصدرها.": {fr:"Un espace pour suivre les communiqués, notes, concours, examens et formations, avec des liens vers les sources officielles afin d’obtenir l’information à son origine.",en:"A space for following announcements, circulars, competitions, exams, and training, with links to official sources so information comes directly from its origin."},
+    "تكوين مستمر": {fr:"Formation continue",en:"Continuing professional development"},
+    "GO SVT Maroc · نحرص على ذكر مصدر كل خبر وتاريخ نشره، ولا نعوّض البلاغات الرسمية.": {fr:"GO SVT Maroc · Nous indiquons la source et la date de publication de chaque information, sans remplacer les communiqués officiels.",en:"GO SVT Maroc · We identify the source and publication date of each item and do not replace official announcements."},
+    "يرجى إدخال الاسم الكامل (من حرفين إلى 80 حرفاً).": {fr:"Veuillez saisir votre nom complet (de 2 à 80 caractères).",en:"Please enter your full name (2 to 80 characters)."}
   };
 
   function getLanguage() {
