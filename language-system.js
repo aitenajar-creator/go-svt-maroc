@@ -3670,7 +3670,11 @@
 "Contient la chlorophylle et constitue le siège de la photosynthèse.": {fr:"Contient la chlorophylle et constitue le siège de la photosynthèse.",en:"Contains chlorophyll and is the site of photosynthesis."},
 "Les chloroplastes se trouvent dans les cellules végétales chlorophylliennes et certaines algues.": {fr:"Les chloroplastes se trouvent dans les cellules végétales chlorophylliennes et certaines algues.",en:"Chloroplasts are found in green plant cells and some algae."},
 "Participe à la production d’énergie utilisable par la cellule grâce à la respiration cellulaire.": {fr:"Participe à la production d’énergie utilisable par la cellule grâce à la respiration cellulaire.",en:"Contributes to the production of usable energy through cellular respiration."},
-"Les mitochondries existent dans les cellules végétales et animales.": {fr:"Les mitochondries existent dans les cellules végétales et animales.",en:"Mitochondria are found in both plant and animal cells."}
+"Les mitochondries existent dans les cellules végétales et animales.": {fr:"Les mitochondries existent dans les cellules végétales et animales.",en:"Mitochondria are found in both plant and animal cells."},
+"المحاولة": {fr:"Tentative",en:"Attempt"},
+"النتيجة": {fr:"Résultat",en:"Result"},
+"دروس": {fr:"Cours",en:"Lessons"},
+"امتحانات": {fr:"Examens",en:"Exams"}
   };
 
   function getLanguage() {
