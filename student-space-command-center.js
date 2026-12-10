@@ -35,17 +35,26 @@
   };
 
   const tracks = {
-    TCS: ['الجذع المشترك العلمي', 'Tronc commun scientifique'],
-    TCL: ['الجذع المشترك الأدبي', 'Tronc commun lettres'],
-    '1BACSE': ['الأولى باكالوريا علوم تجريبية', '1ère Bac sciences expérimentales'],
-    '1BACSM': ['الأولى باكالوريا علوم رياضية', '1ère Bac sciences mathématiques'],
-    '1BACL': ['الأولى باكالوريا آداب', '1ère Bac lettres'],
-    '2BACSVT': ['الثانية باكالوريا علوم الحياة والأرض', '2ème Bac SVT'],
-    '2BACSP': ['الثانية باكالوريا علوم فيزيائية', '2ème Bac sciences physiques'],
-    '2BACSM': ['الثانية باكالوريا علوم رياضية', '2ème Bac sciences mathématiques']
+    TCS: ['الجذع المشترك العلمي', 'Tronc commun scientifique', 'Common Core – Science'],
+    TCL: ['الجذع المشترك الأدبي', 'Tronc commun lettres', 'Common Core – Humanities'],
+    '1BACSE': ['الأولى باكالوريا علوم تجريبية', '1ère Bac sciences expérimentales', '1st Year Baccalaureate – Experimental Sciences'],
+    '1BACSM': ['الأولى باكالوريا علوم رياضية', '1ère Bac sciences mathématiques', '1st Year Baccalaureate – Mathematical Sciences'],
+    '1BACL': ['الأولى باكالوريا آداب', '1ère Bac lettres', '1st Year Baccalaureate – Humanities'],
+    '2BACSVT': ['الثانية باكالوريا علوم الحياة والأرض', '2ème Bac SVT', '2nd Year Baccalaureate – Life and Earth Sciences'],
+    '2BACSP': ['الثانية باكالوريا علوم فيزيائية', '2ème Bac sciences physiques', '2nd Year Baccalaureate – Physical Sciences'],
+    '2BACSM': ['الثانية باكالوريا علوم رياضية', '2ème Bac sciences mathématiques', '2nd Year Baccalaureate – Mathematical Sciences']
   };
 
-  function language() { return document.documentElement.lang === 'fr' ? 'fr' : 'ar'; }
+  function language() {
+    const value = (document.documentElement.lang || 'ar').toLowerCase();
+    return value === 'en' ? 'en' : (value === 'fr' ? 'fr' : 'ar');
+  }
+  function englishText(value) {
+    if (typeof value === 'function') return (...args) => englishText(value(...args));
+    if (typeof value !== 'string') return value;
+    const translated = window.GOSVTLanguage && typeof window.GOSVTLanguage.t === 'function' ? window.GOSVTLanguage.t(value) : value;
+    return translated || value;
+  }
   function account() {
     try { return window.StudentAccount && StudentAccount.isLoggedIn() ? StudentAccount.getProfile() : null; }
     catch (_) { return null; }
@@ -79,10 +88,10 @@
     if (!globalStats) return;
     const pathwayStats = window.StudentSpace && typeof StudentSpace.getDashboardStatsForPath === 'function'
       ? StudentSpace.getDashboardStatsForPath(profile.study_level, profile.study_track) : globalStats;
-    const L = language(), t = TEXT[L];
+    const L = language(), t = L === 'en' ? Object.fromEntries(Object.entries(TEXT.ar).map(([key, value]) => [key, englishText(value)])) : TEXT[L];
     const level = String(profile.study_level || '').toUpperCase();
     const track = String(profile.study_track || '').toUpperCase();
-    const trackLabel = tracks[track] ? tracks[track][L] : track;
+    const trackLabel = tracks[track] ? tracks[track][L === 'en' ? 2 : (L === 'fr' ? 1 : 0)] : track;
     const seen = number(pathwayStats.lessonsViewed);
     const completed = number(pathwayStats.completedLessons);
     const exercises = number(pathwayStats.exercisesDone);
