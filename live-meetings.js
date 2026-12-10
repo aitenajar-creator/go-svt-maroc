@@ -68,6 +68,7 @@
       maximize.textContent = active ? '❐' : '□';
       maximize.title = active ? 'استعادة حجم النافذة' : 'تكبير شاشة الاجتماع';
       maximize.setAttribute('aria-label', maximize.title);
+      dialog.classList.toggle('gsl-presentation', active);
     });
     minimize.addEventListener('click', async () => {
       if (document.fullscreenElement) {
@@ -91,7 +92,9 @@
         if (dialog) {
           dialog.querySelectorAll('.gsl-panel-toggle').forEach(button => { button.setAttribute('aria-expanded', 'false'); button.classList.remove('is-active'); });
           dialog.querySelector('.gsl-sidebar')?.classList.remove('gsl-sidebar-open');
-          dialog.querySelectorAll('.gsl-panel, .gsl-invite').forEach(panel => { if (panel.classList.contains('gsl-panel') || panel.classList.contains('gsl-invite')) panel.hidden = false; });
+          dialog.querySelectorAll('.gsl-panel').forEach(panel => { panel.hidden = false; });
+          const invitePanel = dialog.querySelector('.gsl-invite');
+          if (invitePanel) invitePanel.hidden = !data.joinCode;
         }
       } else {
         dialog?.querySelectorAll('.gsl-panel').forEach(panel => panel.hidden = true);
@@ -105,6 +108,7 @@
       maximize.textContent = active ? '❐' : '□';
       maximize.title = active ? 'استعادة حجم النافذة' : 'تكبير شاشة الاجتماع';
       maximize.setAttribute('aria-label', maximize.title);
+      dialog.classList.toggle('gsl-presentation', active);
     });
     close.addEventListener('click', closeDialog);
     dialog.addEventListener('cancel', e => { e.preventDefault(); closeDialog(); });
@@ -300,9 +304,6 @@
     participantsToggle.addEventListener('click', () => setPresentationPanel('participants'));
     chatToggle.addEventListener('click', () => setPresentationPanel('chat'));
     inviteToggle.addEventListener('click', () => setPresentationPanel('invite'));
-    peoplePanel.hidden = true;
-    chat.hidden = true;
-    invite.hidden = true;
     if (data.role === 'host') controls.append(end);
     body.append(top, invite, workspace, controls);
     room = new Room({ adaptiveStream: true, dynacast: true, publishDefaults: { videoCodec: 'vp8' } });
