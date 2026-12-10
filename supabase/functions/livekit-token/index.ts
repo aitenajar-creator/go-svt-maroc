@@ -531,7 +531,7 @@ Deno.serve(async (req: Request) => {
       if (inviteError) throw inviteError;
       authorizedToJoin = !!invitee;
     }
-    if (!authorizedToJoin && session.session_kind !== "private_tutoring" && suppliedCode.length === 10) {
+    if (!authorizedToJoin && session.session_kind !== "private_tutoring" && session.session_kind !== "class_lesson" && suppliedCode.length === 10) {
       authorizedToJoin = await sha256(suppliedCode) === session.join_code_hash;
     }
     if (!authorizedToJoin && session.audience === "public" && session.session_kind === "revision") {
