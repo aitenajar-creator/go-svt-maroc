@@ -56,19 +56,13 @@
     const close = dialog.querySelector('.gsl-close');
     headActions.insertBefore(maximize, close);
     headActions.insertBefore(minimize, close);
-    maximize.addEventListener('click', async () => {
-      dialog.classList.remove('gsl-compact');
-      try {
-        if (dialog.requestFullscreen) {
-          if (!document.fullscreenElement) await dialog.requestFullscreen();
-          else await document.exitFullscreen();
-        } else dialog.classList.toggle('gsl-expanded');
-      } catch (_) { dialog.classList.toggle('gsl-expanded'); }
-      const active = !!document.fullscreenElement || dialog.classList.contains('gsl-expanded');
+    maximize.addEventListener('click', () => {
+      const active = !dialog.classList.contains('gsl-presentation');
+      dialog.classList.toggle('gsl-presentation', active);
+      dialog.classList.remove('gsl-ui-hidden');
       maximize.textContent = active ? '❐' : '□';
       maximize.title = active ? 'استعادة حجم النافذة' : 'تكبير شاشة الاجتماع';
       maximize.setAttribute('aria-label', maximize.title);
-      dialog.classList.toggle('gsl-presentation', active);
     });
     minimize.addEventListener('click', async () => {
       if (document.fullscreenElement) {
@@ -101,15 +95,6 @@
         dialog?.querySelector('.gsl-invite')?.setAttribute('hidden', '');
       }
     };
-    document.addEventListener('fullscreenchange', () => {
-      if (!dialog?.isConnected) return;
-      syncPresentationMode();
-      const active = !!document.fullscreenElement;
-      maximize.textContent = active ? '❐' : '□';
-      maximize.title = active ? 'استعادة حجم النافذة' : 'تكبير شاشة الاجتماع';
-      maximize.setAttribute('aria-label', maximize.title);
-      dialog.classList.toggle('gsl-presentation', active);
-    });
     close.addEventListener('click', closeDialog);
     dialog.addEventListener('cancel', e => { e.preventDefault(); closeDialog(); });
     dialog.addEventListener('click', e => { if (e.target === dialog) closeDialog(); });
