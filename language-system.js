@@ -3599,7 +3599,12 @@
     "فضاء لمتابعة البلاغات والمذكرات والمباريات والامتحانات والتكوينات، مع الإحالة إلى المصادر الرسمية حتى تصل المعلومة من مصدرها.": {fr:"Un espace pour suivre les communiqués, notes, concours, examens et formations, avec des liens vers les sources officielles afin d’obtenir l’information à son origine.",en:"A space for following announcements, circulars, competitions, exams, and training, with links to official sources so information comes directly from its origin."},
     "تكوين مستمر": {fr:"Formation continue",en:"Continuing professional development"},
     "GO SVT Maroc · نحرص على ذكر مصدر كل خبر وتاريخ نشره، ولا نعوّض البلاغات الرسمية.": {fr:"GO SVT Maroc · Nous indiquons la source et la date de publication de chaque information, sans remplacer les communiqués officiels.",en:"GO SVT Maroc · We identify the source and publication date of each item and do not replace official announcements."},
-    "يرجى إدخال الاسم الكامل (من حرفين إلى 80 حرفاً).": {fr:"Veuillez saisir votre nom complet (de 2 à 80 caractères).",en:"Please enter your full name (2 to 80 characters)."}
+    "يرجى إدخال الاسم الكامل (من حرفين إلى 80 حرفاً).": {fr:"Veuillez saisir votre nom complet (de 2 à 80 caractères).",en:"Please enter your full name (2 to 80 characters)."},
+    "📚 جميع دروس التكوين المستمر": {fr:"📚 Tous les cours de formation continue",en:"📚 All continuing professional development lessons"},
+    "جميع الدروس": {fr:"Tous les cours",en:"All lessons"},
+    "عرض جميع الدروس المنشورة": {fr:"Voir tous les cours publiés",en:"View all published lessons"},
+    "7 دروس": {fr:"7 cours",en:"7 lessons"},
+    "عرض دروس هذا المجال": {fr:"Voir les cours de ce domaine",en:"View lessons in this field"}
   };
 
   function getLanguage() {
