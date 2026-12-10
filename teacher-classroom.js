@@ -8,7 +8,15 @@
   const rootId = 'student-space-content';
   const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const ar = () => (typeof currentLang !== 'undefined' ? currentLang === 'ar' : document.documentElement.dir === 'rtl');
-  const tr = (a, f) => ar() ? a : f;
+  const tr = (a, f) => {
+    const language = document.documentElement.lang || (ar() ? 'ar' : 'fr');
+    if (language === 'ar') return a;
+    if (language === 'en') {
+      const translated = window.GOSVTLanguage ? window.GOSVTLanguage.t(a) : a;
+      return translated || a;
+    }
+    return f;
+  };
   const questionStatusLabel = status => status === 'answered'
     ? tr('تمت الإجابة — يمكنك إرسال متابعة','Réponse reçue — vous pouvez envoyer un suivi')
     : tr('ينتظر جواب الأستاذ','En attente de réponse de l’enseignant');
