@@ -41,6 +41,12 @@
   };
 
   function isFrench() { return document.documentElement.lang === 'fr'; }
+  function isEnglish() { return document.documentElement.lang === 'en'; }
+  function englishText(value) {
+    if (typeof value !== 'string') return value;
+    const translated = window.GOSVTLanguage && typeof window.GOSVTLanguage.t === 'function' ? window.GOSVTLanguage.t(value) : value;
+    return translated || value;
+  }
   function esc(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, c =>
       ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -229,7 +235,7 @@
       if (old) old.remove();
       return;
     }
-    const fr = isFrench(), t = fr ? TEXT.fr : TEXT.ar;
+    const fr = isFrench(), t = fr ? TEXT.fr : (isEnglish() ? Object.fromEntries(Object.entries(TEXT.ar).map(([key, value]) => [key, englishText(value)])) : TEXT.ar);
     const attempts = validAttempts(data);
     const allAverage = average(attempts);
     const recentFive = attempts.slice(-5);
