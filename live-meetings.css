@@ -102,3 +102,56 @@
 .gsl-window-action:hover{background:#ffffff2b;border-color:#ffffffaa}
 .gsl-window-action:focus-visible,.gsl-close:focus-visible{outline:2px solid #9ce6bd;outline-offset:2px}
 @media(max-width:680px){.gsl-window-action{width:32px;height:32px;flex-basis:32px;font-size:18px}.gsl-head-actions{gap:5px}}
+
+
+/* GO SVT Live immersive presentation mode — screen-first layout inspired by modern webinar platforms. */
+.gsl-dialog.gsl-presentation{width:100vw!important;height:100dvh!important;max-width:none!important;max-height:100dvh!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#070d12!important;color:#eef4f7!important}
+.gsl-dialog.gsl-presentation .gsl-shell{height:100dvh;min-height:0;background:#070d12}
+.gsl-dialog.gsl-presentation .gsl-head{min-height:48px;padding:7px 18px;background:#0b151d;border-bottom:1px solid #1d303c}
+.gsl-dialog.gsl-presentation .gsl-brand-mark{width:30px;height:30px}
+.gsl-dialog.gsl-presentation .gsl-head h2{font-size:14px;color:#eef4f7}
+.gsl-dialog.gsl-presentation .gsl-body{display:flex;flex:1;flex-direction:column;gap:8px;min-height:0;padding:10px 14px 0;overflow:hidden;background:#070d12}
+.gsl-dialog.gsl-presentation .gsl-room-top{flex:0 0 auto;margin:0;padding:0 3px}
+.gsl-dialog.gsl-presentation .gsl-room-title h3{color:#f2f6f8;font-size:15px}
+.gsl-dialog.gsl-presentation .gsl-room-top .gsl-eyebrow{color:#8ca7b8}
+.gsl-dialog.gsl-presentation .gsl-connection{background:#14232d;color:#c5d7e1}
+.gsl-dialog.gsl-presentation .gsl-invite[hidden]{display:none!important}
+.gsl-dialog.gsl-presentation .gsl-workspace{position:relative;display:flex;flex:1;min-height:0;margin:0}
+.gsl-dialog.gsl-presentation .gsl-main{display:flex;flex:1;min-width:0;min-height:0}
+.gsl-dialog.gsl-presentation .gsl-stage{display:grid;flex:1;width:100%;height:100%;min-height:0;max-height:none;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));grid-auto-rows:minmax(0,1fr);align-content:stretch;gap:10px;padding:10px;border:1px solid #20313c;border-radius:15px;background:#0c171f}
+.gsl-dialog.gsl-presentation .gsl-stage:has(.gsl-screen-tile){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+.gsl-dialog.gsl-presentation .gsl-screen-tile{grid-column:1/-1;grid-row:1;min-height:0;max-height:none;aspect-ratio:auto;border:1px solid #304451;border-radius:12px;background:#03080c}
+.gsl-dialog.gsl-presentation .gsl-screen-tile video{width:100%;height:100%;min-height:0;max-height:none;object-fit:contain}
+.gsl-dialog.gsl-presentation .gsl-stage:has(.gsl-screen-tile) .gsl-tile:not(.gsl-screen-tile){grid-row:2;grid-column:auto;width:clamp(120px,16vw,220px);height:clamp(78px,12vh,140px);min-height:0;aspect-ratio:16/9}
+.gsl-dialog.gsl-presentation .gsl-tile{min-height:0;max-height:none;border:1px solid #304451;background:#172630}
+.gsl-dialog.gsl-presentation .gsl-tile video{width:100%;height:100%;min-height:0;object-fit:contain;background:#050a0e}
+.gsl-dialog.gsl-presentation .gsl-sidebar{position:absolute;z-index:12;top:10px;right:10px;bottom:10px;display:none;width:min(360px,38vw);padding:10px;border:1px solid #304451;border-radius:14px;background:#101d26f5;box-shadow:0 18px 55px #0009;overflow:auto}
+.gsl-dialog.gsl-presentation .gsl-sidebar.gsl-sidebar-open{display:flex}
+.gsl-dialog.gsl-presentation .gsl-panel{flex:1;min-height:0;border-color:#2b414e;background:#14232d;color:#e8f0f4}
+.gsl-dialog.gsl-presentation .gsl-panel[hidden]{display:none!important}
+.gsl-dialog.gsl-presentation .gsl-panel-heading{border-color:#2b414e}
+.gsl-dialog.gsl-presentation .gsl-panel-heading h4,.gsl-dialog.gsl-presentation .gsl-person-info strong{color:#e8f0f4}
+.gsl-dialog.gsl-presentation .gsl-person:hover{background:#1b303d}
+.gsl-dialog.gsl-presentation .gsl-chat-log{background:#0c171f}
+.gsl-dialog.gsl-presentation .gsl-chat-form input{background:#0b151d;border-color:#304451;color:#fff}
+.gsl-dialog.gsl-presentation .gsl-invite:not([hidden]){position:absolute;z-index:15;top:12px;left:12px;right:12px;margin:0;background:#13242d;border-color:#385363;color:#fff;box-shadow:0 14px 40px #0009}
+.gsl-dialog.gsl-presentation .gsl-invite-copy strong,.gsl-dialog.gsl-presentation .gsl-invite code{color:#e8f0f4}
+.gsl-dialog.gsl-presentation .gsl-controls{position:relative;z-index:20;display:flex;flex:0 0 auto;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px -14px 0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #20313c;background:#0b151d;box-shadow:0 -8px 28px #0003}
+.gsl-dialog.gsl-presentation .gsl-control{min-width:90px;border-color:#2a404d;background:#172832;color:#e8f0f4}
+.gsl-dialog.gsl-presentation .gsl-control:hover,.gsl-dialog.gsl-presentation .gsl-control.is-active{background:#234252;border-color:#4e788b;color:#fff}
+.gsl-dialog.gsl-presentation .gsl-control.is-off{background:#422b2b;border-color:#754747;color:#ffd6d6}
+.gsl-dialog.gsl-presentation .gsl-camera-picker{background:#172832;border-color:#2a404d;color:#e8f0f4}
+.gsl-dialog.gsl-presentation .gsl-window-action{background:#172832;border-color:#385363}
+.gsl-dialog.gsl-presentation .gsl-room-top .gsl-connection{font-size:10px}
+.gsl-dialog.gsl-presentation .gsl-stage-empty{min-height:0;color:#d8e4eb}
+.gsl-dialog.gsl-presentation .gsl-stage-empty small{color:#9cb0bd}
+@media(max-width:760px){
+ .gsl-dialog.gsl-presentation .gsl-head{padding:6px 9px}
+ .gsl-dialog.gsl-presentation .gsl-body{padding:7px 7px 0}
+ .gsl-dialog.gsl-presentation .gsl-stage{padding:5px;gap:5px}
+ .gsl-dialog.gsl-presentation .gsl-sidebar{width:min(330px,88vw);right:5px;top:5px;bottom:5px}
+ .gsl-dialog.gsl-presentation .gsl-controls{justify-content:space-around;gap:4px;margin:6px -7px 0;padding:7px 5px calc(7px + env(safe-area-inset-bottom))}
+ .gsl-dialog.gsl-presentation .gsl-control{min-width:0;flex:1 1 19%;padding:9px 5px;font-size:9px}
+ .gsl-dialog.gsl-presentation .gsl-camera-picker{flex:1 1 100%;max-width:none}
+ .gsl-dialog.gsl-presentation .gsl-stage:has(.gsl-screen-tile) .gsl-tile:not(.gsl-screen-tile){width:112px;height:70px}
+}
