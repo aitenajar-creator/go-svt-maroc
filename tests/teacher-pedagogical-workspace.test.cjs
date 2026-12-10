@@ -36,7 +36,9 @@ test('live meeting launcher supports the authenticated teacher school portal wit
  const js=read('live-meetings.js');new Function(js);
  assert.match(js,/const isSchoolTeacher = !!document\.getElementById\('ts-dashboard'\)/);
  assert.match(js,/ts-dashboard'\)\?\.hidden !== false/);
+ assert.match(js,/const isTeacher = document\.body\?\.dataset\?\.teacherCommunity === 'true' \|\| !!document\.querySelector\('\.tc-header'\)/);
  assert.match(js,/const fnName = isTeacher \? 'teacher-livekit-token' : 'livekit-token'/);
+ assert.match(js,/function getClient\(\) \{ return isTeacher \? window\.GoSVTTeacherSupabase \|\| null : window\.supabaseClient \|\| null; \}/);
  assert.match(js,/screen/);assert.match(js,/microphone|mic/);
 });
 
