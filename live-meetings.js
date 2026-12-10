@@ -212,7 +212,12 @@
     const resizeWindow = $('button', { type: 'button', className: 'gsl-control gsl-resize-window', 'aria-pressed': 'false' }); resizeWindow.innerHTML = '▱ <span>تصغير النافذة</span>';
     // YouTube-like stage gesture: two clicks/taps toggle a viewport-filling presentation mode.
     let lastStageTap = 0, lastGestureAt = 0, uiHideTimer = null;
-    const setPresentationMode = active => {
+    const setPresentationMode = async active => {
+      // Use the browser Fullscreen API when available; CSS viewport mode remains the safe fallback.
+      try {
+        if (active && !document.fullscreenElement && d.requestFullscreen) await d.requestFullscreen();
+        else if (!active && document.fullscreenElement === d && document.exitFullscreen) await document.exitFullscreen();
+      } catch (_) { /* CSS presentation mode still fills the available viewport. */ }
       d.classList.toggle('gsl-presentation', active);
       d.classList.remove('gsl-ui-hidden');
       fullscreen.querySelector('span').textContent = active ? 'إنهاء ملء الشاشة' : 'ملء الشاشة';
@@ -231,7 +236,7 @@
     };
     const toggleStageFullscreen = () => {
       lastGestureAt = Date.now();
-      setPresentationMode(!d.classList.contains('gsl-presentation'));
+      void setPresentationMode(!d.classList.contains('gsl-presentation'));
     };
     const scheduleUiHide = () => {
       clearTimeout(uiHideTimer);
@@ -260,6 +265,14 @@
     d.addEventListener('pointermove', revealPresentationUi, { passive: true });
     d.addEventListener('pointerdown', revealPresentationUi, { passive: true });
     d.addEventListener('keydown', revealPresentationUi);
+    document.addEventListener('fullscreenchange', () => {
+      if (document.fullscreenElement === d) return;
+      if (d.classList.contains('gsl-presentation') && !document.fullscreenElement) {
+        d.classList.remove('gsl-presentation', 'gsl-ui-hidden');
+        fullscreen.setAttribute('aria-pressed', 'false');
+        fullscreen.querySelector('span').textContent = 'ملء الشاشة';
+      }
+    });
     const mic = $('button', { type: 'button', className: 'gsl-control' }); mic.innerHTML = '🎙️ <span>الميكروفون</span>';
     const camera = $('button', { type: 'button', className: 'gsl-control' }); camera.innerHTML = '📷 <span>الكاميرا</span>';
     const cameraPicker = $('select', { className: 'gsl-camera-picker', 'aria-label': 'اختيار الكاميرا', title: 'اختيار كاميرا الهاتف أو الحاسوب' });
@@ -316,7 +329,7 @@
     let handRaised = false;
     const leave = $('button', { type: 'button', className: 'gsl-control gsl-leave' }); leave.innerHTML = '↗ <span>مغادرة</span>';
     const end = $('button', { type: 'button', className: 'gsl-control gsl-end' }); end.innerHTML = '■ <span>إنهاء للجميع</span>';
-    fullscreen.addEventListener('click', () => setPresentationMode(!d.classList.contains('gsl-presentation')));
+    fullscreen.addEventListener('click', () => { void setPresentationMode(!d.classList.contains('gsl-presentation')); });
     controls.append(participantsToggle, chatToggle, inviteToggle, mic, camera, cameraPicker, screen, hand, fullscreen, resizeWindow, leave);
     const presentationButtons = [participantsToggle, chatToggle, inviteToggle];
     const setPresentationPanel = (panel) => {
