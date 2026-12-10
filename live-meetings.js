@@ -163,12 +163,61 @@
     const fullscreen = $('button', { type: 'button', className: 'gsl-control gsl-fullscreen' }); fullscreen.innerHTML = '⛶ <span>ملء الشاشة</span>';
     const mic = $('button', { type: 'button', className: 'gsl-control' }); mic.innerHTML = '🎙️ <span>الميكروفون</span>';
     const camera = $('button', { type: 'button', className: 'gsl-control' }); camera.innerHTML = '📷 <span>الكاميرا</span>';
+    const cameraPicker = $('select', { className: 'gsl-camera-picker', 'aria-label': 'اختيار الكاميرا', title: 'اختيار كاميرا الهاتف أو الحاسوب' });
+    cameraPicker.append($('option', { value: '' }, 'اختيار الكاميرا'));
+    const refreshCameras = async (preferAutomatic = false) => {
+      if (!navigator.mediaDevices?.enumerateDevices) {
+        cameraPicker.replaceChildren($('option', { value: '' }, 'اختيار الكاميرا غير مدعوم'));
+        return;
+      }
+      try {
+        const devices = (await navigator.mediaDevices.enumerateDevices()).filter(device => device.kind === 'videoinput');
+        const previous = cameraPicker.value;
+        cameraPicker.replaceChildren($('option', { value: '' }, devices.length ? 'الكاميرا الافتراضية' : 'لا توجد كاميرا متاحة'));
+        devices.forEach((device, index) => {
+          const option = $('option', { value: device.deviceId }, device.label || ('كاميرا ' + (index + 1)));
+          cameraPicker.append(option);
+        });
+        if (!devices.length) {
+          cameraPicker.disabled = true;
+          say(connection, 'لم يعثر المتصفح على كاميرا متاحة. تحقق من توصيل الكاميرا وأذوناتها.', true);
+          return;
+        }
+        cameraPicker.disabled = false;
+        let selected = devices.find(device => device.deviceId === previous);
+        if (preferAutomatic && devices.length > 1) {
+          // Avoid a disconnected virtual Iriun device whenever a physical camera is also available.
+          selected = devices.find(device => !/iriun/i.test(device.label)) || devices[0];
+          try {
+            await room.switchActiveDevice('videoinput', selected.deviceId, true);
+            cameraPicker.value = selected.deviceId;
+            setConnection('تم اختيار الكاميرا المتاحة تلقائياً: ' + (selected.label || 'الكاميرا'), 'is-connected');
+          } catch (switchError) {
+            setConnection('اشتغلت الكاميرا الافتراضية، لكن تعذر التبديل إلى الكاميرا الأخرى: ' + (switchError.message || ''), 'is-disconnected');
+          }
+        } else if (selected) cameraPicker.value = selected.deviceId;
+        else if (devices.length === 1) cameraPicker.value = devices[0].deviceId;
+      } catch (error) {
+        say(connection, 'تعذر فحص الكاميرات: ' + (error.message || 'تحقق من إذن الكاميرا'), true);
+      }
+    };
+    cameraPicker.addEventListener('change', async () => {
+      if (!cameraPicker.value || !room?.localParticipant.isCameraEnabled) return;
+      cameraPicker.disabled = true;
+      try {
+        await room.switchActiveDevice('videoinput', cameraPicker.value, true);
+        setConnection('تم تبديل الكاميرا بنجاح', 'is-connected');
+      } catch (error) {
+        setConnection('تعذر تشغيل الكاميرا المختارة: ' + (error.message || 'تحقق من الإذن أو اتصال الجهاز'), 'is-disconnected');
+        await refreshCameras(false);
+      } finally { cameraPicker.disabled = false; }
+    });
     const screen = $('button', { type: 'button', className: 'gsl-control' }); screen.innerHTML = '▣ <span>مشاركة الشاشة</span>';
     const hand = $('button', { type: 'button', className: 'gsl-control gsl-hand' }); hand.innerHTML = '✋ <span>رفع اليد</span>';
     let handRaised = false;
     const leave = $('button', { type: 'button', className: 'gsl-control gsl-leave' }); leave.innerHTML = '↗ <span>مغادرة</span>';
     const end = $('button', { type: 'button', className: 'gsl-control gsl-end' }); end.innerHTML = '■ <span>إنهاء للجميع</span>';
-    controls.append(mic, camera, screen, hand, fullscreen, leave);
+    controls.append(mic, camera, cameraPicker, screen, hand, fullscreen, leave);
     if (data.role === 'host') controls.append(end);
     body.append(top, invite, workspace, controls);
     room = new Room({ adaptiveStream: true, dynacast: true, publishDefaults: { videoCodec: 'vp8' } });
@@ -351,8 +400,16 @@
     });
     camera.addEventListener('click', async () => {
       camera.disabled = true;
-      try { await room.localParticipant.setCameraEnabled(!room.localParticipant.isCameraEnabled); camera.classList.toggle('is-off', !room.localParticipant.isCameraEnabled); camera.querySelector('span').textContent = room.localParticipant.isCameraEnabled ? 'إيقاف الكاميرا' : 'تشغيل الكاميرا'; }
-      catch (err) { setConnection(err.message || 'تعذر تشغيل الكاميرا', 'is-disconnected'); }
+      try {
+        const enable = !room.localParticipant.isCameraEnabled;
+        await room.localParticipant.setCameraEnabled(enable);
+        camera.classList.toggle('is-off', !room.localParticipant.isCameraEnabled);
+        camera.querySelector('span').textContent = room.localParticipant.isCameraEnabled ? 'إيقاف الكاميرا' : 'تشغيل الكاميرا';
+        if (enable) await refreshCameras(true);
+        else cameraPicker.disabled = true;
+      } catch (err) {
+        setConnection(/iriun/i.test(err.message || '') ? 'تعذر تشغيل Iriun. افحص الكاميرات المتاحة أو اختر كاميرا أخرى من القائمة.' : (err.message || 'تعذر تشغيل الكاميرا'), 'is-disconnected');
+      }
       finally { camera.disabled = false; }
     });
     screen.addEventListener('click', async () => {
@@ -405,6 +462,8 @@
       }
       mic.classList.add('is-off');
       camera.classList.add('is-off');
+      cameraPicker.disabled = true;
+      // Device labels become visible only after the user grants camera permission.
       mic.querySelector('span').textContent = 'تشغيل الميكروفون';
       camera.querySelector('span').textContent = 'تشغيل الكاميرا';
     } catch (err) {
