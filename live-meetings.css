@@ -159,3 +159,8 @@
 /* Panel shortcuts are reserved for immersive display; the regular room keeps its full sidebar visible. */
 .gsl-panel-toggle{display:none}
 .gsl-dialog.gsl-presentation .gsl-panel-toggle{display:flex}
+
+
+/* Double-click / double-tap gesture target for immersive meeting view. */
+.gsl-stage{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.gsl-stage video{touch-action:manipulation}
