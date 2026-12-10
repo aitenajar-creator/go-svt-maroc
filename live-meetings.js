@@ -2,7 +2,8 @@
 (() => {
   'use strict';
   const VERSION = '20261207-live-classroom-moderation-v2';
-  const isTeacher = document.body?.dataset?.teacherCommunity === 'true';
+  // The dedicated community shell is authoritative even if a cached or rewritten HTML response drops the data attribute.
+  const isTeacher = document.body?.dataset?.teacherCommunity === 'true' || !!document.querySelector('.tc-header');
   const isExam = location.pathname.includes('/professional-exam/');
   const isSchoolTeacher = !!document.getElementById('ts-dashboard');
   const fnName = isTeacher ? 'teacher-livekit-token' : 'livekit-token';
