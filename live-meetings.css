@@ -94,3 +94,11 @@
  .gsl-dialog.gsl-compact{width:calc(100vw - 24px);height:calc(82vh);max-height:calc(82vh);border-radius:15px}
  .gsl-dialog.gsl-compact .gsl-stage{min-height:200px}
 }
+
+
+/* Always-visible window controls in the meeting title bar. */
+.gsl-head-actions{gap:8px}
+.gsl-window-action{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;padding:0;border:1px solid #ffffff55;border-radius:9px;background:#ffffff12;color:#fff;font:700 20px/1 Arial,sans-serif;cursor:pointer}
+.gsl-window-action:hover{background:#ffffff2b;border-color:#ffffffaa}
+.gsl-window-action:focus-visible,.gsl-close:focus-visible{outline:2px solid #9ce6bd;outline-offset:2px}
+@media(max-width:680px){.gsl-window-action{width:32px;height:32px;flex-basis:32px;font-size:18px}.gsl-head-actions{gap:5px}}
