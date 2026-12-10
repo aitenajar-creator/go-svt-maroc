@@ -190,8 +190,6 @@
     peopleHeader.append($('h4', {}, 'المشاركون'), peopleCount);
     const recordingBanner = $('div', { className: 'gsl-recording-banner', role: 'status', 'aria-live': 'assertive', hidden: true });
     recordingBanner.style.cssText = 'margin:10px 0;padding:12px 16px;border:1px solid #d97706;border-radius:12px;background:#fff7ed;color:#7c2d12;font-weight:700;text-align:center;';
-    recordStart.style.cssText = 'border:1px solid #dc2626;color:#b91c1c;';
-    recordStop.style.cssText = 'border:1px solid #dc2626;background:#fee2e2;color:#991b1b;';
     const moderationBar = $('div', { className: 'gsl-moderation-bar', hidden: data.role !== 'host' });
     const muteAll = $('button', { type: 'button', className: 'gsl-moderation-action' }, 'كتم ميكروفونات الجميع');
     const lockCamerasAll = $('button', { type: 'button', className: 'gsl-moderation-action' }, 'إيقاف كاميرات الجميع');
@@ -211,6 +209,8 @@
     const controls = $('footer', { className: 'gsl-controls' });
     const recordStart = $('button', { type: 'button', className: 'gsl-control gsl-record-start' }, '● بدء التسجيل');
     const recordStop = $('button', { type: 'button', className: 'gsl-control gsl-record-stop', hidden: true }, '■ إيقاف التسجيل');
+    recordStart.style.cssText = 'border:1px solid #dc2626;color:#b91c1c;';
+    recordStop.style.cssText = 'border:1px solid #dc2626;background:#fee2e2;color:#991b1b;';
     let recordingActive = false;
     const participantsToggle = $('button', { type: 'button', className: 'gsl-control gsl-panel-toggle', 'aria-expanded': 'false' }, '👥 المشاركون');
     const chatToggle = $('button', { type: 'button', className: 'gsl-control gsl-panel-toggle', 'aria-expanded': 'false' }, '💬 المحادثة');
