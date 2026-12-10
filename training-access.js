@@ -45,6 +45,14 @@
     const base = doc.createElement('base');
     base.href = window.location.href.split('#')[0].split('?')[0];
     doc.head.prepend(base);
+    // The public wrapper is replaced below by the private lesson document.
+    // Reset the global guard and install the language system in the restored
+    // document so the selected Arabic/French/English preference survives.
+    window.__GOSVT_LANGUAGE_SYSTEM__ = false;
+    const languageScript = doc.createElement('script');
+    languageScript.src = '/language-system.js?v=20261210-trilingual-v6';
+    languageScript.defer = true;
+    doc.head.appendChild(languageScript);
     doc.documentElement.classList.remove('training-auth-pending');
     const requestedHash = window.location.hash;
     document.open();
