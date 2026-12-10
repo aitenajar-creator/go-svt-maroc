@@ -15,6 +15,12 @@
             level: 'المستوى',
             track: 'المسلك'
         },
+        en: {
+            missing: 'The grade level and study stream linked to your account could not be found. Please contact the platform administrator to update your account.',
+            badge: 'Your Study Path',
+            level: 'Grade Level',
+            track: 'Study Stream'
+        },
         fr: {
             missing: 'Le niveau et la filière associés à votre compte sont introuvables. Veuillez contacter l’administration pour mettre à jour votre profil.',
             badge: 'Votre parcours',
@@ -43,7 +49,8 @@
     }
 
     function language() {
-        return document.documentElement.lang === 'fr' ? 'fr' : 'ar';
+        const value = (document.documentElement.lang || 'ar').toLowerCase();
+        return value === 'en' ? 'en' : (value === 'fr' ? 'fr' : 'ar');
     }
 
     function showNotice(message) {
