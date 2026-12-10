@@ -5269,6 +5269,15 @@
     "تغيرت جلسة المدير أو صلاحياته أثناء الاستيراد.": {fr:"La session de l’administrateur ou ses autorisations ont changé pendant l’importation.",en:"The administrator session or permissions changed during the import."},
     "تم رفض مصدر خارج نطاق الموقع.": {fr:"Une source située hors du domaine du site a été refusée.",en:"A source outside the website domain was rejected."},
     "، والمتجاوز لوجود نسخة": {fr:", ignorée(s) car une copie existe déjà",en:", skipped because a copy already exists"}
+,
+    "محاكاة افتراضية": {fr:"Simulation virtuelle",en:"Virtual simulation"},
+    "موضوع امتحان": {fr:"Sujet d’examen",en:"Exam paper"},
+    "لا تصحيح مرتبط": {fr:"Aucun corrigé associé",en:"No answer key linked"},
+    "المكتبة العامة:": {fr:"Bibliothèque publique :",en:"Public library:"},
+    "خدمات المنصة الجديدة:": {fr:"Services de la nouvelle plateforme :",en:"New platform services:"},
+    "أنشطة بانتظار المزامنة:": {fr:"Activités en attente de synchronisation :",en:"Activities awaiting synchronization:"},
+    "نتيجة محفوظة:": {fr:"Résultat enregistré :",en:"Saved result:"},
+    "مهارة مشتركة": {fr:"Compétence partagée",en:"Shared skill"}
   };
 
   function getLanguage() {
