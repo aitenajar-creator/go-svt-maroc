@@ -50,7 +50,47 @@
     dialog = $('dialog', { className: 'gsl-dialog', 'aria-label': 'GO SVT Live — Meeting' });
     dialog.innerHTML = '<div class="gsl-shell"><header class="gsl-head"><div class="gsl-brand"><span class="gsl-brand-mark">●</span><div><span>GO SVT LIVE</span><h2>قاعة الاجتماعات المباشرة</h2></div></div><div class="gsl-head-actions"><span class="gsl-live-pill">LIVE</span><button type="button" class="gsl-close" aria-label="إغلاق">×</button></div></header><div class="gsl-body"></div></div>';
     document.body.append(dialog);
-    dialog.querySelector('.gsl-close').addEventListener('click', closeDialog);
+    const headActions = dialog.querySelector('.gsl-head-actions');
+    const maximize = $('button', { type: 'button', className: 'gsl-window-action gsl-window-maximize', 'aria-label': 'تكبير شاشة الاجتماع', title: 'تكبير شاشة الاجتماع' }, '□');
+    const minimize = $('button', { type: 'button', className: 'gsl-window-action gsl-window-minimize', 'aria-label': 'تصغير نافذة الاجتماع', title: 'تصغير نافذة الاجتماع' }, '▁');
+    const close = dialog.querySelector('.gsl-close');
+    headActions.insertBefore(maximize, close);
+    headActions.insertBefore(minimize, close);
+    maximize.addEventListener('click', async () => {
+      dialog.classList.remove('gsl-compact');
+      try {
+        if (dialog.requestFullscreen) {
+          if (!document.fullscreenElement) await dialog.requestFullscreen();
+          else await document.exitFullscreen();
+        } else dialog.classList.toggle('gsl-expanded');
+      } catch (_) { dialog.classList.toggle('gsl-expanded'); }
+      const active = !!document.fullscreenElement || dialog.classList.contains('gsl-expanded');
+      maximize.textContent = active ? '❐' : '□';
+      maximize.title = active ? 'استعادة حجم النافذة' : 'تكبير شاشة الاجتماع';
+      maximize.setAttribute('aria-label', maximize.title);
+    });
+    minimize.addEventListener('click', async () => {
+      if (document.fullscreenElement) {
+        try { await document.exitFullscreen(); } catch (_) {}
+      }
+      dialog.classList.remove('gsl-expanded');
+      const compact = !dialog.classList.contains('gsl-compact');
+      dialog.classList.toggle('gsl-compact', compact);
+      maximize.textContent = '□';
+      maximize.title = 'تكبير شاشة الاجتماع';
+      maximize.setAttribute('aria-label', maximize.title);
+      minimize.textContent = compact ? '▢' : '▁';
+      minimize.title = compact ? 'استعادة حجم النافذة' : 'تصغير نافذة الاجتماع';
+      minimize.setAttribute('aria-label', minimize.title);
+    });
+    document.addEventListener('fullscreenchange', () => {
+      if (!dialog?.isConnected) return;
+      const active = !!document.fullscreenElement;
+      maximize.textContent = active ? '❐' : '□';
+      maximize.title = active ? 'استعادة حجم النافذة' : 'تكبير شاشة الاجتماع';
+      maximize.setAttribute('aria-label', maximize.title);
+    });
+    close.addEventListener('click', closeDialog);
     dialog.addEventListener('cancel', e => { e.preventDefault(); closeDialog(); });
     dialog.addEventListener('click', e => { if (e.target === dialog) closeDialog(); });
     return dialog;
