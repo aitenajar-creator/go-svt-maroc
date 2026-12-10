@@ -2310,7 +2310,11 @@
     "Go SVT Maroc · تعلم بالاستكشاف": {fr:"Go SVT Maroc · Apprendre par l’exploration",en:"Go SVT Maroc · Learn through exploration"},
     "✓ تم تأكيد الإنجاز": {fr:"✓ Réalisation confirmée",en:"✓ Completion confirmed"},
     "تحتوي على معظم المادة الوراثية وتساهم في تنظيم أنشطة الخلية.": {fr:"Contient la majeure partie du matériel génétique et contribue à réguler les activités cellulaires.",en:"Contains most of the genetic material and helps regulate cell activities."},
-    "تحتوي على المادة الوراثية وتساهم في تنظيم نشاط الخلية.": {fr:"Contient le matériel génétique et contribue à réguler l’activité cellulaire.",en:"Contains genetic material and helps regulate cell activity."}
+    "تحتوي على المادة الوراثية وتساهم في تنظيم نشاط الخلية.": {fr:"Contient le matériel génétique et contribue à réguler l’activité cellulaire.",en:"Contains genetic material and helps regulate cell activity."},
+    "تعذر فتح مادة المراجعة": {fr:"Impossible d’ouvrir le document de révision",en:"Could not open the revision material"},
+    "العودة إلى مكتبة المراجعة": {fr:"Retour à la bibliothèque de révision",en:"Back to the revision library"},
+    "فضاء التحضير لامتحان الكفاءة المهنية": {fr:"Espace de préparation à l’examen de compétence professionnelle",en:"Professional Competency Exam Preparation Space"},
+    "GO SVT Maroc · فضاء التحضير لامتحان الكفاءة المهنية": {fr:"GO SVT Maroc · Préparation à l’examen de compétence professionnelle",en:"GO SVT Maroc · Professional Competency Exam Preparation"}
   };
 
   function getLanguage() {
