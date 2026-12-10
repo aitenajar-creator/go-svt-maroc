@@ -222,3 +222,6 @@ input:focus,select:focus,textarea:focus{outline:3px solid #cfe8d8;border-color:#
 .heading-icon{display:grid;place-items:center;color:#34775a}
 .security-note svg{width:15px;height:15px;display:inline-block;vertical-align:middle;flex:0 0 15px}
 .security-note{display:flex;align-items:center;justify-content:center;gap:7px}
+
+/* The launcher is a tall navigation block, not a fixed header. Keep it in document flow so it never overlays dashboard content. */
+.admin-tabs{position:static!important;top:auto!important}
