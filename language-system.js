@@ -3674,7 +3674,8 @@
 "المحاولة": {fr:"Tentative",en:"Attempt"},
 "النتيجة": {fr:"Résultat",en:"Result"},
 "دروس": {fr:"Cours",en:"Lessons"},
-"امتحانات": {fr:"Examens",en:"Exams"}
+"امتحانات": {fr:"Examens",en:"Exams"},
+"المحاولة عُدلت في نافذة أخرى. أعد فتحها لمتابعة أحدث الإجابات.": {fr:"La tentative a été modifiée dans une autre fenêtre. Rouvrez-la pour poursuivre avec les réponses les plus récentes.",en:"The attempt was changed in another window. Reopen it to continue with the latest answers."}
   };
 
   function getLanguage() {
