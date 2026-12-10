@@ -120,7 +120,7 @@ jobs:
           python3 - <<'PYEOF'
           from pathlib import Path
           root = Path("_site")
-          script = '<script src="/language-system.js?v=20261209-trilingual-v2" defer></script>'
+          script = '<script src="/language-system.js?v=20261210-trilingual-v5" defer></script>'
           changed = 0
           for page in root.rglob("*.html"):
               source = page.read_text(encoding="utf-8")
