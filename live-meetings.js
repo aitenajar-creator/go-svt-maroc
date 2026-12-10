@@ -188,6 +188,7 @@
     const peopleHeader = $('div', { className: 'gsl-panel-heading' });
     const peopleCount = $('span', { className: 'gsl-count' }, '0');
     peopleHeader.append($('h4', {}, 'المشاركون'), peopleCount);
+    const recordingBanner = $('div', { className: 'gsl-recording-banner', role: 'status', 'aria-live': 'assertive', hidden: true });
     const moderationBar = $('div', { className: 'gsl-moderation-bar', hidden: data.role !== 'host' });
     const muteAll = $('button', { type: 'button', className: 'gsl-moderation-action' }, 'كتم ميكروفونات الجميع');
     const lockCamerasAll = $('button', { type: 'button', className: 'gsl-moderation-action' }, 'إيقاف كاميرات الجميع');
@@ -205,6 +206,9 @@
     main.append(stage);
     workspace.append(main, sidebar);
     const controls = $('footer', { className: 'gsl-controls' });
+    const recordStart = $('button', { type: 'button', className: 'gsl-control gsl-record-start' }, '● بدء التسجيل');
+    const recordStop = $('button', { type: 'button', className: 'gsl-control gsl-record-stop', hidden: true }, '■ إيقاف التسجيل');
+    let recordingActive = false;
     const participantsToggle = $('button', { type: 'button', className: 'gsl-control gsl-panel-toggle', 'aria-expanded': 'false' }, '👥 المشاركون');
     const chatToggle = $('button', { type: 'button', className: 'gsl-control gsl-panel-toggle', 'aria-expanded': 'false' }, '💬 المحادثة');
     const inviteToggle = $('button', { type: 'button', className: 'gsl-control gsl-panel-toggle', 'aria-expanded': 'false' }, '🔗 الدعوة');
@@ -330,7 +334,9 @@
     const leave = $('button', { type: 'button', className: 'gsl-control gsl-leave' }); leave.innerHTML = '↗ <span>مغادرة</span>';
     const end = $('button', { type: 'button', className: 'gsl-control gsl-end' }); end.innerHTML = '■ <span>إنهاء للجميع</span>';
     fullscreen.addEventListener('click', () => { void setPresentationMode(!d.classList.contains('gsl-presentation')); });
-    controls.append(participantsToggle, chatToggle, inviteToggle, mic, camera, cameraPicker, screen, hand, fullscreen, resizeWindow, leave);
+    controls.append(participantsToggle, chatToggle, inviteToggle, mic, camera, cameraPicker, screen, hand);
+    if (data.role === 'host') controls.append(recordStart, recordStop);
+    controls.append(fullscreen, resizeWindow, leave);
     const presentationButtons = [participantsToggle, chatToggle, inviteToggle];
     const setPresentationPanel = (panel) => {
       const isPresentation = d.classList.contains('gsl-presentation');
@@ -354,8 +360,47 @@
     chatToggle.addEventListener('click', () => setPresentationPanel('chat'));
     inviteToggle.addEventListener('click', () => setPresentationPanel('invite'));
     if (data.role === 'host') controls.append(end);
-    body.append(top, invite, workspace, controls);
+    body.append(top, recordingBanner, invite, workspace, controls);
     room = new Room({ adaptiveStream: true, dynacast: true, publishDefaults: { videoCodec: 'vp8' } });
+    const sendRecordingNotice = async state => {
+      recordingBanner.hidden = false;
+      recordingBanner.textContent = state === 'starting'
+        ? 'تنبيه: بدأ الأستاذ تفعيل تسجيل هذا الاجتماع. سيتم تسجيل الصوت والصورة ومشاركة الشاشة المنشورة.'
+        : 'تنبيه: أوقف الأستاذ التسجيل. يجري الآن حفظ الملف.';
+      recordingBanner.classList.toggle('is-recording', state === 'starting');
+      await room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify({ type: 'recording_notice', state })), { reliable: true });
+    };
+    recordStart.addEventListener('click', async () => {
+      if (!room || recordingActive || !window.confirm('سيتم تسجيل الاجتماع وحفظ الصوت والصورة ومشاركة الشاشة المنشورة. سيظهر إشعار لجميع المشاركين. هل تريد البدء؟')) return;
+      recordStart.disabled = true;
+      try {
+        await sendRecordingNotice('starting');
+        await invoke({ action: 'recording-start', sessionId: data.sessionId });
+        recordingActive = true;
+        recordStart.hidden = true;
+        recordStop.hidden = false;
+      } catch (err) {
+        recordingBanner.textContent = 'لم يبدأ التسجيل: ' + (err.message || 'تعذر تشغيل خدمة التسجيل.');
+        recordingBanner.classList.remove('is-recording');
+        recordStart.disabled = false;
+      }
+    });
+    recordStop.addEventListener('click', async () => {
+      if (!room || !recordingActive || !window.confirm('هل تريد إيقاف التسجيل؟ سيبدأ حفظ الملف بعد الإيقاف.')) return;
+      recordStop.disabled = true;
+      try {
+        await sendRecordingNotice('stopping');
+        await invoke({ action: 'recording-stop', sessionId: data.sessionId });
+        recordingActive = false;
+        recordStop.hidden = true;
+        recordStart.hidden = false;
+        recordStart.disabled = true;
+        recordingBanner.textContent = 'تم إيقاف التسجيل. يجري الآن حفظ الملف ومعالجته.';
+      } catch (err) {
+        recordingBanner.textContent = 'تعذر إيقاف التسجيل: ' + (err.message || 'حاول مجدداً.');
+        recordStop.disabled = false;
+      }
+    });
     const tiles = new Map(), participants = new Map();
     const moderationLocks = new Map();
     let allMicLocked = false, allCameraLocked = false;
@@ -496,6 +541,14 @@
       const raw = new TextDecoder().decode(payload);
       let packet = null;
       try { packet = JSON.parse(raw); } catch (_) {}
+      if (packet?.type === 'recording_notice') {
+        recordingBanner.hidden = false;
+        recordingBanner.textContent = packet.state === 'starting'
+          ? 'تنبيه: بدأ الأستاذ تفعيل تسجيل هذا الاجتماع. سيتم تسجيل الصوت والصورة ومشاركة الشاشة المنشورة.'
+          : 'تنبيه: أوقف الأستاذ التسجيل. يجري الآن حفظ الملف.';
+        recordingBanner.classList.toggle('is-recording', packet.state === 'starting');
+        return;
+      }
       if (packet?.type === 'hand') appendMessage(participant?.identity || 'مشارك', packet.raised ? 'رفع يده ✋' : 'أنزل يده', false);
       else appendMessage(participant?.identity || 'مشارك', packet?.type === 'chat' ? String(packet.text || '') : raw, false);
     });
@@ -619,6 +672,7 @@
       try {
         handRaised = !handRaised;
         await room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify({ type: 'hand', raised: handRaised })), { reliable: true });
+        await invoke({ action: 'log-recording-event', sessionId: data.sessionId, eventType: 'hand', payload: { raised: handRaised } });
         hand.classList.toggle('is-active', handRaised);
         hand.querySelector('span').textContent = handRaised ? 'إنزال اليد' : 'رفع اليد';
       } catch (err) {
@@ -633,6 +687,7 @@
       const send = chatForm.querySelector('button'); send.disabled = true;
       try {
         await room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify({ type: 'chat', text: value })), { reliable: true });
+        await invoke({ action: 'log-recording-event', sessionId: data.sessionId, eventType: 'chat', payload: { text: value } });
         appendMessage('أنت', value, true); input.value = '';
       } catch (err) { setConnection(err.message || 'تعذر إرسال الرسالة', 'is-disconnected'); }
       finally { send.disabled = false; input.focus(); }
@@ -641,6 +696,10 @@
     end.addEventListener('click', async () => {
       end.disabled = true; setConnection('جارٍ إنهاء الاجتماع…', 'is-connecting');
       try {
+        if (recordingActive) {
+          await sendRecordingNotice('stopping');
+          recordingActive = false;
+        }
         if (currentSession?.sessionId) await invoke({ action: 'end', sessionId: currentSession.sessionId });
         currentSession = null; if (room) room.disconnect(); room = null;
         if (dialog?.open) dialog.close(); body.replaceChildren();
