@@ -209,9 +209,11 @@
     const controls = $('footer', { className: 'gsl-controls' });
     const recordStart = $('button', { type: 'button', className: 'gsl-control gsl-record-start' }, '● بدء التسجيل');
     const recordStop = $('button', { type: 'button', className: 'gsl-control gsl-record-stop', hidden: true }, '■ إيقاف التسجيل');
+    const recordCheck = $('button', { type: 'button', className: 'gsl-control gsl-record-check', hidden: true }, '↻ التحقق من حفظ التسجيل');
     recordStart.style.cssText = 'border:1px solid #dc2626;color:#b91c1c;';
     recordStop.style.cssText = 'border:1px solid #dc2626;background:#fee2e2;color:#991b1b;';
-    let recordingActive = false;
+    recordCheck.style.cssText = 'border:1px solid #2563eb;color:#1d4ed8;';
+    let recordingActive = false, recordingId = null;
     const participantsToggle = $('button', { type: 'button', className: 'gsl-control gsl-panel-toggle', 'aria-expanded': 'false' }, '👥 المشاركون');
     const chatToggle = $('button', { type: 'button', className: 'gsl-control gsl-panel-toggle', 'aria-expanded': 'false' }, '💬 المحادثة');
     const inviteToggle = $('button', { type: 'button', className: 'gsl-control gsl-panel-toggle', 'aria-expanded': 'false' }, '🔗 الدعوة');
@@ -338,7 +340,7 @@
     const end = $('button', { type: 'button', className: 'gsl-control gsl-end' }); end.innerHTML = '■ <span>إنهاء للجميع</span>';
     fullscreen.addEventListener('click', () => { void setPresentationMode(!d.classList.contains('gsl-presentation')); });
     controls.append(participantsToggle, chatToggle, inviteToggle, mic, camera, cameraPicker, screen, hand);
-    if (data.role === 'host') controls.append(recordStart, recordStop);
+    if (data.role === 'host') controls.append(recordStart, recordStop, recordCheck);
     controls.append(fullscreen, resizeWindow, leave);
     const presentationButtons = [participantsToggle, chatToggle, inviteToggle];
     const setPresentationPanel = (panel) => {
@@ -378,7 +380,8 @@
       recordStart.disabled = true;
       try {
         await sendRecordingNotice('starting');
-        await invoke({ action: 'recording-start', sessionId: data.sessionId });
+        const started = await invoke({ action: 'recording-start', sessionId: data.sessionId });
+        recordingId = started.recordingId;
         recordingActive = true;
         recordStart.hidden = true;
         recordStop.hidden = false;
@@ -388,16 +391,42 @@
         recordStart.disabled = false;
       }
     });
+    recordCheck.addEventListener('click', async () => {
+      if (!recordingId) return;
+      recordCheck.disabled = true;
+      let popup = null;
+      try {
+        popup = window.open('about:blank', '_blank');
+        const refreshed = await invoke({ action: 'recording-refresh', sessionId: data.sessionId, recordingId });
+        if (refreshed.status === 'ready') {
+          const download = await invoke({ action: 'recording-download', sessionId: data.sessionId, recordingId });
+          recordingBanner.textContent = 'اكتمل حفظ التسجيل. بدأ تنزيل الملف.';
+          if (popup) popup.location.href = download.url;
+          else location.href = download.url;
+          recordCheck.hidden = true;
+        } else {
+          if (popup) popup.close();
+          recordingBanner.textContent = refreshed.status === 'failed'
+            ? 'تعذر إكمال التسجيل. يرجى مراجعة سجل الخدمة.'
+            : 'لا يزال الملف قيد الحفظ. أعد التحقق بعد قليل.';
+        }
+      } catch (err) {
+        if (popup) popup.close();
+        recordingBanner.textContent = 'تعذر التحقق من التسجيل: ' + (err.message || 'حاول مجدداً.');
+      } finally { recordCheck.disabled = false; }
+    });
     recordStop.addEventListener('click', async () => {
       if (!room || !recordingActive || !window.confirm('هل تريد إيقاف التسجيل؟ سيبدأ حفظ الملف بعد الإيقاف.')) return;
       recordStop.disabled = true;
       try {
         await sendRecordingNotice('stopping');
-        await invoke({ action: 'recording-stop', sessionId: data.sessionId });
+        const stopped = await invoke({ action: 'recording-stop', sessionId: data.sessionId });
+        recordingId = stopped.recordingId || recordingId;
         recordingActive = false;
         recordStop.hidden = true;
         recordStart.hidden = false;
         recordStart.disabled = true;
+        recordCheck.hidden = false;
         recordingBanner.textContent = 'تم إيقاف التسجيل. يجري الآن حفظ الملف ومعالجته.';
       } catch (err) {
         recordingBanner.textContent = 'تعذر إيقاف التسجيل: ' + (err.message || 'حاول مجدداً.');
