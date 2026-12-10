@@ -3662,7 +3662,15 @@
 "Après vérification, les acides aminés correspondant aux codons apparaîtront.": {fr:"Après vérification, les acides aminés correspondant aux codons s’afficheront.",en:"After checking, the amino acids corresponding to the codons will appear."},
 "Complétez les quatre codons avant la vérification.": {fr:"Complétez les quatre codons avant de vérifier.",en:"Complete all four codons before checking."},
 "Complétez les quatre bases puis cliquez sur Vérifier.": {fr:"Complétez les quatre bases, puis appuyez sur le bouton de vérification.",en:"Complete the four bases, then press the check button."},
-"Complétez les quatre cases avant la vérification.": {fr:"Complétez les quatre cases avant de vérifier.",en:"Complete all four fields before checking."}
+"Complétez les quatre cases avant la vérification.": {fr:"Complétez les quatre cases avant de vérifier.",en:"Complete all four fields before checking."},
+"Contient le matériel génétique (ADN) et participe au contrôle des activités cellulaires.": {fr:"Contient le matériel génétique (ADN) et participe au contrôle des activités cellulaires.",en:"Contains genetic material (DNA) and helps regulate cell activities."},
+"Le noyau caractérise les cellules eucaryotes.": {fr:"Le noyau caractérise les cellules eucaryotes.",en:"The nucleus is characteristic of eukaryotic cells."},
+"Compartiment membranaire qui stocke notamment l’eau et contribue à la turgescence de la cellule végétale.": {fr:"Compartiment membranaire qui stocke notamment l’eau et contribue à la turgescence de la cellule végétale.",en:"A membrane-bound compartment that stores water and contributes to turgor in plant cells."},
+"La vacuole centrale est généralement volumineuse dans une cellule végétale mature.": {fr:"La vacuole centrale est généralement volumineuse dans une cellule végétale mature.",en:"The central vacuole is usually large in a mature plant cell."},
+"Contient la chlorophylle et constitue le siège de la photosynthèse.": {fr:"Contient la chlorophylle et constitue le siège de la photosynthèse.",en:"Contains chlorophyll and is the site of photosynthesis."},
+"Les chloroplastes se trouvent dans les cellules végétales chlorophylliennes et certaines algues.": {fr:"Les chloroplastes se trouvent dans les cellules végétales chlorophylliennes et certaines algues.",en:"Chloroplasts are found in green plant cells and some algae."},
+"Participe à la production d’énergie utilisable par la cellule grâce à la respiration cellulaire.": {fr:"Participe à la production d’énergie utilisable par la cellule grâce à la respiration cellulaire.",en:"Contributes to the production of usable energy through cellular respiration."},
+"Les mitochondries existent dans les cellules végétales et animales.": {fr:"Les mitochondries existent dans les cellules végétales et animales.",en:"Mitochondria are found in both plant and animal cells."}
   };
 
   function getLanguage() {
