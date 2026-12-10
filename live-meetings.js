@@ -398,19 +398,51 @@
       catch (err) { setConnection(err.message || 'تعذر تشغيل الميكروفون', 'is-disconnected'); }
       finally { mic.disabled = false; }
     });
+    async function enableBestAvailableCamera() {
+      const devices = (await navigator.mediaDevices.enumerateDevices()).filter(device => device.kind === 'videoinput');
+      if (!devices.length) {
+        // Let the browser ask for permission and resolve its default camera when enumeration is restricted.
+        await room.localParticipant.setCameraEnabled(true);
+        return null;
+      }
+      // Try physical/regular cameras first; virtual Iriun devices are a fallback, not the default.
+      const candidates = [...devices].sort((a, b) => {
+        const aVirtual = /iriun/i.test(a.label || '') ? 1 : 0;
+        const bVirtual = /iriun/i.test(b.label || '') ? 1 : 0;
+        return aVirtual - bVirtual;
+      });
+      const failures = [];
+      for (const device of candidates) {
+        try {
+          await room.localParticipant.setCameraEnabled(true, { deviceId: device.deviceId });
+          return device;
+        } catch (error) {
+          failures.push((device.label || 'كاميرا غير مسماة') + ': ' + (error.message || 'تعذر التشغيل'));
+        }
+      }
+      throw new Error('لم نتمكن من تشغيل أي كاميرا متاحة. تحقق من أذونات المتصفح واتصال الكاميرا. ' + failures.join(' | '));
+    }
     camera.addEventListener('click', async () => {
       camera.disabled = true;
       try {
         const enable = !room.localParticipant.isCameraEnabled;
-        await room.localParticipant.setCameraEnabled(enable);
+        let selectedDevice = null;
+        if (enable) selectedDevice = await enableBestAvailableCamera();
+        else await room.localParticipant.setCameraEnabled(false);
         camera.classList.toggle('is-off', !room.localParticipant.isCameraEnabled);
         camera.querySelector('span').textContent = room.localParticipant.isCameraEnabled ? 'إيقاف الكاميرا' : 'تشغيل الكاميرا';
-        if (enable) await refreshCameras(true);
-        else cameraPicker.disabled = true;
+        if (enable) {
+          await refreshCameras(false);
+          if (selectedDevice) cameraPicker.value = selectedDevice.deviceId;
+          cameraPicker.disabled = false;
+          setConnection('تم تشغيل ' + (selectedDevice?.label || 'الكاميرا المتاحة على جهازك'), 'is-connected');
+        } else cameraPicker.disabled = true;
       } catch (err) {
-        setConnection(/iriun/i.test(err.message || '') ? 'تعذر تشغيل Iriun. افحص الكاميرات المتاحة أو اختر كاميرا أخرى من القائمة.' : (err.message || 'تعذر تشغيل الكاميرا'), 'is-disconnected');
-      }
-      finally { camera.disabled = false; }
+        camera.classList.add('is-off');
+        camera.querySelector('span').textContent = 'تشغيل الكاميرا';
+        cameraPicker.disabled = true;
+        setConnection(err.message || 'تعذر تشغيل أي كاميرا. تحقق من إذن المتصفح واتصال الجهاز.', 'is-disconnected');
+      } finally { camera.disabled = false; }
     });
     screen.addEventListener('click', async () => {
       screen.disabled = true;
