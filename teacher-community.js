@@ -1,5 +1,6 @@
 (function () {
   'use strict';
+  function tr(value) { return window.GOSVTLanguage ? window.GOSVTLanguage.t(value) : value; }
   const config = window.GoSVTTeacherSupabaseConfig;
   const $ = id => document.getElementById(id);
   const text = (id, value) => { const el = $(id); if (el) el.textContent = value; };
@@ -863,7 +864,7 @@
       myOffset = start + page.length; myHasMore = page.length === PAGE_SIZE;
       $('tc-my-resources').insertAdjacentHTML('beforeend', page.map(r => resourceCard(r,true)).join(''));
       $('tc-my-resources-more').hidden = !myHasMore;
-      if (page.length) $('tc-my-resources-status').textContent = `تم تحميل ${myOffset} من ملفاتك.`;
+      if (page.length) $('tc-my-resources-status').textContent = tr('تم تحميل') + ' ' + myOffset + ' ' + tr('من ملفاتك.');
       if (reset && !page.length) {
         const emptyText = q ? 'لا توجد ملفات تطابق عبارة البحث. جرّب كلمات أخرى.' : filter === 'all'
           ? 'لم ترفع أي ملفات بعد. ابدأ بمشاركة أول مورد تربوي.'
