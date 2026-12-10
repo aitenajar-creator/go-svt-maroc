@@ -3280,7 +3280,10 @@
     "حالات إضافية للمقارنة. اكتب تفسيرًا يميز بين النتيجة وافتراضات النموذج.": {fr:"cas supplémentaires pour comparer. Rédigez une explication distinguant le résultat des hypothèses du modèle.",en:"additional cases for comparison. Write an explanation distinguishing the result from the model’s assumptions."},
     "حُفظت الحالة في دفتر التجربة على هذا الجهاز.": {fr:"L’état a été enregistré dans le carnet d’expérience sur cet appareil.",en:"The state was saved in the experiment notebook on this device."},
     "تعذر حفظ الحالة.": {fr:"Impossible d’enregistrer l’état.",en:"Could not save the state."},
-    "سجّل حالة أولًا.": {fr:"Enregistrez d’abord un état.",en:"Record a state first."}
+    "سجّل حالة أولًا.": {fr:"Enregistrez d’abord un état.",en:"Record a state first."},
+    "كلمة المرور يجب أن تتكون من 8 أحرف على الأقل.": {fr:"Le mot de passe doit contenir au moins 8 caractères.",en:"The password must contain at least 8 characters."},
+    "كلمتا المرور غير متطابقتين.": {fr:"Les mots de passe ne correspondent pas.",en:"The passwords do not match."},
+    "تم تغيير كلمة المرور.": {fr:"Le mot de passe a été modifié.",en:"The password has been changed."}
   };
 
   function getLanguage() {
