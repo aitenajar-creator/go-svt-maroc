@@ -155,3 +155,7 @@
  .gsl-dialog.gsl-presentation .gsl-camera-picker{flex:1 1 100%;max-width:none}
  .gsl-dialog.gsl-presentation .gsl-stage:has(.gsl-screen-tile) .gsl-tile:not(.gsl-screen-tile){width:112px;height:70px}
 }
+
+/* Panel shortcuts are reserved for immersive display; the regular room keeps its full sidebar visible. */
+.gsl-panel-toggle{display:none}
+.gsl-dialog.gsl-presentation .gsl-panel-toggle{display:flex}
