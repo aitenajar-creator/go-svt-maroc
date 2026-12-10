@@ -83,8 +83,24 @@
       minimize.title = compact ? 'استعادة حجم النافذة' : 'تصغير نافذة الاجتماع';
       minimize.setAttribute('aria-label', minimize.title);
     });
+    const syncPresentationMode = () => {
+      const active = !!document.fullscreenElement || dialog?.classList.contains('gsl-expanded');
+      dialog?.classList.toggle('gsl-presentation', active);
+      if (!active) {
+        dialog?.classList.remove('gsl-presentation');
+        if (dialog) {
+          dialog.querySelectorAll('.gsl-panel-toggle').forEach(button => { button.setAttribute('aria-expanded', 'false'); button.classList.remove('is-active'); });
+          dialog.querySelector('.gsl-sidebar')?.classList.remove('gsl-sidebar-open');
+          dialog.querySelectorAll('.gsl-panel, .gsl-invite').forEach(panel => { if (panel.classList.contains('gsl-panel') || panel.classList.contains('gsl-invite')) panel.hidden = false; });
+        }
+      } else {
+        dialog?.querySelectorAll('.gsl-panel').forEach(panel => panel.hidden = true);
+        dialog?.querySelector('.gsl-invite')?.setAttribute('hidden', '');
+      }
+    };
     document.addEventListener('fullscreenchange', () => {
       if (!dialog?.isConnected) return;
+      syncPresentationMode();
       const active = !!document.fullscreenElement;
       maximize.textContent = active ? '❐' : '□';
       maximize.title = active ? 'استعادة حجم النافذة' : 'تكبير شاشة الاجتماع';
@@ -200,6 +216,9 @@
     main.append(stage);
     workspace.append(main, sidebar);
     const controls = $('footer', { className: 'gsl-controls' });
+    const participantsToggle = $('button', { type: 'button', className: 'gsl-control gsl-panel-toggle', 'aria-expanded': 'false' }, '👥 المشاركون');
+    const chatToggle = $('button', { type: 'button', className: 'gsl-control gsl-panel-toggle', 'aria-expanded': 'false' }, '💬 المحادثة');
+    const inviteToggle = $('button', { type: 'button', className: 'gsl-control gsl-panel-toggle', 'aria-expanded': 'false' }, '🔗 الدعوة');
     const fullscreen = $('button', { type: 'button', className: 'gsl-control gsl-fullscreen' }); fullscreen.innerHTML = '⛶ <span>ملء الشاشة</span>';
     const resizeWindow = $('button', { type: 'button', className: 'gsl-control gsl-resize-window', 'aria-pressed': 'false' }); resizeWindow.innerHTML = '▱ <span>تصغير النافذة</span>';
     const mic = $('button', { type: 'button', className: 'gsl-control' }); mic.innerHTML = '🎙️ <span>الميكروفون</span>';
@@ -258,7 +277,32 @@
     let handRaised = false;
     const leave = $('button', { type: 'button', className: 'gsl-control gsl-leave' }); leave.innerHTML = '↗ <span>مغادرة</span>';
     const end = $('button', { type: 'button', className: 'gsl-control gsl-end' }); end.innerHTML = '■ <span>إنهاء للجميع</span>';
-    controls.append(mic, camera, cameraPicker, screen, hand, fullscreen, resizeWindow, leave);
+    controls.append(participantsToggle, chatToggle, inviteToggle, mic, camera, cameraPicker, screen, hand, fullscreen, resizeWindow, leave);
+    const presentationButtons = [participantsToggle, chatToggle, inviteToggle];
+    const setPresentationPanel = (panel) => {
+      const isPresentation = d.classList.contains('gsl-presentation');
+      const targets = { participants: peoplePanel, chat, invite };
+      const buttons = { participants: participantsToggle, chat: chatToggle, invite: inviteToggle };
+      const target = targets[panel];
+      const willOpen = target.hidden;
+      Object.entries(targets).forEach(([key, node]) => {
+        node.hidden = true;
+        buttons[key].setAttribute('aria-expanded', 'false');
+        buttons[key].classList.remove('is-active');
+      });
+      if (willOpen) {
+        target.hidden = false;
+        buttons[panel].setAttribute('aria-expanded', 'true');
+        buttons[panel].classList.add('is-active');
+        if (panel !== 'invite') sidebar.classList.add('gsl-sidebar-open');
+      } else if (isPresentation) sidebar.classList.remove('gsl-sidebar-open');
+    };
+    participantsToggle.addEventListener('click', () => setPresentationPanel('participants'));
+    chatToggle.addEventListener('click', () => setPresentationPanel('chat'));
+    inviteToggle.addEventListener('click', () => setPresentationPanel('invite'));
+    peoplePanel.hidden = true;
+    chat.hidden = true;
+    invite.hidden = true;
     if (data.role === 'host') controls.append(end);
     body.append(top, invite, workspace, controls);
     room = new Room({ adaptiveStream: true, dynacast: true, publishDefaults: { videoCodec: 'vp8' } });
@@ -440,6 +484,7 @@
         fullscreen.classList.toggle('is-active', d.classList.contains('gsl-expanded'));
       }
       fullscreen.querySelector('span').textContent = (document.fullscreenElement || d.classList.contains('gsl-expanded')) ? 'إنهاء ملء الشاشة' : 'ملء الشاشة';
+      syncPresentationMode();
     });
     resizeWindow.addEventListener('click', async () => {
       if (document.fullscreenElement) {
@@ -452,6 +497,7 @@
       resizeWindow.querySelector('span').textContent = compact ? 'استعادة الحجم' : 'تصغير النافذة';
       fullscreen.classList.remove('is-active');
       fullscreen.querySelector('span').textContent = 'ملء الشاشة';
+      syncPresentationMode();
     });
     document.addEventListener('fullscreenchange', () => {
       if (!fullscreen.isConnected) return;
