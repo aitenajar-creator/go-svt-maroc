@@ -13,7 +13,7 @@ test('manager space exposes a direct virtual school management entry',()=>{
 });
 test('the manager entry asset cache version is refreshed and its target exists',()=>{
  const html=read('index.html'),admin=read('admin.html');
- assert.match(html,/student-space\.js\?v=20261208-virtual-school-manager-entry-v1/);
+ assert.match(html,/student-space\.js\?v=20261210-english-student-space-v1/);
  assert.match(admin,/data-admin-tab="virtual-school-admin-panel"/);
  assert.match(admin,/id="virtual-school-admin-panel"/);
 });
