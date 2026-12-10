@@ -161,6 +161,7 @@
     workspace.append(main, sidebar);
     const controls = $('footer', { className: 'gsl-controls' });
     const fullscreen = $('button', { type: 'button', className: 'gsl-control gsl-fullscreen' }); fullscreen.innerHTML = '⛶ <span>ملء الشاشة</span>';
+    const resizeWindow = $('button', { type: 'button', className: 'gsl-control gsl-resize-window', 'aria-pressed': 'false' }); resizeWindow.innerHTML = '▱ <span>تصغير النافذة</span>';
     const mic = $('button', { type: 'button', className: 'gsl-control' }); mic.innerHTML = '🎙️ <span>الميكروفون</span>';
     const camera = $('button', { type: 'button', className: 'gsl-control' }); camera.innerHTML = '📷 <span>الكاميرا</span>';
     const cameraPicker = $('select', { className: 'gsl-camera-picker', 'aria-label': 'اختيار الكاميرا', title: 'اختيار كاميرا الهاتف أو الحاسوب' });
@@ -217,7 +218,7 @@
     let handRaised = false;
     const leave = $('button', { type: 'button', className: 'gsl-control gsl-leave' }); leave.innerHTML = '↗ <span>مغادرة</span>';
     const end = $('button', { type: 'button', className: 'gsl-control gsl-end' }); end.innerHTML = '■ <span>إنهاء للجميع</span>';
-    controls.append(mic, camera, cameraPicker, screen, hand, fullscreen, leave);
+    controls.append(mic, camera, cameraPicker, screen, hand, fullscreen, resizeWindow, leave);
     if (data.role === 'host') controls.append(end);
     body.append(top, invite, workspace, controls);
     room = new Room({ adaptiveStream: true, dynacast: true, publishDefaults: { videoCodec: 'vp8' } });
@@ -387,11 +388,37 @@
     }
     fullscreen.addEventListener('click', async () => {
       try {
-        if (!document.fullscreenElement) { await d.requestFullscreen(); fullscreen.querySelector('span').textContent = 'إنهاء ملء الشاشة'; }
-        else { await document.exitFullscreen(); fullscreen.querySelector('span').textContent = 'ملء الشاشة'; }
-      } catch (_) { d.classList.toggle('gsl-expanded'); fullscreen.classList.toggle('is-active', d.classList.contains('gsl-expanded')); }
+        d.classList.remove('gsl-compact');
+        resizeWindow.setAttribute('aria-pressed', 'false');
+        resizeWindow.querySelector('span').textContent = 'تصغير النافذة';
+        if (!document.fullscreenElement) {
+          d.classList.remove('gsl-expanded');
+          await d.requestFullscreen();
+        } else await document.exitFullscreen();
+      } catch (_) {
+        d.classList.toggle('gsl-expanded');
+        fullscreen.classList.toggle('is-active', d.classList.contains('gsl-expanded'));
+      }
+      fullscreen.querySelector('span').textContent = (document.fullscreenElement || d.classList.contains('gsl-expanded')) ? 'إنهاء ملء الشاشة' : 'ملء الشاشة';
     });
-    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && fullscreen.isConnected) fullscreen.querySelector('span').textContent = 'ملء الشاشة'; });
+    resizeWindow.addEventListener('click', async () => {
+      if (document.fullscreenElement) {
+        try { await document.exitFullscreen(); } catch (_) {}
+      }
+      d.classList.remove('gsl-expanded');
+      const compact = !d.classList.contains('gsl-compact');
+      d.classList.toggle('gsl-compact', compact);
+      resizeWindow.setAttribute('aria-pressed', String(compact));
+      resizeWindow.querySelector('span').textContent = compact ? 'استعادة الحجم' : 'تصغير النافذة';
+      fullscreen.classList.remove('is-active');
+      fullscreen.querySelector('span').textContent = 'ملء الشاشة';
+    });
+    document.addEventListener('fullscreenchange', () => {
+      if (!fullscreen.isConnected) return;
+      const active = !!document.fullscreenElement;
+      fullscreen.querySelector('span').textContent = active ? 'إنهاء ملء الشاشة' : 'ملء الشاشة';
+      if (!active) fullscreen.classList.remove('is-active');
+    });
     mic.addEventListener('click', async () => {
       mic.disabled = true;
       try { await room.localParticipant.setMicrophoneEnabled(!room.localParticipant.isMicrophoneEnabled); mic.classList.toggle('is-off', !room.localParticipant.isMicrophoneEnabled); mic.querySelector('span').textContent = room.localParticipant.isMicrophoneEnabled ? 'إيقاف الميكروفون' : 'تشغيل الميكروفون'; updateParticipant(room.localParticipant); }
