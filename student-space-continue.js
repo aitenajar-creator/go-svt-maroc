@@ -19,6 +19,22 @@
       quizScope: 'الاختبارات تشمل جميع المسالك',
       lessonScope: 'إحصاءات الدروس والتمارين تخص مسارك'
     },
+    en: {
+      eyebrow: 'YOUR NEXT STEP',
+      title: 'Continue Learning Where You Left Off',
+      recent: 'Last Lesson Viewed',
+      next: 'Your Next Step',
+      resume: 'Return to Lesson',
+      plan: 'You have a task in your study plan',
+      noRecent: 'You have not viewed a lesson yet. Choose one from your library and it will appear here automatically.',
+      browse: 'Explore Lessons',
+      completed: 'Completed',
+      viewed: 'Lessons Viewed',
+      exercises: 'Exercises Viewed',
+      pending: 'Not Completed',
+      quizScope: 'Quizzes include all study streams',
+      lessonScope: 'Lesson and exercise statistics are for your study stream'
+    },
     fr: {
       eyebrow: 'VOTRE PROCHAINE ÉTAPE',
       title: 'Reprenez là où vous en étiez',
@@ -66,8 +82,8 @@
   function renderCard() {
     const dashboard = document.getElementById('panel-dashboard');
     if (!dashboard || !dashboard.classList.contains('active')) return;
-    const isFrench = document.documentElement.lang === 'fr';
-    const t = isFrench ? labels.fr : labels.ar;
+    const language = (document.documentElement.lang || 'ar').toLowerCase();
+    const t = labels[language] || labels.ar;
     const data = getData();
     if (!data) {
       // Never leave the previous account's learning summary visible after logout
