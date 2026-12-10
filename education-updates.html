@@ -63,29 +63,41 @@ footer{margin-top:36px;padding:24px 0;border-top:1px solid var(--line)}
 </main>
 <script>
 (function(){
- const labels={all:['الكل','Tout'],notes:['مذكرات وبلاغات','Notes et communiqués'],jobs:['مباريات وتوظيف','Concours et recrutement'],exams:['امتحانات وتقويم','Examens et évaluation'],training:['تكوين مستمر','Formation continue'],school:['الحياة المدرسية','Vie scolaire']};
- let lang='ar',category='all',items=[];
+ const labels={all:['الكل','Tout','All'],notes:['مذكرات وبلاغات','Notes et communiqués','Circulars and announcements'],jobs:['مباريات وتوظيف','Concours et recrutement','Competitions and recruitment'],exams:['امتحانات وتقويم','Examens et évaluation','Exams and assessment'],training:['تكوين مستمر','Formation continue','Continuing professional development'],school:['الحياة المدرسية','Vie scolaire','School life']};
+ const savedLanguage=localStorage.getItem('gosvt-language')||localStorage.getItem('gosvt-lang')||'ar';
+ let lang=['ar','fr','en'].includes(savedLanguage)?savedLanguage:'ar',category='all',items=[];
  const $=id=>document.getElementById(id);
- function t(ar,fr){return lang==='ar'?ar:fr}
- function renderFilters(){ $('filters').innerHTML=Object.entries(labels).map(([key,v])=>'<button class="filter" type="button" data-category="'+key+'" aria-pressed="'+(category===key)+'">'+v[lang==='ar'?0:1]+'</button>').join('');}
+ function t(ar,fr,en){return lang==='ar'?ar:lang==='fr'?fr:(en||fr)}
+ function languageIndex(){return lang==='ar'?0:lang==='fr'?1:2}
+ function updateLanguageUi(){
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  $('search').placeholder=t('ابحث في المستجدات...','Rechercher une actualité…','Search education updates…');
+  $('search').setAttribute('aria-label',t('البحث في المستجدات','Rechercher une actualité','Search education updates'));
+  $('lang-toggle').textContent=lang==='ar'?'Français':lang==='fr'?'English':'العربية';
+  renderFilters();render();
+ }
+ function renderFilters(){ $('filters').innerHTML=Object.entries(labels).map(([key,v])=>'<button class="filter" type="button" data-category="'+key+'" aria-pressed="'+(category===key)+'">'+v[languageIndex()]+'</button>').join('');}
  function render(){
   const q=$('search').value.trim().toLocaleLowerCase();
   const shown=items.filter(x=>(category==='all'||x.category===category)&&(!q||[x.title_ar,x.title_fr,x.summary_ar,x.summary_fr,x.source].join(' ').toLocaleLowerCase().includes(q)));
-  $('result-count').textContent=t(shown.length+' مستجد',''+shown.length+' actualité(s)');
+  $('result-count').textContent=t(shown.length+' مستجد',shown.length+' actualité(s)',shown.length+' update(s)');
   const emptyTitle=items.length===0
-   ?t('لا توجد إعلانات مدرجة حالياً. هذا لا يعني بالضرورة خلو المصادر الرسمية من المستجدات.','Aucune annonce n’est actuellement répertoriée. Cela ne signifie pas nécessairement que les sources officielles ne publient aucune actualité.')
-   :t('لا توجد نتائج تطابق البحث والتصنيف الحالي.','Aucun résultat ne correspond à la recherche et à la catégorie actuelles.');
+   ?t('لا توجد إعلانات مدرجة حالياً. هذا لا يعني بالضرورة خلو المصادر الرسمية من المستجدات.','Aucune annonce n’est actuellement répertoriée. Cela ne signifie pas nécessairement que les sources officielles ne publient aucune actualité.','No announcements are currently listed. This does not necessarily mean that official sources have no updates.')
+   :t('لا توجد نتائج تطابق البحث والتصنيف الحالي.','Aucun résultat ne correspond à la recherche et à la catégorie actuelles.','No results match the current search and category.');
   const emptyDetail=items.length===0
-   ?t('تعذّر الجمع الآلي من بعض المصادر الرسمية؛ راجع الروابط الرسمية أدناه، وستُضاف الإعلانات بعد التحقق من محتواها وتاريخها.','La collecte automatique de certaines sources officielles est actuellement indisponible. Consultez les liens officiels ci-dessous ; les annonces seront ajoutées après vérification de leur contenu et de leur date.')
-   :t('جرّب تغيير كلمات البحث أو اختيار تصنيف آخر.','Essayez d’autres mots-clés ou choisissez une autre catégorie.');
-  $('feed').innerHTML=shown.length?shown.map(x=>'<article class="item"><div class="item-top"><span class="tag">'+(labels[x.category]||labels.all)[lang==='ar'?0:1]+'</span><time class="date" datetime="'+x.date+'">'+new Date(x.date+'T00:00:00').toLocaleDateString(lang==='ar'?'ar-MA':'fr-FR',{year:'numeric',month:'long',day:'numeric'})+'</time></div><h3>'+escapeHtml(lang==='ar'?(x.title_ar||x.title_fr):(x.title_fr||x.title_ar))+'</h3><p>'+escapeHtml(lang==='ar'?(x.summary_ar||x.summary_fr):(x.summary_fr||x.summary_ar))+'</p><div class="item-foot"><span class="source">'+t('المصدر: ','Source : ')+escapeHtml(x.source)+'</span><a class="read" href="'+safeUrl(x.url)+'" target="_blank" rel="noopener noreferrer">'+t('التفاصيل ↗','Détails ↗')+'</a></div></article>').join(''):'<div class="empty"><strong>'+emptyTitle+'</strong>'+emptyDetail+'</div>';
+   ?t('تعذّر الجمع الآلي من بعض المصادر الرسمية؛ راجع الروابط الرسمية أدناه، وستُضاف الإعلانات بعد التحقق من محتواها وتاريخها.','La collecte automatique de certaines sources officielles est actuellement indisponible. Consultez les liens officiels ci-dessous ; les annonces seront ajoutées après vérification de leur contenu et de leur date.','Automatic collection from some official sources is currently unavailable. Please use the official links below; announcements will be added after their content and dates are verified.')
+   :t('جرّب تغيير كلمات البحث أو اختيار تصنيف آخر.','Essayez d’autres mots-clés ou choisissez une autre catégorie.','Try changing your search terms or selecting another category.');
+  $('feed').innerHTML=shown.length?shown.map(x=>'<article class="item"><div class="item-top"><span class="tag">'+(labels[x.category]||labels.all)[languageIndex()]+'</span><time class="date" datetime="'+x.date+'">'+new Date(x.date+'T00:00:00').toLocaleDateString(lang==='ar'?'ar-MA':lang==='fr'?'fr-FR':'en-GB',{year:'numeric',month:'long',day:'numeric'})+'</time></div><h3>'+escapeHtml(lang==='ar'?(x.title_ar||x.title_fr):lang==='fr'?(x.title_fr||x.title_ar):(x.title_en||x.title_fr||x.title_ar))+'</h3><p>'+escapeHtml(lang==='ar'?(x.summary_ar||x.summary_fr):lang==='fr'?(x.summary_fr||x.summary_ar):(x.summary_en||x.summary_fr||x.summary_ar))+'</p><div class="item-foot"><span class="source">'+t('المصدر: ','Source : ','Source: ')+escapeHtml(x.source)+'</span><a class="read" href="'+safeUrl(x.url)+'" target="_blank" rel="noopener noreferrer">'+t('التفاصيل ↗','Détails ↗','Details ↗')+'</a></div></article>').join(''):'<div class="empty"><strong>'+emptyTitle+'</strong>'+emptyDetail+'</div>';
  }
  function escapeHtml(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
  function safeUrl(v){try{const u=new URL(v);return ['https:'].includes(u.protocol)?u.href:'#';}catch(_){return '#';}}
  $('filters').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(b){category=b.dataset.category;renderFilters();render();}});
  $('search').addEventListener('input',render);
- $('lang-toggle').addEventListener('click',()=>{lang=lang==='ar'?'fr':'ar';document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.querySelectorAll('[data-ar]').forEach(el=>el.textContent=el.dataset[lang==='ar'?'ar':'fr']);$('search').placeholder=t('ابحث في المستجدات...','Rechercher une actualité…');$('search').setAttribute('aria-label',t('البحث في المستجدات','Rechercher une actualité'));$('lang-toggle').textContent=lang==='ar'?'Français':'العربية';renderFilters();render();});
- fetch('/education-updates.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('feed unavailable');return r.json();}).then(data=>{items=Array.isArray(data.items)?data.items.filter(x=>(x.title_ar||x.title_fr)&&(x.summary_ar||x.summary_fr)&&x.date&&x.category&&x.url):[];items.sort((a,b)=>b.date.localeCompare(a.date));render();}).catch(()=>{$('result-count').textContent=t('تعذر تحميل المستجدات','Impossible de charger les actualités');$('feed').innerHTML='<div class="empty"><strong>'+t('تعذر تحميل المستجدات حالياً','Actualités indisponibles')+'</strong>'+t('يرجى العودة لاحقاً.','Veuillez revenir plus tard.')+'</div>';});
+ $('lang-toggle').addEventListener('click',()=>{const next=lang==='ar'?'fr':lang==='fr'?'en':'ar';if(window.GOSVTLanguage&&typeof window.GOSVTLanguage.set==='function'){window.GOSVTLanguage.set(next);}else{lang=next;updateLanguageUi();}});
+ window.addEventListener('gosvt:languagechange',event=>{const next=event.detail&&event.detail.language;if(['ar','fr','en'].includes(next)){lang=next;updateLanguageUi();}});
+ updateLanguageUi();
+ fetch('/education-updates.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('feed unavailable');return r.json();}).then(data=>{items=Array.isArray(data.items)?data.items.filter(x=>(x.title_ar||x.title_fr)&&(x.summary_ar||x.summary_fr)&&x.date&&x.category&&x.url):[];items.sort((a,b)=>b.date.localeCompare(a.date));render();}).catch(()=>{$('result-count').textContent=t('تعذر تحميل المستجدات','Impossible de charger les actualités','Could not load education updates');$('feed').innerHTML='<div class="empty"><strong>'+t('تعذر تحميل المستجدات حالياً','Actualités indisponibles','Education updates are currently unavailable')+'</strong>'+t('يرجى العودة لاحقاً.','Veuillez revenir plus tard.','Please check back later.')+'</div>';});
  renderFilters();
 })();
 </script>
