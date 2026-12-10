@@ -95,7 +95,7 @@ footer{margin-top:36px;padding:24px 0;border-top:1px solid var(--line)}
  $('filters').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(b){category=b.dataset.category;renderFilters();render();}});
  $('search').addEventListener('input',render);
  $('lang-toggle').addEventListener('click',()=>{const next=lang==='ar'?'fr':lang==='fr'?'en':'ar';if(window.GOSVTLanguage&&typeof window.GOSVTLanguage.set==='function'){window.GOSVTLanguage.set(next);}else{lang=next;updateLanguageUi();}});
- window.addEventListener('gosvt:languagechange',event=>{const next=event.detail&&event.detail.language;if(['ar','fr','en'].includes(next)){lang=next;updateLanguageUi();}});
+ document.addEventListener('gosvt:languagechange',event=>{const next=event.detail&&event.detail.language;if(['ar','fr','en'].includes(next)){lang=next;updateLanguageUi();}});
  updateLanguageUi();
  fetch('/education-updates.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('feed unavailable');return r.json();}).then(data=>{items=Array.isArray(data.items)?data.items.filter(x=>(x.title_ar||x.title_fr)&&(x.summary_ar||x.summary_fr)&&x.date&&x.category&&x.url):[];items.sort((a,b)=>b.date.localeCompare(a.date));render();}).catch(()=>{$('result-count').textContent=t('تعذر تحميل المستجدات','Impossible de charger les actualités','Could not load education updates');$('feed').innerHTML='<div class="empty"><strong>'+t('تعذر تحميل المستجدات حالياً','Actualités indisponibles','Education updates are currently unavailable')+'</strong>'+t('يرجى العودة لاحقاً.','Veuillez revenir plus tard.','Please check back later.')+'</div>';});
  renderFilters();
