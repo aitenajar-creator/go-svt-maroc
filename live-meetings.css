@@ -84,3 +84,13 @@
 .gsl-camera-picker{max-width:190px;min-width:125px;padding:10px 9px;border:1px solid #d8e5da;border-radius:11px;background:#f4f7f4;color:#31513e;font:700 10px Cairo,Arial,sans-serif}
 .gsl-camera-picker:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:680px){.gsl-camera-picker{order:6;flex:1 1 100%;max-width:none;min-width:0}}
+
+
+/* Meeting window sizing controls: full-screen mode and a compact desktop window. */
+.gsl-dialog.gsl-compact{width:min(900px,calc(100vw - 56px));height:min(650px,calc(100vh - 72px));max-height:calc(100vh - 72px);border-radius:18px}
+.gsl-dialog.gsl-compact .gsl-stage{min-height:260px}
+.gsl-control.gsl-resize-window[aria-pressed="true"]{background:#e4f5eb;border-color:#b8dfc6;color:#176b54}
+@media(max-width:680px){
+ .gsl-dialog.gsl-compact{width:calc(100vw - 24px);height:calc(82vh);max-height:calc(82vh);border-radius:15px}
+ .gsl-dialog.gsl-compact .gsl-stage{min-height:200px}
+}
