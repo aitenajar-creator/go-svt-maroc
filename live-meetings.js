@@ -1,7 +1,7 @@
 /* GO SVT Live — professional shared meeting experience. LiveKit credentials remain server-side. */
 (() => {
   'use strict';
-  const VERSION = '20261207-live-classroom-moderation-v2';
+  const VERSION = '20261211-live-session-stability-v1';
   // The dedicated community shell is authoritative even if a cached or rewritten HTML response drops the data attribute.
   const isTeacher = document.body?.dataset?.teacherCommunity === 'true' || !!document.querySelector('.tc-header');
   const isExam = location.pathname.includes('/professional-exam/');
@@ -126,7 +126,7 @@
     if (row.payload?.sessionId) {
       const join = $('button', { type:'button' }, 'الانضمام إلى الاجتماع');
       join.style.cssText='border:0;border-radius:7px;padding:6px 10px;cursor:pointer;';
-      join.addEventListener('click',async()=>{try{await getClient().from('user_notifications').update({read_at:new Date().toISOString()}).eq('id',row.id);}catch(_){}toast.remove();if(room)leaveRoom();showHome('',row.payload.sessionId,row.payload.area || '');});
+      join.addEventListener('click',async()=>{if(room){if(currentSession?.sessionId===row.payload.sessionId){toast.remove();return;}message.textContent='أنت داخل اجتماع مباشر حالياً. لن نقطع اتصالك؛ غادر الاجتماع الحالي يدوياً قبل الانضمام إلى اجتماع آخر.';join.disabled=true;return;}try{await getClient().from('user_notifications').update({read_at:new Date().toISOString()}).eq('id',row.id);}catch(_){}toast.remove();showHome('',row.payload.sessionId,row.payload.area || '');});
       actions.append(join);
     }
     if ('Notification' in window && Notification.permission === 'default') {
@@ -215,8 +215,8 @@
       }
     };
     close.addEventListener('click', closeDialog);
-    dialog.addEventListener('cancel', e => { e.preventDefault(); closeDialog(); });
-    dialog.addEventListener('click', e => { if (e.target === dialog) closeDialog(); });
+    dialog.addEventListener('cancel', e => { e.preventDefault(); /* Keep the live room connected; use the explicit leave/close controls. */ });
+    dialog.addEventListener('click', e => { if (e.target === dialog) { e.preventDefault(); /* Clicking the backdrop must not disconnect a live meeting. */ } });
     return dialog;
   }
   function leaveRoom() {
