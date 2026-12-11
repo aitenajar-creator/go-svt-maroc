@@ -88,7 +88,7 @@ async function notifyMeetingRecipients(admin: any, session: any, userIds: string
     if (action === "list-invite-candidates") {
       const sid = String(body.sessionId || "");
       if (!/^[0-9a-f-]{36}$/i.test(sid)) return reply({ error: "A valid session ID is required." }, 400);
-      const { data: targetSession, error: targetError } = await admin.from("live_sessions").select("id,created_by,session_kind,area,school_id,class_id").eq("id", sid).maybeSingle();
+      const { data: targetSession, error: targetError } = await admin.from("live_sessions").select("id,created_by,session_kind,area,school_id,class_id,tutoring_course_id,study_level,study_track").eq("id", sid).maybeSingle();
       if (targetError) throw targetError;
       if (!targetSession || (targetSession.created_by !== user.id && !isAdmin)) return reply({ error: "Only the meeting host can choose invitees." }, 403);
       let candidates: any[] = [];
@@ -97,6 +97,11 @@ async function notifyMeetingRecipients(admin: any, session: any, userIds: string
         if (error) throw error;
         const ids = [...new Set((roster || []).map((x: any) => x.student_id).filter((x: string) => x !== user.id))];
         if (ids.length) { const p = await admin.from("profiles").select("id,display_name").in("id", ids).order("display_name").limit(500); if (p.error) throw p.error; candidates = (p.data || []).map((x: any) => ({ userId: x.id, displayName: x.display_name })); }
+      } else if (targetSession.session_kind === "private_tutoring" && targetSession.tutoring_course_id) {
+        const { data: enrolled, error } = await admin.from("tutoring_enrollments").select("student_id").eq("course_id", targetSession.tutoring_course_id).eq("status", "active").limit(500);
+        if (error) throw error;
+        const ids = [...new Set((enrolled || []).map((x: any) => x.student_id).filter((x: string) => x !== user.id))];
+        if (ids.length) { let p = admin.from("profiles").select("id,display_name").in("id", ids).order("display_name").limit(500); const search = String(body.search || "").trim().replace(/[,%_]/g, "").slice(0, 60); if (search) p = p.ilike("display_name", "%" + search + "%"); const result = await p; if (result.error) throw result.error; candidates = (result.data || []).map((x: any) => ({ userId: x.id, displayName: x.display_name })); }
       } else {
         const role = targetSession.area === "professional-exam" ? "teacher" : "student";
         let query = admin.from("profiles").select("id,display_name").eq("role", role).neq("id", user.id).order("display_name").limit(100);
@@ -104,6 +109,12 @@ async function notifyMeetingRecipients(admin: any, session: any, userIds: string
         if (search) query = query.ilike("display_name", "%" + search + "%");
         const p = await query; if (p.error) throw p.error;
         candidates = (p.data || []).map((x: any) => ({ userId: x.id, displayName: x.display_name }));
+        if (role === "student" && targetSession.study_level && targetSession.study_track && candidates.length) {
+          const { data: academic, error: academicError } = await admin.from("student_academic_profiles").select("student_id").eq("study_level", targetSession.study_level).eq("study_track", targetSession.study_track).in("student_id", candidates.map((x: any) => x.userId));
+          if (academicError) throw academicError;
+          const allowed = new Set((academic || []).map((x: any) => x.student_id));
+          candidates = candidates.filter((x: any) => allowed.has(x.userId));
+        }
       }
       return reply({ candidates });
     }
@@ -437,7 +448,7 @@ async function notifyMeetingRecipients(admin: any, session: any, userIds: string
     }
     const sessionId = String(body.sessionId || "");
     if (!/^[0-9a-f-]{36}$/i.test(sessionId)) return reply({ error: "A valid session ID is required." }, 400);
-    const sessionFields = COMMUNITY_MODE ? "id,room_name,created_by,status,join_code_hash,starts_at,title" : "id,room_name,created_by,status,join_code_hash,area,starts_at,session_kind,audience,study_level,study_track,teacher_assignment_id,school_id,class_id,title";
+    const sessionFields = COMMUNITY_MODE ? "id,room_name,created_by,status,join_code_hash,starts_at,title" : "id,room_name,created_by,status,join_code_hash,area,starts_at,session_kind,audience,study_level,study_track,teacher_assignment_id,school_id,class_id,tutoring_course_id,title";
     const { data: session, error: sessionError } = await admin.from("live_sessions").select(sessionFields).eq("id", sessionId).maybeSingle();
     if (sessionError) throw sessionError;
     if (!session) return reply({ error: "This session is not available." }, 404);
@@ -452,11 +463,20 @@ async function notifyMeetingRecipients(admin: any, session: any, userIds: string
         const { data: memberships, error: me } = await admin.from("school_memberships").select("user_id").eq("school_id", session.school_id).eq("role", "student").eq("status", "active").in("user_id", targets);
         if (me) throw me;
         if ((memberships || []).length !== targets.length) return reply({ error: "Every selected account must have an active school membership." }, 403);
+      } else if (session.session_kind === "private_tutoring" && session.tutoring_course_id) {
+        const { data: enrolled, error } = await admin.from("tutoring_enrollments").select("student_id").eq("course_id", session.tutoring_course_id).eq("status", "active").in("student_id", targets);
+        if (error) throw error;
+        if ((enrolled || []).length !== targets.length) return reply({ error: "Only students with active enrollment in this tutoring course can be invited." }, 403);
       } else {
         const expectedRole = session.area === "professional-exam" ? "teacher" : "student";
         const { data: profiles, error } = await admin.from("profiles").select("id").eq("role", expectedRole).in("id", targets);
         if (error) throw error;
         if ((profiles || []).length !== targets.length) return reply({ error: "One or more selected accounts are not eligible for this meeting." }, 403);
+        if (expectedRole === "student" && session.study_level && session.study_track) {
+          const { data: academic, error: academicError } = await admin.from("student_academic_profiles").select("student_id").eq("study_level", session.study_level).eq("study_track", session.study_track).in("student_id", targets);
+          if (academicError) throw academicError;
+          if ((academic || []).length !== targets.length) return reply({ error: "Every selected student must match this meeting's study level and track." }, 403);
+        }
       }
       const { data: prior, error: priorError } = await admin.from("live_session_invitees").select("user_id").eq("session_id", sessionId).in("user_id", targets);
       if (priorError) throw priorError;
