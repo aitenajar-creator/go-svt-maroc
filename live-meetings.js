@@ -1,7 +1,7 @@
 /* GO SVT Live — professional shared meeting experience. LiveKit credentials remain server-side. */
 (() => {
   'use strict';
-  const VERSION = '20261211-live-participant-names-v1';
+  const VERSION = '20261211-interactive-whiteboard-v1';
   // The dedicated community shell is authoritative even if a cached or rewritten HTML response drops the data attribute.
   const isTeacher = document.body?.dataset?.teacherCommunity === 'true' || !!document.querySelector('.tc-header');
   const isExam = location.pathname.includes('/professional-exam/');
@@ -457,12 +457,14 @@
       } finally { cameraPicker.disabled = false; }
     });
     const screen = $('button', { type: 'button', className: 'gsl-control' }); screen.innerHTML = '▣ <span>مشاركة الشاشة</span>';
+    const whiteboard = $('button', { type: 'button', className: 'gsl-control gsl-whiteboard' }); whiteboard.innerHTML = '▤ <span>السبورة التفاعلية</span>';
+    whiteboard.addEventListener('click', () => { if (window.GOSVTWhiteboard) window.GOSVTWhiteboard.open({ room }); else setConnection('تعذر تحميل السبورة التفاعلية. أعد تحميل الصفحة.', 'is-disconnected'); });
     const hand = $('button', { type: 'button', className: 'gsl-control gsl-hand' }); hand.innerHTML = '✋ <span>رفع اليد</span>';
     let handRaised = false;
     const leave = $('button', { type: 'button', className: 'gsl-control gsl-leave' }); leave.innerHTML = '↗ <span>مغادرة</span>';
     const end = $('button', { type: 'button', className: 'gsl-control gsl-end' }); end.innerHTML = '■ <span>إنهاء للجميع</span>';
     fullscreen.addEventListener('click', () => { void setPresentationMode(!d.classList.contains('gsl-presentation')); });
-    controls.append(participantsToggle, chatToggle, inviteToggle, mic, camera, cameraPicker, screen, hand);
+    controls.append(participantsToggle, chatToggle, inviteToggle, mic, camera, cameraPicker, screen, whiteboard, hand);
     if (data.role === 'host') controls.append(recordStart, recordStop, recordCheck);
     controls.append(fullscreen, resizeWindow, leave);
     const presentationButtons = [participantsToggle, chatToggle, inviteToggle];
