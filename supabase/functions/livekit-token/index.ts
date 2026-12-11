@@ -298,7 +298,7 @@ async function notifyMeetingRecipients(admin: any, session: any, userIds: string
           throw inviteError;
         }
       }
-      if (targetUserIds.length) await notifyMeetingRecipients(admin, { id, title, starts_at: startsAt.toISOString(), status: "scheduled" }, targetUserIds, "meeting_invitation");
+      if (targetUserIds.length) await notifyMeetingRecipients(admin, { id, title, starts_at: startsAt.toISOString(), status: "scheduled", area }, targetUserIds, "meeting_invitation");
       return reply({ status: "scheduled", sessionId: id, joinCode: code, title, startsAt: startsAt.toISOString(), sessionKind, audience }, 201);
     }
 
@@ -414,7 +414,7 @@ async function notifyMeetingRecipients(admin: any, session: any, userIds: string
         await admin.from("live_sessions").delete().eq("id", id);
         throw inviteError;
       }
-      await notifyMeetingRecipients(admin, { id, title, starts_at: startsAt.toISOString(), status: "scheduled" }, studentIds, "meeting_invitation");
+      await notifyMeetingRecipients(admin, { id, title, starts_at: startsAt.toISOString(), status: "scheduled", area: "student-space" }, studentIds, "meeting_invitation");
       return reply({ status: "scheduled", sessionId: id, joinCode: code, title, startsAt: startsAt.toISOString(), durationMinutes: duration, invitedStudents: studentIds.length, className: classRow.name }, 201);
     }
 
