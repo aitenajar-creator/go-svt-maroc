@@ -433,6 +433,28 @@ async function notifyMeetingRecipients(admin: any, session: any, userIds: string
       if (!approved && !isAdmin) return reply({ error: "Only an authorized teacher or administrator can host a session." }, 403);
       const title = String(body.title || "").trim().slice(0, 140);
       if (title.length < 3) return reply({ error: "Session title must contain at least 3 characters." }, 400);
+      let classContext: any = null;
+      let classStudentIds: string[] = [];
+      if (!COMMUNITY_MODE && body.teacherAssignmentId) {
+        if (!approved || isAdmin) return reply({ error: "Only an active school teacher can create a class meeting." }, 403);
+        const assignmentId = String(body.teacherAssignmentId);
+        if (!/^[0-9a-f-]{36}$/i.test(assignmentId)) return reply({ error: "Choose a valid class assignment." }, 400);
+        const { data: assignment, error: assignmentError } = await admin.from("school_teacher_assignments").select("id,school_id,class_id,teacher_id,status").eq("id", assignmentId).eq("teacher_id", user.id).eq("status", "active").maybeSingle();
+        if (assignmentError) throw assignmentError;
+        if (!assignment) return reply({ error: "This class is not actively assigned to your account." }, 403);
+        const { data: membership, error: membershipError } = await admin.from("school_memberships").select("id").eq("school_id", assignment.school_id).eq("user_id", user.id).eq("role", "teacher").eq("status", "active").maybeSingle();
+        if (membershipError) throw membershipError;
+        if (!membership) return reply({ error: "Your school teacher membership is not active." }, 403);
+        const { data: classRow, error: classError } = await admin.from("school_classes").select("id,name,study_level,study_track,status").eq("id", assignment.class_id).eq("school_id", assignment.school_id).maybeSingle();
+        if (classError) throw classError;
+        if (!classRow || classRow.status !== "active") return reply({ error: "The assigned class is not active." }, 409);
+        const { data: roster, error: rosterError } = await admin.from("school_class_members").select("student_id").eq("school_id", assignment.school_id).eq("class_id", assignment.class_id).eq("status", "active").limit(501);
+        if (rosterError) throw rosterError;
+        classStudentIds = [...new Set((roster || []).map((x: any) => x.student_id))];
+        if (!classStudentIds.length) return reply({ error: "There are no active students in this class to invite." }, 409);
+        if (classStudentIds.length > 500) return reply({ error: "This class exceeds the maximum of 500 meeting participants." }, 409);
+        classContext = { assignment, classRow };
+      }
       const code = randomCode();
       const id = crypto.randomUUID();
       const roomName = (COMMUNITY_MODE ? "tc-" : "go-") + id.replace(/-/g, "");
@@ -441,6 +463,12 @@ async function notifyMeetingRecipients(admin: any, session: any, userIds: string
         created_by: user.id, status: "live", starts_at: new Date().toISOString()
       };
       if (!COMMUNITY_MODE) row.area = body.area === "professional-exam" ? "professional-exam" : "student-space";
+      if (classContext) Object.assign(row, {
+        area: "student-space", session_kind: "class_lesson", audience: "private",
+        school_id: classContext.assignment.school_id, class_id: classContext.assignment.class_id,
+        teacher_assignment_id: classContext.assignment.id, study_level: classContext.classRow.study_level,
+        study_track: classContext.classRow.study_track, is_published: true
+      });
       const { error: insertError } = await admin.from("live_sessions").insert(row);
       if (insertError) throw insertError;
       const { error: participantError } = await admin.from("live_session_participants").insert({ session_id: id, user_id: user.id, participant_role: "host" });
@@ -448,8 +476,13 @@ async function notifyMeetingRecipients(admin: any, session: any, userIds: string
         await admin.from("live_sessions").delete().eq("id", id);
         throw participantError;
       }
+      if (classStudentIds.length) {
+        const { error: inviteError } = await admin.from("live_session_invitees").insert(classStudentIds.map((studentId: string) => ({ session_id: id, user_id: studentId, invited_by: user.id })));
+        if (inviteError) { await admin.from("live_sessions").delete().eq("id", id); throw inviteError; }
+        await notifyMeetingRecipients(admin, { id, title, starts_at: new Date().toISOString(), status: "live" }, classStudentIds, "meeting_started");
+      }
       const jwt = await liveKitJwt(livekitKey, livekitSecret, user.id, roomName);
-      return reply({ sessionId: id, roomName, joinCode: code, serverUrl: livekitUrl, token: jwt, role: "host" }, 201);
+      return reply({ sessionId: id, roomName, joinCode: code, title, serverUrl: livekitUrl, token: jwt, role: "host" }, 201);
     }
     const sessionId = String(body.sessionId || "");
     if (!/^[0-9a-f-]{36}$/i.test(sessionId)) return reply({ error: "A valid session ID is required." }, 400);
