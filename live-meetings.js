@@ -143,15 +143,20 @@
     }
   }
   async function startNotificationWatcher() {
-    if (notificationWatcherStarted) return;
-    notificationWatcherStarted = true;
+    // Meeting notifications belong only to an authenticated student inside the virtual school.
+    // The shared live-meetings script is also loaded on public pages for other meeting features.
+    if (!document.getElementById('ss-dashboard') || notificationWatcherStarted || window.__GOSVT_STUDENT_MEETING_NOTICES__) return;
     const client=getClient();
     if(!client?.auth || !client?.from) return;
+    notificationWatcherStarted = true;
+    window.__GOSVT_STUDENT_MEETING_NOTICES__ = true;
     let container = document.getElementById('gsl-notifications');
     if(!container){container=$('div',{id:'gsl-notifications','aria-live':'polite','aria-label':'إشعارات الاجتماعات'});container.style.cssText='position:fixed;z-index:99990;top:16px;left:16px;display:grid;gap:9px;max-width:calc(100vw - 32px);';document.body.append(container);}
     const seen = new Set();
     const refreshUnread = async()=>{
       try{
+        const session = await getSession();
+        if (!session) { container.replaceChildren(); seen.clear(); return; }
         const {data,error}=await client.from('user_notifications').select('id,title,message,payload,created_at,read_at').is('read_at',null).order('created_at',{ascending:true}).limit(20);
         if(error)return;
         (data||[]).forEach(row=>{if(!seen.has(row.id)){seen.add(row.id);showMeetingNotice(row,container);}});
