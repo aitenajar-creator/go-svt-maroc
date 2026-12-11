@@ -744,7 +744,7 @@
       // Whiteboard strokes, clear events, recording notices and future app packets
       // must never be rendered as raw JSON or technical payloads.
       if (packet && typeof packet === 'object' && packet.type && !['chat', 'hand', 'recording_notice'].includes(packet.type)) return;
-      if (!packet && /^[\\s]*[\\[{]/.test(raw)) return;
+      if (!packet && /^\s*[\[{]/.test(raw)) return;
       if (packet?.type === 'recording_notice') {
         recordingBanner.hidden = false;
         const notices = {
