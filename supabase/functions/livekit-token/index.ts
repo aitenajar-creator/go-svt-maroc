@@ -435,13 +435,15 @@ async function notifyMeetingRecipients(admin: any, session: any, userIds: string
     }
 
     if (action === "create") {
-      if (!approved && !isAdmin) return reply({ error: "Only an authorized teacher or administrator can host a session." }, 403);
+      // School teachers are authorized by their active class assignment and school membership;
+      // their global profiles.role may legitimately differ from "teacher".
+      if (!approved && !isAdmin && !body.teacherAssignmentId) return reply({ error: "Only an authorized teacher or administrator can host a session." }, 403);
       const title = String(body.title || "").trim().slice(0, 140);
       if (title.length < 3) return reply({ error: "Session title must contain at least 3 characters." }, 400);
       let classContext: any = null;
       let classStudentIds: string[] = [];
       if (!COMMUNITY_MODE && body.teacherAssignmentId) {
-        if (!approved || isAdmin) return reply({ error: "Only an active school teacher can create a class meeting." }, 403);
+        if (isAdmin) return reply({ error: "Only the assigned school teacher can create this class meeting." }, 403);
         const assignmentId = String(body.teacherAssignmentId);
         if (!/^[0-9a-f-]{36}$/i.test(assignmentId)) return reply({ error: "Choose a valid class assignment." }, 400);
         const { data: assignment, error: assignmentError } = await admin.from("school_teacher_assignments").select("id,school_id,class_id,teacher_id,status").eq("id", assignmentId).eq("teacher_id", user.id).eq("status", "active").maybeSingle();
