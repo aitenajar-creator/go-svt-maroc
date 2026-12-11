@@ -368,11 +368,15 @@
     body.append(top, recordingBanner, invite, workspace, controls);
     room = new Room({ adaptiveStream: true, dynacast: true, publishDefaults: { videoCodec: 'vp8' } });
     const sendRecordingNotice = async state => {
+      const messages = {
+        starting: 'تنبيه: طلب الأستاذ بدء التسجيل. لن يبدأ الالتقاط إلا بعد تأكيد خدمة التسجيل.',
+        recording: 'تنبيه: التسجيل نشط الآن. يتم تسجيل الصوت والصورة ومشاركة الشاشة المنشورة.',
+        stopping: 'تنبيه: أوقف الأستاذ التسجيل. يجري الآن حفظ الملف.',
+        failed: 'تنبيه: تعذر بدء التسجيل؛ لم يتم تسجيل هذا الاجتماع.'
+      };
       recordingBanner.hidden = false;
-      recordingBanner.textContent = state === 'starting'
-        ? 'تنبيه: بدأ الأستاذ تفعيل تسجيل هذا الاجتماع. سيتم تسجيل الصوت والصورة ومشاركة الشاشة المنشورة.'
-        : 'تنبيه: أوقف الأستاذ التسجيل. يجري الآن حفظ الملف.';
-      recordingBanner.classList.toggle('is-recording', state === 'starting');
+      recordingBanner.textContent = messages[state] || messages.starting;
+      recordingBanner.classList.toggle('is-recording', state === 'recording');
       await room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify({ type: 'recording_notice', state })), { reliable: true });
     };
     recordStart.addEventListener('click', async () => {
@@ -383,9 +387,11 @@
         const started = await invoke({ action: 'recording-start', sessionId: data.sessionId });
         recordingId = started.recordingId;
         recordingActive = true;
+        try { await sendRecordingNotice('recording'); } catch (_) {}
         recordStart.hidden = true;
         recordStop.hidden = false;
       } catch (err) {
+        try { await sendRecordingNotice('failed'); } catch (_) {}
         recordingBanner.textContent = 'لم يبدأ التسجيل: ' + (err.message || 'تعذر تشغيل خدمة التسجيل.');
         recordingBanner.classList.remove('is-recording');
         recordStart.disabled = false;
@@ -575,10 +581,14 @@
       try { packet = JSON.parse(raw); } catch (_) {}
       if (packet?.type === 'recording_notice') {
         recordingBanner.hidden = false;
-        recordingBanner.textContent = packet.state === 'starting'
-          ? 'تنبيه: بدأ الأستاذ تفعيل تسجيل هذا الاجتماع. سيتم تسجيل الصوت والصورة ومشاركة الشاشة المنشورة.'
-          : 'تنبيه: أوقف الأستاذ التسجيل. يجري الآن حفظ الملف.';
-        recordingBanner.classList.toggle('is-recording', packet.state === 'starting');
+        const notices = {
+          starting: 'تنبيه: طلب الأستاذ بدء التسجيل. لن يبدأ الالتقاط إلا بعد تأكيد خدمة التسجيل.',
+          recording: 'تنبيه: التسجيل نشط الآن. يتم تسجيل الصوت والصورة ومشاركة الشاشة المنشورة.',
+          stopping: 'تنبيه: أوقف الأستاذ التسجيل. يجري الآن حفظ الملف.',
+          failed: 'تنبيه: تعذر بدء التسجيل؛ لم يتم تسجيل هذا الاجتماع.'
+        };
+        recordingBanner.textContent = notices[packet.state] || notices.starting;
+        recordingBanner.classList.toggle('is-recording', packet.state === 'recording');
         return;
       }
       if (packet?.type === 'hand') appendMessage(participant?.identity || 'مشارك', packet.raised ? 'رفع يده ✋' : 'أنزل يده', false);
