@@ -753,7 +753,8 @@
         return;
       }
       if (packet?.type === 'hand') appendMessage(participantLabel(participant), packet.raised ? 'رفع يده ✋' : 'أنزل يده', false);
-      else appendMessage(participantLabel(participant), packet?.type === 'chat' ? String(packet.text || '') : raw, false);
+      else if (packet?.type === 'chat') appendMessage(participantLabel(participant), String(packet.text || ''), false);
+      // Ignore whiteboard and other application packets; they are not chat messages.
     });
     room.on(RoomEvent.LocalTrackPublished, publication => addTrack(publication.track, publication, room.localParticipant));
     room.on(RoomEvent.LocalTrackUnpublished, publication => publication.track && removeTrack(publication.track));
@@ -875,7 +876,6 @@
       try {
         handRaised = !handRaised;
         await room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify({ type: 'hand', raised: handRaised })), { reliable: true });
-        await invoke({ action: 'log-recording-event', sessionId: data.sessionId, eventType: 'hand', payload: { raised: handRaised } });
         hand.classList.toggle('is-active', handRaised);
         hand.querySelector('span').textContent = handRaised ? 'إنزال اليد' : 'رفع اليد';
       } catch (err) {
@@ -890,7 +890,6 @@
       const send = chatForm.querySelector('button'); send.disabled = true;
       try {
         await room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify({ type: 'chat', text: value })), { reliable: true });
-        await invoke({ action: 'log-recording-event', sessionId: data.sessionId, eventType: 'chat', payload: { text: value } });
         appendMessage('أنت', value, true); input.value = '';
       } catch (err) { setConnection(err.message || 'تعذر إرسال الرسالة', 'is-disconnected'); }
       finally { send.disabled = false; input.focus(); }
