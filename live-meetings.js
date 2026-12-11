@@ -1,7 +1,7 @@
 /* GO SVT Live — professional shared meeting experience. LiveKit credentials remain server-side. */
 (() => {
   'use strict';
-  const VERSION = '20261211-live-session-stability-v1';
+  const VERSION = '20261211-live-participant-names-v1';
   // The dedicated community shell is authoritative even if a cached or rewritten HTML response drops the data attribute.
   const isTeacher = document.body?.dataset?.teacherCommunity === 'true' || !!document.querySelector('.tc-header');
   const isExam = location.pathname.includes('/professional-exam/');
@@ -566,15 +566,16 @@
     const moderationLocks = new Map();
     let allMicLocked = false, allCameraLocked = false;
     const updateCount = () => { peopleCount.textContent = String(participants.size); };
+    const participantLabel = p => String(p?.name || p?.metadata?.displayName || (p?.isLocal ? 'أنت' : 'مشارك')).trim() || 'مشارك';
     const updateParticipant = p => {
       const key = p.sid || p.identity;
       let item = participants.get(key);
       if (!item) {
         item = $('div', { className: 'gsl-person' });
         item.dataset.identity = key;
-        const avatar = $('span', { className: 'gsl-avatar' }, (p.identity || 'م').trim().slice(0,1).toUpperCase());
+        const avatar = $('span', { className: 'gsl-avatar' }, participantLabel(p).slice(0,1).toUpperCase());
         const info = $('span', { className: 'gsl-person-info' });
-        info.append($('strong', {}, p.identity || 'مشارك'), $('small', {}, p.isLocal ? 'أنت' : 'متصل'));
+        info.append($('strong', {}, participantLabel(p)), $('small', {}, p.isLocal ? 'أنت' : 'متصل'));
         const state = $('span', { className: 'gsl-person-state' }, '●');
         item.append(avatar, info, state);
         let micControl = null, cameraControl = null;
@@ -648,7 +649,7 @@
       media.autoplay = true; media.playsInline = true;
       tile.append(media);
       const caption = $('div', { className: 'gsl-tile-caption' });
-      caption.append($('span', {}, participant.identity || 'مشارك'), $('small', {}, String(source).toLowerCase().includes('screen') ? 'مشاركة الشاشة' : (participant.isLocal ? 'أنت' : 'كاميرا')));
+      caption.append($('span', {}, participantLabel(participant)), $('small', {}, String(source).toLowerCase().includes('screen') ? 'مشاركة الشاشة' : (participant.isLocal ? 'أنت' : 'كاميرا')));
       tile.append(caption); stage.append(tile); empty.hidden = true;
       tiles.set(tileKey, { element: tile, participantKey, track });
     };
@@ -661,7 +662,7 @@
         if (source === 'microphone' && record.micControl) record.micControl.textContent = locked ? 'السماح بالصوت' : 'كتم الصوت';
         if (source === 'camera' && record.cameraControl) record.cameraControl.textContent = locked ? 'السماح بالكاميرا' : 'إيقاف الصورة';
       }
-      appendMessage('إدارة الحصة', (source === 'microphone' ? 'الميكروفون' : 'الكاميرا') + (locked ? ' مقفل للمشارك' : ' متاح للمشارك') + ' ' + targetIdentity.slice(0,8), false);
+      appendMessage('إدارة الحصة', (source === 'microphone' ? 'الميكروفون' : 'الكاميرا') + (locked ? ' مقفل للمشارك' : ' متاح للمشارك') + ' ' + (record?.participant ? participantLabel(record.participant) : 'مشارك'), false);
     }
     async function moderateAll(source, locked) {
       const button = source === 'microphone' ? muteAll : lockCamerasAll;
@@ -714,8 +715,8 @@
         recordingBanner.classList.toggle('is-recording', packet.state === 'recording');
         return;
       }
-      if (packet?.type === 'hand') appendMessage(participant?.identity || 'مشارك', packet.raised ? 'رفع يده ✋' : 'أنزل يده', false);
-      else appendMessage(participant?.identity || 'مشارك', packet?.type === 'chat' ? String(packet.text || '') : raw, false);
+      if (packet?.type === 'hand') appendMessage(participantLabel(participant), packet.raised ? 'رفع يده ✋' : 'أنزل يده', false);
+      else appendMessage(participantLabel(participant), packet?.type === 'chat' ? String(packet.text || '') : raw, false);
     });
     room.on(RoomEvent.LocalTrackPublished, publication => addTrack(publication.track, publication, room.localParticipant));
     room.on(RoomEvent.LocalTrackUnpublished, publication => publication.track && removeTrack(publication.track));
