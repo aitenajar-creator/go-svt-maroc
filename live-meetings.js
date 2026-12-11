@@ -147,25 +147,19 @@
     notificationWatcherStarted = true;
     const client=getClient();
     if(!client?.auth || !client?.from) return;
-    let since = new Date(Date.now()-5*60*1000).toISOString();
     let container = document.getElementById('gsl-notifications');
     if(!container){container=$('div',{id:'gsl-notifications','aria-live':'polite','aria-label':'إشعارات الاجتماعات'});container.style.cssText='position:fixed;z-index:99990;top:16px;left:16px;display:grid;gap:9px;max-width:calc(100vw - 32px);';document.body.append(container);}
-    try {
-      const {data}=await client.from('user_notifications').select('id,title,message,payload,created_at,read_at').is('read_at',null).order('created_at',{ascending:false}).limit(5);
-      (data||[]).reverse().forEach(row=>showMeetingNotice(row,container));
-      const latest=(data||[]).reduce((v,x)=>x.created_at>v?x.created_at:v,since);since=latest;
-    } catch (_) {}
-    const poll=async()=>{
+    const seen = new Set();
+    const refreshUnread = async()=>{
       try{
-        const {data,error}=await client.from('user_notifications').select('id,title,message,payload,created_at,read_at').gt('created_at',since).is('read_at',null).order('created_at',{ascending:true}).limit(20);
+        const {data,error}=await client.from('user_notifications').select('id,title,message,payload,created_at,read_at').is('read_at',null).order('created_at',{ascending:true}).limit(20);
         if(error)return;
-        (data||[]).forEach(row=>showMeetingNotice(row,container));
-        if(data?.length)since=data[data.length-1].created_at;
+        (data||[]).forEach(row=>{if(!seen.has(row.id)){seen.add(row.id);showMeetingNotice(row,container);}});
       }catch(_){}
     };
-    window.setInterval(poll,30000);
+    await refreshUnread();
+    window.setInterval(refreshUnread,15000);
   }
-
   function makeDialog() {
     if (dialog) return dialog;
     dialog = $('dialog', { className: 'gsl-dialog', 'aria-label': 'GO SVT Live — Meeting' });
