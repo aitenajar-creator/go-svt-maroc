@@ -87,9 +87,10 @@ async function notifyMeetingRecipients(admin: any, session: any, userIds: string
     if (action === "list-invite-candidates") {
       const sid = String(body.sessionId || "");
       if (!/^[0-9a-f-]{36}$/i.test(sid)) return reply({ error: "A valid session ID is required." }, 400);
-      const { data: targetSession, error: targetError } = await admin.from("live_sessions").select("id,created_by").eq("id", sid).maybeSingle();
+      const { data: targetSession, error: targetError } = await admin.from("live_sessions").select("id,created_by,status").eq("id", sid).maybeSingle();
       if (targetError) throw targetError;
       if (!targetSession || (targetSession.created_by !== user.id && !isAdmin)) return reply({ error: "Only the meeting host can choose invitees." }, 403);
+      if (targetSession.status !== "live") return reply({ error: "Invitations are closed for this meeting." }, 409);
       let query = admin.from("teacher_community_members").select("user_id,display_name,professional_title,school_name").eq("status", "approved").neq("user_id", user.id).order("display_name").limit(100);
       const search = String(body.search || "").trim().replace(/[,%_]/g, "").slice(0, 60);
       if (search) query = query.ilike("display_name", "%" + search + "%");
@@ -127,6 +128,7 @@ async function notifyMeetingRecipients(admin: any, session: any, userIds: string
     if (!session) return reply({ error: "This session is not available." }, 404);
     if (action === "send-invites") {
       if (session.created_by !== user.id && !isAdmin) return reply({ error: "Only the meeting host can send invitations." }, 403);
+      if (session.status !== "live") return reply({ error: "Invitations are closed for this meeting." }, 409);
       const targets = Array.isArray(body.targetUserIds) ? [...new Set(body.targetUserIds.map((x: unknown) => String(x)))] : [];
       if (!targets.length || targets.length > 100 || targets.some((x: string) => !/^[0-9a-f-]{36}$/i.test(x) || x === user.id)) return reply({ error: "Select between 1 and 100 valid accounts." }, 400);
       const { data: members, error: memberError } = await admin.from("teacher_community_members").select("user_id").eq("status", "approved").in("user_id", targets);
