@@ -20,11 +20,11 @@ function randomCode() {
   const bytes = crypto.getRandomValues(new Uint8Array(10));
   return Array.from(bytes, b => alphabet[b % alphabet.length]).join("");
 }
-async function liveKitJwt(apiKey: string, apiSecret: string, identity: string, room: string) {
+async function liveKitJwt(apiKey: string, apiSecret: string, identity: string, room: string, name: string) {
   const now = Math.floor(Date.now() / 1000);
   const header = enc(utf8(JSON.stringify({ alg: "HS256", typ: "JWT" })));
   const payload = enc(utf8(JSON.stringify({
-    iss: apiKey, sub: identity, nbf: now - 5, iat: now, exp: now + 2 * 60 * 60,
+    iss: apiKey, sub: identity, name, nbf: now - 5, iat: now, exp: now + 2 * 60 * 60,
     video: { roomJoin: true, room, canPublish: true, canSubscribe: true, canPublishData: true }
   })));
   const input = header + "." + payload;
@@ -64,6 +64,21 @@ async function notifyMeetingRecipients(admin: any, session: any, userIds: string
     const user = authData?.user;
     if (authError || !user) return reply({ error: "Invalid session." }, 401);
     const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    let participantName = "";
+    if (COMMUNITY_MODE) {
+      const { data: memberProfile, error: memberProfileError } = await admin.from("teacher_community_members")
+        .select("display_name").eq("user_id", user.id).maybeSingle();
+      if (memberProfileError) throw memberProfileError;
+      participantName = String(memberProfile?.display_name || "");
+    } else {
+      const { data: profile, error: profileError } = await admin.from("profiles")
+        .select("display_name").eq("id", user.id).maybeSingle();
+      if (profileError) throw profileError;
+      participantName = String(profile?.display_name || "");
+    }
+    participantName = participantName.trim().slice(0, 80)
+      || String(user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split("@")[0] || "مشارك").trim().slice(0, 80)
+      || "مشارك";
     let approved = false;
     let isAdmin = false;
     if (COMMUNITY_MODE) {
@@ -117,7 +132,7 @@ async function notifyMeetingRecipients(admin: any, session: any, userIds: string
         await admin.from("live_sessions").delete().eq("id", id);
         throw participantError;
       }
-      const jwt = await liveKitJwt(livekitKey, livekitSecret, user.id, roomName);
+      const jwt = await liveKitJwt(livekitKey, livekitSecret, user.id, roomName, participantName);
       return reply({ sessionId: id, roomName, joinCode: code, serverUrl: livekitUrl, token: jwt, role: "host" }, 201);
     }
     const sessionId = String(body.sessionId || "");
@@ -223,7 +238,7 @@ async function notifyMeetingRecipients(admin: any, session: any, userIds: string
     if (!authorized) return reply({ error: "You are not invited to this meeting or the session code is invalid." }, 403);
     const { error: participantError } = await admin.from("live_session_participants").upsert({ session_id: sessionId, user_id: user.id, participant_role: session.created_by === user.id ? "host" : "participant", joined_at: new Date().toISOString(), left_at: null });
     if (participantError) throw participantError;
-    const jwt = await liveKitJwt(livekitKey, livekitSecret, user.id, session.room_name);
+    const jwt = await liveKitJwt(livekitKey, livekitSecret, user.id, session.room_name, participantName);
     return reply({ sessionId, roomName: session.room_name, serverUrl: livekitUrl, token: jwt, role: session.created_by === user.id ? "host" : "participant" });
   } catch (error) {
     console.error("LiveKit token function error", error);
