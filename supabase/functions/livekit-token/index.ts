@@ -680,9 +680,16 @@ async function notifyMeetingRecipients(admin: any, session: any, userIds: string
       const { data: invitee, error: inviteError } = await admin.from("live_session_invitees")
         .select("user_id").eq("session_id", sessionId).eq("user_id", user.id).maybeSingle();
       if (inviteError) throw inviteError;
-      authorizedToJoin = !!invitee;
+      const { data: enrollment, error: enrollmentError } = await admin.from("tutoring_enrollments").select("student_id")
+        .eq("course_id", session.tutoring_course_id).eq("student_id", user.id).eq("status", "active").maybeSingle();
+      if (enrollmentError) throw enrollmentError;
+      authorizedToJoin = !!invitee && !!enrollment;
     }
-    if (!authorizedToJoin) { const { data: directInvite, error: directInviteError } = await admin.from("live_session_invitees").select("user_id").eq("session_id", sessionId).eq("user_id", user.id).maybeSingle(); if (directInviteError) throw directInviteError; authorizedToJoin = !!directInvite; }
+    if (!authorizedToJoin && session.session_kind !== "class_lesson" && session.session_kind !== "private_tutoring") {
+      const { data: directInvite, error: directInviteError } = await admin.from("live_session_invitees").select("user_id").eq("session_id", sessionId).eq("user_id", user.id).maybeSingle();
+      if (directInviteError) throw directInviteError;
+      authorizedToJoin = !!directInvite;
+    }
     if (!authorizedToJoin && session.session_kind !== "private_tutoring" && session.session_kind !== "class_lesson" && suppliedCode.length === 10) {
       authorizedToJoin = await sha256(suppliedCode) === session.join_code_hash;
     }
