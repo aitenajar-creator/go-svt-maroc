@@ -1,7 +1,7 @@
 /* GO SVT Live — professional shared meeting experience. LiveKit credentials remain server-side. */
 (() => {
   'use strict';
-  const VERSION = '20261212-whiteboard-lazy-loader-v2';
+  const VERSION = '20261212-chat-packet-filter-recording-guard-v4';
   // The dedicated community shell is authoritative even if a cached or rewritten HTML response drops the data attribute.
   const isTeacher = document.body?.dataset?.teacherCommunity === 'true' || !!document.querySelector('.tc-header');
   const isExam = location.pathname.includes('/professional-exam/');
@@ -500,7 +500,7 @@
     const end = $('button', { type: 'button', className: 'gsl-control gsl-end' }); end.innerHTML = '■ <span>إنهاء للجميع</span>';
     fullscreen.addEventListener('click', () => { void setPresentationMode(!d.classList.contains('gsl-presentation')); });
     controls.append(participantsToggle, chatToggle, inviteToggle, mic, camera, cameraPicker, screen, whiteboard, hand);
-    if (data.role === 'host') controls.append(recordStart, recordStop, recordCheck);
+    // Recording controls remain hidden until their server-side actions are implemented.
     controls.append(fullscreen, resizeWindow, leave);
     const presentationButtons = [participantsToggle, chatToggle, inviteToggle];
     const setPresentationPanel = (panel) => {
@@ -740,6 +740,11 @@
       const raw = new TextDecoder().decode(payload);
       let packet = null;
       try { packet = JSON.parse(raw); } catch (_) {}
+      // Only chat and hand-raise events belong in the chat log.
+      // Whiteboard strokes, clear events, recording notices and future app packets
+      // must never be rendered as raw JSON or technical payloads.
+      if (packet && typeof packet === 'object' && packet.type && !['chat', 'hand', 'recording_notice'].includes(packet.type)) return;
+      if (!packet && /^[\\s]*[\\[{]/.test(raw)) return;
       if (packet?.type === 'recording_notice') {
         recordingBanner.hidden = false;
         const notices = {
@@ -910,21 +915,7 @@
     try {
       // Privacy by default: participants explicitly enable microphone/camera after joining.
       await room.connect(data.serverUrl, data.token);
-      try {
-        const recordingState = await invoke({ action: 'recording-state', sessionId: data.sessionId });
-        if (recordingState.active) {
-          recordingId = recordingState.recordingId;
-          recordingBanner.hidden = false;
-          recordingBanner.textContent = 'تنبيه: هذا الاجتماع قيد التسجيل حالياً. يتم تسجيل الصوت والصورة ومشاركة الشاشة المنشورة.';
-          recordingBanner.classList.add('is-recording');
-          if (data.role === 'host') {
-            recordingActive = true;
-            recordStart.hidden = true;
-            recordStop.hidden = false;
-          }
-        }
-      } catch (_) {}
-      setConnection('متصل — الميكروفون والكاميرا متوقفان حتى تفعّلهما', 'is-connected');
+      // Recording endpoints are not implemented by the current meeting functions; do not call them on join.\n      setConnection('متصل — الميكروفون والكاميرا متوقفان حتى تفعّلهما', 'is-connected');
       updateParticipant(room.localParticipant);
       room.remoteParticipants.forEach(updateParticipant);
       for (const p of [room.localParticipant, ...room.remoteParticipants.values()]) {
