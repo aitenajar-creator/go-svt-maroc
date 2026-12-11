@@ -62,7 +62,7 @@
     actions.style.cssText = 'display:flex;gap:9px;justify-content:flex-start;margin-top:15px;';
     const send = $('button', { type: 'button', className: 'gsl-copy' }, 'إرسال الدعوة');
     const cancel = $('button', { type: 'button', className: 'gsl-copy' }, 'إلغاء');
-    actions.append(send,cancel); panel.append(heading,description,search,list,status,actions); overlay.append(panel); document.body.append(overlay);
+    actions.append(send,cancel); panel.append(heading,description,search,list,status,actions); overlay.append(panel); (dialog || document.body).append(overlay);
     let candidates = [];
     const render = () => {
       list.replaceChildren();
@@ -126,7 +126,7 @@
     if (row.payload?.sessionId) {
       const join = $('button', { type:'button' }, 'الانضمام إلى الاجتماع');
       join.style.cssText='border:0;border-radius:7px;padding:6px 10px;cursor:pointer;';
-      join.addEventListener('click',async()=>{try{await getClient().from('user_notifications').update({read_at:new Date().toISOString()}).eq('id',row.id);}catch(_){}toast.remove();showHome('',row.payload.sessionId);});
+      join.addEventListener('click',async()=>{try{await getClient().from('user_notifications').update({read_at:new Date().toISOString()}).eq('id',row.id);}catch(_){}toast.remove();if(room)leaveRoom();showHome('',row.payload.sessionId);});
       actions.append(join);
     }
     if ('Notification' in window && Notification.permission === 'default') {
