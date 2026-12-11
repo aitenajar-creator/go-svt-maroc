@@ -470,7 +470,7 @@
       whiteboardLoadPromise = new Promise((resolve, reject) => {
         const existing = document.querySelector('script[data-gsvt-whiteboard-loader]');
         const script = existing || document.createElement('script');
-        script.src = new URL('/interactive-whiteboard.js?v=20261212-whiteboard-lazy-v2', location.origin).href;
+        script.src = new URL('/interactive-whiteboard.js?v=20261212-dialog-top-layer-v3', location.origin).href;
         script.async = true;
         script.dataset.gsvtWhiteboardLoader = 'true';
         script.onload = () => window.GOSVTWhiteboard?.open ? resolve(window.GOSVTWhiteboard) : reject(new Error('لم يتم تهيئة السبورة بعد تحميل الملف.'));
