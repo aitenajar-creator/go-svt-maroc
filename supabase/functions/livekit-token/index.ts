@@ -387,8 +387,12 @@ async function notifyMeetingRecipients(admin: any, session: any, userIds: string
       const { data: roster, error: rosterError } = await admin.from("school_class_members")
         .select("student_id").eq("school_id", assignment.school_id).eq("class_id", assignment.class_id).eq("status", "active").limit(501);
       if (rosterError) throw rosterError;
-      const studentIds = [...new Set((roster || []).map((x: any) => x.student_id))];
-      if (!studentIds.length) return reply({ error: "There are no active students in this class to invite yet." }, 409);
+      const rosterIds = [...new Set((roster || []).map((x: any) => x.student_id))];
+      const { data: activeMemberships, error: studentMembershipError } = await admin.from("school_memberships").select("user_id").eq("school_id", assignment.school_id).eq("role", "student").eq("status", "active").in("user_id", rosterIds);
+      if (studentMembershipError) throw studentMembershipError;
+      const activeIds = new Set((activeMemberships || []).map((x: any) => x.user_id));
+      const studentIds = rosterIds.filter((studentId: string) => activeIds.has(studentId));
+      if (!studentIds.length) return reply({ error: "There are no active students with current school membership in this class." }, 409);
       if (studentIds.length > 500) return reply({ error: "This class exceeds the maximum of 500 meeting participants." }, 409);
       const id = crypto.randomUUID();
       const code = randomCode();
@@ -450,8 +454,12 @@ async function notifyMeetingRecipients(admin: any, session: any, userIds: string
         if (!classRow || classRow.status !== "active") return reply({ error: "The assigned class is not active." }, 409);
         const { data: roster, error: rosterError } = await admin.from("school_class_members").select("student_id").eq("school_id", assignment.school_id).eq("class_id", assignment.class_id).eq("status", "active").limit(501);
         if (rosterError) throw rosterError;
-        classStudentIds = [...new Set((roster || []).map((x: any) => x.student_id))];
-        if (!classStudentIds.length) return reply({ error: "There are no active students in this class to invite." }, 409);
+        const rosterIds = [...new Set((roster || []).map((x: any) => x.student_id))];
+        const { data: activeMemberships, error: studentMembershipError } = await admin.from("school_memberships").select("user_id").eq("school_id", assignment.school_id).eq("role", "student").eq("status", "active").in("user_id", rosterIds);
+        if (studentMembershipError) throw studentMembershipError;
+        const activeIds = new Set((activeMemberships || []).map((x: any) => x.user_id));
+        classStudentIds = rosterIds.filter((studentId: string) => activeIds.has(studentId));
+        if (!classStudentIds.length) return reply({ error: "There are no active students with current school membership in this class." }, 409);
         if (classStudentIds.length > 500) return reply({ error: "This class exceeds the maximum of 500 meeting participants." }, 409);
         classContext = { assignment, classRow };
       }
