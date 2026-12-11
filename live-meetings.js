@@ -102,6 +102,50 @@
     });
   }
 
+
+  let notificationWatcherStarted = false;
+  function showMeetingNotice(row, container) {
+    const toast = $('article', { className: 'gsl-notice' });
+    toast.style.cssText = 'background:#102c35;color:#fff;border:1px solid #31535b;border-radius:13px;padding:12px 14px;box-shadow:0 12px 35px #0004;direction:rtl;max-width:360px;';
+    const title = $('strong', {}, row.title || 'إشعار اجتماع');
+    const message = $('p', {}, row.message || '');
+    const actions = $('div', {});
+    actions.style.cssText = 'display:flex;gap:8px;margin-top:8px;';
+    const close = $('button', { type:'button' }, 'إغلاق');
+    close.style.cssText='border:0;border-radius:7px;padding:6px 10px;cursor:pointer;';
+    const read = $('button', { type:'button' }, 'تحديد كمقروء');
+    read.style.cssText='border:0;border-radius:7px;padding:6px 10px;cursor:pointer;';
+    actions.append(read,close);toast.append(title,message,actions);container.prepend(toast);
+    close.addEventListener('click',()=>toast.remove());
+    read.addEventListener('click',async()=>{try{const client=getClient();await client.from('user_notifications').update({read_at:new Date().toISOString()}).eq('id',row.id);}catch(_){}toast.remove();});
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try { const n = new Notification(row.title || 'إشعار اجتماع',{body:row.message || '',tag:'gsvt-meeting-'+row.id}); n.onclick=()=>window.focus(); } catch (_) {}
+    }
+  }
+  async function startNotificationWatcher() {
+    if (notificationWatcherStarted) return;
+    notificationWatcherStarted = true;
+    const client=getClient();
+    if(!client?.auth || !client?.from) return;
+    let since = new Date(Date.now()-5*60*1000).toISOString();
+    let container = document.getElementById('gsl-notifications');
+    if(!container){container=$('div',{id:'gsl-notifications','aria-live':'polite','aria-label':'إشعارات الاجتماعات'});container.style.cssText='position:fixed;z-index:99990;top:16px;left:16px;display:grid;gap:9px;max-width:calc(100vw - 32px);';document.body.append(container);}
+    try {
+      const {data}=await client.from('user_notifications').select('id,title,message,created_at,read_at').is('read_at',null).order('created_at',{ascending:false}).limit(5);
+      (data||[]).reverse().forEach(row=>showMeetingNotice(row,container));
+      const latest=(data||[]).reduce((v,x)=>x.created_at>v?x.created_at:v,since);since=latest;
+    } catch (_) {}
+    const poll=async()=>{
+      try{
+        const {data,error}=await client.from('user_notifications').select('id,title,message,created_at,read_at').gt('created_at',since).order('created_at',{ascending:true}).limit(20);
+        if(error)return;
+        (data||[]).forEach(row=>showMeetingNotice(row,container));
+        if(data?.length)since=data[data.length-1].created_at;
+      }catch(_){}
+    };
+    window.setInterval(poll,30000);
+  }
+
   function makeDialog() {
     if (dialog) return dialog;
     dialog = $('dialog', { className: 'gsl-dialog', 'aria-label': 'GO SVT Live — Meeting' });
@@ -902,4 +946,6 @@
     addLauncher();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true }); else boot();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startNotificationWatcher, { once: true });
+  else startNotificationWatcher();
 })();
