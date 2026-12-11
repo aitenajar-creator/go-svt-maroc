@@ -475,8 +475,8 @@ async function notifyMeetingRecipients(admin: any, session: any, userIds: string
       if (classContext) Object.assign(row, {
         area: "student-space", session_kind: "class_lesson", audience: "private",
         school_id: classContext.assignment.school_id, class_id: classContext.assignment.class_id,
-        teacher_assignment_id: classContext.assignment.id, study_level: classContext.classRow.study_level,
-        study_track: classContext.classRow.study_track, is_published: true
+        teacher_assignment_id: classContext.assignment.id, study_level: classContext.classRow.study_track ? classContext.classRow.study_level : null,
+        study_track: classContext.classRow.study_track || null, is_published: true
       });
       const { error: insertError } = await admin.from("live_sessions").insert(row);
       if (insertError) throw insertError;
