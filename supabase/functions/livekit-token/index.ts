@@ -88,9 +88,10 @@ async function notifyMeetingRecipients(admin: any, session: any, userIds: string
     if (action === "list-invite-candidates") {
       const sid = String(body.sessionId || "");
       if (!/^[0-9a-f-]{36}$/i.test(sid)) return reply({ error: "A valid session ID is required." }, 400);
-      const { data: targetSession, error: targetError } = await admin.from("live_sessions").select("id,created_by,session_kind,area,school_id,class_id,teacher_assignment_id,tutoring_course_id,study_level,study_track").eq("id", sid).maybeSingle();
+      const { data: targetSession, error: targetError } = await admin.from("live_sessions").select("id,created_by,status,session_kind,area,school_id,class_id,teacher_assignment_id,tutoring_course_id,study_level,study_track").eq("id", sid).maybeSingle();
       if (targetError) throw targetError;
       if (!targetSession || (targetSession.created_by !== user.id && !isAdmin)) return reply({ error: "Only the meeting host can choose invitees." }, 403);
+      if (!["scheduled", "live"].includes(targetSession.status)) return reply({ error: "Invitations are closed for this meeting." }, 409);
       let candidates: any[] = [];
       if (targetSession.session_kind === "class_lesson" && targetSession.school_id && targetSession.class_id) {
         const { data: activeAssignment, error: assignmentError } = await admin.from("school_teacher_assignments").select("id").eq("id", targetSession.teacher_assignment_id).eq("teacher_id", targetSession.created_by).eq("school_id", targetSession.school_id).eq("class_id", targetSession.class_id).eq("status", "active").maybeSingle();
@@ -500,6 +501,7 @@ async function notifyMeetingRecipients(admin: any, session: any, userIds: string
     if (!session) return reply({ error: "This session is not available." }, 404);
     if (action === "send-invites") {
       if (session.created_by !== user.id && !isAdmin) return reply({ error: "Only the meeting host can send invitations." }, 403);
+      if (!["scheduled", "live"].includes(session.status)) return reply({ error: "Invitations are closed for this meeting." }, 409);
       const targets = Array.isArray(body.targetUserIds) ? [...new Set(body.targetUserIds.map((x: unknown) => String(x)))] : [];
       if (!targets.length || targets.length > 100 || targets.some((x: string) => !/^[0-9a-f-]{36}$/i.test(x) || x === user.id)) return reply({ error: "Select between 1 and 100 valid accounts." }, 400);
       if (session.session_kind === "class_lesson") {
