@@ -24,7 +24,7 @@
   if (!document.getElementById('gsl-library-style')) {
     const s=document.createElement('style');s.id='gsl-library-style';s.textContent=style;document.head.append(s);
   }
-  let busy=false, mountedTeacher=false, mountedStudent=false, studentUserId=null;
+  let busy=false, mountedTeacher=false, mountedStudent=false, studentUserId=null, teacherLoaded=false;
   async function invoke(action, extra={}) {
     const {data,error}=await client.functions.invoke('livekit-token',{body:{action,...extra}});
     if(error) {
@@ -41,7 +41,7 @@
     const panel=$('#ts-resources'), target=$('#ts-resource-list');
     if(!panel||!target||$('#gsl-teacher-library'))return;
     const box=document.createElement('section');box.id='gsl-teacher-library';box.className='gsl-library';
-    box.innerHTML='<h3>🎥 تسجيلات الحصص المباشرة</h3><p>تظهر التسجيلات هنا بعد اكتمال حفظها. لا يراها تلاميذ القسم حتى تضغط أنت على «نشر للقسم».</p><div class="gsl-library-status gsl-library-state">جارٍ تحميل التسجيلات…</div><div class="gsl-library-grid"></div>';
+    box.innerHTML='<h3>🎥 تسجيلات الحصص المباشرة</h3><p>تظهر التسجيلات هنا بعد اكتمال حفظها. لا يراها تلاميذ القسم حتى تضغط أنت على «نشر للقسم».</p><div class="gsl-library-actions"><button type="button" id="ts-refresh-recordings" class="secondary">تحديث التسجيلات</button></div><div class="gsl-library-status gsl-library-state">جارٍ تحميل التسجيلات…</div><div class="gsl-library-grid"></div>';
     target.insertAdjacentElement('afterend',box);mountedTeacher=true;
     loadTeacher();
   }
@@ -51,7 +51,7 @@
     status.hidden=false;message(status,'جارٍ تحميل التسجيلات…');grid.replaceChildren();
     try{
       const result=await invoke('recording-library-list');
-      const rows=Array.isArray(result.recordings)?result.recordings:[];
+      teacherLoaded=true;\n      const rows=Array.isArray(result.recordings)?result.recordings:[];
       status.hidden=rows.length>0;
       if(!rows.length){message(status,'لا توجد تسجيلات مرتبطة بحسابك بعد. بعد إيقاف تسجيل حصة مباشرة والتحقق من اكتمال حفظه سيظهر هنا.');return;}
       rows.forEach(row=>{
@@ -113,7 +113,7 @@
   }
   async function refresh(){
     const teacher=!!$('#ts-dashboard');
-    if(teacher){mountTeacher();return;}
+    if(teacher){mountTeacher();if(!teacherLoaded)await loadTeacher();return;}
     const root=$('#student-space-content');if(!root)return;
     const {data,error}=await client.auth.getUser();
     if(error||!data?.user){$('#gsl-student-library')?.remove();mountedStudent=false;studentUserId=null;return;}
@@ -123,8 +123,8 @@
   document.addEventListener('DOMContentLoaded',refresh);
   document.addEventListener('gosvt:auth-changed',()=>{studentUserId=null;setTimeout(refresh,0);});
   document.addEventListener('change',e=>{if(e.target?.id==='ts-assignment')loadTeacher();});
-  document.addEventListener('click',e=>{if(e.target?.id==='ts-refresh-recordings')loadTeacher();});
+  document.addEventListener('click',e=>{if(e.target?.id==='ts-refresh-recordings'||e.target?.closest?.('[data-ts-tab="resources"]'))loadTeacher();});
   const observer=new MutationObserver(()=>{if(!busy){busy=true;Promise.resolve(refresh()).finally(()=>busy=false);}});
-  observer.observe(document.documentElement,{childList:true,subtree:true});
+  observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
   window.GoSVTRecordingLibrary={refresh,refreshTeacher:loadTeacher,refreshStudent:loadStudent};
 })();
