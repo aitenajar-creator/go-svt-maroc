@@ -19,13 +19,15 @@
     const resize=()=>{const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;const old=document.createElement('canvas');old.width=canvas.width;old.height=canvas.height;old.getContext('2d').drawImage(canvas,0,0);const ratio=window.devicePixelRatio||1;canvas.width=Math.round(rect.width*ratio);canvas.height=Math.round(rect.height*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);if(old.width)ctx.drawImage(old,0,0,old.width,old.height,0,0,rect.width,rect.height);};
     const point=e=>{const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};};
     const draw=stroke=>{ctx.save();ctx.globalCompositeOperation=stroke.erase?'destination-out':'source-over';ctx.strokeStyle=stroke.color||color;ctx.lineWidth=stroke.width||width;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();(stroke.points||[]).forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));if((stroke.points||[]).length===1){ctx.lineTo(stroke.points[0].x+.1,stroke.points[0].y+.1);}ctx.stroke();ctx.restore();};
-    const publish=stroke=>{if(!room?.localParticipant)return;try{room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify({type:'gsvt-whiteboard-stroke',stroke})),{reliable:true});}catch(_){}};
+    const publishPacket=packet=>{if(!room?.localParticipant)return Promise.resolve(false);return room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify(packet)),{reliable:true}).then(()=>true).catch(()=>false);};
+    const publish=stroke=>{void publishPacket({type:'gsvt-whiteboard-stroke',stroke});};
     const start=e=>{if(e.button!==undefined&&e.button!==0)return;drawing=true;current={color, width:mode==='erase'?Math.max(14,width*4):width,erase:mode==='erase',points:[point(e)]};canvas.setPointerCapture?.(e.pointerId);};
     const move=e=>{if(!drawing||!current)return;current.points.push(point(e));draw({ ...current,points:current.points.slice(-2)});};
     const end=()=>{if(!drawing||!current)return;drawing=false;history.push(current);publish(current);current=null;};
     canvas.addEventListener('pointerdown',start);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);
     const onData=(payload)=>{try{const msg=JSON.parse(new TextDecoder().decode(payload));if(msg.type==='gsvt-whiteboard-stroke'&&msg.stroke)draw(msg.stroke);else if(msg.type==='gsvt-whiteboard-clear'){ctx.clearRect(0,0,canvas.width,canvas.height);history=[];}}catch(_){}};
     if(room?.on)room.on('dataReceived',onData);
+    if(room && options.broadcastOpen) void publishPacket({type:'gsvt-whiteboard-open',version:1});
     el.addEventListener('click',e=>{const act=e.target.closest('[data-act]')?.dataset.act;if(!act)return;
       if(act==='close'){if(room?.off)room.off('dataReceived',onData);el.close();el.remove();active=null;window.removeEventListener('resize',resize);}
       if(act==='pen')mode='pen';if(act==='erase')mode='erase';
@@ -35,9 +37,9 @@
     });
     el.querySelector('[data-color]').addEventListener('input',e=>{color=e.target.value;mode='pen';});
     el.querySelector('[data-width]').addEventListener('change',e=>width=Number(e.target.value));
-    active={el,resize};requestAnimationFrame(resize);window.addEventListener('resize',resize);
+    active={el,resize,room,history,publishPacket};requestAnimationFrame(resize);window.addEventListener('resize',resize);
   }
-  window.GOSVTWhiteboard=Object.freeze({open});
+  window.GOSVTWhiteboard=Object.freeze({open,isOpen:()=>!!active?.el?.open,sync:()=>{if(!active?.room?.localParticipant)return Promise.resolve(false);return active.publishPacket({type:'gsvt-whiteboard-open',version:1}).then(async ok=>{if(!ok)return false;for(const stroke of active.history)await active.publishPacket({type:'gsvt-whiteboard-stroke',stroke});return true;});}});
   function addClassroomLauncher(){
     if(document.querySelector('[data-gsvt-board-launch]'))return;
     const target=document.querySelector('#ts-dashboard:not([hidden]) .ts-content, #ss-dashboard:not([hidden]) .ss-content');
