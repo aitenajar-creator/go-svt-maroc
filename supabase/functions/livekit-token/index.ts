@@ -88,11 +88,16 @@ async function notifyMeetingRecipients(admin: any, session: any, userIds: string
     if (action === "list-invite-candidates") {
       const sid = String(body.sessionId || "");
       if (!/^[0-9a-f-]{36}$/i.test(sid)) return reply({ error: "A valid session ID is required." }, 400);
-      const { data: targetSession, error: targetError } = await admin.from("live_sessions").select("id,created_by,session_kind,area,school_id,class_id,tutoring_course_id,study_level,study_track").eq("id", sid).maybeSingle();
+      const { data: targetSession, error: targetError } = await admin.from("live_sessions").select("id,created_by,session_kind,area,school_id,class_id,teacher_assignment_id,tutoring_course_id,study_level,study_track").eq("id", sid).maybeSingle();
       if (targetError) throw targetError;
       if (!targetSession || (targetSession.created_by !== user.id && !isAdmin)) return reply({ error: "Only the meeting host can choose invitees." }, 403);
       let candidates: any[] = [];
       if (targetSession.session_kind === "class_lesson" && targetSession.school_id && targetSession.class_id) {
+        const { data: activeAssignment, error: assignmentError } = await admin.from("school_teacher_assignments").select("id").eq("id", targetSession.teacher_assignment_id).eq("teacher_id", targetSession.created_by).eq("school_id", targetSession.school_id).eq("class_id", targetSession.class_id).eq("status", "active").maybeSingle();
+        if (assignmentError) throw assignmentError;
+        const { data: teacherMembership, error: membershipError } = await admin.from("school_memberships").select("id").eq("school_id", targetSession.school_id).eq("user_id", targetSession.created_by).eq("role", "teacher").eq("status", "active").maybeSingle();
+        if (membershipError) throw membershipError;
+        if (!activeAssignment || !teacherMembership) return reply({ error: "The class teacher assignment or membership is no longer active." }, 403);
         const { data: roster, error } = await admin.from("school_class_members").select("student_id").eq("school_id", targetSession.school_id).eq("class_id", targetSession.class_id).eq("status", "active").limit(500);
         if (error) throw error;
         const ids = [...new Set((roster || []).map((x: any) => x.student_id).filter((x: string) => x !== user.id))];
@@ -457,6 +462,11 @@ async function notifyMeetingRecipients(admin: any, session: any, userIds: string
       const targets = Array.isArray(body.targetUserIds) ? [...new Set(body.targetUserIds.map((x: unknown) => String(x)))] : [];
       if (!targets.length || targets.length > 100 || targets.some((x: string) => !/^[0-9a-f-]{36}$/i.test(x) || x === user.id)) return reply({ error: "Select between 1 and 100 valid accounts." }, 400);
       if (session.session_kind === "class_lesson") {
+        const { data: activeAssignment, error: assignmentError } = await admin.from("school_teacher_assignments").select("id").eq("id", session.teacher_assignment_id).eq("teacher_id", session.created_by).eq("school_id", session.school_id).eq("class_id", session.class_id).eq("status", "active").maybeSingle();
+        if (assignmentError) throw assignmentError;
+        const { data: teacherMembership, error: membershipError } = await admin.from("school_memberships").select("id").eq("school_id", session.school_id).eq("user_id", session.created_by).eq("role", "teacher").eq("status", "active").maybeSingle();
+        if (membershipError) throw membershipError;
+        if (!activeAssignment || !teacherMembership) return reply({ error: "The class teacher assignment or membership is no longer active." }, 403);
         const { data: roster, error } = await admin.from("school_class_members").select("student_id").eq("school_id", session.school_id).eq("class_id", session.class_id).eq("status", "active").in("student_id", targets);
         if (error) throw error;
         if ((roster || []).length !== targets.length) return reply({ error: "Every selected account must still belong to this active class." }, 403);
