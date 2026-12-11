@@ -157,6 +157,10 @@
         (data||[]).forEach(row=>{if(!seen.has(row.id)){seen.add(row.id);showMeetingNotice(row,container);}});
       }catch(_){}
     };
+    client.auth.onAuthStateChange((event)=>{
+      if(event==='SIGNED_OUT'){container.replaceChildren();seen.clear();}
+      else if(event==='SIGNED_IN') refreshUnread();
+    });
     await refreshUnread();
     window.setInterval(refreshUnread,15000);
   }
