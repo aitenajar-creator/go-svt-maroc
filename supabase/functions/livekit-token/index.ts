@@ -629,6 +629,7 @@ async function notifyMeetingRecipients(admin: any, session: any, userIds: string
       if (inviteError) throw inviteError;
       authorizedToJoin = !!invitee;
     }
+    if (!authorizedToJoin) { const { data: directInvite, error: directInviteError } = await admin.from("live_session_invitees").select("user_id").eq("session_id", sessionId).eq("user_id", user.id).maybeSingle(); if (directInviteError) throw directInviteError; authorizedToJoin = !!directInvite; }
     if (!authorizedToJoin && session.session_kind !== "private_tutoring" && session.session_kind !== "class_lesson" && suppliedCode.length === 10) {
       authorizedToJoin = await sha256(suppliedCode) === session.join_code_hash;
     }
