@@ -256,7 +256,7 @@
       const submit = hostForm.querySelector('button'); submit.disabled = true; say(status, 'جارٍ إنشاء الاجتماع وتأمين الاتصال…');
       try {
         const fd = new FormData(hostForm);
-        const data = await invoke({ action: 'create', title: fd.get('title'), area: fd.get('area') });
+        const data = await invoke({ action: 'create', title: fd.get('title'), area: fd.get('area'), teacherAssignmentId: isSchoolTeacher ? (window.GOSVTLiveAssignmentId || '') : undefined });
         currentSession = data;
         await enterRoom(data);
       } catch (err) { say(status, err.message, true); submit.disabled = false; }
