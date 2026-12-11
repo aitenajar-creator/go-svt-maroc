@@ -45,6 +45,63 @@
     if (data?.error) throw new Error(data.error);
     return data;
   }
+
+  async function openInvitePicker(sessionData, meetingTitle) {
+    const overlay = $('div', { className: 'gsl-invite-picker', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'إرسال دعوة للاجتماع' });
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(9,20,34,.72);display:grid;place-items:center;padding:18px;';
+    const panel = $('section', { className: 'gsl-invite-picker-panel' });
+    panel.style.cssText = 'width:min(620px,96vw);max-height:85vh;overflow:auto;background:#fff;color:#172033;border-radius:18px;padding:20px;box-shadow:0 24px 80px #0005;direction:rtl;';
+    const heading = $('h3', {}, 'إرسال دعوة إلى الاجتماع');
+    const description = $('p', {}, meetingTitle || 'اختر الحسابات التي تريد دعوتها.');
+    const search = $('input', { type: 'search', placeholder: 'ابحث بالاسم…', 'aria-label': 'البحث عن حساب' });
+    search.style.cssText = 'width:100%;padding:11px;border:1px solid #d4dce5;border-radius:10px;margin:8px 0 12px;';
+    const list = $('div', { className: 'gsl-invite-candidates' });
+    list.style.cssText = 'display:grid;gap:7px;max-height:42vh;overflow:auto;';
+    const status = $('p', { role: 'status', 'aria-live': 'polite' });
+    const actions = $('div', {});
+    actions.style.cssText = 'display:flex;gap:9px;justify-content:flex-start;margin-top:15px;';
+    const send = $('button', { type: 'button', className: 'gsl-copy' }, 'إرسال الدعوة');
+    const cancel = $('button', { type: 'button', className: 'gsl-copy' }, 'إلغاء');
+    actions.append(send,cancel); panel.append(heading,description,search,list,status,actions); overlay.append(panel); document.body.append(overlay);
+    let candidates = [];
+    const render = () => {
+      list.replaceChildren();
+      const term = search.value.trim().toLocaleLowerCase();
+      const shown = candidates.filter(x => !term || String(x.displayName || '').toLocaleLowerCase().includes(term) || String(x.subtitle || '').toLocaleLowerCase().includes(term));
+      if (!shown.length) { list.append($('p', {}, 'لا توجد حسابات مطابقة.')); return; }
+      shown.forEach(person => {
+        const label = $('label', {});
+        label.style.cssText = 'display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid #e1e7ee;border-radius:10px;cursor:pointer;';
+        const check = $('input', { type: 'checkbox', value: person.userId });
+        check.style.cssText = 'width:18px;height:18px;';
+        const textBox = $('span', {});
+        textBox.append($('strong', {}, person.displayName || 'حساب مستخدم'));
+        if (person.subtitle) textBox.append($('small', {}, person.subtitle));
+        label.append(check,textBox); list.append(label);
+      });
+    };
+    try {
+      say(status,'جارٍ تحميل الحسابات المسموح بدعوتها…');
+      const result = await invoke({ action: 'list-invite-candidates', sessionId: sessionData.sessionId });
+      candidates = result.candidates || []; render();
+      say(status, candidates.length ? 'حدد شخصاً واحداً أو أكثر.' : 'لا توجد حسابات متاحة للدعوة.');
+    } catch (error) { say(status,error.message,true); }
+    search.addEventListener('input',render);
+    cancel.addEventListener('click',()=>overlay.remove());
+    overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove();});
+    send.addEventListener('click',async()=>{
+      const selected=[...list.querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);
+      if(!selected.length){say(status,'حدد حساباً واحداً على الأقل.',true);return;}
+      send.disabled=true; say(status,'جارٍ إرسال الدعوات…');
+      try {
+        const result=await invoke({action:'send-invites',sessionId:sessionData.sessionId,targetUserIds:selected});
+        say(status,'تم إرسال '+result.invited+' دعوة.'+(result.alreadyInvited?' ('+result.alreadyInvited+' سبق دعوتهم)':'')); 
+        send.textContent='تم الإرسال ✓';
+        setTimeout(()=>overlay.remove(),1100);
+      } catch(error){say(status,error.message,true);send.disabled=false;}
+    });
+  }
+
   function makeDialog() {
     if (dialog) return dialog;
     dialog = $('dialog', { className: 'gsl-dialog', 'aria-label': 'GO SVT Live — Meeting' });
@@ -175,7 +232,9 @@
       copyCode.addEventListener('click', () => copyValue(data.joinCode, copyCode));
       copyId.addEventListener('click', () => copyValue(data.sessionId, copyId));
       copyAll.addEventListener('click', () => copyValue('دعوة اجتماع GO SVT Live\nالعنوان: ' + title + '\nمعرّف الاجتماع: ' + data.sessionId + '\nرمز الدعوة: ' + data.joinCode + '\nافتح الفضاء المناسب في GO SVT Maroc ثم اختر الانضمام إلى اجتماع.', copyAll));
-      invite.append(inviteText, copyCode, sessionText, copyId, copyAll);
+      const sendInvite = $('button', { type: 'button', className: 'gsl-copy gsl-send-invite' }, 'إرسال دعوة');
+      sendInvite.addEventListener('click', () => openInvitePicker(data, title));
+      invite.append(inviteText, copyCode, sessionText, copyId, copyAll, sendInvite);
     }
     const workspace = $('div', { className: 'gsl-workspace' });
     const main = $('main', { className: 'gsl-main' });
