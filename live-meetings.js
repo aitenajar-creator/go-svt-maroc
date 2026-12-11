@@ -86,7 +86,14 @@
       candidates = result.candidates || []; render();
       say(status, candidates.length ? 'حدد شخصاً واحداً أو أكثر.' : 'لا توجد حسابات متاحة للدعوة.');
     } catch (error) { say(status,error.message,true); }
-    search.addEventListener('input',render);
+    let searchTimer = null;
+    search.addEventListener('input',()=>{
+      if(searchTimer) clearTimeout(searchTimer);
+      searchTimer=setTimeout(async()=>{
+        try { const result=await invoke({action:'list-invite-candidates',sessionId:sessionData.sessionId,search:search.value.trim()}); candidates=result.candidates||[]; render(); }
+        catch(error){say(status,error.message,true);}
+      },320);
+    });
     cancel.addEventListener('click',()=>overlay.remove());
     overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove();});
     send.addEventListener('click',async()=>{
@@ -115,7 +122,14 @@
     close.style.cssText='border:0;border-radius:7px;padding:6px 10px;cursor:pointer;';
     const read = $('button', { type:'button' }, 'تحديد كمقروء');
     read.style.cssText='border:0;border-radius:7px;padding:6px 10px;cursor:pointer;';
-    actions.append(read,close);toast.append(title,message,actions);container.prepend(toast);
+    actions.append(read);
+    if ('Notification' in window && Notification.permission === 'default') {
+      const enable = $('button', { type:'button' }, 'تفعيل تنبيهات المتصفح');
+      enable.style.cssText='border:0;border-radius:7px;padding:6px 10px;cursor:pointer;';
+      enable.addEventListener('click',async()=>{try{const permission=await Notification.requestPermission();enable.textContent=permission==='granted'?'تم التفعيل':'لم يتم التفعيل';}catch(_){enable.textContent='غير متاح';}});
+      actions.append(enable);
+    }
+    actions.append(close);toast.append(title,message,actions);container.prepend(toast);
     close.addEventListener('click',()=>toast.remove());
     read.addEventListener('click',async()=>{try{const client=getClient();await client.from('user_notifications').update({read_at:new Date().toISOString()}).eq('id',row.id);}catch(_){}toast.remove();});
     if ('Notification' in window && Notification.permission === 'granted') {
