@@ -126,7 +126,7 @@
     if (row.payload?.sessionId) {
       const join = $('button', { type:'button' }, 'الانضمام إلى الاجتماع');
       join.style.cssText='border:0;border-radius:7px;padding:6px 10px;cursor:pointer;';
-      join.addEventListener('click',()=>{toast.remove();showHome('',row.payload.sessionId);});
+      join.addEventListener('click',async()=>{try{await getClient().from('user_notifications').update({read_at:new Date().toISOString()}).eq('id',row.id);}catch(_){}toast.remove();showHome('',row.payload.sessionId);});
       actions.append(join);
     }
     if ('Notification' in window && Notification.permission === 'default') {
@@ -157,7 +157,7 @@
     } catch (_) {}
     const poll=async()=>{
       try{
-        const {data,error}=await client.from('user_notifications').select('id,title,message,payload,created_at,read_at').gt('created_at',since).order('created_at',{ascending:true}).limit(20);
+        const {data,error}=await client.from('user_notifications').select('id,title,message,payload,created_at,read_at').gt('created_at',since).is('read_at',null).order('created_at',{ascending:true}).limit(20);
         if(error)return;
         (data||[]).forEach(row=>showMeetingNotice(row,container));
         if(data?.length)since=data[data.length-1].created_at;
