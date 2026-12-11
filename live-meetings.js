@@ -123,6 +123,12 @@
     const read = $('button', { type:'button' }, 'تحديد كمقروء');
     read.style.cssText='border:0;border-radius:7px;padding:6px 10px;cursor:pointer;';
     actions.append(read);
+    if (row.payload?.sessionId) {
+      const join = $('button', { type:'button' }, 'الانضمام إلى الاجتماع');
+      join.style.cssText='border:0;border-radius:7px;padding:6px 10px;cursor:pointer;';
+      join.addEventListener('click',()=>{toast.remove();showHome('',row.payload.sessionId);});
+      actions.append(join);
+    }
     if ('Notification' in window && Notification.permission === 'default') {
       const enable = $('button', { type:'button' }, 'تفعيل تنبيهات المتصفح');
       enable.style.cssText='border:0;border-radius:7px;padding:6px 10px;cursor:pointer;';
@@ -145,13 +151,13 @@
     let container = document.getElementById('gsl-notifications');
     if(!container){container=$('div',{id:'gsl-notifications','aria-live':'polite','aria-label':'إشعارات الاجتماعات'});container.style.cssText='position:fixed;z-index:99990;top:16px;left:16px;display:grid;gap:9px;max-width:calc(100vw - 32px);';document.body.append(container);}
     try {
-      const {data}=await client.from('user_notifications').select('id,title,message,created_at,read_at').is('read_at',null).order('created_at',{ascending:false}).limit(5);
+      const {data}=await client.from('user_notifications').select('id,title,message,payload,created_at,read_at').is('read_at',null).order('created_at',{ascending:false}).limit(5);
       (data||[]).reverse().forEach(row=>showMeetingNotice(row,container));
       const latest=(data||[]).reduce((v,x)=>x.created_at>v?x.created_at:v,since);since=latest;
     } catch (_) {}
     const poll=async()=>{
       try{
-        const {data,error}=await client.from('user_notifications').select('id,title,message,created_at,read_at').gt('created_at',since).order('created_at',{ascending:true}).limit(20);
+        const {data,error}=await client.from('user_notifications').select('id,title,message,payload,created_at,read_at').gt('created_at',since).order('created_at',{ascending:true}).limit(20);
         if(error)return;
         (data||[]).forEach(row=>showMeetingNotice(row,container));
         if(data?.length)since=data[data.length-1].created_at;
@@ -229,7 +235,7 @@
     if (dialog) dialog.querySelector('.gsl-body').replaceChildren();
     closing = false;
   }
-  function showHome(message = '') {
+  function showHome(message = '', invitedSessionId = '') {
     const d = makeDialog(), body = d.querySelector('.gsl-body');
     body.replaceChildren();
     const intro = $('div', { className: 'gsl-home-hero' });
@@ -244,7 +250,7 @@
     const joinAreaField = isTeacher ? '' : (isExam
       ? '<input type="hidden" name="area" value="professional-exam">'
       : '<label>فضاء الاجتماع<select name="area" required><option value="student-space">مساحة التلميذ</option><option value="professional-exam">التحضير للامتحان المهني</option></select></label>');
-    joinForm.innerHTML = '<span class="gsl-card-icon">↗</span><h3>الانضمام إلى اجتماع</h3><p class="gsl-card-desc">أدخل بيانات الدعوة واختر الفضاء الذي أنشأ فيه المضيف الاجتماع.</p>' + joinAreaField + '<label>رمز الدعوة<input name="code" minlength="10" maxlength="10" required autocomplete="off" placeholder="10 أحرف وأرقام" dir="ltr"></label><label>معرّف الاجتماع<input name="session" required autocomplete="off" placeholder="معرّف الاجتماع" dir="ltr"></label><button class="gsl-secondary" type="submit">الانضمام إلى الاجتماع</button><p class="gsl-hint">يجب أن تختار نفس الفضاء الذي استُخدم عند إنشاء الاجتماع، مع إدخال الرمز والمعرّف معاً.</p>';
+    joinForm.innerHTML = '<span class="gsl-card-icon">↗</span><h3>الانضمام إلى اجتماع</h3><p class="gsl-card-desc">أدخل معرّف الاجتماع. الحسابات التي تلقت دعوة مباشرة يمكنها الانضمام دون رمز.</p>' + joinAreaField + '<label>رمز الدعوة (اختياري للمدعوين)<input name="code" maxlength="10" autocomplete="off" placeholder="10 أحرف وأرقام" dir="ltr"></label><label>معرّف الاجتماع<input name="session" required autocomplete="off" placeholder="معرّف الاجتماع" dir="ltr"></label><button class="gsl-secondary" type="submit">الانضمام إلى الاجتماع</button><p class="gsl-hint">يمكنك الانضمام برمز الدعوة أو باستخدام الدعوة المرتبطة بحسابك.</p>';
     hostForm.addEventListener('submit', async e => {
       e.preventDefault();
       const submit = hostForm.querySelector('button'); submit.disabled = true; say(status, 'جارٍ إنشاء الاجتماع وتأمين الاتصال…');
@@ -255,6 +261,7 @@
         await enterRoom(data);
       } catch (err) { say(status, err.message, true); submit.disabled = false; }
     });
+    if (invitedSessionId) joinForm.querySelector('[name=session]').value = invitedSessionId;
     joinForm.addEventListener('submit', async e => {
       e.preventDefault();
       const submit = joinForm.querySelector('button'); submit.disabled = true; say(status, 'جارٍ التحقق من الدعوة…');
