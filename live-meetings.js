@@ -1,7 +1,7 @@
 /* GO SVT Live — professional shared meeting experience. LiveKit credentials remain server-side. */
 (() => {
   'use strict';
-  const VERSION = '20261212-chat-packet-filter-recording-guard-v4';
+  const VERSION = '20261212-chat-packet-filter-recording-guard-v5';
   // The dedicated community shell is authoritative even if a cached or rewritten HTML response drops the data attribute.
   const isTeacher = document.body?.dataset?.teacherCommunity === 'true' || !!document.querySelector('.tc-header');
   const isExam = location.pathname.includes('/professional-exam/');
