@@ -6,6 +6,32 @@ const state={userId:null,school:null,schools:[],years:[],departments:[],classes:
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const say=(msg,error=false)=>{const el=$('vs-message');el.textContent=msg;el.className='message '+(error?'error':'muted');};
 const empty='لا توجد بيانات مسجلة بعد.';
+function initVirtualSchoolSections(){
+const style=document.createElement('style');
+style.textContent=`
+#virtual-school-admin-panel .vs-card{overflow:hidden}
+#virtual-school-admin-panel .vs-card-toggle{display:flex;width:100%;align-items:center;justify-content:space-between;gap:1rem;padding:.25rem 0;border:0;background:transparent;color:inherit;text-align:right;font:inherit;font-size:1.05rem;font-weight:800;cursor:pointer}
+#virtual-school-admin-panel .vs-card-toggle:focus-visible{outline:3px solid #6b9b7a;outline-offset:4px;border-radius:8px}
+#virtual-school-admin-panel .vs-card-toggle .vs-toggle-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 2rem;width:2rem;height:2rem;border-radius:9px;background:#edf4ee;color:#28563a;transition:transform .18s ease}
+#virtual-school-admin-panel .vs-card-toggle[aria-expanded="true"] .vs-toggle-icon{transform:rotate(180deg)}
+#virtual-school-admin-panel .vs-card-body[hidden]{display:none!important}
+#virtual-school-admin-panel .vs-card-body{padding-top:.85rem}
+`;
+document.head.appendChild(style);
+panel.querySelectorAll('.vs-card').forEach((card,index)=>{
+if(card.dataset.collapsibleReady==='true')return;
+const heading=card.querySelector(':scope > h3');if(!heading)return;
+const body=document.createElement('div');body.className='vs-card-body';body.hidden=true;
+while(heading.nextSibling){body.appendChild(heading.nextSibling);}
+const toggle=document.createElement('button');toggle.type='button';toggle.className='vs-card-toggle';toggle.id='vs-section-toggle-'+index;toggle.setAttribute('aria-expanded','false');
+const title=document.createElement('span');title.textContent=heading.textContent;
+const icon=document.createElement('span');icon.className='vs-toggle-icon';icon.setAttribute('aria-hidden','true');icon.textContent='⌄';
+toggle.append(title,icon);heading.replaceWith(toggle);body.setAttribute('aria-labelledby',toggle.id);card.appendChild(body);
+toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));body.hidden=!open;});
+card.dataset.collapsibleReady='true';
+});
+}
+initVirtualSchoolSections();
 function list(id,items,render){$(id).innerHTML=items.length?items.map(render).join(''):'<div class="vs-empty">'+empty+'</div>';}
 function renderStudentDirectory(){
 const host=$('vs-student-directory');if(!host)return;
