@@ -1,7 +1,7 @@
 /* GO SVT Live — professional shared meeting experience. LiveKit credentials remain server-side. */
 (() => {
   'use strict';
-  const VERSION = '20261212-chat-packet-filter-recording-guard-v5';
+  const VERSION = '20261212-attendee-whiteboard-auto-open-v1';
   // The dedicated community shell is authoritative even if a cached or rewritten HTML response drops the data attribute.
   const isTeacher = document.body?.dataset?.teacherCommunity === 'true' || !!document.querySelector('.tc-header');
   const isExam = location.pathname.includes('/professional-exam/');
@@ -485,8 +485,8 @@
       if (label) label.textContent = 'جارٍ فتح السبورة…';
       try {
         const board = await ensureWhiteboard();
-        board.open({ room });
-        setConnection('السبورة التفاعلية جاهزة ومتصلة بالاجتماع.', 'is-connected');
+        board.open({ room, broadcastOpen: data.role === 'host' });
+        setConnection('تم فتح السبورة محلياً' + (data.role === 'host' ? ' وإرسال أمر عرضها للحاضرين.' : '.'), 'is-connected');
       } catch (error) {
         setConnection(error.message || 'تعذر فتح السبورة التفاعلية. أعد المحاولة.', 'is-disconnected');
       } finally {
@@ -731,6 +731,7 @@
     room.on(RoomEvent.ParticipantConnected, p => {
       updateParticipant(p);
       if (data.role === 'host') {
+        if (window.GOSVTWhiteboard?.isOpen?.()) window.GOSVTWhiteboard.sync().catch(() => {});
         if (allMicLocked) moderateParticipant(p.identity, 'microphone', true).catch(err => setConnection(err.message || 'تعذر تطبيق كتم الميكروفون على المشارك الجديد', 'is-disconnected'));
         if (allCameraLocked) moderateParticipant(p.identity, 'camera', true).catch(err => setConnection(err.message || 'تعذر إيقاف كاميرا المشارك الجديد', 'is-disconnected'));
       }
@@ -740,6 +741,26 @@
       const raw = new TextDecoder().decode(payload);
       let packet = null;
       try { packet = JSON.parse(raw); } catch (_) {}
+      if (packet?.type === 'gsvt-whiteboard-open' && data.role !== 'host') {
+        // The host's open command must open the board on each attendee device.
+        // Do not rebroadcast it from attendees, preventing an event loop.
+        if (participant?.identity) {
+          const ensureBoard = window.GOSVTWhiteboard?.open
+            ? Promise.resolve(window.GOSVTWhiteboard)
+            : new Promise((resolve, reject) => {
+                const existing = document.querySelector('script[data-gsvt-whiteboard-loader]');
+                const script = existing || document.createElement('script');
+                script.src = new URL('/interactive-whiteboard.js?v=20261212-classroom-board-sync-v1', location.origin).href;
+                script.async = true;
+                script.dataset.gsvtWhiteboardLoader = 'true';
+                script.onload = () => window.GOSVTWhiteboard?.open ? resolve(window.GOSVTWhiteboard) : reject(new Error('Whiteboard unavailable'));
+                script.onerror = () => reject(new Error('Whiteboard load failed'));
+                if (!existing) document.head.append(script);
+              });
+          ensureBoard.then(board => board.open({ room, broadcastOpen: false })).catch(() => setConnection('وصل أمر فتح السبورة لكن تعذر تحميلها. أعد المحاولة.', 'is-disconnected'));
+        }
+        return;
+      }
       // Only chat and hand-raise events belong in the chat log.
       // Whiteboard strokes, clear events, recording notices and future app packets
       // must never be rendered as raw JSON or technical payloads.
