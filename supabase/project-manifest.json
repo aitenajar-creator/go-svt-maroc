@@ -79,7 +79,8 @@
         "20261209000300_school_class_live_sessions.sql",
         "20261209000400_school_class_didactic_resources.sql",
         "20261209000500_school_class_resource_file_uploads.sql",
-        "20261209000600_school_class_resource_https_links.sql"
+        "20261209000600_school_class_resource_https_links.sql",
+        "20261211000100_meeting_notifications.sql"
       ]
     },
     "teacher-community": {
@@ -97,7 +98,8 @@
         "20261127160000_teacher_community_resource_metadata_and_favorites.sql",
         "20261203000100_split_teacher_lessons_worksheets.sql",
         "20261203000200_teacher_publication_consent_library.sql",
-        "20261207000200_teacher_community_livekit_sessions.sql"
+        "20261207000200_teacher_community_livekit_sessions.sql",
+        "20261211000200_teacher_community_meeting_invites.sql"
       ]
     }
   }
