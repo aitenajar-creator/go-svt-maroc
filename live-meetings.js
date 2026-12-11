@@ -126,7 +126,7 @@
     if (row.payload?.sessionId) {
       const join = $('button', { type:'button' }, 'الانضمام إلى الاجتماع');
       join.style.cssText='border:0;border-radius:7px;padding:6px 10px;cursor:pointer;';
-      join.addEventListener('click',async()=>{try{await getClient().from('user_notifications').update({read_at:new Date().toISOString()}).eq('id',row.id);}catch(_){}toast.remove();if(room)leaveRoom();showHome('',row.payload.sessionId);});
+      join.addEventListener('click',async()=>{try{await getClient().from('user_notifications').update({read_at:new Date().toISOString()}).eq('id',row.id);}catch(_){}toast.remove();if(room)leaveRoom();showHome('',row.payload.sessionId,row.payload.area || '');});
       actions.append(join);
     }
     if ('Notification' in window && Notification.permission === 'default') {
@@ -235,7 +235,7 @@
     if (dialog) dialog.querySelector('.gsl-body').replaceChildren();
     closing = false;
   }
-  function showHome(message = '', invitedSessionId = '') {
+  function showHome(message = '', invitedSessionId = '', invitedArea = '') {
     const d = makeDialog(), body = d.querySelector('.gsl-body');
     body.replaceChildren();
     const intro = $('div', { className: 'gsl-home-hero' });
@@ -262,6 +262,7 @@
       } catch (err) { say(status, err.message, true); submit.disabled = false; }
     });
     if (invitedSessionId) joinForm.querySelector('[name=session]').value = invitedSessionId;
+    if (invitedArea) { const areaField = joinForm.querySelector('[name=area]'); if (areaField) areaField.value = invitedArea; }
     joinForm.addEventListener('submit', async e => {
       e.preventDefault();
       const submit = joinForm.querySelector('button'); submit.disabled = true; say(status, 'جارٍ التحقق من الدعوة…');
