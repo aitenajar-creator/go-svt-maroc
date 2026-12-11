@@ -171,6 +171,7 @@ Deno.serve(async (req: Request) => {
         await admin.from("live_sessions").delete().eq("id", id);
         throw inviteError;
       }
+      await notifyMeetingRecipients(admin, { id, title, starts_at: startsAt.toISOString(), status: "scheduled" }, studentIds, "meeting_invitation");
       return reply({ status: "scheduled", sessionId: id, joinCode: code, title, startsAt: startsAt.toISOString(), invitedStudents: studentIds.length }, 201);
     }
 
@@ -246,6 +247,7 @@ Deno.serve(async (req: Request) => {
           throw inviteError;
         }
       }
+      if (targetUserIds.length) await notifyMeetingRecipients(admin, { id, title, starts_at: startsAt.toISOString(), status: "scheduled" }, targetUserIds, "meeting_invitation");
       return reply({ status: "scheduled", sessionId: id, joinCode: code, title, startsAt: startsAt.toISOString(), sessionKind, audience }, 201);
     }
 
@@ -357,6 +359,7 @@ Deno.serve(async (req: Request) => {
         await admin.from("live_sessions").delete().eq("id", id);
         throw inviteError;
       }
+      await notifyMeetingRecipients(admin, { id, title, starts_at: startsAt.toISOString(), status: "scheduled" }, studentIds, "meeting_invitation");
       return reply({ status: "scheduled", sessionId: id, joinCode: code, title, startsAt: startsAt.toISOString(), durationMinutes: duration, invitedStudents: studentIds.length, className: classRow.name }, 201);
     }
 
@@ -400,7 +403,7 @@ Deno.serve(async (req: Request) => {
     }
     const sessionId = String(body.sessionId || "");
     if (!/^[0-9a-f-]{36}$/i.test(sessionId)) return reply({ error: "A valid session ID is required." }, 400);
-    const sessionFields = COMMUNITY_MODE ? "id,room_name,created_by,status,join_code_hash,starts_at" : "id,room_name,created_by,status,join_code_hash,area,starts_at,session_kind,audience,study_level,study_track,teacher_assignment_id,school_id,class_id";
+    const sessionFields = COMMUNITY_MODE ? "id,room_name,created_by,status,join_code_hash,starts_at,title" : "id,room_name,created_by,status,join_code_hash,area,starts_at,session_kind,audience,study_level,study_track,teacher_assignment_id,school_id,class_id,title";
     const { data: session, error: sessionError } = await admin.from("live_sessions").select(sessionFields).eq("id", sessionId).maybeSingle();
     if (sessionError) throw sessionError;
     if (!session) return reply({ error: "This session is not available." }, 404);
@@ -560,8 +563,10 @@ Deno.serve(async (req: Request) => {
     }
     if (!authorizedToJoin) return reply({ error: "You are not invited to this private session or do not match its study group." }, 403);
     if (session.status === "scheduled") {
-      const { error: startError } = await admin.from("live_sessions").update({ status: "live" }).eq("id", sessionId).eq("status", "scheduled");
+      if (session.created_by !== user.id) return reply({ error: "The host must start this scheduled meeting first." }, 403);
+      const { data: started, error: startError } = await admin.from("live_sessions").update({ status: "live" }).eq("id", sessionId).eq("status", "scheduled").select("id").maybeSingle();
       if (startError) throw startError;
+      if (started) { const { data: invitees, error: inviteesError } = await admin.from("live_session_invitees").select("user_id").eq("session_id", sessionId); if (inviteesError) throw inviteesError; await notifyMeetingRecipients(admin, session, (invitees || []).map((x: any) => x.user_id), "meeting_started"); }
     }
     const { error: participantError } = await admin.from("live_session_participants").upsert({ session_id: sessionId, user_id: user.id, participant_role: session.created_by === user.id ? "host" : "participant", joined_at: new Date().toISOString(), left_at: null });
     if (participantError) throw participantError;
