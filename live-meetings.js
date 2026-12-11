@@ -1,7 +1,7 @@
 /* GO SVT Live — professional shared meeting experience. LiveKit credentials remain server-side. */
 (() => {
   'use strict';
-  const VERSION = '20261211-interactive-whiteboard-v1';
+  const VERSION = '20261212-whiteboard-lazy-loader-v2';
   // The dedicated community shell is authoritative even if a cached or rewritten HTML response drops the data attribute.
   const isTeacher = document.body?.dataset?.teacherCommunity === 'true' || !!document.querySelector('.tc-header');
   const isExam = location.pathname.includes('/professional-exam/');
@@ -463,7 +463,37 @@
     });
     const screen = $('button', { type: 'button', className: 'gsl-control' }); screen.innerHTML = '▣ <span>مشاركة الشاشة</span>';
     const whiteboard = $('button', { type: 'button', className: 'gsl-control gsl-whiteboard' }); whiteboard.innerHTML = '▤ <span>السبورة التفاعلية</span>';
-    whiteboard.addEventListener('click', () => { if (window.GOSVTWhiteboard) window.GOSVTWhiteboard.open({ room }); else setConnection('تعذر تحميل السبورة التفاعلية. أعد تحميل الصفحة.', 'is-disconnected'); });
+    let whiteboardLoadPromise = null;
+    const ensureWhiteboard = () => {
+      if (window.GOSVTWhiteboard?.open) return Promise.resolve(window.GOSVTWhiteboard);
+      if (whiteboardLoadPromise) return whiteboardLoadPromise;
+      whiteboardLoadPromise = new Promise((resolve, reject) => {
+        const existing = document.querySelector('script[data-gsvt-whiteboard-loader]');
+        const script = existing || document.createElement('script');
+        script.src = new URL('/interactive-whiteboard.js?v=20261212-whiteboard-lazy-v2', location.origin).href;
+        script.async = true;
+        script.dataset.gsvtWhiteboardLoader = 'true';
+        script.onload = () => window.GOSVTWhiteboard?.open ? resolve(window.GOSVTWhiteboard) : reject(new Error('لم يتم تهيئة السبورة بعد تحميل الملف.'));
+        script.onerror = () => reject(new Error('تعذر تحميل ملف السبورة التفاعلية.'));
+        if (!existing) document.head.append(script);
+      }).catch(error => { whiteboardLoadPromise = null; throw error; });
+      return whiteboardLoadPromise;
+    };
+    whiteboard.addEventListener('click', async () => {
+      whiteboard.disabled = true;
+      const label = whiteboard.querySelector('span');
+      if (label) label.textContent = 'جارٍ فتح السبورة…';
+      try {
+        const board = await ensureWhiteboard();
+        board.open({ room });
+        setConnection('السبورة التفاعلية جاهزة ومتصلة بالاجتماع.', 'is-connected');
+      } catch (error) {
+        setConnection(error.message || 'تعذر فتح السبورة التفاعلية. أعد المحاولة.', 'is-disconnected');
+      } finally {
+        whiteboard.disabled = false;
+        if (label) label.textContent = 'السبورة التفاعلية';
+      }
+    });
     const hand = $('button', { type: 'button', className: 'gsl-control gsl-hand' }); hand.innerHTML = '✋ <span>رفع اليد</span>';
     let handRaised = false;
     const leave = $('button', { type: 'button', className: 'gsl-control gsl-leave' }); leave.innerHTML = '↗ <span>مغادرة</span>';
