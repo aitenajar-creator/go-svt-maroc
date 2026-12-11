@@ -34,6 +34,17 @@ async function liveKitJwt(apiKey: string, apiSecret: string, identity: string, r
 }
 
 Deno.serve(async (req: Request) => {
+async function notifyMeetingRecipients(admin: any, session: any, userIds: string[], notificationType: string) {
+  if (!userIds.length) return;
+  const when = session.starts_at ? new Date(session.starts_at).toLocaleString("ar-MA") : "";
+  const rows = userIds.map(userId => ({ user_id: userId, notification_type: notificationType,
+    title: notificationType === "meeting_started" ? "بدأ الاجتماع المباشر" : "دعوة إلى اجتماع مباشر",
+    message: notificationType === "meeting_started" ? ("بدأ الآن الاجتماع: " + session.title) : ("تمت دعوتك إلى: " + session.title + (when ? " · " + when : "")),
+    entity_id: session.id, payload: { sessionId: session.id, status: session.status } }));
+  const { error } = await admin.from("user_notifications").upsert(rows, { onConflict: "user_id,notification_type,entity_id", ignoreDuplicates: true });
+  if (error) throw error;
+}
+
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
   const auth = req.headers.get("Authorization") || "";
@@ -74,6 +85,29 @@ Deno.serve(async (req: Request) => {
 
     const body = await req.json();
     const action = String(body.action || "");
+    if (action === "list-invite-candidates") {
+      const sid = String(body.sessionId || "");
+      if (!/^[0-9a-f-]{36}$/i.test(sid)) return reply({ error: "A valid session ID is required." }, 400);
+      const { data: targetSession, error: targetError } = await admin.from("live_sessions").select("id,created_by,session_kind,area,school_id,class_id").eq("id", sid).maybeSingle();
+      if (targetError) throw targetError;
+      if (!targetSession || (targetSession.created_by !== user.id && !isAdmin)) return reply({ error: "Only the meeting host can choose invitees." }, 403);
+      let candidates: any[] = [];
+      if (targetSession.session_kind === "class_lesson" && targetSession.school_id && targetSession.class_id) {
+        const { data: roster, error } = await admin.from("school_class_members").select("student_id").eq("school_id", targetSession.school_id).eq("class_id", targetSession.class_id).eq("status", "active").limit(500);
+        if (error) throw error;
+        const ids = [...new Set((roster || []).map((x: any) => x.student_id).filter((x: string) => x !== user.id))];
+        if (ids.length) { const p = await admin.from("profiles").select("id,display_name").in("id", ids).order("display_name").limit(500); if (p.error) throw p.error; candidates = (p.data || []).map((x: any) => ({ userId: x.id, displayName: x.display_name })); }
+      } else {
+        const role = targetSession.area === "professional-exam" ? "teacher" : "student";
+        let query = admin.from("profiles").select("id,display_name").eq("role", role).neq("id", user.id).order("display_name").limit(100);
+        const search = String(body.search || "").trim().replace(/[,%_]/g, "").slice(0, 60);
+        if (search) query = query.ilike("display_name", "%" + search + "%");
+        const p = await query; if (p.error) throw p.error;
+        candidates = (p.data || []).map((x: any) => ({ userId: x.id, displayName: x.display_name }));
+      }
+      return reply({ candidates });
+    }
+
 
 
 
@@ -407,6 +441,33 @@ Deno.serve(async (req: Request) => {
     const { data: session, error: sessionError } = await admin.from("live_sessions").select(sessionFields).eq("id", sessionId).maybeSingle();
     if (sessionError) throw sessionError;
     if (!session) return reply({ error: "This session is not available." }, 404);
+    if (action === "send-invites") {
+      if (session.created_by !== user.id && !isAdmin) return reply({ error: "Only the meeting host can send invitations." }, 403);
+      const targets = Array.isArray(body.targetUserIds) ? [...new Set(body.targetUserIds.map((x: unknown) => String(x)))] : [];
+      if (!targets.length || targets.length > 100 || targets.some((x: string) => !/^[0-9a-f-]{36}$/i.test(x) || x === user.id)) return reply({ error: "Select between 1 and 100 valid accounts." }, 400);
+      if (session.session_kind === "class_lesson") {
+        const { data: roster, error } = await admin.from("school_class_members").select("student_id").eq("school_id", session.school_id).eq("class_id", session.class_id).eq("status", "active").in("student_id", targets);
+        if (error) throw error;
+        if ((roster || []).length !== targets.length) return reply({ error: "Every selected account must still belong to this active class." }, 403);
+        const { data: memberships, error: me } = await admin.from("school_memberships").select("user_id").eq("school_id", session.school_id).eq("role", "student").eq("status", "active").in("user_id", targets);
+        if (me) throw me;
+        if ((memberships || []).length !== targets.length) return reply({ error: "Every selected account must have an active school membership." }, 403);
+      } else {
+        const expectedRole = session.area === "professional-exam" ? "teacher" : "student";
+        const { data: profiles, error } = await admin.from("profiles").select("id").eq("role", expectedRole).in("id", targets);
+        if (error) throw error;
+        if ((profiles || []).length !== targets.length) return reply({ error: "One or more selected accounts are not eligible for this meeting." }, 403);
+      }
+      const { data: prior, error: priorError } = await admin.from("live_session_invitees").select("user_id").eq("session_id", sessionId).in("user_id", targets);
+      if (priorError) throw priorError;
+      const existing = new Set((prior || []).map((x: any) => x.user_id));
+      const { error: inviteError } = await admin.from("live_session_invitees").upsert(targets.map((userId: string) => ({ session_id: sessionId, user_id: userId, invited_by: user.id })), { onConflict: "session_id,user_id", ignoreDuplicates: true });
+      if (inviteError) throw inviteError;
+      const fresh = targets.filter((id: string) => !existing.has(id));
+      await notifyMeetingRecipients(admin, session, fresh, session.status === "live" ? "meeting_started" : "meeting_invitation");
+      return reply({ invited: fresh.length, alreadyInvited: targets.length - fresh.length, status: session.status });
+    }
+
     if (action === "cancel-school-class-session") {
       if (COMMUNITY_MODE || !approved || isAdmin || session.created_by !== user.id || session.session_kind !== "class_lesson") {
         return reply({ error: "You cannot cancel this class session." }, 403);
