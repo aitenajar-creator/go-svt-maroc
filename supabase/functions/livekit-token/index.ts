@@ -40,7 +40,7 @@ async function notifyMeetingRecipients(admin: any, session: any, userIds: string
   const rows = userIds.map(userId => ({ user_id: userId, notification_type: notificationType,
     title: notificationType === "meeting_started" ? "بدأ الاجتماع المباشر" : "دعوة إلى اجتماع مباشر",
     message: notificationType === "meeting_started" ? ("بدأ الآن الاجتماع: " + session.title) : ("تمت دعوتك إلى: " + session.title + (when ? " · " + when : "")),
-    entity_id: session.id, payload: { sessionId: session.id, status: session.status } }));
+    entity_id: session.id, payload: { sessionId: session.id, status: session.status, area: session.area || null } }));
   const { error } = await admin.from("user_notifications").upsert(rows, { onConflict: "user_id,notification_type,entity_id", ignoreDuplicates: true });
   if (error) throw error;
 }
@@ -222,7 +222,7 @@ async function notifyMeetingRecipients(admin: any, session: any, userIds: string
         await admin.from("live_sessions").delete().eq("id", id);
         throw inviteError;
       }
-      await notifyMeetingRecipients(admin, { id, title, starts_at: startsAt.toISOString(), status: "scheduled" }, studentIds, "meeting_invitation");
+      await notifyMeetingRecipients(admin, { id, title, starts_at: startsAt.toISOString(), status: "scheduled", area: "student-space" }, studentIds, "meeting_invitation");
       return reply({ status: "scheduled", sessionId: id, joinCode: code, title, startsAt: startsAt.toISOString(), invitedStudents: studentIds.length }, 201);
     }
 
@@ -488,7 +488,7 @@ async function notifyMeetingRecipients(admin: any, session: any, userIds: string
       if (classStudentIds.length) {
         const { error: inviteError } = await admin.from("live_session_invitees").insert(classStudentIds.map((studentId: string) => ({ session_id: id, user_id: studentId, invited_by: user.id })));
         if (inviteError) { await admin.from("live_sessions").delete().eq("id", id); throw inviteError; }
-        await notifyMeetingRecipients(admin, { id, title, starts_at: new Date().toISOString(), status: "live" }, classStudentIds, "meeting_started");
+        await notifyMeetingRecipients(admin, { id, title, starts_at: new Date().toISOString(), status: "live", area: "student-space" }, classStudentIds, "meeting_started");
       }
       const jwt = await liveKitJwt(livekitKey, livekitSecret, user.id, roomName);
       return reply({ sessionId: id, roomName, joinCode: code, title, serverUrl: livekitUrl, token: jwt, role: "host" }, 201);
