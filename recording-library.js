@@ -51,7 +51,8 @@
     status.hidden=false;message(status,'جارٍ تحميل التسجيلات…');grid.replaceChildren();
     try{
       const result=await invoke('recording-library-list');
-      teacherLoaded=true;\n      const rows=Array.isArray(result.recordings)?result.recordings:[];
+      teacherLoaded=true;
+      const rows=Array.isArray(result.recordings)?result.recordings:[];
       status.hidden=rows.length>0;
       if(!rows.length){message(status,'لا توجد تسجيلات مرتبطة بحسابك بعد. بعد إيقاف تسجيل حصة مباشرة والتحقق من اكتمال حفظه سيظهر هنا.');return;}
       rows.forEach(row=>{
