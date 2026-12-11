@@ -232,7 +232,7 @@
     closing = true;
     leaveRoom();
     if (dialog?.open) dialog.close();
-    if (dialog) dialog.querySelector('.gsl-body').replaceChildren();
+    if (dialog) { dialog.querySelectorAll('.gsl-invite-picker').forEach(node => node.remove()); dialog.querySelector('.gsl-body').replaceChildren(); }
     closing = false;
   }
   function showHome(message = '', invitedSessionId = '', invitedArea = '') {
