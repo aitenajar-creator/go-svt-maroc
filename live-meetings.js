@@ -470,7 +470,7 @@
       whiteboardLoadPromise = new Promise((resolve, reject) => {
         const existing = document.querySelector('script[data-gsvt-whiteboard-loader]');
         const script = existing || document.createElement('script');
-        script.src = new URL('/interactive-whiteboard.js?v=20261212-whiteboard-auto-open-v11', location.origin).href;
+        script.src = new URL('/interactive-whiteboard.js?v=20261212-whiteboard-drag-v12', location.origin).href;
         script.async = true;
         script.dataset.gsvtWhiteboardLoader = 'true';
         script.onload = () => window.GOSVTWhiteboard?.open ? resolve(window.GOSVTWhiteboard) : reject(new Error('لم يتم تهيئة السبورة بعد تحميل الملف.'));
@@ -755,7 +755,7 @@
             : new Promise((resolve, reject) => {
                 const existing = document.querySelector('script[data-gsvt-whiteboard-loader]');
                 const script = existing || document.createElement('script');
-                script.src = new URL('/interactive-whiteboard.js?v=20261212-whiteboard-auto-open-v11', location.origin).href;
+                script.src = new URL('/interactive-whiteboard.js?v=20261212-whiteboard-drag-v12', location.origin).href;
                 script.async = true;
                 script.dataset.gsvtWhiteboardLoader = 'true';
                 script.onload = () => window.GOSVTWhiteboard?.open ? resolve(window.GOSVTWhiteboard) : reject(new Error('Whiteboard unavailable'));
