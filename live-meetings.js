@@ -1,7 +1,7 @@
 /* GO SVT Live — professional shared meeting experience. LiveKit credentials remain server-side. */
 (() => {
   'use strict';
-  const VERSION = '20261212-attendee-whiteboard-auto-open-v1';
+  const VERSION = '20261212-whiteboard-studio-role-permissions-v2';
   // The dedicated community shell is authoritative even if a cached or rewritten HTML response drops the data attribute.
   const isTeacher = document.body?.dataset?.teacherCommunity === 'true' || !!document.querySelector('.tc-header');
   const isExam = location.pathname.includes('/professional-exam/');
@@ -485,7 +485,7 @@
       if (label) label.textContent = 'جارٍ فتح السبورة…';
       try {
         const board = await ensureWhiteboard();
-        board.open({ room, broadcastOpen: data.role === 'host' });
+        board.open({ room, isHost: data.role === 'host', broadcastOpen: data.role === 'host' });
         setConnection('تم فتح السبورة محلياً' + (data.role === 'host' ? ' وإرسال أمر عرضها للحاضرين.' : '.'), 'is-connected');
       } catch (error) {
         setConnection(error.message || 'تعذر فتح السبورة التفاعلية. أعد المحاولة.', 'is-disconnected');
@@ -741,7 +741,7 @@
       const raw = new TextDecoder().decode(payload);
       let packet = null;
       try { packet = JSON.parse(raw); } catch (_) {}
-      if (packet?.type === 'gsvt-whiteboard-open' && data.role !== 'host') {
+      if (packet?.type === 'gsvt-wb-open' && packet.board === 'gosvt' && data.role !== 'host') {
         // The host's open command must open the board on each attendee device.
         // Do not rebroadcast it from attendees, preventing an event loop.
         if (participant?.identity) {
@@ -757,7 +757,7 @@
                 script.onerror = () => reject(new Error('Whiteboard load failed'));
                 if (!existing) document.head.append(script);
               });
-          ensureBoard.then(board => board.open({ room, broadcastOpen: false })).catch(() => setConnection('وصل أمر فتح السبورة لكن تعذر تحميلها. أعد المحاولة.', 'is-disconnected'));
+          ensureBoard.then(board => board.open({ room, isHost: false, broadcastOpen: false })).catch(() => setConnection('وصل أمر فتح السبورة لكن تعذر تحميلها. أعد المحاولة.', 'is-disconnected'));
         }
         return;
       }
