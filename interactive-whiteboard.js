@@ -97,7 +97,7 @@
     function onJoin(p){if(!isHost)return;remotePeople.set(p.identity,{name:p.name||'مشارك'});renderPeople();void send({type:PREFIX+'open'});}
     if(room?.on){room.on('dataReceived',onData);room.on('participantConnected',onJoin);room.remoteParticipants?.forEach(p=>remotePeople.set(p.identity,{name:p.name||'مشارك'}));}
     if(isHost&&options.broadcastOpen)void send({type:PREFIX+'open'});
-    active={el,room,history,grants,resize,isHost,api:null};const api={close:()=>el.querySelector('[data-act="close"]')?.click(),isOpen:()=>!!el.open,sync:async()=>{if(!isHost)return false;await send({type:PREFIX+'open'});await sendHistory();return true;}};active.api=api;
+    active={el,room,history,grants,resize,isHost,api:null};const api={close:()=>el.querySelector('[data-act="close"]')?.click(),isOpen:()=>!!el.open,sync:async()=>{if(!isHost)return false;const sent=await send({type:PREFIX+'open'});if(!sent)return false;await sendHistory();return true;}};active.api=api;
     updatePermissionUI();renderPeople();renderRequests();requestAnimationFrame(resize);window.addEventListener('resize',resize);
     return api;
   }
