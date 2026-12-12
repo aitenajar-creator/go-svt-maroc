@@ -470,7 +470,7 @@
       whiteboardLoadPromise = new Promise((resolve, reject) => {
         const existing = document.querySelector('script[data-gsvt-whiteboard-loader]');
         const script = existing || document.createElement('script');
-        script.src = new URL('/interactive-whiteboard.js?v=20261212-dialog-top-layer-v3', location.origin).href;
+        script.src = new URL('/interactive-whiteboard.js?v=20261212-whiteboard-auto-open-v11', location.origin).href;
         script.async = true;
         script.dataset.gsvtWhiteboardLoader = 'true';
         script.onload = () => window.GOSVTWhiteboard?.open ? resolve(window.GOSVTWhiteboard) : reject(new Error('لم يتم تهيئة السبورة بعد تحميل الملف.'));
@@ -485,8 +485,13 @@
       if (label) label.textContent = 'جارٍ فتح السبورة…';
       try {
         const board = await ensureWhiteboard();
-        board.open({ room, isHost: data.role === 'host', broadcastOpen: data.role === 'host' });
-        setConnection('تم فتح السبورة محلياً' + (data.role === 'host' ? ' وإرسال أمر عرضها للحاضرين.' : '.'), 'is-connected');
+        board.open({ room, isHost: data.role === 'host', broadcastOpen: false });
+        if (data.role === 'host') {
+          const sent = await board.sync();
+          setConnection(sent ? 'فُتحت السبورة وأُرسل أمر عرضها إلى التلاميذ المتصلين.' : 'فُتحت السبورة على جهازك، لكن تعذّر إرسال أمر عرضها. تحقق من اتصال الاجتماع.', sent ? 'is-connected' : 'is-disconnected');
+        } else {
+          setConnection('فُتحت السبورة على جهازك. في انتظار مزامنتها مع الأستاذ.', 'is-connected');
+        }
       } catch (error) {
         setConnection(error.message || 'تعذر فتح السبورة التفاعلية. أعد المحاولة.', 'is-disconnected');
       } finally {
@@ -750,7 +755,7 @@
             : new Promise((resolve, reject) => {
                 const existing = document.querySelector('script[data-gsvt-whiteboard-loader]');
                 const script = existing || document.createElement('script');
-                script.src = new URL('/interactive-whiteboard.js?v=20261212-whiteboard-studio-v2', location.origin).href;
+                script.src = new URL('/interactive-whiteboard.js?v=20261212-whiteboard-auto-open-v11', location.origin).href;
                 script.async = true;
                 script.dataset.gsvtWhiteboardLoader = 'true';
                 script.onload = () => window.GOSVTWhiteboard?.open ? resolve(window.GOSVTWhiteboard) : reject(new Error('Whiteboard unavailable'));
