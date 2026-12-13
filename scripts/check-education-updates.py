@@ -3,7 +3,7 @@
 import json
 import re
 import sys
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -92,9 +92,12 @@ for index, item in enumerate(payload["items"], start=1):
     if not isinstance(raw_date, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", raw_date):
         fail(f'{prefix} date must use YYYY-MM-DD')
     try:
-        date.fromisoformat(raw_date)
+        published_date = date.fromisoformat(raw_date)
     except ValueError:
         fail(f"{prefix} has an invalid calendar date")
+    today_utc = datetime.now(timezone.utc).date()
+    if not today_utc - timedelta(days=90) <= published_date <= today_utc + timedelta(days=1):
+        fail(f"{prefix} publication date is outside the last 90 days (with one day of clock-skew tolerance)")
     url = item.get("url")
     if not isinstance(url, str):
         fail(f'{prefix} requires an https "url"')
