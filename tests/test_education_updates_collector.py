@@ -54,6 +54,55 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
         self.assertEqual(calls[0][2], 1)
         self.assertLessEqual(calls[0][1] - COLLECTOR.time.monotonic(), 15)
 
+    def test_homepage_candidates_try_only_the_configured_www_alias(self):
+        candidates = COLLECTOR.homepage_candidates(
+            "https://www.men.gov.ma/", {"www.men.gov.ma", "men.gov.ma"}
+        )
+        self.assertEqual(candidates, [
+            "https://www.men.gov.ma/",
+            "https://men.gov.ma/",
+        ])
+
+    def test_homepage_candidates_do_not_invent_unallowlisted_hosts(self):
+        candidates = COLLECTOR.homepage_candidates(
+            "https://www.men.gov.ma/", {"www.men.gov.ma"}
+        )
+        self.assertEqual(candidates, ["https://www.men.gov.ma/"])
+
+    def test_collector_falls_back_to_allowlisted_alias_when_primary_has_no_listing(self):
+        source = {
+            "name": "وزارة التربية الوطنية",
+            "homepage": "https://www.men.gov.ma/",
+            "categories": ["notes"],
+            "allowed_hosts": ["www.men.gov.ma", "men.gov.ma"],
+        }
+        homepage_calls = []
+
+        def fake_homepage(url, hosts, deadline=None):
+            homepage_calls.append(url)
+            if url == "https://www.men.gov.ma/":
+                raise TimeoutError("primary host unavailable")
+            return (
+                b'<html><a href="/actualites/communiques">Actualites</a></html>',
+                url,
+                url,
+            )
+
+        def fake_get(url, hosts, deadline=None, max_attempts=None):
+            raise TimeoutError("listing page unavailable in isolated test")
+
+        with mock.patch.object(COLLECTOR, "discover_sitemaps", return_value=[]), \\
+             mock.patch.object(COLLECTOR, "discover_feeds", side_effect=fake_homepage), \\
+             mock.patch.object(COLLECTOR, "get", side_effect=fake_get):
+            COLLECTOR.collect_source(
+                source, COLLECTOR.datetime(2026, 12, 13, tzinfo=COLLECTOR.timezone.utc)
+            )
+
+        self.assertEqual(homepage_calls, [
+            "https://www.men.gov.ma/",
+            "https://men.gov.ma/",
+        ])
+
     def test_source_sitemap_discovery_runs_before_homepage_request(self):
         calls = []
         source = {
