@@ -70,6 +70,16 @@
         "www.men.gov.ma",
         "men.gov.ma",
         "agregation.men.gov.ma"
+      ],
+      "listing_pages": [
+        {
+          "url": "https://www.men.gov.ma/مذكرات",
+          "category": "notes"
+        },
+        {
+          "url": "https://www.men.gov.ma/بلاغات",
+          "category": "notes"
+        }
       ]
     },
     {
