@@ -90,7 +90,7 @@ footer{margin-top:36px;padding:24px 0;border-top:1px solid var(--line)}
  function renderFilters(){ $('filters').innerHTML=Object.entries(labels).map(([key,v])=>'<button class="filter" type="button" data-category="'+key+'" aria-pressed="'+(category===key)+'">'+v[languageIndex()]+'</button>').join('');}
  function render(){
   const q=$('search').value.trim().toLocaleLowerCase();
-  const validItems=items.filter(x=>{const d=new Date(x.date+'T23:59:59Z');return !Number.isNaN(d.getTime())&&d.getTime()>=Date.now()-90*86400000;});
+  const validItems=items.filter(x=>{const d=new Date(x.date+'T23:59:59Z');return !Number.isNaN(d.getTime())&&d.getTime()>=Date.now()-90*86400000&&d.getTime()<=Date.now()+86400000;});
   const shown=validItems.filter(x=>(category==='all'||x.category===category)&&(!q||[x.title_ar,x.title_fr,x.summary_ar,x.summary_fr,x.source].join(' ').toLocaleLowerCase().includes(q)));
   const sort=$('sort-order').value;
   shown.sort((a,b)=>sort==='oldest'?a.date.localeCompare(b.date):b.date.localeCompare(a.date));
