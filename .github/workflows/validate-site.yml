@@ -41,6 +41,9 @@ jobs:
       - name: Compile automatic and manual education update publishers
         run: python3 -m py_compile scripts/collect-education-updates.py scripts/add-manual-education-update.py scripts/discover-education-candidates.py
 
+      - name: Install pinned official PDF text extraction dependency
+        run: python3 -m pip install --disable-pip-version-check -r requirements-education-updates.txt
+
       - name: Test official education notice extraction
         run: python3 -m unittest discover -s tests -p 'test_education_updates_collector.py' -v
       - name: Test Alwadifa RSS education discovery and review safeguards
