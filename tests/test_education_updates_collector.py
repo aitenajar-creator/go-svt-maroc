@@ -173,6 +173,34 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
             with self.subTest(title=title):
                 self.assertEqual(COLLECTOR.category_for(title, summary, ["notes", "exams", "training", "school"]), category)
 
+
+    def test_candidate_lists_and_oral_written_test_schedules_are_exam_category(self):
+        examples = (
+            ("لوائح المترشحين المدعوين لاجتياز الاختبارات الشفوية لمباريات ولوج سلك تكوين الأطر المختصة", ""),
+            ("إعلان مواعيد ومراكز إجراء الاختبارات الشفوية لمباريات ولوج سلك تأهيل أطر التدريس", ""),
+            ("لوائح المترشحات والمترشحين المقبولين لاجتياز الاختبارات الكتابية", ""),
+            ("Liste des candidats convoqués aux épreuves orales du concours", ""),
+        )
+        for title, summary in examples:
+            with self.subTest(title=title):
+                self.assertEqual(
+                    COLLECTOR.category_for(title, summary, ["notes", "jobs", "exams"]),
+                    "exams",
+                )
+
+    def test_live_feed_classifies_exam_notices_separately_from_recruitment(self):
+        import json
+        payload = json.loads((COLLECTOR.ROOT / "education-updates.json").read_text(encoding="utf-8"))
+        exam_items = [
+            item for item in payload.get("items", [])
+            if "الاختبارات الشفوية" in item.get("title_ar", "")
+            or "مواعيد ومراكز إجراء الاختبارات" in item.get("title_ar", "")
+            or "الاختبارات الكتابية" in item.get("title_ar", "")
+        ]
+        self.assertEqual(len(exam_items), 4)
+        self.assertTrue(all(item.get("category") == "exams" for item in exam_items))
+        self.assertTrue(any(item.get("category") == "jobs" for item in payload.get("items", [])))
+
     def test_jobs_filter_accepts_moroccan_teaching_and_education_roles(self):
         examples = (
             ("مباراة توظيف أساتذة التعليم الثانوي", "وزارة التربية الوطنية تعلن عن شروط الترشيح."),
