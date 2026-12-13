@@ -621,6 +621,16 @@ def collect_source(source, now):
     print(f"SOURCE {source['name']}: {len(items)} verified candidate(s); feeds={len(feeds)}, listing_pages={len(candidate_pages)}")
     return items
 
+def is_within_publication_window(value, now):
+    """Accept only announcements published within the retention window, not future-dated items."""
+    try:
+        published = date.fromisoformat(str(value))
+    except (TypeError, ValueError):
+        return False
+    today = now.astimezone(timezone.utc).date()
+    return today - timedelta(days=MAX_AGE_DAYS) <= published <= today + timedelta(days=1)
+
+
 def field_language(value):
     return "ar" if ARABIC_RE.search(value or "") else "fr" if value else ""
 
@@ -676,7 +686,8 @@ def main():
     # contact-form boilerplate, not summaries of the announcements.
     items = [
         x for x in current.get("items", [])
-        if isinstance(x, dict) and not is_boilerplate_summary(x.get("summary_ar", ""))
+        if isinstance(x, dict) and is_within_publication_window(x.get("date"), now)
+        and not is_boilerplate_summary(x.get("summary_ar", ""))
         and not is_boilerplate_summary(x.get("summary_fr", ""))
         and (x.get("category") != "jobs" or is_relevant_candidate(
             x.get("title_ar", "") or x.get("title_fr", ""),
