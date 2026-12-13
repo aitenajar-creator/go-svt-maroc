@@ -178,6 +178,16 @@ SCHOOL_CONTEXT_TERMS = (
     "collège", "lycée", "professeur des écoles", "enseignant du primaire",
     "enseignant du secondaire", "surveillant général", "inspecteur pédagogique",
 )
+TRAINING_INSTITUTION_TERMS = (
+    "مكتب التكوين المهني وإنعاش الشغل",
+    "مكتب التكوين المهني",
+    "ofppt",
+)
+TRAINING_ROLE_TERMS = (
+    "مكون", "مكونين", "مكون منشط", "مكونين منشطين",
+    "formateur", "formateurs",
+    "مستشار في التوجيه", "مستشاري التوجيه", "conseiller en orientation",
+)
 HIGHER_ED_TERMS = (
     "enseignement supérieur", "université", "universite", "universitaire",
     "universitaires", "faculté", "faculte", "maître de conférences",
@@ -188,17 +198,20 @@ HIGHER_ED_TERMS = (
 
 
 def is_relevant_candidate(title, summary, category):
-    """Keep new job candidates scoped to school education, not higher education."""
+    """Accept school-system jobs and explicit vocational-training teaching roles."""
     if category != "jobs":
         return True
-    text = (title + " " + summary).casefold()
+    text = re.sub(r"[\u064b-\u065f\u0670]", "", (title + " " + summary).casefold())
     has_school_context = any(term.casefold() in text for term in SCHOOL_CONTEXT_TERMS)
     has_higher_ed_context = any(term.casefold() in text for term in HIGHER_ED_TERMS)
-    # Explicit school-system context takes precedence; otherwise higher-ed
-    # mentions are rejected and generic teacher/professor titles are not enough.
+    has_training_institution = any(term.casefold() in text for term in TRAINING_INSTITUTION_TERMS)
+    has_training_role = any(term.casefold() in text for term in TRAINING_ROLE_TERMS)
+    # Explicit school-system context takes precedence. For OFPPT, require both
+    # a named vocational-training institution and an instructional/guidance role;
+    # this does not admit unrelated warehouse, reception or generic office jobs.
     if has_higher_ed_context and not has_school_context:
         return False
-    return has_school_context
+    return has_school_context or (has_training_institution and has_training_role)
 
 class PageParser(HTMLParser):
     def __init__(self, base_url):
