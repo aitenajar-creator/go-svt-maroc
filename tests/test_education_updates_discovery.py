@@ -109,7 +109,6 @@ class EducationDiscoveryTests(unittest.TestCase):
         self.assertEqual(candidate["discovery_detail_status"], "fetched")
         self.assertEqual(len(candidate["official_links"]), 1)
         self.assertEqual(candidate["verification_status"], "pending_manual_verification")
-        self.assertNotIn("items", {"items": []} if False else {})  # no feed mutation contract
         self.assertEqual(calls[0], DISCOVERY.DISCOVERY_RSS)
         self.assertIn("https://alwadifa-maroc.com/offre/show/id/23943", calls)
 
