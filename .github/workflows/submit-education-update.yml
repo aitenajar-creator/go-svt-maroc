@@ -1,0 +1,96 @@
+name: Submit verified education announcement
+
+on:
+  workflow_dispatch:
+    inputs:
+      category:
+        description: "تصنيف الإعلان"
+        type: choice
+        required: true
+        options:
+          - notes
+          - jobs
+          - exams
+          - training
+          - school
+      published_date:
+        description: "تاريخ النشر الأصلي بصيغة YYYY-MM-DD"
+        type: string
+        required: true
+      official_url:
+        description: "الرابط المباشر للإعلان على المصدر الرسمي"
+        type: string
+        required: true
+      title_ar:
+        description: "عنوان الإعلان بالعربية (اتركه فارغاً إن لم يكن متاحاً)"
+        type: string
+        required: false
+      title_fr:
+        description: "Titre en français (facultatif)"
+        type: string
+        required: false
+      summary_ar:
+        description: "ملخص أمين لمضمون الإعلان بالعربية"
+        type: string
+        required: false
+      summary_fr:
+        description: "Résumé fidèle en français (facultatif)"
+        type: string
+        required: false
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: education-updates-manual-publisher
+  cancel-in-progress: false
+
+jobs:
+  validate-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Add reviewed announcement with strict source validation
+        env:
+          CATEGORY: ${{ inputs.category }}
+          PUBLISHED_DATE: ${{ inputs.published_date }}
+          OFFICIAL_URL: ${{ inputs.official_url }}
+          TITLE_AR: ${{ inputs.title_ar }}
+          TITLE_FR: ${{ inputs.title_fr }}
+          SUMMARY_AR: ${{ inputs.summary_ar }}
+          SUMMARY_FR: ${{ inputs.summary_fr }}
+        run: python3 scripts/add-manual-education-update.py
+
+      - name: Validate complete announcement feed
+        run: python3 scripts/check-education-updates.py
+
+      - name: Commit and publish the reviewed announcement
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- education-updates.json; then
+            echo "No feed change; the announcement may already exist."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add education-updates.json
+          git commit -m "chore: publish reviewed education announcement"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              gh workflow run pages.yml --ref main
+              exit 0
+            fi
+            echo "Push raced with another main update; retrying (attempt $attempt/3)."
+          done
+          echo "Could not publish after three synchronized attempts."
+          exit 1
