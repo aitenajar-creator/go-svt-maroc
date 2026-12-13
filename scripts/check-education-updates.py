@@ -116,6 +116,21 @@ for index, item in enumerate(payload["items"], start=1):
     language = item.get("original_language")
     if language is not None and language not in {"ar", "fr"}:
         fail(f"{prefix} original_language must be ar or fr")
+    official_links = item.get("official_links", [])
+    if not isinstance(official_links, list):
+        fail(f"{prefix} official_links must be an array")
+    for link_index, link in enumerate(official_links, start=1):
+        if not isinstance(link, dict) or not isinstance(link.get("label_ar"), str) or not link["label_ar"].strip():
+            fail(f"{prefix} official link #{link_index} requires a non-empty Arabic label")
+        link_url = link.get("url", "")
+        link_parsed = urlparse(link_url)
+        if link_parsed.scheme != "https" or not link_parsed.hostname or link_parsed.username or link_parsed.password:
+            fail(f"{prefix} official link #{link_index} must be an absolute HTTPS URL")
+        if link_parsed.hostname not in category_hosts[category]:
+            fail(f"{prefix} official link #{link_index} host is not allowlisted for category {category!r}")
+    verification_status = item.get("verification_status")
+    if verification_status is not None and verification_status not in {"official_link_verified", "official_link_referenced_content_fetch_unavailable"}:
+        fail(f"{prefix} has an unsupported verification_status")
     identity = (raw_date, url)
     if identity in seen:
         fail(f"{prefix} duplicates another item with the same date and URL")

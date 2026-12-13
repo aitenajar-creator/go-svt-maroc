@@ -68,7 +68,8 @@
       ],
       "allowed_hosts": [
         "www.men.gov.ma",
-        "men.gov.ma"
+        "men.gov.ma",
+        "agregation.men.gov.ma"
       ]
     },
     {
