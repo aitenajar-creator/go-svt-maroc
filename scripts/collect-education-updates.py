@@ -749,7 +749,7 @@ def collect_source(source, now):
                 is_pdf = parsed_path.endswith(".pdf")
                 is_other_document = parsed_path.endswith((".doc", ".docx", ".xls", ".xlsx", ".zip", ".jpg", ".png"))
                 is_navigation = parsed_path in ("", "/", "/fr", "/ar", "/en")
-                hinted = category_for(label, "", categories) or listing_category
+                hinted = listing_category or category_for(label, "", categories)
                 if safe_official_url(url, hosts) and url != final_url and not is_navigation:
                     if is_pdf:
                         document_candidates.append((url, label, hinted))
