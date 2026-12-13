@@ -85,7 +85,7 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
             return (
                 b'<html><a href="/actualites/communiques">Actualites</a></html>',
                 url,
-                url,
+                [],
             )
 
         def fake_get(url, hosts, deadline=None, max_attempts=None):
