@@ -26,7 +26,7 @@ jobs:
           import socket
           import time
           import urllib.request
-          from urllib.parse import urlparse
+          from urllib.parse import quote, urlparse
 
           targets = [
               "https://www.men.gov.ma/",
@@ -34,7 +34,7 @@ jobs:
               "https://www.emploi-public.ma/",
           ]
           for url in targets:
-              host = urlparse(url).hostname
+              host = urlparse(url).hostname\n              request_url = quote(url, safe=":/?&=#%+;,@!()*[]")\n              safe_url = url.encode("ascii", "backslashreplace").decode("ascii")
               started = time.monotonic()
               try:
                   addresses = sorted({row[4][0] for row in socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)})
@@ -42,10 +42,10 @@ jobs:
               except Exception as exc:
                   dns = f"DNS_ERROR={type(exc).__name__}:{exc}"
               try:
-                  request = urllib.request.Request(url, headers={"User-Agent": "Go-SVT-Maroc-SourceMonitor/1.0"})
+                  request = urllib.request.Request(request_url, headers={"User-Agent": "Go-SVT-Maroc-SourceMonitor/1.0"})
                   with urllib.request.urlopen(request, timeout=10) as response:
                       size = len(response.read(2048))
-                      print(f"OK {url} status={response.status} final={response.geturl()} bytes={size} elapsed={time.monotonic()-started:.2f}s {dns}")
+                      print(f"OK {safe_url} status={response.status} final={response.geturl()} bytes={size} elapsed={time.monotonic()-started:.2f}s {dns}")
               except Exception as exc:
-                  print(f"FAIL {url} error={type(exc).__name__}:{exc} elapsed={time.monotonic()-started:.2f}s {dns}")
+                  print(f"FAIL {safe_url} error={type(exc).__name__}:{exc} elapsed={time.monotonic()-started:.2f}s {dns}")
           PY
