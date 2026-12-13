@@ -201,7 +201,7 @@ def is_relevant_candidate(title, summary, category):
     """Accept school-system jobs and explicit vocational-training teaching roles."""
     if category != "jobs":
         return True
-    text = re.sub(r"[\\u064b-\\u065f\\u0670]", "", (title + " " + summary).casefold())
+    text = re.sub(r"[\u064b-\u065f\u0670]", "", (title + " " + summary).casefold())
     has_school_context = any(term.casefold() in text for term in SCHOOL_CONTEXT_TERMS)
     has_higher_ed_context = any(term.casefold() in text for term in HIGHER_ED_TERMS)
     has_training_institution = any(term.casefold() in text for term in TRAINING_INSTITUTION_TERMS)
