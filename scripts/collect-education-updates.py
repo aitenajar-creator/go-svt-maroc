@@ -6,6 +6,7 @@ bounded, same-host only, and requires a publication date plus a category match.
 """
 import email.utils
 import html
+from io import BytesIO
 import json
 import re
 import time
@@ -17,6 +18,11 @@ from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 
+try:
+    from pypdf import PdfReader
+except ImportError:  # HTML-only test environments may omit the optional PDF extra.
+    PdfReader = None
+
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "education-updates-sources.json"
 OUTPUT = ROOT / "education-updates.json"
@@ -24,6 +30,8 @@ MAX_AGE_DAYS = 90
 MAX_ITEMS_PER_SOURCE = 80
 MAX_PAGES_PER_SOURCE = 20
 MAX_BYTES = 3_000_000
+PDF_MAX_PAGES = 12
+PDF_MAX_TEXT = 16_000
 REQUEST_TIMEOUT = 12
 REQUEST_ATTEMPTS = 3
 SOURCE_TIME_BUDGET = 100
@@ -142,6 +150,73 @@ def parse_date(value):
                 except ValueError:
                     continue
         return None
+
+
+ARABIC_MONTHS = {
+    "يناير": 1, "فبراير": 2, "مارس": 3, "أبريل": 4, "ابريل": 4,
+    "ماي": 5, "يونيو": 6, "يوليوز": 7, "غشت": 8, "شتنبر": 9,
+    "سبتمبر": 9, "أكتوبر": 10, "اكتوبر": 10, "نونبر": 11,
+    "نوفمبر": 11, "دجنبر": 12, "ديسمبر": 12,
+    "janvier": 1, "février": 2, "fevrier": 2, "mars": 3,
+    "avril": 4, "mai": 5, "juin": 6, "juillet": 7,
+    "août": 8, "aout": 8, "septembre": 9, "octobre": 10,
+    "novembre": 11, "décembre": 12, "decembre": 12,
+}
+
+
+def explicit_publication_date(text):
+    """Extract only dates explicitly labeled as issue/publication dates, never deadlines."""
+    normalized = (text or "").translate(str.maketrans(
+        "٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789"
+    ))
+    markers = (
+        r"بتاريخ", r"تاريخ\s+النشر", r"صدر\s+في", r"حرر\s+في",
+        r"date\s+de\s+publication", r"publié\s+le", r"publie\s+le",
+        r"dated", r"issued\s+on",
+    )
+    marker_re = re.compile(r"(?:" + "|".join(markers) + r")\s*[:：]?\s*", re.I)
+    month_pattern = "|".join(sorted(map(re.escape, ARABIC_MONTHS), key=len, reverse=True))
+    for marker in marker_re.finditer(normalized):
+        tail = normalized[marker.end():marker.end() + 55]
+        parsed = parse_date(tail)
+        if parsed:
+            return parsed
+        match = re.search(rf"(\d{{1,2}})\s+({month_pattern})\s+(20\d{{2}})", tail, re.I)
+        if match:
+            month = ARABIC_MONTHS.get(match.group(2).casefold())
+            if month:
+                try:
+                    return datetime(int(match.group(3)), month, int(match.group(1)),
+                                    tzinfo=timezone.utc)
+                except ValueError:
+                    pass
+    return None
+
+
+def pdf_metadata(body, url, anchor_title=""):
+    """Extract a concise, dated notice from an official PDF attachment."""
+    if PdfReader is None:
+        raise RuntimeError("pypdf is required to inspect official PDF attachments")
+    reader = PdfReader(BytesIO(body), strict=False)
+    if reader.is_encrypted and not reader.decrypt(""):
+        raise ValueError("official PDF is encrypted and cannot be inspected")
+    page_text = []
+    for page in reader.pages[:PDF_MAX_PAGES]:
+        value = page.extract_text() or ""
+        if value:
+            page_text.append(value)
+        if sum(len(part) for part in page_text) >= PDF_MAX_TEXT:
+            break
+    full_text = clean(" ".join(page_text), PDF_MAX_TEXT)
+    metadata_title = clean(getattr(reader.metadata, "title", "") or "", 500)
+    title = clean(anchor_title or metadata_title, 500)
+    if not title:
+        title = clean(full_text[:240], 500)
+    summary = clean(full_text, 1800)
+    if len(summary) < 100 or is_boilerplate_summary(summary):
+        summary = ""
+    published = explicit_publication_date((anchor_title or "") + " " + full_text)
+    return title, summary, published, url
 
 def category_for(title, summary, allowed):
     text = (title + " " + summary).casefold()
@@ -636,6 +711,15 @@ def collect_source(source, now):
             unique_pages[url] = hint
     candidate_pages = list(unique_pages.items())[:8]
     article_candidates = []
+    document_candidates = []
+
+    # Category-specific official listing pages are explicit discovery entry points.
+    # They are validated against the same HTTPS host allowlist as every other URL.
+    for page in source.get("listing_pages", []):
+        page_url = page.get("url", "") if isinstance(page, dict) else ""
+        page_category = page.get("category", "") if isinstance(page, dict) else ""
+        if page_category in categories and safe_official_url(page_url, hosts):
+            candidate_pages.append((page_url, page_category))
 
     for listing_url, navigation_category in candidate_pages:
         if time.monotonic() >= deadline:
@@ -648,26 +732,29 @@ def collect_source(source, now):
             if category and is_relevant_candidate(title, summary, category) and published and summary and final_url not in seen_urls:
                 items.append((title, summary, final_url, published, category))
                 seen_urls.add(final_url)
-            listing_category = (category or navigation_category or
+            listing_category = (navigation_category or category or
                                 category_for("", listing_url, categories))
             eligible_links = sum(
                 1 for _, link_url in links
                 if safe_official_url(link_url, hosts)
                 and link_url != final_url
                 and not urllib.parse.urlparse(link_url).path.casefold().endswith(
-                    (".pdf", ".doc", ".docx", ".xls", ".xlsx", ".zip", ".jpg", ".png")
+                    (".doc", ".docx", ".xls", ".xlsx", ".zip", ".jpg", ".png")
                 )
                 and urllib.parse.urlparse(link_url).path.casefold() not in ("", "/", "/fr", "/ar", "/en")
             )
             print(f"INFO listing {final_url}: title={title[:100]!r}; category={listing_category!r}; links={len(links)}; eligible_same_host_links={eligible_links}")
             for label, url in links:
                 parsed_path = urllib.parse.urlparse(url).path.casefold()
-                is_document = parsed_path.endswith((".pdf", ".doc", ".docx", ".xls", ".xlsx", ".zip", ".jpg", ".png"))
+                is_pdf = parsed_path.endswith(".pdf")
+                is_other_document = parsed_path.endswith((".doc", ".docx", ".xls", ".xlsx", ".zip", ".jpg", ".png"))
                 is_navigation = parsed_path in ("", "/", "/fr", "/ar", "/en")
-                if (safe_official_url(url, hosts) and url != final_url and
-                    not is_document and not is_navigation):
-                    hinted = category_for(label, "", categories) or listing_category
-                    article_candidates.append((url, label, hinted))
+                hinted = listing_category or category_for(label, "", categories)
+                if safe_official_url(url, hosts) and url != final_url and not is_navigation:
+                    if is_pdf:
+                        document_candidates.append((url, label, hinted))
+                    elif not is_other_document:
+                        article_candidates.append((url, label, hinted))
         except Exception as exc:
             print(f"SKIP official listing {listing_url}: {exc}")
 
@@ -683,7 +770,7 @@ def collect_source(source, now):
                 continue
             title, summary, published, _ = page_metadata(body, final_url)
             title = title or anchor_title
-            category = category_for(title, summary, categories) or hinted_category
+            category = hinted_category or category_for(title, summary, categories)
             in_window = bool(published and now - timedelta(days=MAX_AGE_DAYS) <= published <= now + timedelta(days=1))
             accepted = bool(title and summary and published and category and
                             is_relevant_candidate(title, summary, category) and
@@ -703,7 +790,35 @@ def collect_source(source, now):
         except Exception as exc:
             print(f"SKIP official article {url}: {exc}")
 
-    print(f"SOURCE {source['name']}: {len(items)} verified candidate(s); feeds={len(feeds)}, listing_pages={len(candidate_pages)}; probed_hosts={len(candidates)}")
+    for url, anchor_title, hinted_category in document_candidates[:MAX_PAGES_PER_SOURCE]:
+        if time.monotonic() >= deadline:
+            print(f"INFO source time budget exhausted during PDF inspection: {source['name']}")
+            break
+        if url in seen_urls:
+            continue
+        try:
+            body, content_type, final_url = get(url, hosts, deadline)
+            if "pdf" not in content_type and not body.lstrip().startswith(b"%PDF"):
+                continue
+            title, summary, published, _ = pdf_metadata(body, final_url, anchor_title)
+            category = hinted_category or category_for(title, summary, categories)
+            in_window = bool(published and now - timedelta(days=MAX_AGE_DAYS) <= published <= now + timedelta(days=1))
+            accepted = bool(title and summary and published and category and
+                            is_relevant_candidate(title, summary, category) and
+                            in_window and final_url not in seen_urls)
+            if accepted:
+                items.append((title, summary, final_url, published, category))
+                seen_urls.add(final_url)
+            else:
+                print(
+                    f"INFO PDF rejected: url={final_url}; title={title[:100]!r}; "
+                    f"date={published.isoformat() if published else None}; "
+                    f"category={category!r}; text_chars={len(summary)}"
+                )
+        except Exception as exc:
+            print(f"SKIP official PDF {url}: {type(exc).__name__}: {exc}")
+
+    print(f"SOURCE {source['name']}: {len(items)} verified candidate(s); feeds={len(feeds)}, listing_pages={len(candidate_pages)}, pdf_links={len(document_candidates)}; probed_hosts={len(candidates)}")
     return items
 
 def is_valid_publication_date(value):

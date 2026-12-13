@@ -6,6 +6,7 @@ on:
     paths:
       - "scripts/collect-education-updates.py"
       - "education-updates-sources.json"
+      - "requirements-education-updates.txt"
       - ".github/workflows/publish-education-updates.yml"
   schedule:
     - cron: "17 5 * * *"
@@ -29,7 +30,9 @@ jobs:
         with:
           ref: main
           fetch-depth: 1
-      - name: Collect recent official RSS and Atom announcements
+      - name: Install pinned official PDF text extraction dependency
+        run: python3 -m pip install --disable-pip-version-check -r requirements-education-updates.txt
+      - name: Collect recent official RSS, HTML and PDF announcements
         run: python3 scripts/collect-education-updates.py
       - name: Validate collected announcements
         run: python3 scripts/check-education-updates.py

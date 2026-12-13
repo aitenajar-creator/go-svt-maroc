@@ -675,5 +675,91 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
         COLLECTOR.validate_source_connectivity(config)
 
 
+
+    def test_explicit_publication_date_parses_arabic_months(self):
+        value = COLLECTOR.explicit_publication_date(
+            "مذكرة رقم 26-114 بتاريخ 23 نونبر 2026 في شأن مباراة التبريز."
+        )
+        self.assertEqual(value.date().isoformat(), "2026-11-23")
+
+    def test_explicit_publication_date_does_not_treat_deadline_as_issue_date(self):
+        value = COLLECTOR.explicit_publication_date(
+            "آخر أجل للترشيح هو 18 دجنبر 2026."
+        )
+        self.assertIsNone(value)
+
+    def test_pdf_metadata_extracts_text_and_explicit_publication_date(self):
+        class FakePage:
+            def extract_text(self):
+                return (
+                    "وزارة التربية الوطنية والتعليم الأولي والرياضة. "
+                    "مذكرة تنظيمية تتعلق بإجراءات تربوية وتوضح التدابير "
+                    "والشروط والوثائق الواجب اعتمادها من طرف المؤسسات التعليمية. "
+                    "حررت بتاريخ 23 نونبر 2026. "
+                    "يجب التقيد بمقتضيات هذه المذكرة."
+                )
+
+        class FakeReader:
+            pages = [FakePage()]
+            is_encrypted = False
+            metadata = type("Metadata", (), {"title": "مذكرة تنظيمية"})()
+
+        with mock.patch.object(COLLECTOR, "PdfReader", return_value=FakeReader()):
+            title, summary, published, url = COLLECTOR.pdf_metadata(
+                b"%PDF-test", "https://www.men.gov.ma/docs/note.pdf",
+                "مذكرة تنظيمية"
+            )
+        self.assertEqual(title, "مذكرة تنظيمية")
+        self.assertIn("إجراءات تربوية", summary)
+        self.assertEqual(published.date().isoformat(), "2026-11-23")
+        self.assertEqual(url, "https://www.men.gov.ma/docs/note.pdf")
+
+    def test_explicit_official_listing_page_collects_linked_pdf_as_notes(self):
+        source = {
+            "name": "وزارة التربية الوطنية",
+            "homepage": "https://www.men.gov.ma/",
+            "categories": ["notes"],
+            "allowed_hosts": ["www.men.gov.ma"],
+            "listing_pages": [{
+                "url": "https://www.men.gov.ma/مذكرات",
+                "category": "notes",
+            }],
+        }
+        listing_url = "https://www.men.gov.ma/مذكرات"
+        pdf_url = "https://www.men.gov.ma/docs/note.pdf"
+        now = COLLECTOR.datetime(2026, 12, 13, tzinfo=COLLECTOR.timezone.utc)
+
+        def fake_get(url, hosts, deadline=None, max_attempts=None):
+            COLLECTOR.REACHABLE_HOSTS.add("www.men.gov.ma")
+            if url == listing_url:
+                return (
+                    f'<html><a href="{pdf_url}">مذكرة تنظيمية بتاريخ 23 نونبر 2026</a></html>'.encode(),
+                    "text/html", listing_url
+                )
+            if url == pdf_url:
+                return b"%PDF-test", "application/pdf", pdf_url
+            raise AssertionError(f"Unexpected URL requested: {url}")
+
+        with (
+            mock.patch.object(COLLECTOR, "discover_sitemaps", return_value=[]),
+            mock.patch.object(COLLECTOR, "discover_feeds", side_effect=TimeoutError("homepage offline")),
+            mock.patch.object(COLLECTOR, "get", side_effect=fake_get),
+            mock.patch.object(
+                COLLECTOR, "pdf_metadata",
+                return_value=(
+                    "مذكرة تنظيمية",
+                    "مذكرة رسمية تتضمن توجيهات وإجراءات تربوية مفصلة للمؤسسات التعليمية والفاعلين التربويين.",
+                    COLLECTOR.datetime(2026, 11, 23, tzinfo=COLLECTOR.timezone.utc),
+                    pdf_url,
+                )
+            ),
+        ):
+            results = COLLECTOR.collect_source(source, now)
+
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0][0], "مذكرة تنظيمية")
+        self.assertEqual(results[0][4], "notes")
+        self.assertEqual(results[0][2], pdf_url)
+
 if __name__ == "__main__":
     unittest.main()
