@@ -1,6 +1,10 @@
 name: Diagnose official education source connectivity
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/diagnose-education-source-connectivity.yml"
   workflow_dispatch:
 
 permissions:
