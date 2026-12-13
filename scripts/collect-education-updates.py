@@ -483,24 +483,82 @@ def prioritize_article_candidates(candidates):
     return [candidate for _, candidate in eligible]
 
 
+def homepage_candidates(homepage, hosts):
+    """Try only the configured www/non-www aliases for the same official host."""
+    parsed = urllib.parse.urlparse(homepage)
+    current = (parsed.hostname or "").casefold()
+    root = current[4:] if current.startswith("www.") else current
+    candidates = [homepage]
+    for host in sorted(hosts):
+        normalized = host.casefold()
+        normalized_root = normalized[4:] if normalized.startswith("www.") else normalized
+        if normalized_root == root and normalized != current:
+            candidates.append(parsed._replace(netloc=host).geturl())
+    return list(dict.fromkeys(candidates))
+
+
+def listing_link_count(body, base_url, hosts):
+    parser = PageParser(base_url)
+    parser.feed(body.decode("utf-8", errors="replace"))
+    count = 0
+    for label, url in parser.links:
+        signal = (label + " " + urllib.parse.urlparse(url).path).casefold()
+        if safe_official_url(url, hosts) and any(word in signal for word in LISTING_WORDS):
+            count += 1
+    return count
+
+
 def collect_source(source, now):
     hosts = set(source["allowed_hosts"])
     categories = source["categories"]
     items = []
     seen_urls = set()
     deadline = time.monotonic() + SOURCE_TIME_BUDGET
-    # Probe the independent sitemap path before touching the landing page.
-    # Some official homepages stall even with a short socket timeout; sitemap
-    # discovery must retain its own time window and run first.
     home_body, home_url, feeds = b"", source["homepage"], []
-    sitemap_urls = discover_sitemaps(home_url, hosts, deadline)
+    sitemap_urls = []
+    selected_host = None
+    first_successful_homepage = None
 
-    try:
-        homepage_deadline = min(deadline, time.monotonic() + 8)
-        home_body, home_url, feeds = discover_feeds(source["homepage"], hosts, homepage_deadline)
-    except Exception as exc:
-        print(f"WARN {source['name']}: official homepage unavailable; sitemap results retained: {exc}")
-        home_body, home_url, feeds = b"", source["homepage"], []
+    # The configured www/non-www aliases are independent entry points. If
+    # one host stalls or exposes no listing paths, probe its explicitly
+    # allowlisted sibling before declaring the source empty.
+    candidates = homepage_candidates(source["homepage"], hosts)
+    for candidate in candidates:
+        if time.monotonic() >= deadline:
+            print(f"WARN {source['name']}: source budget exhausted before probing {candidate}")
+            break
+        candidate_sitemaps = discover_sitemaps(candidate, hosts, deadline)
+        candidate_body, candidate_url, candidate_feeds = b"", candidate, []
+        try:
+            homepage_deadline = min(deadline, time.monotonic() + HOMEPAGE_TIME_BUDGET)
+            candidate_body, candidate_url, candidate_feeds = discover_feeds(
+                candidate, hosts, homepage_deadline
+            )
+        except Exception as exc:
+            print(f"WARN {source['name']}: homepage probe failed host={urllib.parse.urlparse(candidate).hostname}: {type(exc).__name__}: {exc}")
+
+        links_found = listing_link_count(candidate_body, candidate_url, hosts) if candidate_body else 0
+        print(
+            f"INFO source probe: name={source['name']}; host={urllib.parse.urlparse(candidate).hostname}; "
+            f"sitemap_listings={len(candidate_sitemaps)}; feeds={len(candidate_feeds)}; "
+            f"listing_links={links_found}"
+        )
+        sitemap_urls.extend(candidate_sitemaps)
+        sitemap_urls = list(dict.fromkeys(sitemap_urls))
+        if candidate_body and first_successful_homepage is None:
+            first_successful_homepage = (candidate_body, candidate_url)
+        if candidate_feeds or candidate_sitemaps or links_found:
+            home_body, home_url, feeds = candidate_body, candidate_url, candidate_feeds
+            selected_host = candidate
+            break
+
+    if selected_host is None and first_successful_homepage is not None:
+        home_body, home_url = first_successful_homepage
+        print(f"WARN {source['name']}: no listing discovery on configured aliases; using first reachable homepage for bounded link inspection")
+    elif selected_host:
+        print(f"INFO {source['name']}: selected official entry point {selected_host}")
+    else:
+        print(f"WARN {source['name']}: no configured official homepage alias was reachable")
 
     # Prefer official feeds when available.
     for feed_url in feeds:
@@ -532,8 +590,6 @@ def collect_source(source, now):
             candidate_pages.append((url, hint))
     for url in sitemap_urls:
         candidate_pages.append((url, category_for("", url, categories)))
-    # Keep the category context from the homepage navigation: many official
-    # portals use generic titles and numeric paths on their listing/detail pages.
     unique_pages = {}
     for url, hint in candidate_pages:
         unique_pages.setdefault(url, hint)
@@ -549,7 +605,6 @@ def collect_source(source, now):
         try:
             body, _, final_url = get(listing_url, hosts, deadline)
             title, summary, published, links = page_metadata(body, final_url)
-            # Some official portals expose individual notices directly as listing metadata.
             category = category_for(title, summary, categories)
             if category and is_relevant_candidate(title, summary, category) and published and summary and final_url not in seen_urls:
                 items.append((title, summary, final_url, published, category))
@@ -568,24 +623,15 @@ def collect_source(source, now):
             print(f"INFO listing {final_url}: title={title[:100]!r}; category={listing_category!r}; links={len(links)}; eligible_same_host_links={eligible_links}")
             for label, url in links:
                 parsed_path = urllib.parse.urlparse(url).path.casefold()
-                signal = (label + " " + parsed_path).casefold()
-                hinted = category_for(label, "", categories) or listing_category
                 is_document = parsed_path.endswith((".pdf", ".doc", ".docx", ".xls", ".xlsx", ".zip", ".jpg", ".png"))
                 is_navigation = parsed_path in ("", "/", "/fr", "/ar", "/en")
-                # Official listing pages often label detail links only as "Détails",
-                # with opaque numeric URLs. Inspect a bounded set of same-host links
-                # rather than requiring the category keyword to appear in each URL.
-                # Once a page is positively identified as an official listing page,
-                # inspect its bounded same-host links even when both the label
-                # ("Détails") and URL are opaque. Detail pages must still pass
-                # title, summary, date and category checks before publication.
                 if (safe_official_url(url, hosts) and url != final_url and
                     not is_document and not is_navigation):
+                    hinted = category_for(label, "", categories) or listing_category
                     article_candidates.append((url, label, hinted))
         except Exception as exc:
             print(f"SKIP official listing {listing_url}: {exc}")
 
-    # Bound network use and inspect article pages for their own publication dates.
     for url, anchor_title, hinted_category in prioritize_article_candidates(article_candidates)[:MAX_PAGES_PER_SOURCE]:
         if time.monotonic() >= deadline:
             print(f"INFO source time budget exhausted during article inspection: {source['name']}")
@@ -618,7 +664,7 @@ def collect_source(source, now):
         except Exception as exc:
             print(f"SKIP official article {url}: {exc}")
 
-    print(f"SOURCE {source['name']}: {len(items)} verified candidate(s); feeds={len(feeds)}, listing_pages={len(candidate_pages)}")
+    print(f"SOURCE {source['name']}: {len(items)} verified candidate(s); feeds={len(feeds)}, listing_pages={len(candidate_pages)}; probed_hosts={len(candidates)}")
     return items
 
 def is_within_publication_window(value, now):
