@@ -24,13 +24,13 @@ class EducationDiscoveryTests(unittest.TestCase):
         }
 
     def test_rss_parser_reads_arabic_title_date_summary_and_link(self):
-        xml = b"""<?xml version="1.0"?>
+        xml = """<?xml version="1.0"?>
         <rss><channel><item>
           <title><![CDATA[مكتب التكوين المهني: توظيف مكونين]]></title>
           <link>https://alwadifa-maroc.com/offre/show/id/23943</link>
           <pubDate>Sat, 12 Dec 2026 12:00:00 +0100</pubDate>
           <description><![CDATA[مباريات توظيف مكونين في عدة تخصصات]]></description>
-        </item></channel></rss>"""
+        </item></channel></rss>""".encode("utf-8")
         items = DISCOVERY.parse_rss_items(xml)
         self.assertEqual(len(items), 1)
         self.assertIn("مكتب التكوين المهني", items[0]["title"])
@@ -55,13 +55,13 @@ class EducationDiscoveryTests(unittest.TestCase):
         ))
 
     def test_only_https_links_on_registry_allowlisted_official_hosts_are_extracted(self):
-        page = b"""
+        page = """
         <html><body>
           <a href="https://www.emploi-public.ma/ar/download/notice.pdf"><span>الإعلان الرسمي</span></a>
           <a href="https://alwadifa-maroc.com/offre/show/id/23943">صفحة الرصد</a>
           <a href="http://www.emploi-public.ma/insecure.pdf">رابط غير آمن</a>
           <a href="https://evil.example/notice.pdf">نطاق غير معتمد</a>
-        </body></html>"""
+        </body></html>""".encode("utf-8")
         links = DISCOVERY.extract_official_links(
             page, "https://alwadifa-maroc.com/offre/show/id/23943",
             {"www.emploi-public.ma"}
@@ -71,7 +71,7 @@ class EducationDiscoveryTests(unittest.TestCase):
         self.assertIn("الإعلان الرسمي", links[0]["label_ar"])
 
     def test_discovery_inbox_preserves_review_decisions_and_never_publishes_feed(self):
-        rss = b"""<rss><channel><item>
+        rss = """<rss><channel><item>
           <title><![CDATA[مكتب التكوين المهني: توظيف مكونين]]></title>
           <link>https://alwadifa-maroc.com/offre/show/id/23943</link>
           <pubDate>Sat, 12 Dec 2026 12:00:00 +0100</pubDate>
@@ -82,7 +82,7 @@ class EducationDiscoveryTests(unittest.TestCase):
           <pubDate>Sat, 12 Dec 2026 12:00:00 +0100</pubDate>
           <description><![CDATA[إعلان توظيف]]></description>
         </item></channel></rss>"""
-        detail = b'<html><a href="https://www.emploi-public.ma/ar/notice.pdf">الوثيقة الرسمية</a></html>'
+        detail = '<html><a href="https://www.emploi-public.ma/ar/notice.pdf">الوثيقة الرسمية</a></html>'.encode("utf-8")
         calls = []
 
         def fake_fetch(url, hosts, timeout=18):
@@ -122,7 +122,7 @@ class EducationDiscoveryTests(unittest.TestCase):
         def fake_fetch(url, hosts, timeout=18):
             if url == DISCOVERY.DISCOVERY_RSS:
                 return rss, "text/xml", url
-            return b"<html><p>لا يوجد رابط رسمي</p></html>", "text/html", url
+            return "<html><p>لا يوجد رابط رسمي</p></html>".encode("utf-8"), "text/html", url
 
         result = DISCOVERY.discover_candidates(
             existing={"items": []}, config=self.config, now=self.now, fetch=fake_fetch
