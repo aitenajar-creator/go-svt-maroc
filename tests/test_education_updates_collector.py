@@ -541,9 +541,9 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
                 COLLECTOR.REACHABLE_HOSTS.add("official.example")
                 return []
 
-            with mock.patch.object(COLLECTOR, "REGISTRY", registry), \\
-                 mock.patch.object(COLLECTOR, "OUTPUT", output), \\
-                 mock.patch.object(COLLECTOR, "collect_source", side_effect=reachable_source):
+            with (mock.patch.object(COLLECTOR, "REGISTRY", registry),
+                  mock.patch.object(COLLECTOR, "OUTPUT", output),
+                  mock.patch.object(COLLECTOR, "collect_source", side_effect=reachable_source)):
                 COLLECTOR.main()
 
             self.assertEqual(json.loads(output.read_text(encoding="utf-8"))["items"], [])
@@ -564,9 +564,9 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
             }]}), encoding="utf-8")
             output.write_text(json.dumps(original), encoding="utf-8")
 
-            with mock.patch.object(COLLECTOR, "REGISTRY", registry), \\
-                 mock.patch.object(COLLECTOR, "OUTPUT", output), \\
-                 mock.patch.object(COLLECTOR, "collect_source", return_value=[]):
+            with (mock.patch.object(COLLECTOR, "REGISTRY", registry),
+                  mock.patch.object(COLLECTOR, "OUTPUT", output),
+                  mock.patch.object(COLLECTOR, "collect_source", return_value=[])):
                 with self.assertRaisesRegex(RuntimeError, "All configured official education sources are unreachable"):
                     COLLECTOR.main()
 
