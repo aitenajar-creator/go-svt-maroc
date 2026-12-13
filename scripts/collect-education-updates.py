@@ -675,8 +675,17 @@ def collect_source(source, now):
     print(f"SOURCE {source['name']}: {len(items)} verified candidate(s); feeds={len(feeds)}, listing_pages={len(candidate_pages)}; probed_hosts={len(candidates)}")
     return items
 
+def is_valid_publication_date(value):
+    """Return whether an archived publication date is a real ISO calendar date."""
+    try:
+        date.fromisoformat(str(value))
+        return True
+    except (TypeError, ValueError):
+        return False
+
+
 def is_within_publication_window(value, now):
-    """Accept only announcements published within the retention window, not future-dated items."""
+    """Accept newly discovered announcements within 90 days, not future-dated items."""
     try:
         published = date.fromisoformat(str(value))
     except (TypeError, ValueError):
@@ -756,9 +765,11 @@ def main():
     current = json.loads(OUTPUT.read_text(encoding="utf-8")) if OUTPUT.exists() else {"items": []}
     # Drop previously retained records whose descriptions were actually site-wide
     # contact-form boilerplate, not summaries of the announcements.
+    # The 90-day window limits discovery of new notices; it must not erase
+    # older verified records from the full archive on every scheduled run.
     items = [
         x for x in current.get("items", [])
-        if isinstance(x, dict) and is_within_publication_window(x.get("date"), now)
+        if isinstance(x, dict) and is_valid_publication_date(x.get("date"))
         and not is_boilerplate_summary(x.get("summary_ar", ""))
         and not is_boilerplate_summary(x.get("summary_fr", ""))
         and (x.get("category") != "jobs" or is_relevant_candidate(
