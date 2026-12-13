@@ -1,0 +1,76 @@
+name: Discover education announcements for editorial review
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/discover-education-candidates.py"
+      - "tests/test_education_updates_discovery.py"
+      - ".github/workflows/discover-education-candidates.yml"
+      - "education-updates-sources.json"
+  schedule:
+    - cron: "13 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: education-discovery-inbox
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    name: Refresh review-only education discovery inbox
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Validate discovery parser and editorial safeguards
+        run: python3 -m unittest discover -s tests -p 'test_education_updates_discovery.py' -v
+
+      - name: Discover education-sector announcements from RSS
+        run: python3 scripts/discover-education-candidates.py
+
+      - name: Verify review inbox structure and publication separation
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          payload = json.loads(Path("education-updates-candidates.json").read_text(encoding="utf-8"))
+          assert isinstance(payload.get("items"), list)
+          for item in payload["items"]:
+              assert item.get("discovery_source", "").startswith("https://alwadifa-maroc.com/")
+              assert item.get("verification_status") == "pending_manual_verification"
+              assert item.get("review_status") in {"pending_review", "approved", "rejected"}
+              for link in item.get("official_links", []):
+                  assert link["url"].startswith("https://")
+                  assert "alwadifa-maroc.com" not in link["url"]
+          print(f"Validated {len(payload['items'])} review-only candidates; no public feed writes.")
+          PY
+
+      - name: Persist changed review inbox
+        run: |
+          if git diff --quiet -- education-updates-candidates.json; then
+            echo "No changes to the education discovery inbox."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add education-updates-candidates.json
+          git commit -m "chore: refresh education announcement review inbox"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push raced with another main update; retrying ($attempt/3)."
+          done
+          echo "Could not persist discovery inbox after three attempts."
+          exit 1

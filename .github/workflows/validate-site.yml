@@ -39,10 +39,12 @@ jobs:
         run: python3 scripts/check-education-updates.py
 
       - name: Compile automatic and manual education update publishers
-        run: python3 -m py_compile scripts/collect-education-updates.py scripts/add-manual-education-update.py
+        run: python3 -m py_compile scripts/collect-education-updates.py scripts/add-manual-education-update.py scripts/discover-education-candidates.py
 
       - name: Test official education notice extraction
         run: python3 -m unittest discover -s tests -p 'test_education_updates_collector.py' -v
+      - name: Test Alwadifa RSS education discovery and review safeguards
+        run: python3 -m unittest discover -s tests -p 'test_education_updates_discovery.py' -v
       - name: Test education updates page empty-state guidance
         run: python3 -m unittest discover -s tests -p 'test_education_updates_page.py' -v
 
