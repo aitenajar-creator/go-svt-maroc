@@ -30,7 +30,7 @@ class EducationDiscoveryTests(unittest.TestCase):
           <link>https://alwadifa-maroc.com/offre/show/id/23943</link>
           <pubDate>Sat, 12 Dec 2026 12:00:00 +0100</pubDate>
           <description><![CDATA[مباريات توظيف مكونين في عدة تخصصات]]></description>
-        </item></channel></rss>""".encode("utf-8").encode("utf-8")
+        </item></channel></rss>""".encode("utf-8")
         items = DISCOVERY.parse_rss_items(xml)
         self.assertEqual(len(items), 1)
         self.assertIn("مكتب التكوين المهني", items[0]["title"])
