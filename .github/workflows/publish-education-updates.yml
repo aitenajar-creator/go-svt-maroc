@@ -9,7 +9,8 @@ on:
       - "requirements-education-updates.txt"
       - ".github/workflows/publish-education-updates.yml"
   schedule:
-    - cron: "17 5 * * *"
+    # Retry source collection six times per day to catch intermittent official-site availability.
+    - cron: "17 */4 * * *"
   workflow_dispatch:
 
 permissions:
