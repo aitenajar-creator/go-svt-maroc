@@ -178,6 +178,8 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
             ("مباراة توظيف أساتذة التعليم الثانوي", "وزارة التربية الوطنية تعلن عن شروط الترشيح."),
             ("Concours de recrutement des professeurs", "Académie régionale d'éducation et de formation."),
             ("مباراة حارس عام بإحدى الثانويات", "مؤسسة تعليمية تابعة للمديرية الإقليمية."),
+            ("مكتب التكوين المهني وإنعاش الشغل: مباريات توظيف 33 منصباً في عدة تخصصات، منها 14 منصباً للتكوين",
+             "تشمل 14 منصباً للمكوّنين والمكوّنين المنشطين و10 مستشاري التوجيه في التكوين المهني."),
         )
         for title, summary in examples:
             with self.subTest(title=title):
@@ -188,6 +190,7 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
             ("مباراة توظيف مهندس في قطاع المعادن", "وزارة الانتقال الطاقي والمعادن."),
             ("Concours de recrutement d'un ingénieur", "Office national des hydrocarbures."),
             ("مباراة توظيف متصرف", "وزارة الاستثمار وتقييم السياسات العمومية."),
+            ("مكتب التكوين المهني: مباراة توظيف مسيري مخازن", "ستة مناصب لتسيير المخازن دون وظائف تكوين أو توجيه."),
         )
         for title, summary in examples:
             with self.subTest(title=title):
@@ -508,7 +511,7 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
         self.assertFalse(COLLECTOR.is_within_publication_window("2026-12-15", now))
         self.assertFalse(COLLECTOR.is_within_publication_window("not-a-date", now))
 
-    def test_retained_jobs_feed_contains_only_school_sector_recruitment(self):
+    def test_retained_jobs_feed_contains_school_and_relevant_training_recruitment(self):
         feed_path = COLLECTOR.ROOT / "education-updates.json"
         payload = __import__("json").loads(feed_path.read_text(encoding="utf-8"))
         for item in payload.get("items", []):
