@@ -215,7 +215,10 @@ def is_relevant_candidate(title, summary, category):
     has_training_institution = any(term.casefold() in text for term in TRAINING_INSTITUTION_TERMS)
     has_training_role = any(term.casefold() in text for term in TRAINING_ROLE_TERMS)
     has_related_institution = any(term.casefold() in text for term in RELATED_EDUCATION_INSTITUTION_TERMS)
-    has_related_role = any(term.casefold() in text for term in RELATED_EDUCATION_ROLE_TERMS)
+    has_related_role = (
+        any(term.casefold() in text for term in RELATED_EDUCATION_ROLE_TERMS)
+        or ("مسؤول" in text and ("مركز ثقافي" in text or "مراكز ثقافية" in text))
+    )
     # Explicit school-system context takes precedence. For vocational training,
     # require a named institution plus an instructional/guidance role. For the
     # education-sector social foundation, only cultural-centre leadership roles
