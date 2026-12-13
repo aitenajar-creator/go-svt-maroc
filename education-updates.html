@@ -36,6 +36,10 @@ footer{margin-top:36px;padding:24px 0;border-top:1px solid var(--line)}
 @media(max-width:680px){main{margin-top:18px}.hero{min-height:290px;background-position:58% center}.toolbar{padding:10px}.hero-tags span{font-size:.76rem}}
 </style>
 <link rel="stylesheet" href="platform-accessibility.css?v=20261209-a11y-v1">
+
+<style>
+.feed-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:18px 0}.overview-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:15px 18px;display:flex;flex-direction:column;gap:3px}.overview-label{font-size:.82rem;color:var(--muted);font-weight:700}.overview-card strong{font-size:1.55rem;color:var(--green);font-weight:800}.feed-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:.85rem;margin:10px 2px 0}.feed-controls select{border:1px solid var(--line);border-radius:9px;background:#fff;padding:7px 10px;font:inherit;color:var(--ink)}#feed-status{margin-inline-start:auto}.feed{grid-template-columns:repeat(3,minmax(0,1fr))}.item{min-height:220px}.item h3{overflow-wrap:anywhere}.item .read:focus-visible,.filter:focus-visible,.search:focus-visible,.feed-controls select:focus-visible{outline:3px solid #73b99a;outline-offset:2px}@media(max-width:900px){.feed{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.feed,.feed-overview{grid-template-columns:1fr}.overview-card{padding:12px 15px}.overview-card strong{font-size:1.3rem}#feed-status{margin-inline-start:0;width:100%}}
+</style>
 </head>
 <body>
 <a class="a11y-skip-link" href="#main-content">تجاوز إلى المحتوى الرئيسي</a>
@@ -53,6 +57,7 @@ footer{margin-top:36px;padding:24px 0;border-top:1px solid var(--line)}
     <div class="overview-card"><span class="overview-label" data-ar="أحدث تاريخ نشر" data-fr="Date de publication la plus récente">أحدث تاريخ نشر</span><strong id="latest-date">—</strong></div>
   </section>
   <div class="toolbar"><input id="search" class="search" type="search" placeholder="ابحث في المستجدات..." aria-label="البحث في المستجدات"><div class="filters" id="filters" aria-label="تصنيف المستجدات"></div></div>
+  <div class="feed-controls"><label for="sort-order" data-ar="ترتيب النتائج" data-fr="Trier les résultats">ترتيب النتائج</label><select id="sort-order"><option value="newest">الأحدث أولاً</option><option value="oldest">الأقدم أولاً</option></select><span id="feed-status" role="status">تُعرض الإعلانات المنشورة خلال آخر 90 يوماً فقط.</span></div>
   <div class="section-head"><h2 data-ar="آخر المستجدات" data-fr="Dernières actualités">آخر المستجدات</h2><p id="result-count" aria-live="polite">جارٍ تحميل المستجدات…</p></div>
   <section class="feed" id="feed" aria-live="polite"><div class="empty"><strong>جارٍ تحميل المستجدات</strong>يرجى الانتظار…</div></section>
   <div class="section-head"><h2 data-ar="مصادر رسمية للمتابعة" data-fr="Sources officielles à suivre">مصادر رسمية للمتابعة</h2><p data-ar="تحقق دائماً من الإعلان الأصلي وتاريخه وشروطه." data-fr="Vérifiez toujours l’annonce originale, sa date et ses conditions.">تحقق دائماً من الإعلان الأصلي وتاريخه وشروطه.</p></div>
@@ -85,7 +90,8 @@ footer{margin-top:36px;padding:24px 0;border-top:1px solid var(--line)}
  function renderFilters(){ $('filters').innerHTML=Object.entries(labels).map(([key,v])=>'<button class="filter" type="button" data-category="'+key+'" aria-pressed="'+(category===key)+'">'+v[languageIndex()]+'</button>').join('');}
  function render(){
   const q=$('search').value.trim().toLocaleLowerCase();
-  const shown=items.filter(x=>(category==='all'||x.category===category)&&(!q||[x.title_ar,x.title_fr,x.summary_ar,x.summary_fr,x.source].join(' ').toLocaleLowerCase().includes(q)));
+  const validItems=items.filter(x=>{const d=new Date(x.date+'T23:59:59Z');return !Number.isNaN(d.getTime())&&d.getTime()>=Date.now()-90*86400000;});
+  const shown=validItems.filter(x=>(category==='all'||x.category===category)&&(!q||[x.title_ar,x.title_fr,x.summary_ar,x.summary_fr,x.source].join(' ').toLocaleLowerCase().includes(q)));
   const sort=$('sort-order').value;
   shown.sort((a,b)=>sort==='oldest'?a.date.localeCompare(b.date):b.date.localeCompare(a.date));
   $('total-count').textContent=validItems.length;
