@@ -47,6 +47,11 @@ footer{margin-top:36px;padding:24px 0;border-top:1px solid var(--line)}
     <p data-ar="فضاء لمتابعة البلاغات والمذكرات والمباريات والامتحانات والتكوينات، مع الإحالة إلى المصادر الرسمية حتى تصل المعلومة من مصدرها." data-fr="Un espace pour suivre les communiqués, notes, concours, examens et formations, avec des liens vers les sources officielles.">فضاء لمتابعة البلاغات والمذكرات والمباريات والامتحانات والتكوينات، مع الإحالة إلى المصادر الرسمية حتى تصل المعلومة من مصدرها.</p>
     <div class="hero-tags"><span data-ar="بلاغات ومذكرات" data-fr="Communiqués et notes">بلاغات ومذكرات</span><span data-ar="مباريات وتوظيف" data-fr="Concours et recrutement">مباريات وتوظيف</span><span data-ar="امتحانات وتقويم" data-fr="Examens et évaluation">امتحانات وتقويم</span><span data-ar="تكوين مستمر" data-fr="Formation continue">تكوين مستمر</span></div>
   </section>
+  <section class="feed-overview" aria-label="ملخص المستجدات">
+    <div class="overview-card"><span class="overview-label" data-ar="الإعلانات المنشورة" data-fr="Annonces publiées">الإعلانات المنشورة</span><strong id="total-count">—</strong></div>
+    <div class="overview-card"><span class="overview-label" data-ar="الفئات المغطاة" data-fr="Catégories couvertes">الفئات المغطاة</span><strong id="category-count">5</strong></div>
+    <div class="overview-card"><span class="overview-label" data-ar="أحدث تاريخ نشر" data-fr="Date de publication la plus récente">أحدث تاريخ نشر</span><strong id="latest-date">—</strong></div>
+  </section>
   <div class="toolbar"><input id="search" class="search" type="search" placeholder="ابحث في المستجدات..." aria-label="البحث في المستجدات"><div class="filters" id="filters" aria-label="تصنيف المستجدات"></div></div>
   <div class="section-head"><h2 data-ar="آخر المستجدات" data-fr="Dernières actualités">آخر المستجدات</h2><p id="result-count" aria-live="polite">جارٍ تحميل المستجدات…</p></div>
   <section class="feed" id="feed" aria-live="polite"><div class="empty"><strong>جارٍ تحميل المستجدات</strong>يرجى الانتظار…</div></section>
@@ -81,19 +86,26 @@ footer{margin-top:36px;padding:24px 0;border-top:1px solid var(--line)}
  function render(){
   const q=$('search').value.trim().toLocaleLowerCase();
   const shown=items.filter(x=>(category==='all'||x.category===category)&&(!q||[x.title_ar,x.title_fr,x.summary_ar,x.summary_fr,x.source].join(' ').toLocaleLowerCase().includes(q)));
+  const sort=$('sort-order').value;
+  shown.sort((a,b)=>sort==='oldest'?a.date.localeCompare(b.date):b.date.localeCompare(a.date));
+  $('total-count').textContent=validItems.length;
+  $('category-count').textContent=new Set(validItems.map(x=>x.category)).size;
+  const latest=validItems.reduce((m,x)=>x.date>m?x.date:m,'');
+  $('latest-date').textContent=latest?new Date(latest+'T00:00:00').toLocaleDateString(lang==='ar'?'ar-MA':lang==='fr'?'fr-FR':'en-GB'):'—';
   $('result-count').textContent=t(shown.length+' مستجد',shown.length+' actualité(s)',shown.length+' update(s)');
-  const emptyTitle=items.length===0
+  $('feed-status').textContent=t('تُعرض الإعلانات المنشورة خلال آخر 90 يوماً فقط.','Seules les annonces publiées au cours des 90 derniers jours sont affichées.','Only announcements published in the last 90 days are shown.');
+  const emptyTitle=validItems.length===0
    ?t('لا توجد إعلانات مدرجة حالياً. هذا لا يعني بالضرورة خلو المصادر الرسمية من المستجدات.','Aucune annonce n’est actuellement répertoriée. Cela ne signifie pas nécessairement que les sources officielles ne publient aucune actualité.','No announcements are currently listed. This does not necessarily mean that official sources have no updates.')
    :t('لا توجد نتائج تطابق البحث والتصنيف الحالي.','Aucun résultat ne correspond à la recherche et à la catégorie actuelles.','No results match the current search and category.');
-  const emptyDetail=items.length===0
+  const emptyDetail=validItems.length===0
    ?t('تعذّر الجمع الآلي من بعض المصادر الرسمية؛ راجع الروابط الرسمية أدناه، وستُضاف الإعلانات بعد التحقق من محتواها وتاريخها.','La collecte automatique de certaines sources officielles est actuellement indisponible. Consultez les liens officiels ci-dessous ; les annonces seront ajoutées après vérification de leur contenu et de leur date.','Automatic collection from some official sources is currently unavailable. Please use the official links below; announcements will be added after their content and dates are verified.')
    :t('جرّب تغيير كلمات البحث أو اختيار تصنيف آخر.','Essayez d’autres mots-clés ou choisissez une autre catégorie.','Try changing your search terms or selecting another category.');
   $('feed').innerHTML=shown.length?shown.map(x=>'<article class="item"><div class="item-top"><span class="tag">'+(labels[x.category]||labels.all)[languageIndex()]+'</span><time class="date" datetime="'+x.date+'">'+new Date(x.date+'T00:00:00').toLocaleDateString(lang==='ar'?'ar-MA':lang==='fr'?'fr-FR':'en-GB',{year:'numeric',month:'long',day:'numeric'})+'</time></div><h3>'+escapeHtml(lang==='ar'?(x.title_ar||x.title_fr):lang==='fr'?(x.title_fr||x.title_ar):(x.title_en||x.title_fr||x.title_ar))+'</h3><p>'+escapeHtml(lang==='ar'?(x.summary_ar||x.summary_fr):lang==='fr'?(x.summary_fr||x.summary_ar):(x.summary_en||x.summary_fr||x.summary_ar))+'</p><div class="item-foot"><span class="source">'+t('المصدر: ','Source : ','Source: ')+escapeHtml(x.source)+'</span><a class="read" href="'+safeUrl(x.url)+'" target="_blank" rel="noopener noreferrer">'+t('التفاصيل ↗','Détails ↗','Details ↗')+'</a></div></article>').join(''):'<div class="empty"><strong>'+emptyTitle+'</strong>'+emptyDetail+'</div>';
  }
  function escapeHtml(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
- function safeUrl(v){try{const u=new URL(v);return ['https:'].includes(u.protocol)?u.href:'#';}catch(_){return '#';}}
+ function safeUrl(v){try{const u=new URL(v);const allowed=['www.men.gov.ma','men.gov.ma','www.emploi-public.ma','emploi-public.ma'];return u.protocol==='https:'&&allowed.includes(u.hostname)?u.href:'#';}catch(_){return '#';}}
  $('filters').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(b){category=b.dataset.category;renderFilters();render();}});
- $('search').addEventListener('input',render);
+ $('search').addEventListener('input',render);\n $('sort-order').addEventListener('change',render);
  $('lang-toggle').addEventListener('click',()=>{const next=lang==='ar'?'fr':lang==='fr'?'en':'ar';if(window.GOSVTLanguage&&typeof window.GOSVTLanguage.set==='function'){window.GOSVTLanguage.set(next);}else{lang=next;updateLanguageUi();}});
  document.addEventListener('gosvt:languagechange',event=>{const next=event.detail&&event.detail.language;if(['ar','fr','en'].includes(next)){lang=next;updateLanguageUi();}});
  updateLanguageUi();
