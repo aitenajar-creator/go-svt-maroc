@@ -30,7 +30,7 @@ class EducationDiscoveryTests(unittest.TestCase):
           <link>https://alwadifa-maroc.com/offre/show/id/23943</link>
           <pubDate>Sat, 12 Dec 2026 12:00:00 +0100</pubDate>
           <description><![CDATA[مباريات توظيف مكونين في عدة تخصصات]]></description>
-        </item></channel></rss>""".encode("utf-8")
+        </item></channel></rss>""".encode("utf-8").encode("utf-8")
         items = DISCOVERY.parse_rss_items(xml)
         self.assertEqual(len(items), 1)
         self.assertIn("مكتب التكوين المهني", items[0]["title"])
@@ -81,7 +81,7 @@ class EducationDiscoveryTests(unittest.TestCase):
           <link>https://alwadifa-maroc.com/offre/show/id/23970</link>
           <pubDate>Sat, 12 Dec 2026 12:00:00 +0100</pubDate>
           <description><![CDATA[إعلان توظيف]]></description>
-        </item></channel></rss>"""
+        </item></channel></rss>""".encode("utf-8")
         detail = '<html><a href="https://www.emploi-public.ma/ar/notice.pdf">الوثيقة الرسمية</a></html>'.encode("utf-8")
         calls = []
 
@@ -113,12 +113,12 @@ class EducationDiscoveryTests(unittest.TestCase):
         self.assertIn("https://alwadifa-maroc.com/offre/show/id/23943", calls)
 
     def test_missing_official_link_stays_in_review_inbox_with_warning(self):
-        rss = b"""<rss><channel><item>
+        rss = """<rss><channel><item>
           <title><![CDATA[وزارة التربية الوطنية: إعلان تربوي]]></title>
           <link>https://alwadifa-maroc.com/offre/show/id/23999</link>
           <pubDate>Sat, 12 Dec 2026 12:00:00 +0100</pubDate>
           <description><![CDATA[بلاغ تربوي]]></description>
-        </item></channel></rss>"""
+        </item></channel></rss>""".encode("utf-8")
         def fake_fetch(url, hosts, timeout=18):
             if url == DISCOVERY.DISCOVERY_RSS:
                 return rss, "text/xml", url
