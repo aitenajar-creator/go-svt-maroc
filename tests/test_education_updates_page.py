@@ -17,6 +17,21 @@ class EducationUpdatesPageTests(unittest.TestCase):
         self.assertIn("Cela ne signifie pas nécessairement", page)
         self.assertIn("La collecte automatique de certaines sources officielles", page)
 
+    def test_archive_can_show_all_stored_announcements(self):
+        page = (ROOT / "education-updates.html").read_text(encoding="utf-8")
+        self.assertIn('id="archive-window"', page)
+        self.assertIn('option value="all">الأرشيف الكامل', page)
+        self.assertIn("const allItems=items.filter", page)
+        self.assertIn("$('archive-window').value==='all'", page)
+        self.assertIn("اختر الأرشيف الكامل", page)
+
+    def test_official_link_allowlist_is_loaded_from_source_registry(self):
+        page = (ROOT / "education-updates.html").read_text(encoding="utf-8")
+        self.assertIn("officialHosts=new Set", page)
+        self.assertIn("education-updates-sources.json", page)
+        self.assertIn("source.allowed_hosts||[]", page)
+        self.assertIn("officialHosts.has(u.hostname.toLowerCase())", page)
+
     def test_search_or_category_miss_has_a_distinct_message(self):
         page = (ROOT / "education-updates.html").read_text(encoding="utf-8")
         self.assertIn("لا توجد نتائج تطابق البحث والتصنيف الحالي", page)
