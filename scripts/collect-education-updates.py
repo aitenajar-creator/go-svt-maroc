@@ -30,6 +30,9 @@ SOURCE_TIME_BUDGET = 100
 # The homepage is only a discovery hint; do not let a slow landing page
 # consume the time needed for independent feeds and sitemap fallbacks.
 HOMEPAGE_TIME_BUDGET = 15
+# Hosts that returned a valid HTTPS response during this collector execution.
+# This distinguishes a genuinely empty feed from a total upstream outage.
+REACHABLE_HOSTS = set()
 USER_AGENT = "GOSVTMaroc-EducationUpdatesBot/2.0 (+https://gosvtmaroc.com/)"
 ARABIC_RE = re.compile(r"[\u0600-\u06ff]")
 SPACE_RE = re.compile(r"\s+")
@@ -106,6 +109,7 @@ def get(url, hosts, deadline=None, max_attempts=None):
                 if final.scheme != "https" or final.hostname not in hosts:
                     raise ValueError("Redirected outside the official host allowlist")
                 body = read_bounded_response(response, deadline)
+                REACHABLE_HOSTS.add(final.hostname)
                 return body, response.headers.get_content_type(), response.geturl()
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             elapsed = time.monotonic() - request_started
@@ -725,8 +729,26 @@ def merge_bilingual_items(records):
         merged.append(item)
     return merged
 
+def validate_source_connectivity(config):
+    """Fail only when every configured official source is unreachable."""
+    sources = config.get("feeds", [])
+    unavailable = [
+        source["name"] for source in sources
+        if not (set(source.get("allowed_hosts", [])) & REACHABLE_HOSTS)
+    ]
+    if unavailable:
+        print("WARN official sources unreachable: " + "; ".join(unavailable))
+    if sources and len(unavailable) == len(sources):
+        raise RuntimeError(
+            "All configured official education sources are unreachable; "
+            "the existing feed was left untouched."
+        )
+
+
 def main():
     config = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    REACHABLE_HOSTS.clear()
+    now = datetime.now(timezone.utc)
     current = json.loads(OUTPUT.read_text(encoding="utf-8")) if OUTPUT.exists() else {"items": []}
     # Drop previously retained records whose descriptions were actually site-wide
     # contact-form boilerplate, not summaries of the announcements.
@@ -745,7 +767,6 @@ def main():
     if removed:
         print(f"Education updates collector: removed {removed} item(s) with boilerplate summaries")
     seen = {(x.get("date"), x.get("url")) for x in items if isinstance(x, dict)}
-    now = datetime.now(timezone.utc)
     added = 0
     for source in config["feeds"]:
         for title, summary, url, published, category in collect_source(source, now):
@@ -766,6 +787,7 @@ def main():
             })
             seen.add((date, url))
             added += 1
+    validate_source_connectivity(config)
     items = merge_bilingual_items(items)
     items.sort(key=lambda item: (item.get("date", ""), item.get("url", "")), reverse=True)
     payload = {"items": items[:250]}

@@ -522,5 +522,65 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
 
 
 
+    def test_collector_main_initializes_clock_before_filtering_retained_items(self):
+        import json
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            registry = root / "sources.json"
+            output = root / "feed.json"
+            registry.write_text(json.dumps({"feeds": [{
+                "name": "Test source", "homepage": "https://official.example/",
+                "categories": ["notes"], "allowed_hosts": ["official.example"]
+            }]}), encoding="utf-8")
+            output.write_text(json.dumps({"items": []}), encoding="utf-8")
+
+            def reachable_source(source, now):
+                COLLECTOR.REACHABLE_HOSTS.add("official.example")
+                return []
+
+            with (mock.patch.object(COLLECTOR, "REGISTRY", registry),
+                  mock.patch.object(COLLECTOR, "OUTPUT", output),
+                  mock.patch.object(COLLECTOR, "collect_source", side_effect=reachable_source)):
+                COLLECTOR.main()
+
+            self.assertEqual(json.loads(output.read_text(encoding="utf-8"))["items"], [])
+
+    def test_collector_fails_when_all_official_sources_are_unreachable(self):
+        import json
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            registry = root / "sources.json"
+            output = root / "feed.json"
+            original = {"items": [{"title_ar": "إعلان محفوظ"}]}
+            registry.write_text(json.dumps({"feeds": [{
+                "name": "Test source", "homepage": "https://official.example/",
+                "categories": ["notes"], "allowed_hosts": ["official.example"]
+            }]}), encoding="utf-8")
+            output.write_text(json.dumps(original), encoding="utf-8")
+
+            with (mock.patch.object(COLLECTOR, "REGISTRY", registry),
+                  mock.patch.object(COLLECTOR, "OUTPUT", output),
+                  mock.patch.object(COLLECTOR, "collect_source", return_value=[])):
+                with self.assertRaisesRegex(RuntimeError, "All configured official education sources are unreachable"):
+                    COLLECTOR.main()
+
+            self.assertEqual(json.loads(output.read_text(encoding="utf-8")), original)
+
+    def test_partial_official_source_outage_is_reported_but_not_fatal(self):
+        config = {"feeds": [
+            {"name": "Reachable", "allowed_hosts": ["a.gov.ma"]},
+            {"name": "Unavailable", "allowed_hosts": ["b.gov.ma"]},
+        ]}
+        COLLECTOR.REACHABLE_HOSTS.clear()
+        COLLECTOR.REACHABLE_HOSTS.add("a.gov.ma")
+        COLLECTOR.validate_source_connectivity(config)
+
+
 if __name__ == "__main__":
     unittest.main()
