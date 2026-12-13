@@ -102,7 +102,10 @@ def get(url, hosts, deadline=None, max_attempts=None):
         raise ValueError("URL is outside the configured HTTPS source host allowlist")
     # urllib requires non-ASCII URL path characters to be percent-encoded.
     # Ministry listing slugs are Arabic, so encode them before constructing Request.
-    request_url = urllib.parse.quote(url, safe=":/?&=#%+;,@!        "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, text/html"
+    request_url = urllib.parse.quote(url, safe=":/?&=#%+;,@!()*[]")
+    request = urllib.request.Request(request_url, headers={
+        "User-Agent": USER_AGENT,
+        "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, text/html"
     })
     last_error = None
     attempts = REQUEST_ATTEMPTS if max_attempts is None else max(1, int(max_attempts))
