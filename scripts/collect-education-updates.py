@@ -188,6 +188,14 @@ TRAINING_ROLE_TERMS = (
     "formateur", "formateurs",
     "مستشار في التوجيه", "مستشاري التوجيه", "conseiller en orientation",
 )
+RELATED_EDUCATION_INSTITUTION_TERMS = (
+    "مؤسسة محمد السادس للنهوض بالأعمال الاجتماعية للتربية والتكوين",
+    "fondation mohammed vi de promotion des oeuvres sociales de l'education",
+)
+RELATED_EDUCATION_ROLE_TERMS = (
+    "مسؤول المركز الثقافي",
+    "responsable du centre culturel",
+)
 HIGHER_ED_TERMS = (
     "enseignement supérieur", "université", "universite", "universitaire",
     "universitaires", "faculté", "faculte", "maître de conférences",
@@ -206,12 +214,22 @@ def is_relevant_candidate(title, summary, category):
     has_higher_ed_context = any(term.casefold() in text for term in HIGHER_ED_TERMS)
     has_training_institution = any(term.casefold() in text for term in TRAINING_INSTITUTION_TERMS)
     has_training_role = any(term.casefold() in text for term in TRAINING_ROLE_TERMS)
-    # Explicit school-system context takes precedence. For OFPPT, require both
-    # a named vocational-training institution and an instructional/guidance role;
-    # this does not admit unrelated warehouse, reception or generic office jobs.
+    has_related_institution = any(term.casefold() in text for term in RELATED_EDUCATION_INSTITUTION_TERMS)
+    has_related_role = (
+        any(term.casefold() in text for term in RELATED_EDUCATION_ROLE_TERMS)
+        or ("مسؤول" in text and ("مركز ثقافي" in text or "مراكز ثقافية" in text))
+    )
+    # Explicit school-system context takes precedence. For vocational training,
+    # require a named institution plus an instructional/guidance role. For the
+    # education-sector social foundation, only cultural-centre leadership roles
+    # are included; unrelated office and technical vacancies remain excluded.
     if has_higher_ed_context and not has_school_context:
         return False
-    return has_school_context or (has_training_institution and has_training_role)
+    return (
+        has_school_context
+        or (has_training_institution and has_training_role)
+        or (has_related_institution and has_related_role)
+    )
 
 class PageParser(HTMLParser):
     def __init__(self, base_url):
