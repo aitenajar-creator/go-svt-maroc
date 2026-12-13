@@ -91,9 +91,7 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
         def fake_get(url, hosts, deadline=None, max_attempts=None):
             raise TimeoutError("listing page unavailable in isolated test")
 
-        with mock.patch.object(COLLECTOR, "discover_sitemaps", return_value=[]), \\
-             mock.patch.object(COLLECTOR, "discover_feeds", side_effect=fake_homepage), \\
-             mock.patch.object(COLLECTOR, "get", side_effect=fake_get):
+        with mock.patch.object(COLLECTOR, "discover_sitemaps", return_value=[]), mock.patch.object(COLLECTOR, "discover_feeds", side_effect=fake_homepage), mock.patch.object(COLLECTOR, "get", side_effect=fake_get):
             COLLECTOR.collect_source(
                 source, COLLECTOR.datetime(2026, 12, 13, tzinfo=COLLECTOR.timezone.utc)
             )
