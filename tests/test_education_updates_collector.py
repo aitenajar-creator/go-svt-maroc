@@ -789,5 +789,50 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
         self.assertEqual(results[0][4], "notes")
         self.assertEqual(results[0][2], pdf_url)
 
+
+    def test_get_percent_encodes_arabic_path_before_urllib_request(self):
+        requested = {}
+
+        class FakeHeaders:
+            def get_content_type(self):
+                return "text/html"
+
+        class FakeResponse:
+            headers = FakeHeaders()
+            fp = None
+
+            def __init__(self):
+                self.parts = [b"<html>ok</html>", b""]
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def geturl(self):
+                return "https://www.men.gov.ma/%D9%85%D8%B0%D9%83%D8%B1%D8%A7%D8%AA"
+
+            def read(self, size):
+                return self.parts.pop(0)
+
+        def fake_urlopen(request, timeout):
+            requested["url"] = request.full_url
+            requested["timeout"] = timeout
+            return FakeResponse()
+
+        COLLECTOR.REACHABLE_HOSTS.clear()
+        with mock.patch.object(COLLECTOR.urllib.request, "urlopen", side_effect=fake_urlopen):
+            body, content_type, final_url = COLLECTOR.get(
+                "https://www.men.gov.ma/مذكرات",
+                {"www.men.gov.ma"},
+            )
+
+        self.assertEqual(requested["url"], "https://www.men.gov.ma/%D9%85%D8%B0%D9%83%D8%B1%D8%A7%D8%AA")
+        self.assertEqual(body, b"<html>ok</html>")
+        self.assertEqual(content_type, "text/html")
+        self.assertEqual(final_url, requested["url"])
+        self.assertIn("www.men.gov.ma", COLLECTOR.REACHABLE_HOSTS)
+
 if __name__ == "__main__":
     unittest.main()

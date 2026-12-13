@@ -100,7 +100,10 @@ def read_bounded_response(response, deadline=None):
 def get(url, hosts, deadline=None, max_attempts=None):
     if not safe_official_url(url, hosts):
         raise ValueError("URL is outside the configured HTTPS source host allowlist")
-    request = urllib.request.Request(url, headers={
+    # urllib requires non-ASCII URL path characters to be percent-encoded.
+    # Ministry listing slugs are Arabic, so encode them before constructing Request.
+    request_url = urllib.parse.quote(url, safe=":/?&=#%+;,@!()*[]")
+    request = urllib.request.Request(request_url, headers={
         "User-Agent": USER_AGENT,
         "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, text/html"
     })
