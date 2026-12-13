@@ -452,6 +452,15 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
         self.assertEqual(len(COLLECTOR.merge_bilingual_items(records)), 2)
 
 
+    def test_publication_window_rejects_stale_and_future_announcements(self):
+        now = COLLECTOR.datetime(2026, 12, 13, tzinfo=COLLECTOR.timezone.utc)
+        self.assertTrue(COLLECTOR.is_within_publication_window("2026-12-13", now))
+        self.assertTrue(COLLECTOR.is_within_publication_window("2026-09-14", now))
+        self.assertFalse(COLLECTOR.is_within_publication_window("2026-09-13", now))
+        self.assertTrue(COLLECTOR.is_within_publication_window("2026-12-14", now))
+        self.assertFalse(COLLECTOR.is_within_publication_window("2026-12-15", now))
+        self.assertFalse(COLLECTOR.is_within_publication_window("not-a-date", now))
+
     def test_retained_jobs_feed_contains_only_school_sector_recruitment(self):
         feed_path = COLLECTOR.ROOT / "education-updates.json"
         payload = __import__("json").loads(feed_path.read_text(encoding="utf-8"))
