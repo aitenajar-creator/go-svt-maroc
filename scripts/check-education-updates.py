@@ -96,8 +96,11 @@ for index, item in enumerate(payload["items"], start=1):
     except ValueError:
         fail(f"{prefix} has an invalid calendar date")
     today_utc = datetime.now(timezone.utc).date()
-    if not today_utc - timedelta(days=90) <= published_date <= today_utc + timedelta(days=1):
-        fail(f"{prefix} publication date is outside the last 90 days (with one day of clock-skew tolerance)")
+    # Historical records are valid archive entries. Only newly collected items
+    # are restricted to 90 days by the collector; the feed validator must not
+    # reject older verified records retained for the full archive.
+    if published_date > today_utc + timedelta(days=1):
+        fail(f"{prefix} publication date is more than one day in the future")
     url = item.get("url")
     if not isinstance(url, str):
         fail(f'{prefix} requires an https "url"')

@@ -548,6 +548,92 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
 
             self.assertEqual(json.loads(output.read_text(encoding="utf-8"))["items"], [])
 
+    def test_collector_retains_historical_announcements_for_full_archive(self):
+        import json
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            registry = root / "sources.json"
+            output = root / "feed.json"
+            archived = {
+                "title_ar": "بلاغ تربوي قديم",
+                "title_fr": "",
+                "summary_ar": "بلاغ رسمي محفوظ من سنة سابقة ضمن الأرشيف التربوي.",
+                "summary_fr": "",
+                "source": "Test source",
+                "category": "notes",
+                "date": "2025-01-15",
+                "url": "https://official.example/notes/2025-01-15",
+                "original_language": "ar",
+            }
+            registry.write_text(json.dumps({"feeds": [{
+                "name": "Test source", "homepage": "https://official.example/",
+                "categories": ["notes"], "allowed_hosts": ["official.example"]
+            }]}), encoding="utf-8")
+            output.write_text(json.dumps({"items": [archived]}), encoding="utf-8")
+
+            def reachable_source(source, now):
+                COLLECTOR.REACHABLE_HOSTS.add("official.example")
+                return []
+
+            with (mock.patch.object(COLLECTOR, "REGISTRY", registry),
+                  mock.patch.object(COLLECTOR, "OUTPUT", output),
+                  mock.patch.object(COLLECTOR, "collect_source", side_effect=reachable_source)):
+                COLLECTOR.main()
+
+            saved = json.loads(output.read_text(encoding="utf-8"))["items"]
+            self.assertEqual(len(saved), 1)
+            self.assertEqual(saved[0]["date"], "2025-01-15")
+            self.assertEqual(saved[0]["url"], archived["url"])
+
+    def test_feed_validator_accepts_historical_archive_records(self):
+        import json
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            categories = {
+                name: {"sources": [{"name": "Test source", "url": "https://official.example/"}]}
+                for name in ("notes", "jobs", "exams", "training", "school")
+            }
+            registry = {
+                "categories": categories,
+                "feeds": [{
+                    "name": "Test source",
+                    "homepage": "https://official.example/",
+                    "categories": ["notes", "jobs", "exams", "training", "school"],
+                    "allowed_hosts": ["official.example"],
+                }],
+            }
+            item = {
+                "title_ar": "بلاغ تربوي مؤرشف",
+                "title_fr": "",
+                "summary_ar": "بلاغ رسمي قديم محفوظ في الأرشيف.",
+                "summary_fr": "",
+                "source": "Test source",
+                "category": "notes",
+                "date": "2024-01-15",
+                "url": "https://official.example/notices/2024-01-15",
+                "original_language": "ar",
+            }
+            (root / "education-updates-sources.json").write_text(
+                json.dumps(registry), encoding="utf-8"
+            )
+            (root / "education-updates.json").write_text(
+                json.dumps({"items": [item]}), encoding="utf-8"
+            )
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "scripts" / "check-education-updates.py"), str(root)],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("OK (1 item(s)", result.stdout)
+
     def test_collector_fails_when_all_official_sources_are_unreachable(self):
         import json
         import tempfile
