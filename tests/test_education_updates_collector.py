@@ -895,6 +895,32 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
             self.assertEqual(call.kwargs["max_attempts"], 1)
             self.assertLessEqual(call.kwargs["deadline"] - COLLECTOR.time.monotonic(), 8.1)
 
+    def test_discovery_verification_rotates_batches_every_four_hours(self):
+        config = {"feeds": [{
+            "name": "وزارة التربية الوطنية",
+            "categories": ["notes"],
+            "allowed_hosts": ["www.men.gov.ma"],
+        }]}
+        candidates = [{
+            "review_status": "pending_review",
+            "official_links": [{"url": f"https://www.men.gov.ma/notice-{index}"}],
+        } for index in range(24)]
+        batches = []
+        for hour in (0, 4):
+            now = COLLECTOR.datetime(2026, 12, 14, hour, tzinfo=COLLECTOR.timezone.utc)
+            requested = []
+
+            def unavailable(url, hosts, deadline=None, max_attempts=None):
+                requested.append(url)
+                raise TimeoutError("simulated timeout")
+
+            with mock.patch.object(COLLECTOR, "get", side_effect=unavailable):
+                COLLECTOR.collect_discovered_official_links(config, now, candidates)
+            self.assertEqual(len(requested), 8)
+            batches.append(set(requested))
+
+        self.assertTrue(batches[0].isdisjoint(batches[1]))
+
     def test_discovery_lead_never_fetches_non_allowlisted_links(self):
         now = COLLECTOR.datetime(2026, 12, 14, tzinfo=COLLECTOR.timezone.utc)
         config = {"feeds": [{
