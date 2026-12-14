@@ -874,6 +874,27 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
         self.assertEqual(results[0]["category"], "school")
         self.assertNotIn("عنوان من موقع الرصد", results[0]["title_ar"])
 
+    def test_discovery_verification_is_bounded_to_eight_official_links(self):
+        now = COLLECTOR.datetime(2026, 12, 14, tzinfo=COLLECTOR.timezone.utc)
+        config = {"feeds": [{
+            "name": "وزارة التربية الوطنية",
+            "categories": ["notes"],
+            "allowed_hosts": ["www.men.gov.ma"],
+        }]}
+        candidates = [{
+            "review_status": "pending_review",
+            "official_links": [{"url": f"https://www.men.gov.ma/notice-{index}"}],
+        } for index in range(12)]
+
+        with mock.patch.object(COLLECTOR, "get", side_effect=TimeoutError("simulated timeout")) as fetch:
+            results = COLLECTOR.collect_discovered_official_links(config, now, candidates)
+
+        self.assertEqual(results, [])
+        self.assertEqual(fetch.call_count, 8)
+        for call in fetch.call_args_list:
+            self.assertEqual(call.kwargs["max_attempts"], 1)
+            self.assertLessEqual(call.kwargs["deadline"] - COLLECTOR.time.monotonic(), 8.1)
+
     def test_discovery_lead_never_fetches_non_allowlisted_links(self):
         now = COLLECTOR.datetime(2026, 12, 14, tzinfo=COLLECTOR.timezone.utc)
         config = {"feeds": [{
