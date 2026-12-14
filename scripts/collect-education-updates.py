@@ -911,26 +911,36 @@ def collect_discovered_official_links(config, now, candidates=None):
 
     promoted, seen_urls = [], set()
     # Keep discovery verification bounded so it cannot consume the entire
-    # publisher job before the primary official feeds are checked.
-    inspected, max_inspections = 0, 8
+    # publisher job before the primary official feeds are checked. Rotate the
+    # batch every four-hour publishing slot so a long candidate list is not
+    # permanently blocked behind the same first eight links.
+    max_inspections = 8
     per_link_budget = 8
-    for candidate in sorted(candidates, key=lambda item: item.get("date", ""), reverse=True):
-        if candidate.get("review_status") == "rejected":
-            continue
+    ordered_candidates = sorted(
+        (item for item in candidates if item.get("review_status") != "rejected"),
+        key=lambda item: item.get("date", ""), reverse=True,
+    )
+    eligible_links = []
+    for candidate in ordered_candidates:
         for link in candidate.get("official_links", []):
             url = link.get("url", "")
             host = urllib.parse.urlparse(url).hostname
             source_options = sources_by_host.get(host, [])
-            if not source_options or not any(
+            if (source_options and any(
                 safe_official_url(url, option.get("allowed_hosts", []))
                 for option in source_options
-            ) or url in seen_urls:
-                continue
-            seen_urls.add(url)
-            if inspected >= max_inspections:
-                print(f"WARN candidate official-link inspection limit reached ({max_inspections})")
-                print(f"INFO discovery leads: inspected={inspected}; verified={len(promoted)}")
-                return promoted
+            ) and url not in seen_urls):
+                seen_urls.add(url)
+                eligible_links.append((url, source_options))
+
+    if eligible_links:
+        slot = int(now.timestamp()) // (4 * 60 * 60)
+        offset = (slot * max_inspections) % len(eligible_links)
+        eligible_links = eligible_links[offset:] + eligible_links[:offset]
+
+    inspected = 0
+    for url, source_options in eligible_links[:max_inspections]:
+            host = urllib.parse.urlparse(url).hostname
             inspected += 1
             try:
                 body, content_type, final_url = get(
