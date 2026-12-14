@@ -602,6 +602,7 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
                 "date": "2025-01-15",
                 "url": "https://official.example/notes/2025-01-15",
                 "original_language": "ar",
+                "verification_status": "official_link_verified",
             }
             registry.write_text(json.dumps({"feeds": [{
                 "name": "Test source", "homepage": "https://official.example/",
@@ -655,10 +656,22 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
                 "date": "2024-01-15",
                 "url": "https://official.example/notices/2024-01-15",
                 "original_language": "ar",
+                "verification_status": "official_link_referenced_content_fetch_unavailable",
             }
             (root / "education-updates-sources.json").write_text(
                 json.dumps(registry), encoding="utf-8"
             )
+            (root / "education-updates.json").write_text(
+                json.dumps({"items": [item]}), encoding="utf-8"
+            )
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "scripts" / "check-education-updates.py"), str(root)],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("not verified from the official announcement content", result.stderr)
+
+            item["verification_status"] = "official_link_verified"
             (root / "education-updates.json").write_text(
                 json.dumps({"items": [item]}), encoding="utf-8"
             )
@@ -872,6 +885,7 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
         self.assertEqual(results[0]["source"], source["name"])
         self.assertEqual(results[0]["date"], "2026-12-13")
         self.assertEqual(results[0]["category"], "school")
+        self.assertEqual(results[0]["verification_status"], "official_link_verified")
         self.assertNotIn("عنوان من موقع الرصد", results[0]["title_ar"])
 
     def test_discovery_verification_is_bounded_to_eight_official_links(self):
