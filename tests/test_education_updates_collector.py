@@ -669,7 +669,7 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
                 capture_output=True, text=True, check=False,
             )
             self.assertNotEqual(result.returncode, 0)
-            self.assertIn("not verified from the official announcement content", result.stderr)
+            self.assertIn("not verified from official announcement content or manual official review", result.stderr)
 
             item["verification_status"] = "official_link_verified"
             (root / "education-updates.json").write_text(
