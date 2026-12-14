@@ -6,6 +6,7 @@ on:
     paths:
       - "scripts/collect-education-updates.py"
       - "education-updates-sources.json"
+      - "education-updates-candidates.json"
       - "requirements-education-updates.txt"
       - ".github/workflows/publish-education-updates.yml"
   schedule:
