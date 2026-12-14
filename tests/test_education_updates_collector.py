@@ -834,5 +834,62 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
         self.assertEqual(final_url, requested["url"])
         self.assertIn("www.men.gov.ma", COLLECTOR.REACHABLE_HOSTS)
 
+    def test_discovery_lead_is_published_only_from_verified_official_content(self):
+        now = COLLECTOR.datetime(2026, 12, 14, tzinfo=COLLECTOR.timezone.utc)
+        official_url = "https://www.men.gov.ma/actualites/communique-123"
+        source = {
+            "name": "وزارة التربية الوطنية",
+            "homepage": "https://www.men.gov.ma/",
+            "categories": ["notes", "jobs", "exams", "training", "school"],
+            "allowed_hosts": ["www.men.gov.ma"],
+        }
+        config = {"feeds": [source]}
+        candidates = [{
+            "candidate_id": "alwadifa-99999",
+            "date": "2026-12-13",
+            "review_status": "pending_review",
+            "title_ar": "عنوان من موقع الرصد لا يعتمد للنشر",
+            "official_links": [{"url": official_url}],
+        }]
+        official_html = """
+        <html><head><title>مذكرة رسمية حول تنظيم الحياة المدرسية</title></head>
+        <body><main>
+          <p>أصدرت وزارة التربية الوطنية مذكرة رسمية تتضمن إجراءات تنظيم الحياة المدرسية
+          والأنشطة التربوية داخل المؤسسات التعليمية.</p>
+          <p>توضح المذكرة أدوار الأندية التربوية وآليات تنزيل الأنشطة بالمؤسسات.</p>
+          <p>تاريخ النشر: 2026-12-13</p>
+        </main></body></html>
+        """.encode("utf-8")
+
+        with mock.patch.object(
+            COLLECTOR, "get",
+            return_value=(official_html, "text/html", official_url),
+        ):
+            results = COLLECTOR.collect_discovered_official_links(config, now, candidates)
+
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0]["url"], official_url)
+        self.assertEqual(results[0]["source"], source["name"])
+        self.assertEqual(results[0]["date"], "2026-12-13")
+        self.assertEqual(results[0]["category"], "notes")
+        self.assertNotIn("عنوان من موقع الرصد", results[0]["title_ar"])
+
+    def test_discovery_lead_never_fetches_non_allowlisted_links(self):
+        now = COLLECTOR.datetime(2026, 12, 14, tzinfo=COLLECTOR.timezone.utc)
+        config = {"feeds": [{
+            "name": "وزارة التربية الوطنية",
+            "categories": ["notes"],
+            "allowed_hosts": ["www.men.gov.ma"],
+        }]}
+        candidates = [{
+            "review_status": "pending_review",
+            "official_links": [{"url": "https://example.com/fake-notice"}],
+        }]
+        with mock.patch.object(COLLECTOR, "get") as fetch:
+            results = COLLECTOR.collect_discovered_official_links(config, now, candidates)
+        self.assertEqual(results, [])
+        fetch.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()
