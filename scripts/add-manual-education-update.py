@@ -102,7 +102,8 @@ def main():
         "category": category,
         "date": published.isoformat(),
         "url": url,
-        "original_language": "ar" if ARABIC_RE.search(title) else "fr"
+        "original_language": "ar" if ARABIC_RE.search(title) else "fr",
+        "verification_status": "manual_official_review"
     })
     payload["items"].sort(key=lambda item: (item.get("date", ""), item.get("url", "")), reverse=True)
     payload["items"] = payload["items"][:250]
