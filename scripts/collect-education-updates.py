@@ -1021,7 +1021,7 @@ def main():
         if isinstance(x, dict) and is_valid_publication_date(x.get("date"))
         and not is_boilerplate_summary(x.get("summary_ar", ""))
         and not is_boilerplate_summary(x.get("summary_fr", ""))
-        and x.get("verification_status") == "official_link_verified"
+        and x.get("verification_status") in {"official_link_verified", "manual_official_review"}
         and (x.get("category") != "jobs" or is_relevant_candidate(
             x.get("title_ar", "") or x.get("title_fr", ""),
             x.get("summary_ar", "") or x.get("summary_fr", ""),
