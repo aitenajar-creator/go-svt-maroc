@@ -871,7 +871,7 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
         self.assertEqual(results[0]["url"], official_url)
         self.assertEqual(results[0]["source"], source["name"])
         self.assertEqual(results[0]["date"], "2026-12-13")
-        self.assertEqual(results[0]["category"], "notes")
+        self.assertEqual(results[0]["category"], "school")
         self.assertNotIn("عنوان من موقع الرصد", results[0]["title_ar"])
 
     def test_discovery_lead_never_fetches_non_allowlisted_links(self):
