@@ -891,6 +891,92 @@ def merge_bilingual_items(records):
         merged.append(item)
     return merged
 
+def collect_discovered_official_links(config, now, candidates=None):
+    """Publish discovery leads only after parsing their official source content.
+
+    The discovery index supplies URLs to inspect, never announcement text or
+    dates. Official HTML/PDF content must contain a title, substantial summary,
+    explicit publication date, and a matching education category.
+    """
+    if candidates is None:
+        inbox = ROOT / "education-updates-candidates.json"
+        if not inbox.exists():
+            return []
+        candidates = json.loads(inbox.read_text(encoding="utf-8")).get("items", [])
+
+    sources_by_host = {}
+    for source in config.get("feeds", []):
+        for host in source.get("allowed_hosts", []):
+            sources_by_host.setdefault(host, []).append(source)
+
+    promoted, seen_urls = [], set()
+    inspected, max_inspections = 0, 40
+    for candidate in sorted(candidates, key=lambda item: item.get("date", ""), reverse=True):
+        if candidate.get("review_status") == "rejected":
+            continue
+        for link in candidate.get("official_links", []):
+            url = link.get("url", "")
+            host = urllib.parse.urlparse(url).hostname
+            source_options = sources_by_host.get(host, [])
+            if not source_options or not any(
+                safe_official_url(url, option.get("allowed_hosts", []))
+                for option in source_options
+            ) or url in seen_urls:
+                continue
+            seen_urls.add(url)
+            if inspected >= max_inspections:
+                print(f"WARN candidate official-link inspection limit reached ({max_inspections})")
+                print(f"INFO discovery leads: inspected={inspected}; verified={len(promoted)}")
+                return promoted
+            inspected += 1
+            try:
+                body, content_type, final_url = get(
+                    url, source_options[0].get("allowed_hosts", []),
+                    deadline=time.monotonic() + 24, max_attempts=1,
+                )
+                if not safe_official_url(final_url, source_options[0].get("allowed_hosts", [])):
+                    raise ValueError("Official link redirected outside its allowlist")
+                is_pdf = "pdf" in (content_type or "").casefold() or body.lstrip().startswith(b"%PDF-")
+                if is_pdf:
+                    title, summary, published, _ = pdf_metadata(body, final_url)
+                else:
+                    title, summary, published, _ = page_metadata(body, final_url)
+                if not title or not summary or not published:
+                    print(f"INFO candidate link rejected: missing official title, summary or explicit publication date: {final_url}")
+                    continue
+                if not (now - timedelta(days=MAX_AGE_DAYS) <= published <= now + timedelta(days=1)):
+                    continue
+
+                category, selected_source = None, source_options[0]
+                for option in source_options:
+                    match = category_for(title, summary, option.get("categories", []))
+                    if match and (match != "jobs" or is_relevant_candidate(title, summary, match)):
+                        category, selected_source = match, option
+                        break
+                if not category:
+                    continue
+
+                path_parts = [part.casefold() for part in urllib.parse.urlparse(final_url).path.split("/") if part]
+                locale = next((part for part in path_parts if part in ("ar", "fr")), "")
+                language = locale or ("ar" if ARABIC_RE.search(title) else "fr")
+                promoted.append({
+                    "title_ar": title if ARABIC_RE.search(title) else "",
+                    "title_fr": title if title and not ARABIC_RE.search(title) else "",
+                    "summary_ar": summary if ARABIC_RE.search(summary) else "",
+                    "summary_fr": summary if summary and not ARABIC_RE.search(summary) else "",
+                    "source": selected_source["name"],
+                    "category": category,
+                    "date": published.date().isoformat(),
+                    "url": final_url,
+                    "original_language": language,
+                })
+                print(f"VERIFIED discovery lead: category={category}; date={published.date().isoformat()}; url={final_url}")
+            except Exception as exc:
+                print(f"WARN candidate official link unavailable: {url}: {type(exc).__name__}: {exc}")
+    print(f"INFO discovery leads: inspected={inspected}; verified={len(promoted)}")
+    return promoted
+
+
 def validate_source_connectivity(config):
     """Fail only when every configured official source is unreachable."""
     sources = config.get("feeds", [])
@@ -932,6 +1018,13 @@ def main():
         print(f"Education updates collector: removed {removed} item(s) with boilerplate summaries")
     seen = {(x.get("date"), x.get("url")) for x in items if isinstance(x, dict)}
     added = 0
+    discovered_records = collect_discovered_official_links(config, now)
+    for record in discovered_records:
+        key = (record.get("date"), record.get("url"))
+        if key not in seen:
+            items.append(record)
+            seen.add(key)
+            added += 1
     for source in config["feeds"]:
         for title, summary, url, published, category in collect_source(source, now):
             date = published.date().isoformat()
