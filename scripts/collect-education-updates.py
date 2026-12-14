@@ -910,7 +910,10 @@ def collect_discovered_official_links(config, now, candidates=None):
             sources_by_host.setdefault(host, []).append(source)
 
     promoted, seen_urls = [], set()
-    inspected, max_inspections = 0, 40
+    # Keep discovery verification bounded so it cannot consume the entire
+    # publisher job before the primary official feeds are checked.
+    inspected, max_inspections = 0, 8
+    per_link_budget = 8
     for candidate in sorted(candidates, key=lambda item: item.get("date", ""), reverse=True):
         if candidate.get("review_status") == "rejected":
             continue
@@ -932,7 +935,7 @@ def collect_discovered_official_links(config, now, candidates=None):
             try:
                 body, content_type, final_url = get(
                     url, source_options[0].get("allowed_hosts", []),
-                    deadline=time.monotonic() + 24, max_attempts=1,
+                    deadline=time.monotonic() + per_link_budget, max_attempts=1,
                 )
                 if not safe_official_url(final_url, source_options[0].get("allowed_hosts", [])):
                     raise ValueError("Official link redirected outside its allowlist")
