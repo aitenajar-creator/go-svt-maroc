@@ -982,6 +982,7 @@ def collect_discovered_official_links(config, now, candidates=None):
                     "date": published.date().isoformat(),
                     "url": final_url,
                     "original_language": language,
+                    "verification_status": "official_link_verified",
                 })
                 print(f"VERIFIED discovery lead: category={category}; date={published.date().isoformat()}; url={final_url}")
             except Exception as exc:
@@ -1020,6 +1021,7 @@ def main():
         if isinstance(x, dict) and is_valid_publication_date(x.get("date"))
         and not is_boilerplate_summary(x.get("summary_ar", ""))
         and not is_boilerplate_summary(x.get("summary_fr", ""))
+        and x.get("verification_status") == "official_link_verified"
         and (x.get("category") != "jobs" or is_relevant_candidate(
             x.get("title_ar", "") or x.get("title_fr", ""),
             x.get("summary_ar", "") or x.get("summary_fr", ""),
@@ -1053,7 +1055,8 @@ def main():
                 "summary_ar": summary if ARABIC_RE.search(summary) else "",
                 "summary_fr": summary if summary and not ARABIC_RE.search(summary) else "",
                 "source": source["name"], "category": category,
-                "date": date, "url": url, "original_language": language
+                "date": date, "url": url, "original_language": language,
+                "verification_status": "official_link_verified"
             })
             seen.add((date, url))
             added += 1
