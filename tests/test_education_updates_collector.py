@@ -188,18 +188,13 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
                     "exams",
                 )
 
-    def test_live_feed_classifies_exam_notices_separately_from_recruitment(self):
+    def test_public_feed_contains_only_explicitly_verified_notices(self):
         import json
         payload = json.loads((COLLECTOR.ROOT / "education-updates.json").read_text(encoding="utf-8"))
-        exam_items = [
-            item for item in payload.get("items", [])
-            if "الاختبارات الشفوية" in item.get("title_ar", "")
-            or "مواعيد ومراكز إجراء الاختبارات" in item.get("title_ar", "")
-            or "الاختبارات الكتابية" in item.get("title_ar", "")
-        ]
-        self.assertEqual(len(exam_items), 4)
-        self.assertTrue(all(item.get("category") == "exams" for item in exam_items))
-        self.assertTrue(any(item.get("category") == "jobs" for item in payload.get("items", [])))
+        self.assertTrue(all(
+            item.get("verification_status") in {"official_link_verified", "manual_official_review"}
+            for item in payload.get("items", [])
+        ))
 
     def test_jobs_filter_accepts_moroccan_teaching_and_education_roles(self):
         examples = (
@@ -602,6 +597,7 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
                 "date": "2025-01-15",
                 "url": "https://official.example/notes/2025-01-15",
                 "original_language": "ar",
+                "verification_status": "official_link_verified",
             }
             registry.write_text(json.dumps({"feeds": [{
                 "name": "Test source", "homepage": "https://official.example/",
@@ -655,10 +651,22 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
                 "date": "2024-01-15",
                 "url": "https://official.example/notices/2024-01-15",
                 "original_language": "ar",
+                "verification_status": "official_link_referenced_content_fetch_unavailable",
             }
             (root / "education-updates-sources.json").write_text(
                 json.dumps(registry), encoding="utf-8"
             )
+            (root / "education-updates.json").write_text(
+                json.dumps({"items": [item]}), encoding="utf-8"
+            )
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "scripts" / "check-education-updates.py"), str(root)],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("not verified from official announcement content or manual official review", result.stderr)
+
+            item["verification_status"] = "official_link_verified"
             (root / "education-updates.json").write_text(
                 json.dumps({"items": [item]}), encoding="utf-8"
             )
@@ -872,6 +880,7 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
         self.assertEqual(results[0]["source"], source["name"])
         self.assertEqual(results[0]["date"], "2026-12-13")
         self.assertEqual(results[0]["category"], "school")
+        self.assertEqual(results[0]["verification_status"], "official_link_verified")
         self.assertNotIn("عنوان من موقع الرصد", results[0]["title_ar"])
 
     def test_discovery_verification_is_bounded_to_eight_official_links(self):

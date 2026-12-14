@@ -12,10 +12,12 @@ class EducationUpdatesPageTests(unittest.TestCase):
         self.assertIn("validItems.length===0", page)
         self.assertIn("لا توجد إعلانات مدرجة حالياً", page)
         self.assertIn("هذا لا يعني بالضرورة خلو المصادر الرسمية", page)
-        self.assertIn("تعذّر الجمع الآلي من بعض المصادر الرسمية", page)
+        self.assertIn("لا توجد حالياً إعلانات اجتازت التحقق من نص الوثيقة الرسمية وتاريخها", page)
+        self.assertIn("official_link_verified", page)
+        self.assertIn("manual_official_review", page)
         self.assertIn("Aucune annonce n’est actuellement répertoriée", page)
         self.assertIn("Cela ne signifie pas nécessairement", page)
-        self.assertIn("La collecte automatique de certaines sources officielles", page)
+        self.assertIn("les annonces seront ajoutées après vérification", page)
 
     def test_archive_can_show_all_stored_announcements(self):
         page = (ROOT / "education-updates.html").read_text(encoding="utf-8")

@@ -129,8 +129,8 @@ for index, item in enumerate(payload["items"], start=1):
         if link_parsed.hostname not in category_hosts[category]:
             fail(f"{prefix} official link #{link_index} host is not allowlisted for category {category!r}")
     verification_status = item.get("verification_status")
-    if verification_status is not None and verification_status not in {"official_link_verified", "official_link_referenced_content_fetch_unavailable"}:
-        fail(f"{prefix} has an unsupported verification_status")
+    if verification_status not in {"official_link_verified", "manual_official_review"}:
+        fail(f"{prefix} is not verified from official announcement content or manual official review")
     identity = (raw_date, url)
     if identity in seen:
         fail(f"{prefix} duplicates another item with the same date and URL")
