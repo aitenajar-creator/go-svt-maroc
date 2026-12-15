@@ -1,7 +1,32 @@
 {
-  "updated_at": "2026-12-14T07:56:23+00:00",
+  "updated_at": "2026-12-15T10:06:31+00:00",
   "discovery_source": "https://alwadifa-maroc.com/rss",
   "items": [
+    {
+      "candidate_id": "alwadifa-23988",
+      "title_ar": "بطاقة توصيف الاختبارات الشفوية لمباريات ولوج سلك تكوين الأطر المختصة بالمراكز الجهوية لمهن التربية والتكوين - دورة دجنبر 2026",
+      "summary_ar": "تنهي الوزارة علم كافة المترشحات والمترشحين لمباريات ولوج سلك تكوين الأطر المختصة بالمراكز الجهوية لمهن التربية والتكوين - دورة دجنبر 2026، أنه قد تم إصدار بطاقة توصيف الاختبارات الشفوية",
+      "date": "2026-12-14",
+      "discovery_source": "https://alwadifa-maroc.com/offre/show/id/23988",
+      "discovery_feed": "https://alwadifa-maroc.com/rss",
+      "official_links": [
+        {
+          "label_ar": "البلاغ الكامل",
+          "url": "https://www.men.gov.ma/sites/default/files/2026-12/%D8%A8%D9%84%D8%A7%D8%BA%20%D8%A7%D9%94%D8%AE%D8%A8%D8%A7%D8%B1%D9%8A_4.pdf"
+        },
+        {
+          "label_ar": "توصيف الاختبارات الشفوية",
+          "url": "https://www.men.gov.ma/sites/default/files/2026-12/%D8%AA%D9%88%D8%B5%D9%8A%D9%81%20%D8%A7%D9%84%D8%A7%D8%AE%D8%AA%D8%A8%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%81%D9%88%D9%8A%D8%A9_0.pdf"
+        }
+      ],
+      "discovery_detail_status": "fetched",
+      "review_status": "pending_review",
+      "review_notes": "",
+      "reviewed_at": null,
+      "last_seen_at": "2026-12-15T10:06:31+00:00",
+      "verification_status": "pending_manual_verification",
+      "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
+    },
     {
       "candidate_id": "alwadifa-23982",
       "title_ar": "مواعد ومراكز إجراء الاختبارات الشفوية الخاصة بمباريات ولوج سلك تكوين الأطر المختصة بالمراكز الجهوية لمهن التربية والتكوين - دورة دجنبر 2026",
@@ -67,7 +92,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-14T07:56:23+00:00",
+      "last_seen_at": "2026-12-15T10:06:31+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -136,7 +161,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-14T07:56:23+00:00",
+      "last_seen_at": "2026-12-15T10:06:31+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -205,7 +230,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-14T07:56:23+00:00",
+      "last_seen_at": "2026-12-15T10:06:31+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -290,7 +315,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-14T07:56:23+00:00",
+      "last_seen_at": "2026-12-15T10:06:31+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -315,7 +340,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-14T07:56:23+00:00",
+      "last_seen_at": "2026-12-15T10:06:31+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -384,7 +409,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-14T07:56:23+00:00",
+      "last_seen_at": "2026-12-15T10:06:31+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -413,7 +438,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-14T07:56:23+00:00",
+      "last_seen_at": "2026-12-15T10:06:31+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -458,7 +483,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-14T07:56:23+00:00",
+      "last_seen_at": "2026-12-15T10:06:31+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -507,7 +532,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-14T07:56:23+00:00",
+      "last_seen_at": "2026-12-15T10:06:31+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -580,7 +605,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-14T07:56:23+00:00",
+      "last_seen_at": "2026-12-15T10:06:31+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -601,7 +626,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-14T07:56:23+00:00",
+      "last_seen_at": "2026-12-15T10:06:31+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     }
