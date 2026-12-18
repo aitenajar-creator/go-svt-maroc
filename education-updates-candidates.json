@@ -1,7 +1,84 @@
 {
-  "updated_at": "2026-12-17T22:06:35+00:00",
+  "updated_at": "2026-12-18T05:24:51+00:00",
   "discovery_source": "https://alwadifa-maroc.com/rss",
   "items": [
+    {
+      "candidate_id": "alwadifa-24013",
+      "title_ar": "نتائج مباراة توظيف 600 أستاذ مساعد في عدة تخصصات - الخاص بموظفي قطاع التربية الوطنية والتعليم الأولي",
+      "summary_ar": "تُعلن وزارة التربية الوطنية والتعليم الأولي والرياضة عن نتائج مباراة توظيف الأساتذة المساعدين بالوزارة المكلفة بالتربية الوطنية – دورة 2026",
+      "date": "2026-12-18",
+      "discovery_source": "https://alwadifa-maroc.com/offre/show/id/24013",
+      "discovery_feed": "https://alwadifa-maroc.com/rss",
+      "official_links": [
+        {
+          "label_ar": "https://www.men.gov.ma/DOC_CIFE",
+          "url": "https://www.men.gov.ma/DOC_CIFE"
+        },
+        {
+          "label_ar": "https://www.men.gov.ma/DOC_COPE",
+          "url": "https://www.men.gov.ma/DOC_COPE"
+        },
+        {
+          "label_ar": "https://www.men.gov.ma/DOC_TTH",
+          "url": "https://www.men.gov.ma/DOC_TTH"
+        },
+        {
+          "label_ar": "https://www.men.gov.ma/DOC_OR",
+          "url": "https://www.men.gov.ma/DOC_OR"
+        },
+        {
+          "label_ar": "https://www.men.gov.ma/DOC_FM",
+          "url": "https://www.men.gov.ma/DOC_FM"
+        },
+        {
+          "label_ar": "https://www.men.gov.ma/DOC_RSK",
+          "url": "https://www.men.gov.ma/DOC_RSK"
+        },
+        {
+          "label_ar": "https://www.men.gov.ma/DOC_BMK",
+          "url": "https://www.men.gov.ma/DOC_BMK"
+        },
+        {
+          "label_ar": "https://www.men.gov.ma/DOC_AREFCS",
+          "url": "https://www.men.gov.ma/DOC_AREFCS"
+        },
+        {
+          "label_ar": "https://www.men.gov.ma/DOC_MS",
+          "url": "https://www.men.gov.ma/DOC_MS"
+        },
+        {
+          "label_ar": "https://www.men.gov.ma/DOC_DT",
+          "url": "https://www.men.gov.ma/DOC_DT"
+        },
+        {
+          "label_ar": "https://www.men.gov.ma/DOC_SM",
+          "url": "https://www.men.gov.ma/DOC_SM"
+        },
+        {
+          "label_ar": "https://www.men.gov.ma/DOC_GON",
+          "url": "https://www.men.gov.ma/DOC_GON"
+        },
+        {
+          "label_ar": "https://www.men.gov.ma/DOC_LSH",
+          "url": "https://www.men.gov.ma/DOC_LSH"
+        },
+        {
+          "label_ar": "https://www.men.gov.ma/DOC_DOD",
+          "url": "https://www.men.gov.ma/DOC_DOD"
+        },
+        {
+          "label_ar": "بلاغ وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل",
+          "url": "https://www.men.gov.ma/sites/default/files/2026-12/%D8%A7%D9%84%D9%86%D8%AA%D8%A7%D8%A6%D8%AC%20%D8%A7%D9%84%D9%86%D9%87%D8%A7%D8%A6%D9%8A%D8%A9.pdf"
+        }
+      ],
+      "discovery_detail_status": "fetched",
+      "review_status": "pending_review",
+      "review_notes": "",
+      "reviewed_at": null,
+      "last_seen_at": "2026-12-18T05:24:51+00:00",
+      "verification_status": "pending_manual_verification",
+      "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
+    },
     {
       "candidate_id": "alwadifa-23988",
       "title_ar": "بطاقة توصيف الاختبارات الشفوية لمباريات ولوج سلك تكوين الأطر المختصة بالمراكز الجهوية لمهن التربية والتكوين - دورة دجنبر 2026",
@@ -23,7 +100,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-17T22:06:35+00:00",
+      "last_seen_at": "2026-12-18T05:24:51+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -92,7 +169,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-17T22:06:35+00:00",
+      "last_seen_at": "2026-12-18T05:24:51+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -161,7 +238,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-17T22:06:35+00:00",
+      "last_seen_at": "2026-12-18T05:24:51+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -230,7 +307,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-17T22:06:35+00:00",
+      "last_seen_at": "2026-12-18T05:24:51+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -315,7 +392,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-17T22:06:35+00:00",
+      "last_seen_at": "2026-12-18T05:24:51+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -340,7 +417,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-17T22:06:35+00:00",
+      "last_seen_at": "2026-12-18T05:24:51+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -409,36 +486,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-17T22:06:35+00:00",
-      "verification_status": "pending_manual_verification",
-      "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
-    },
-    {
-      "candidate_id": "alwadifa-23944",
-      "title_ar": "مؤسسة محمد السادس للنهوض بالأعمال الاجتماعية للتربية والتكوين: مباراة توظيف 02 إطاران و01 إطار رئيسي. آخر أجل للترشيح هو 18 دجنبر 2026",
-      "summary_ar": "La Fondation Mohammed Vl de Promotion des Oeuvres Sociales de l'Education-Formation organise, un concours pour le recrutement d'un (1) Cadre Principal et (2) Cadres",
-      "date": "2026-12-07",
-      "discovery_source": "https://alwadifa-maroc.com/offre/show/id/23944",
-      "discovery_feed": "https://alwadifa-maroc.com/rss",
-      "official_links": [
-        {
-          "label_ar": "Cadre Principal Responsable du Centre Culturel de Béni Mellal",
-          "url": "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/fichiers_att/8d1ce13c-cfc3-4018-bc63-681817a2753a/0"
-        },
-        {
-          "label_ar": "Cadre Responsable du Centre Culturel de Jerada",
-          "url": "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/fichiers_att/ec2df068-5e23-447a-b30e-1d4ff0d07608/0"
-        },
-        {
-          "label_ar": "Cadre Responsable du Centre Culturel de Tiznit",
-          "url": "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/fichiers_att/a7f08a6d-bd37-476d-9844-4589f7977e2d/0"
-        }
-      ],
-      "discovery_detail_status": "fetched",
-      "review_status": "pending_review",
-      "review_notes": "",
-      "reviewed_at": null,
-      "last_seen_at": "2026-12-17T22:06:35+00:00",
+      "last_seen_at": "2026-12-18T05:24:51+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -483,7 +531,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-17T22:06:35+00:00",
+      "last_seen_at": "2026-12-18T05:24:51+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -532,7 +580,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-17T22:06:35+00:00",
+      "last_seen_at": "2026-12-18T05:24:51+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     }
