@@ -66,6 +66,51 @@ self.addEventListener('activate', event => {
   );
 });
 
+self.addEventListener('push', event => {
+  event.waitUntil((async () => {
+    let data = {};
+    try {
+      data = event.data ? event.data.json() : {};
+    } catch (_) {
+      data = { body: event.data ? event.data.text() : '' };
+    }
+    const title = typeof data.title === 'string' && data.title.trim()
+      ? data.title.slice(0, 120)
+      : 'تنبيه من GO SVT Maroc';
+    const body = typeof data.body === 'string' ? data.body.slice(0, 240) : '';
+    const url = typeof data.url === 'string' ? data.url : '/mobile-app.html';
+    await self.registration.showNotification(title, {
+      body,
+      icon: '/android-chrome-192x192.png',
+      badge: '/favicon.ico',
+      tag: typeof data.tag === 'string' ? data.tag.slice(0, 100) : 'gosvt-notification',
+      data: { url }
+    });
+  })());
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    let target = new URL('/mobile-app.html', self.location.origin);
+    try {
+      const requested = new URL(event.notification.data?.url || '/mobile-app.html', self.location.origin);
+      if (requested.origin === self.location.origin) target = requested;
+    } catch (_) { /* Keep the safe in-app fallback. */ }
+
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of windows) {
+      if ('focus' in client) {
+        if ('navigate' in client && client.url !== target.href) {
+          await client.navigate(target.href);
+        }
+        return client.focus();
+      }
+    }
+    return self.clients.openWindow(target.href);
+  })());
+});
+
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
