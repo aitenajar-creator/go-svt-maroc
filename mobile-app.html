@@ -25,13 +25,13 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),client=window.supabaseClient;
 let installPrompt=null,currentUser=null;
-const roles={student:'تلميذ(ة)',teacher:'أستاذ(ة)',parent:'ولي الأمر',admin:'الإدارة',school_admin:'إدارة المؤسسة'};
+const roles={student:'تلميذ(ة)',teacher:'أستاذ(ة)',parent:'ولي الأمر',guardian:'ولي الأمر',admin:'الإدارة',school_admin:'إدارة المؤسسة'};
 const tile=(icon,title,desc,url,disabled=false)=>'<a class="tile'+(disabled?' disabled':'')+'" '+(disabled?'aria-disabled="true"':'href="'+url+'"')+'><span class="ico">'+icon+'</span><strong>'+title+'</strong><small>'+desc+'</small></a>';
 function message(id,value,error=true){$(id).textContent=value||'';$(id).style.color=error?'#a34436':'#28704c';}
 function roleTiles(role){
 if(role==='student')return tile('📚','فضاء التلميذ','الدروس والواجبات والنتائج والحصص','/school-student.html')+tile('🧪','مكتبة علوم الحياة والأرض','الدروس والموارد والامتحانات','/#student-space')+tile('💬','المراسلات المدرسية','سيتم تفعيل المحادثات في المرحلة التالية','#',true)+tile('🔔','الإشعارات','تنبيهات المدرسة والواجبات','#',true);
 if(role==='teacher')return tile('🧑‍🏫','فضاء الأستاذ','الأقسام والحضور والتقويمات','/teacher-school.html')+tile('👥','مجتمع الأساتذة','الموارد والتبادل المهني','/teacher-community.html')+tile('💬','المراسلات المدرسية','سيتم تفعيل المحادثات في المرحلة التالية','#',true)+tile('🔔','الإشعارات','تنبيهات الأقسام والاجتماعات','#',true);
-if(role==='parent')return tile('👨‍👩‍👧','فضاء ولي الأمر','ربط الأبناء ومتابعة المسار الدراسي','/parent-portal.html',true)+tile('💬','التواصل مع المؤسسة','مراسلات مؤطرة مع الإدارة والأساتذة','#',true);
+if(role==='guardian'||role==='parent')return tile('👨‍👩‍👧','فضاء ولي الأمر','متابعة الأبناء والحضور والنتائج المنشورة','/parent-portal.html')+tile('💬','التواصل مع المؤسسة','المراسلات المؤطرة ستضاف في المرحلة التالية','#',true);
 if(role==='admin'||role==='school_admin')return tile('🏫','إدارة المدرسة','تدبير المؤسسة والأقسام','/school-admin.html')+tile('💬','المراسلات','مراسلات المؤسسة','#',true);
 return tile('🌐','الموقع الرئيسي','الدروس والموارد التعليمية','/');
 }
@@ -41,9 +41,13 @@ if(!user){$('login').classList.remove('hidden');$('dashboard').classList.add('hi
 $('login').classList.add('hidden');$('dashboard').classList.remove('hidden');
 $('hello').textContent='مرحباً بك';$('identity').textContent=user.email||'حساب GO SVT Maroc';
 $('tiles').innerHTML='<div class="muted">جارٍ تحديد نوع الحساب...</div>';
-const {data:profile,error}=await client.from('profiles').select('display_name,role').eq('id',user.id).maybeSingle();
-if(error)throw error;
-const role=String(profile?.role||user.user_metadata?.role||'student').toLowerCase();
+const [{data:profile,error},{data:memberships,membershipError}]=await Promise.all([
+client.from('profiles').select('display_name,role').eq('id',user.id).maybeSingle(),
+client.from('school_memberships').select('role,status').eq('user_id',user.id).eq('status','active')
+]);
+if(error)throw error;if(membershipError)throw membershipError;
+const membershipRoles=(memberships||[]).map(x=>String(x.role||'').toLowerCase());
+const role=membershipRoles.includes('guardian')?'guardian':(membershipRoles.includes('teacher')?'teacher':String(profile?.role||user.user_metadata?.role||'student').toLowerCase());
 $('hello').textContent='مرحباً، '+(profile?.display_name||user.user_metadata?.display_name||'بك');
 $('role-label').textContent=roles[role]||'مستخدم';
 $('tiles').innerHTML=roleTiles(role);
