@@ -41,7 +41,7 @@ if(!user){$('login').classList.remove('hidden');$('dashboard').classList.add('hi
 $('login').classList.add('hidden');$('dashboard').classList.remove('hidden');
 $('hello').textContent='مرحباً بك';$('identity').textContent=user.email||'حساب GO SVT Maroc';
 $('tiles').innerHTML='<div class="muted">جارٍ تحديد نوع الحساب...</div>';
-const [{data:profile,error},{data:memberships,membershipError}]=await Promise.all([
+const [{data:profile,error},{data:memberships,error:membershipError}]=await Promise.all([
 client.from('profiles').select('display_name,role').eq('id',user.id).maybeSingle(),
 client.from('school_memberships').select('role,status').eq('user_id',user.id).eq('status','active')
 ]);
