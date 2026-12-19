@@ -24,7 +24,7 @@
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),client=window.supabaseClient;
-let installPrompt=null,currentUser=null;
+let installPrompt=null,currentUser=null,notificationChannel=null;
 const roles={student:'تلميذ(ة)',teacher:'أستاذ(ة)',parent:'ولي الأمر',guardian:'ولي الأمر',admin:'الإدارة',school_admin:'إدارة المؤسسة'};
 const tile=(icon,title,desc,url,disabled=false)=>'<a class="tile'+(disabled?' disabled':'')+'" '+(disabled?'aria-disabled="true"':'href="'+url+'"')+'><span class="ico">'+icon+'</span><strong>'+title+'</strong><small>'+desc+'</small></a>';
 function message(id,value,error=true){$(id).textContent=value||'';$(id).style.color=error?'#a34436':'#28704c';}
@@ -49,7 +49,15 @@ const title=esc(n.title||'تنبيه مدرسي'),body=esc(n.message||''),date=e
 return '<article class="notification '+(!n.read_at?'unread':'')+'"><strong>'+title+'</strong><p>'+body+'</p><small>'+date+'</small>'+(safeUrl?'<p><a href="'+esc(safeUrl)+'">فتح التفاصيل</a></p>':'')+(!n.read_at?'<p><button class="secondary" type="button" data-read-notification="'+esc(n.id)+'">تحديد كمقروء</button></p>':'')+'</article>';
 }).join('');
 }
+async function bindNotificationRealtime(uid){
+if(notificationChannel){await client.removeChannel(notificationChannel);notificationChannel=null;}
+if(!uid)return;
+notificationChannel=client.channel('user-notifications:'+uid)
+.on('postgres_changes',{event:'*',schema:'public',table:'user_notifications',filter:'user_id=eq.'+uid},()=>{if(currentUser?.id===uid)loadNotifications(uid).catch(e=>message('dashboard-status',e.message));})
+.subscribe((state)=>{if(state==='CHANNEL_ERROR'||state==='TIMED_OUT')message('dashboard-status','تعذر الاتصال الفوري بالتنبيهات؛ يمكنك تحديثها يدوياً.');});
+}
 async function showSession(user){
+if(notificationChannel&&!user){await client.removeChannel(notificationChannel);notificationChannel=null;}
 currentUser=user||null;
 if(!user){$('login').classList.remove('hidden');$('dashboard').classList.add('hidden');return;}
 $('login').classList.add('hidden');$('dashboard').classList.remove('hidden');
@@ -75,6 +83,7 @@ $('role-label').textContent=[...roleSet].map(x=>roles[x]||x).join(' / ')||'مس�
 $('tiles').innerHTML=roleTiles(roleSet);
 $('role-notice').innerHTML='';
 await loadNotifications(user.id);
+await bindNotificationRealtime(user.id);
 }
 async function boot(){if(!client){message('login-status','تعذر الاتصال بخدمة تسجيل الدخول.');return;}const {data,error}=await client.auth.getSession();if(error)throw error;await showSession(data.session?.user||null);client.auth.onAuthStateChange((_event,session)=>{showSession(session?.user||null).catch(e=>message('dashboard-status',e.message));});}
 $('login-form').addEventListener('submit',async e=>{e.preventDefault();if(!client)return;const button=$('login-button');button.disabled=true;button.textContent='جارٍ التحقق...';message('login-status','',false);try{const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await showSession(data.user);}catch(err){message('login-status',err.message||'تعذر تسجيل الدخول.');}finally{button.disabled=false;button.textContent='الدخول إلى التطبيق';}});
