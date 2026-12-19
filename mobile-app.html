@@ -34,7 +34,7 @@ if(roleSet.has('student'))out.push(tile('📚','فضاء التلميذ','الد
 if(roleSet.has('teacher'))out.push(tile('🧑‍🏫','فضاء الأستاذ','الأقسام والحضور والتقويمات','/teacher-school.html'),tile('👥','مجتمع الأساتذة','الموارد والتبادل المهني','/teacher-community.html'));
 if(roleSet.has('guardian'))out.push(tile('👨‍👩‍👧','فضاء ولي الأمر','متابعة الأبناء والحضور والنتائج المنشورة','/parent-portal.html'));
 if(roleSet.has('admin'))out.push(tile('🏫','إدارة المدرسة','تدبير المؤسسة والأقسام','/school-admin.html'));
-out.push(tile('💬','المراسلات المدرسية','المحادثات المؤطرة ستضاف في المرحلة التالية','#',true));
+out.push(tile('💬','المراسلات المدرسية','المحادثات المباشرة مع أعضاء المؤسسة','/chat.html'));
 return out.length?out.join(''):tile('🌐','الموقع الرئيسي','الدروس والموارد التعليمية','/');
 }
 async function loadNotifications(uid){
