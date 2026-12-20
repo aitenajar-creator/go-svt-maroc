@@ -146,7 +146,7 @@ begin
     (school_id, class_id, name, created_by)
   values
     (v_school, p_class_id,
-     coalesce(nullif(btrim(p_name), ''), v_class_name || ' · مجموعة القسم'),
+     left(coalesce(nullif(btrim(p_name), ''), v_class_name || ' · مجموعة القسم'), 100),
      v_user)
   on conflict (school_id, class_id) do nothing;
 
@@ -222,3 +222,23 @@ begin
     alter publication supabase_realtime add table public.chat_group_messages;
   end if;
 end $$;
+
+-- Keep class groups ordered by their most recent activity.
+create or replace function private.gosvt_touch_chat_group_updated_at()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, private, pg_temp
+as $$
+begin
+  update public.chat_group_conversations
+  set updated_at = now()
+  where id = new.group_id;
+  return new;
+end;
+$$;
+
+drop trigger if exists chat_group_messages_touch_parent on public.chat_group_messages;
+create trigger chat_group_messages_touch_parent
+after insert on public.chat_group_messages
+for each row execute function private.gosvt_touch_chat_group_updated_at();
