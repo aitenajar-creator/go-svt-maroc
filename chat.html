@@ -9,7 +9,7 @@
 .conv-content{flex:1;min-width:0}
 .conv-content strong{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .conv-content small{display:block;color:#839187;font-size:10px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.conv-meta{display:flex;flex-direction:column;align-items:flex-end;gap:4px;color:#8b998f;font-size:9px;white-space:nowrap}
+.conv-meta{display:flex;flex-direction:column;align-items:flex-end;gap:4px;color:#8b998f;font-size:9px;white-space:nowrap}.unread-count{min-width:17px;height:17px;padding:0 5px;border-radius:20px;background:#2e8054;color:#fff;font:700 9px/17px Cairo;text-align:center}
 .receipt{color:#3785a3;font-size:10px;margin-inline-start:4px;font-weight:800}
 .embedded .top{display:none}
 .embedded .app{padding:0;max-width:none;min-height:0}
@@ -36,8 +36,8 @@ if(!conversations.length){el.innerHTML='<div class="empty">لا توجد محا�
 const rows=conversations.filter(c=>(label(c)+' '+(c.last_message||'')).toLowerCase().includes(searchTerm));
 if(!rows.length){el.innerHTML='<div class="empty">لا توجد محادثات تطابق البحث.</div>';return;}
 el.innerHTML=rows.map(c=>{
-const stamp=c.last_at?new Date(c.last_at).toLocaleTimeString('ar-MA',{hour:'2-digit',minute:'2-digit'}):'';
-return '<button class="conv '+(active?.id===c.id?'active':'')+'" data-id="'+c.id+'"><span class="avatar">'+esc(initials(label(c)))+'</span><span class="conv-content"><strong>'+esc(label(c))+'</strong><small>'+esc(c.last_message||'ابدأ المحادثة')+'</small></span><span class="conv-meta">'+esc(stamp)+'</span></button>';
+const stamp=c.last_at?new Date(c.last_at).toLocaleTimeString('ar-MA',{hour:'2-digit',minute:'2-digit'}):'';const unread=c.unread_count?'<span class="unread-count">'+(c.unread_count>99?'99+':c.unread_count)+'</span>':'';
+return '<button class="conv '+(active?.id===c.id?'active':'')+'" data-id="'+c.id+'"><span class="avatar">'+esc(initials(label(c)))+'</span><span class="conv-content"><strong>'+esc(label(c))+'</strong><small>'+esc(c.last_message||'ابدأ المحادثة')+'</small></span><span class="conv-meta">'+esc(stamp)+unread+'</span></button>';
 }).join('');
 }
 async function getPeerNames(){const ids=[...new Set(conversations.map(peerId))];if(!ids.length)return;const {data}=await db.from('profiles').select('id,display_name').in('id',ids);for(const c of conversations){const p=(data||[]).find(x=>x.id===peerId(c));c.peer_name=p?.display_name||null;}}
@@ -83,9 +83,12 @@ const {data,error}=await db.from('chat_conversations').select('id,school_id,part
 if(error)throw error;conversations=data||[];
 if(conversations.length){
 const ids=conversations.map(c=>c.id);
-const {data:recent,error:recentError}=await db.from('chat_messages').select('conversation_id,body,created_at').in('conversation_id',ids).order('created_at',{ascending:false}).limit(500);
+const {data:recent,error:recentError}=await db.from('chat_messages').select('id,conversation_id,body,created_at,sender_id').in('conversation_id',ids).order('created_at',{ascending:false}).limit(500);
 if(recentError)throw recentError;
-for(const m of recent||[]){const row=conversations.find(c=>c.id===m.conversation_id);if(row&&!row.last_at){row.last_at=m.created_at;row.last_message=m.body||'مرفق';}}
+const messageIds=(recent||[]).map(m=>m.id);let seenIds=new Set();
+if(messageIds.length){const {data:reads,error:readsError}=await db.from('chat_message_reads').select('message_id').eq('user_id',user.id).in('message_id',messageIds);if(readsError)throw readsError;seenIds=new Set((reads||[]).map(x=>x.message_id));}
+for(const c of conversations)c.unread_count=0;
+for(const m of recent||[]){const row=conversations.find(c=>c.id===m.conversation_id);if(row){if(!row.last_at){row.last_at=m.created_at;row.last_message=m.body||'مرفق';}if(m.sender_id!==user.id&&!seenIds.has(m.id))row.unread_count++;}}
 }
 await getPeerNames();renderList();
 }
@@ -101,7 +104,7 @@ if(sentIds.length){const {data:reads,error:readError}=await db.from('chat_messag
 await renderMessages(rows,readIds);
 }
 async function stopChannel(){if(channel&&db){await db.removeChannel(channel);channel=null;}}
-async function openConversation(id){const c=conversations.find(x=>x.id===id);if(!c)return;active=c;renderList();$('thread-title').textContent=label(c);$('thread-subtitle').textContent='محادثة مباشرة · رسائل محفوظة';$('message-body').disabled=false;$('send').disabled=false;$('attach').disabled=false;await loadMessages();await stopChannel();await db.realtime.setAuth();channel=db.channel('chat:'+c.id,{config:{private:true}}).on('broadcast',{event:'chat_message'},async payload=>{if(payload?.payload?.message?.conversation_id===active?.id)await loadMessages();await loadConversations();}).subscribe(s=>{$('live-state').textContent=s==='SUBSCRIBED'?'متصل الآن':'جارٍ الاتصال';});}
+async function openConversation(id){const c=conversations.find(x=>x.id===id);if(!c)return;active=c;renderList();$('thread-title').textContent=label(c);$('thread-subtitle').textContent='محادثة مباشرة · رسائل محفوظة';$('message-body').disabled=false;$('send').disabled=false;$('attach').disabled=false;await loadMessages();await loadConversations();await stopChannel();await db.realtime.setAuth();channel=db.channel('chat:'+c.id,{config:{private:true}}).on('broadcast',{event:'chat_message'},async payload=>{if(payload?.payload?.message?.conversation_id===active?.id)await loadMessages();await loadConversations();}).subscribe(s=>{$('live-state').textContent=s==='SUBSCRIBED'?'متصل الآن':'جارٍ الاتصال';});}
 async function sendMessage(){if(!active)return;const body=$('message-body').value.trim(),file=$('attachment').files[0];if(!body&&!file)return;const button=$('send');button.disabled=true;$('attach').disabled=true;status('');let uploadedPath=null;try{let meta={};if(file){const allowed=['image/jpeg','image/png','image/webp','application/pdf'];if(!allowed.includes(file.type))throw new Error('يسمح فقط بصور JPG وPNG وWEBP وملفات PDF.');if(file.size<1||file.size>10485760)throw new Error('الحد الأقصى لحجم المرفق 10 ميغابايت.');const clean=(file.name||'attachment').replace(/[^a-zA-Z0-9._-]/g,'_').slice(0,100)||'attachment';const ext=file.type==='image/jpeg'?'jpg':file.type==='image/png'?'png':file.type==='image/webp'?'webp':'pdf';uploadedPath=active.id+'/'+user.id+'/'+crypto.randomUUID()+'.'+ext;const up=await db.storage.from('chat-attachments').upload(uploadedPath,file,{contentType:file.type,upsert:false});if(up.error)throw up.error;meta={attachment_path:uploadedPath,attachment_name:clean,attachment_mime:file.type,attachment_size:file.size};}const result=await db.from('chat_messages').insert({conversation_id:active.id,sender_id:user.id,body,...meta}).select('id,conversation_id,sender_id,body,created_at,attachment_path,attachment_name,attachment_mime,attachment_size').single();if(result.error)throw result.error;$('message-body').value='';$('attachment').value='';await loadMessages();if(channel){const sent=await channel.send({type:'broadcast',event:'chat_message',payload:{message:result.data}});if(sent!=='ok')status('حُفظت الرسالة، لكن تعذر تحديث الطرف الآخر لحظياً.');}await loadConversations();}catch(e){if(uploadedPath)await db.storage.from('chat-attachments').remove([uploadedPath]);status(e.message||'تعذر إرسال الرسالة.');}finally{button.disabled=false;$('attach').disabled=false;}}
 async function session(u){user=u||null;if(!u){$('login').classList.remove('hidden');$('messaging').classList.add('hidden');return;}$('login').classList.add('hidden');$('messaging').classList.remove('hidden');await loadConversations();const params=new URLSearchParams(location.search),other=params.get('with'),school=params.get('school');if(other&&school&&other!==user.id){const one=[user.id,other].sort()[0],two=[user.id,other].sort()[1];const found=conversations.find(c=>c.school_id===school&&c.participant_one===one&&c.participant_two===two);if(found)await openConversation(found.id);else{const {data,error}=await db.from('chat_conversations').insert({school_id:school,participant_one:one,participant_two:two,created_by:user.id}).select('id').single();if(error)throw error;await loadConversations();await openConversation(data.id);}}}
 $('login-form').addEventListener('submit',async e=>{e.preventDefault();const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('login-status').textContent=error.message;return;}try{await session(data.user);}catch(err){$('login-status').textContent=err.message;}});
