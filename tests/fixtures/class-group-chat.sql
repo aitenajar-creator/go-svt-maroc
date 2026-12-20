@@ -35,18 +35,20 @@ create table public.school_class_members(
   school_id uuid not null,
   class_id uuid not null,
   student_id uuid not null,
+  membership_role text not null default 'student' check (membership_role='student'),
   status text not null default 'active',
   foreign key(class_id,school_id) references public.school_classes(id,school_id),
-  foreign key(school_id,student_id,'student') references public.school_memberships(school_id,user_id,role)
+  foreign key(school_id,student_id,membership_role) references public.school_memberships(school_id,user_id,role)
 );
 create table public.school_teacher_assignments(
   id uuid primary key default gen_random_uuid(),
   school_id uuid not null,
   class_id uuid not null,
   teacher_id uuid not null,
+  membership_role text not null default 'teacher' check (membership_role='teacher'),
   status text not null default 'active',
   foreign key(class_id,school_id) references public.school_classes(id,school_id),
-  foreign key(school_id,teacher_id,'teacher') references public.school_memberships(school_id,user_id,role)
+  foreign key(school_id,teacher_id,membership_role) references public.school_memberships(school_id,user_id,role)
 );
 
 create table storage.objects(
