@@ -107,8 +107,15 @@ if(ensure){
    const {data:a,error}=await db.from('school_teacher_assignments').select('class_id').eq('school_id',m.school_id).eq('teacher_id',user.id).eq('status','active');
    if(error)throw error;classIds=[...new Set((a||[]).map(x=>x.class_id))];
   }else if(['school_owner','school_admin','academic_director','coordinator'].includes(m.role)){
-   const {data:c,error}=await db.from('school_classes').select('id').eq('school_id',m.school_id).eq('status','active').limit(100);
-   if(error)throw error;classIds=(c||[]).map(x=>x.id);
+   // Paginate instead of silently ignoring classes after the first 100.
+   const pageSize=200;let from=0;
+   while(true){
+    const {data:c,error}=await db.from('school_classes').select('id').eq('school_id',m.school_id).eq('status','active').order('id',{ascending:true}).range(from,from+pageSize-1);
+    if(error)throw error;
+    const page=c||[];classIds.push(...page.map(x=>x.id));
+    if(page.length<pageSize)break;
+    from+=pageSize;
+   }
   }
   for(const classId of classIds){
    const {error}=await db.rpc('create_class_chat_group',{p_class_id:classId,p_name:null});
