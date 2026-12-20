@@ -45,6 +45,7 @@ create table if not exists public.chat_group_messages (
       ])
       and attachment_size between 1 and 10485760
       and attachment_path like ('groups/' || group_id::text || '/' || sender_id::text || '/%')
+      and cardinality(string_to_array(attachment_path, '/')) = 4
     )
   )
 );
@@ -233,8 +234,7 @@ create policy chat_group_message_reads_select_members
 on public.chat_group_message_reads
 for select to authenticated
 using (
-  user_id = auth.uid()
-  or exists (
+  exists (
     select 1
     from public.chat_group_messages m
     where m.id = message_id
