@@ -13,7 +13,7 @@ as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$
 grant usage on schema auth, public, private, storage to authenticated;
 grant execute on function auth.uid() to authenticated;
 
-create table public.virtual_schools(id uuid primary key);
+create table public.virtual_schools(id uuid primary key,status text not null default 'active');
 create table public.school_classes(
   id uuid primary key,
   school_id uuid not null references public.virtual_schools(id),
