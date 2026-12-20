@@ -130,6 +130,15 @@ test('class-group chat migration enforces membership, isolation, receipts and pr
     await db.query("update public.school_classes set status='archived' where id=$1",[ids.classB]);
     await as(ids.teacherB);
     assert.equal((await db.query('select * from public.chat_group_conversations')).rows.length,0);
+
+    await admin();
+    await db.query("update public.virtual_schools set status='suspended' where id=$1",[ids.school]);
+    await as(ids.teacherA);
+    assert.equal((await db.query('select * from public.chat_group_conversations')).rows.length,0);
+    await assert.rejects(
+      db.query('select public.create_class_chat_group($1,null)',[ids.classA]),
+      /Class not found or inactive/
+    );
   }finally{
     await db.close();
   }
