@@ -18,7 +18,7 @@ create table if not exists public.chat_group_conversations (
 create table if not exists public.chat_group_messages (
   id uuid primary key default gen_random_uuid(),
   group_id uuid not null references public.chat_group_conversations(id) on delete cascade,
-  sender_id uuid not null references auth.users(id) on delete restrict,
+  sender_id uuid not null references auth.users(id) on delete cascade,
   body text not null check (char_length(btrim(body)) between 1 and 5000),
   attachment_path text,
   attachment_name text,
