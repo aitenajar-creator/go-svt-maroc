@@ -105,11 +105,11 @@ test('class-group chat migration enforces membership, isolation, receipts and pr
     assert.equal((await db.query('select * from storage.objects')).rows.length,0);
     await as(ids.teacherA);
     assert.equal((await db.query('select * from storage.objects')).rows.length,1);
-    await assert.rejects(
-      db.query('delete from storage.objects where bucket_id=$1 and name=$2',['chat-attachments',ownPath]),
-      /row-level security/
-    );
+    // DELETE policies hide rows from non-owners, so the statement succeeds
+    // with zero affected rows rather than raising a row-level-security error.
+    await db.query('delete from storage.objects where bucket_id=$1 and name=$2',['chat-attachments',ownPath]);
     await as(ids.studentA);
+    assert.equal((await db.query('select * from storage.objects')).rows.length,1);
     await db.query('delete from storage.objects where bucket_id=$1 and name=$2',['chat-attachments',ownPath]);
     assert.equal((await db.query('select * from storage.objects')).rows.length,0);
 
