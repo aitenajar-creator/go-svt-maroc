@@ -85,6 +85,10 @@ as $$
   select exists (
     select 1
     from public.chat_group_conversations g
+    join public.school_classes c
+      on c.id = g.class_id
+     and c.school_id = g.school_id
+     and c.status = 'active'
     join public.school_memberships sm
       on sm.school_id = g.school_id
      and sm.user_id = p_user_id
