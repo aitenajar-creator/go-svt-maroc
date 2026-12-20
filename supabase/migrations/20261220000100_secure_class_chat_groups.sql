@@ -66,8 +66,7 @@ create index if not exists chat_group_message_reads_user_idx
 -- The helper evaluates current school membership and class assignment on every policy check.
 -- It intentionally does not create a second, stale copy of class membership.
 create or replace function private.gosvt_is_chat_group_member(
-  p_group_id uuid,
-  p_user_id uuid
+  p_group_id uuid
 ) returns boolean
 language sql
 stable
@@ -83,7 +82,7 @@ as $$
      and c.status = 'active'
     join public.school_memberships sm
       on sm.school_id = g.school_id
-     and sm.user_id = p_user_id
+     and sm.user_id = auth.uid()
      and sm.status = 'active'
     where g.id = p_group_id
       and (
@@ -94,7 +93,7 @@ as $$
             from public.school_class_members scm
             where scm.school_id = g.school_id
               and scm.class_id = g.class_id
-              and scm.student_id = p_user_id
+              and scm.student_id = auth.uid()
               and scm.status = 'active'
           )
         )
@@ -105,7 +104,7 @@ as $$
             from public.school_teacher_assignments sta
             where sta.school_id = g.school_id
               and sta.class_id = g.class_id
-              and sta.teacher_id = p_user_id
+              and sta.teacher_id = auth.uid()
               and sta.status = 'active'
           )
         )
@@ -114,8 +113,8 @@ as $$
   );
 $$;
 
-revoke all on function private.gosvt_is_chat_group_member(uuid, uuid) from public, anon;
-grant execute on function private.gosvt_is_chat_group_member(uuid, uuid) to authenticated;
+revoke all on function private.gosvt_is_chat_group_member(uuid) from public, anon;
+grant execute on function private.gosvt_is_chat_group_member(uuid) to authenticated;
 
 -- Create exactly one group per active class. Only assigned teachers and authorized
 -- school management roles may create it. The RPC is the only insert path.
@@ -212,13 +211,13 @@ drop policy if exists chat_group_conversations_select_members on public.chat_gro
 create policy chat_group_conversations_select_members
 on public.chat_group_conversations
 for select to authenticated
-using (private.gosvt_is_chat_group_member(id, auth.uid()));
+using (private.gosvt_is_chat_group_member(id));
 
 drop policy if exists chat_group_messages_select_members on public.chat_group_messages;
 create policy chat_group_messages_select_members
 on public.chat_group_messages
 for select to authenticated
-using (private.gosvt_is_chat_group_member(group_id, auth.uid()));
+using (private.gosvt_is_chat_group_member(group_id));
 
 drop policy if exists chat_group_messages_insert_members on public.chat_group_messages;
 create policy chat_group_messages_insert_members
@@ -226,7 +225,7 @@ on public.chat_group_messages
 for insert to authenticated
 with check (
   sender_id = auth.uid()
-  and private.gosvt_is_chat_group_member(group_id, auth.uid())
+  and private.gosvt_is_chat_group_member(group_id)
 );
 
 drop policy if exists chat_group_message_reads_select_members on public.chat_group_message_reads;
@@ -238,7 +237,7 @@ using (
     select 1
     from public.chat_group_messages m
     where m.id = message_id
-      and private.gosvt_is_chat_group_member(m.group_id, auth.uid())
+      and private.gosvt_is_chat_group_member(m.group_id)
   )
 );
 
@@ -253,7 +252,7 @@ with check (
     from public.chat_group_messages m
     where m.id = message_id
       and m.sender_id <> auth.uid()
-      and private.gosvt_is_chat_group_member(m.group_id, auth.uid())
+      and private.gosvt_is_chat_group_member(m.group_id)
   )
 );
 
@@ -278,7 +277,7 @@ using (
   and case
     when (storage.foldername(name))[2] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
      and (storage.foldername(name))[3] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-    then private.gosvt_is_chat_group_member(((storage.foldername(name))[2])::uuid, auth.uid())
+    then private.gosvt_is_chat_group_member(((storage.foldername(name))[2])::uuid)
     else false
   end
 );
@@ -294,7 +293,7 @@ with check (
   and (storage.foldername(name))[3] = auth.uid()::text
   and case
     when (storage.foldername(name))[2] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-    then private.gosvt_is_chat_group_member(((storage.foldername(name))[2])::uuid, auth.uid())
+    then private.gosvt_is_chat_group_member(((storage.foldername(name))[2])::uuid)
     else false
   end
 );
@@ -310,7 +309,7 @@ using (
   and (storage.foldername(name))[3] = auth.uid()::text
   and case
     when (storage.foldername(name))[2] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-    then private.gosvt_is_chat_group_member(((storage.foldername(name))[2])::uuid, auth.uid())
+    then private.gosvt_is_chat_group_member(((storage.foldername(name))[2])::uuid)
     else false
   end
 );
