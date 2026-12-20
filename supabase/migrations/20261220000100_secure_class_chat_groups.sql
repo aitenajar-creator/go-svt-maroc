@@ -26,6 +26,43 @@ create table if not exists public.chat_group_messages (
 create index if not exists chat_group_messages_group_created_idx
   on public.chat_group_messages(group_id, created_at desc);
 
+-- Group attachments use a separate path namespace inside the existing private bucket.
+alter table public.chat_group_messages
+  add column if not exists attachment_path text,
+  add column if not exists attachment_name text,
+  add column if not exists attachment_mime text,
+  add column if not exists attachment_size bigint;
+
+do $
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.chat_group_messages'::regclass
+      and conname = 'chat_group_messages_attachment_consistency'
+  ) then
+    alter table public.chat_group_messages
+      add constraint chat_group_messages_attachment_consistency
+      check (
+        (
+          attachment_path is null
+          and attachment_name is null
+          and attachment_mime is null
+          and attachment_size is null
+        )
+        or
+        (
+          attachment_path is not null
+          and attachment_name is not null
+          and attachment_mime = any (array[
+            'image/jpeg'::text,'image/png'::text,'image/webp'::text,'application/pdf'::text
+          ])
+          and attachment_size between 1 and 10485760
+          and attachment_path like ('groups/' || group_id::text || '/' || sender_id::text || '/%')
+        )
+      );
+  end if;
+end $;
+
 create table if not exists public.chat_group_message_reads (
   message_id uuid not null references public.chat_group_messages(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -209,6 +246,150 @@ with check (
 grant select on public.chat_group_conversations to authenticated;
 grant select, insert on public.chat_group_messages to authenticated;
 grant select, insert on public.chat_group_message_reads to authenticated;
+
+-- Storage access is scoped to group membership and the uploader's own folder.
+drop policy if exists chat_group_attachments_select_members on storage.objects;
+create policy chat_group_attachments_select_members
+on storage.objects for select to authenticated
+using (
+  bucket_id = 'chat-attachments'
+  and (storage.foldername(name))[1] = 'groups'
+  and case
+    when (storage.foldername(name))[2] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
+do $$
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists (
+       select 1 from pg_publication_tables
+       where pubname = 'supabase_realtime'
+         and schemaname = 'public'
+         and tablename = 'chat_group_messages'
+     ) then
+    alter publication supabase_realtime add table public.chat_group_messages;
+  end if;
+end $$;
+
+-- Keep class groups ordered by their most recent activity.
+create or replace function private.gosvt_touch_chat_group_updated_at()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, private, pg_temp
+as $$
+begin
+  update public.chat_group_conversations
+  set updated_at = now()
+  where id = new.group_id;
+  return new;
+end;
+$$;
+
+drop trigger if exists chat_group_messages_touch_parent on public.chat_group_messages;
+create trigger chat_group_messages_touch_parent
+after insert on public.chat_group_messages
+for each row execute function private.gosvt_touch_chat_group_updated_at();
+
+    then private.gosvt_is_chat_group_member(((storage.foldername(name))[2])::uuid, auth.uid())
+    else false
+  end
+);
+
+drop policy if exists chat_group_attachments_insert_members on storage.objects;
+create policy chat_group_attachments_insert_members
+on storage.objects for insert to authenticated
+with check (
+  bucket_id = 'chat-attachments'
+  and (storage.foldername(name))[1] = 'groups'
+  and (storage.foldername(name))[3] = auth.uid()::text
+  and case
+    when (storage.foldername(name))[2] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
+do $$
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists (
+       select 1 from pg_publication_tables
+       where pubname = 'supabase_realtime'
+         and schemaname = 'public'
+         and tablename = 'chat_group_messages'
+     ) then
+    alter publication supabase_realtime add table public.chat_group_messages;
+  end if;
+end $$;
+
+-- Keep class groups ordered by their most recent activity.
+create or replace function private.gosvt_touch_chat_group_updated_at()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, private, pg_temp
+as $$
+begin
+  update public.chat_group_conversations
+  set updated_at = now()
+  where id = new.group_id;
+  return new;
+end;
+$$;
+
+drop trigger if exists chat_group_messages_touch_parent on public.chat_group_messages;
+create trigger chat_group_messages_touch_parent
+after insert on public.chat_group_messages
+for each row execute function private.gosvt_touch_chat_group_updated_at();
+
+    then private.gosvt_is_chat_group_member(((storage.foldername(name))[2])::uuid, auth.uid())
+    else false
+  end
+);
+
+drop policy if exists chat_group_attachments_delete_owner on storage.objects;
+create policy chat_group_attachments_delete_owner
+on storage.objects for delete to authenticated
+using (
+  bucket_id = 'chat-attachments'
+  and (storage.foldername(name))[1] = 'groups'
+  and (storage.foldername(name))[3] = auth.uid()::text
+  and case
+    when (storage.foldername(name))[2] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
+do $$
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists (
+       select 1 from pg_publication_tables
+       where pubname = 'supabase_realtime'
+         and schemaname = 'public'
+         and tablename = 'chat_group_messages'
+     ) then
+    alter publication supabase_realtime add table public.chat_group_messages;
+  end if;
+end $$;
+
+-- Keep class groups ordered by their most recent activity.
+create or replace function private.gosvt_touch_chat_group_updated_at()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, private, pg_temp
+as $$
+begin
+  update public.chat_group_conversations
+  set updated_at = now()
+  where id = new.group_id;
+  return new;
+end;
+$$;
+
+drop trigger if exists chat_group_messages_touch_parent on public.chat_group_messages;
+create trigger chat_group_messages_touch_parent
+after insert on public.chat_group_messages
+for each row execute function private.gosvt_touch_chat_group_updated_at();
+
+    then exists (
+      select 1 from public.chat_group_conversations g
+      where g.id = ((storage.foldername(name))[2])::uuid
+    )
+    else false
+  end
+);
 
 do $$
 begin
