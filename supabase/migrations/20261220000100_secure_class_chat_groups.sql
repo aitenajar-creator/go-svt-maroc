@@ -80,6 +80,9 @@ as $$
       on c.id = g.class_id
      and c.school_id = g.school_id
      and c.status = 'active'
+    join public.virtual_schools s
+      on s.id = g.school_id
+     and s.status = 'active'
     join public.school_memberships sm
       on sm.school_id = g.school_id
      and sm.user_id = auth.uid()
@@ -141,6 +144,9 @@ begin
   select c.school_id, c.name
     into v_school, v_class_name
   from public.school_classes c
+  join public.virtual_schools s
+    on s.id = c.school_id
+   and s.status = 'active'
   where c.id = p_class_id
     and c.status = 'active';
 
