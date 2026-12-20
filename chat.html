@@ -177,7 +177,7 @@ async function sendMessage(){if(!active&&!activeGroup)return;const body=$('messa
    groupMeta={attachment_path:groupPath,attachment_name:clean,attachment_mime:file.type,attachment_size:file.size};
   }
   const result=await db.from('chat_group_messages').insert({group_id:activeGroup.id,sender_id:user.id,body:body||(file?'مرفق':''),...groupMeta}).select('id').single();
-  if(result.error)throw result.error;
+  if(result.error)throw result.error;groupPath=null;
   $('message-body').value='';$('attachment').value='';
   await loadGroupMessages();await loadGroups(false);return;
  }catch(groupError){if(groupPath)await db.storage.from('chat-attachments').remove([groupPath]);throw groupError;}
