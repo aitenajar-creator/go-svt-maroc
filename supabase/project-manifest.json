@@ -80,7 +80,8 @@
         "20261209000400_school_class_didactic_resources.sql",
         "20261209000500_school_class_resource_file_uploads.sql",
         "20261209000600_school_class_resource_https_links.sql",
-        "20261211000100_meeting_notifications.sql"
+        "20261211000100_meeting_notifications.sql",
+        "20261220000100_secure_class_chat_groups.sql"
       ]
     },
     "teacher-community": {
