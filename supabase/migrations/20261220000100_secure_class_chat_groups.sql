@@ -274,6 +274,82 @@ for select to authenticated
 using (
   bucket_id = 'chat-attachments'
   and (storage.foldername(name))[1] = 'groups'
+  and cardinality(storage.foldername(name)) = 3
+  and (storage.foldername(name))[3] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12} '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+    then private.gosvt_is_chat_group_member(((storage.foldername(name))[2])::uuid, auth.uid())
+    else false
+  end
+);
+
+drop policy if exists chat_group_attachments_insert_members on storage.objects;
+create policy chat_group_attachments_insert_members
+on storage.objects
+for insert to authenticated
+with check (
+  bucket_id = 'chat-attachments'
+  and (storage.foldername(name))[1] = 'groups'
+  and cardinality(storage.foldername(name)) = 3
+  and (storage.foldername(name))[3] = auth.uid()::text
+  and case
+    when (storage.foldername(name))[2] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+    then private.gosvt_is_chat_group_member(((storage.foldername(name))[2])::uuid, auth.uid())
+    else false
+  end
+);
+
+drop policy if exists chat_group_attachments_delete_owner on storage.objects;
+create policy chat_group_attachments_delete_owner
+on storage.objects
+for delete to authenticated
+using (
+  bucket_id = 'chat-attachments'
+  and (storage.foldername(name))[1] = 'groups'
+  and (storage.foldername(name))[3] = auth.uid()::text
+  and case
+    when (storage.foldername(name))[2] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+    then private.gosvt_is_chat_group_member(((storage.foldername(name))[2])::uuid, auth.uid())
+    else false
+  end
+);
+
+-- Enable Postgres Changes for the new messages table without changing existing publications.
+do $$
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists (
+       select 1
+       from pg_publication_tables
+       where pubname = 'supabase_realtime'
+         and schemaname = 'public'
+         and tablename = 'chat_group_messages'
+     ) then
+    alter publication supabase_realtime add table public.chat_group_messages;
+  end if;
+end;
+$$;
+
+create or replace function private.gosvt_touch_chat_group_updated_at()
+returns trigger
+language plpgsql
+security definer
+set search_path = pg_catalog, public, private, pg_temp
+as $$
+begin
+  update public.chat_group_conversations
+  set updated_at = now()
+  where id = new.group_id;
+  return new;
+end;
+$$;
+
+revoke all on function private.gosvt_touch_chat_group_updated_at() from public, anon, authenticated;
+
+drop trigger if exists chat_group_messages_touch_parent on public.chat_group_messages;
+create trigger chat_group_messages_touch_parent
+after insert on public.chat_group_messages
+for each row
+execute function private.gosvt_touch_chat_group_updated_at();
+
   and case
     when (storage.foldername(name))[2] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
     then private.gosvt_is_chat_group_member(((storage.foldername(name))[2])::uuid, auth.uid())
