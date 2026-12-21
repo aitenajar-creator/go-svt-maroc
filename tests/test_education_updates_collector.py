@@ -962,6 +962,47 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
 
         self.assertTrue(batches[0].isdisjoint(batches[1]))
 
+    def test_reachable_source_with_no_verified_items_is_reported_distinctly(self):
+        import contextlib
+        import io
+        import json
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            registry = root / "sources.json"
+            output = root / "feed.json"
+            registry.write_text(json.dumps({"feeds": [
+                {"name": "Reachable but empty", "homepage": "https://empty.gov.ma/",
+                 "categories": ["notes"], "allowed_hosts": ["empty.gov.ma"]},
+            ]}), encoding="utf-8")
+            output.write_text(json.dumps({"items": []}), encoding="utf-8")
+
+            def collect(source, now):
+                COLLECTOR.REACHABLE_HOSTS.add("empty.gov.ma")
+                return []
+
+            captured = io.StringIO()
+            with (mock.patch.object(COLLECTOR, "REGISTRY", registry),
+                  mock.patch.object(COLLECTOR, "OUTPUT", output),
+                  mock.patch.object(COLLECTOR, "REACHABLE_HOSTS", set()),
+                  mock.patch.object(COLLECTOR, "collect_discovered_official_links", return_value=[]),
+                  mock.patch.object(COLLECTOR, "collect_source", side_effect=collect),
+                  contextlib.redirect_stdout(captured)):
+                COLLECTOR.main()
+
+            summaries = [
+                line.removeprefix("SOURCE_RUN_SUMMARY ")
+                for line in captured.getvalue().splitlines()
+                if line.startswith("SOURCE_RUN_SUMMARY ")
+            ]
+            self.assertEqual(len(summaries), 1)
+            result = json.loads(summaries[0])[0]
+            self.assertEqual(result["status"], "reachable_no_items")
+            self.assertEqual(result["verified_items"], 0)
+            self.assertEqual(result["reachable_hosts"], ["empty.gov.ma"])
+
     def test_unexpected_failure_in_one_source_does_not_block_an_independent_source(self):
         import json
         import tempfile
