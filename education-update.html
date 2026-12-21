@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173f35"><meta name="description" content="تفاصيل إعلان تربوي من منصة GO SVT Maroc">
+<link rel="canonical" href="https://gosvtmaroc.com/education-update.html">
+<title>تفاصيل المستجد | GO SVT Maroc</title>
+<style>
+:root{--green:#174b3d;--ink:#172b25;--muted:#64756e;--line:#e3ebe6;--paper:#f5f8f6;--blue:#2869b2}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,'Cairo',sans-serif;line-height:1.9}.top{background:#0e3028;color:#fff}.topin{width:min(900px,calc(100% - 32px));margin:auto;min-height:66px;display:flex;align-items:center;justify-content:space-between;gap:12px}.top a{color:#fff;text-decoration:none;font-weight:700}main{width:min(900px,calc(100% - 32px));margin:28px auto 60px}.back{display:inline-block;color:var(--green);font-weight:700;text-decoration:none;margin-bottom:18px}.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:clamp(20px,4vw,38px);box-shadow:0 12px 35px #173c250b}.meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:.9rem}.tag{background:#eaf3ee;color:var(--green);border-radius:30px;padding:3px 12px;font-weight:700}h1{font-size:clamp(1.45rem,3vw,2.2rem);line-height:1.6;margin:18px 0 12px;color:var(--green)}.summary{font-size:1.04rem;white-space:pre-line}.source{color:var(--muted);font-size:.9rem;margin-top:22px;border-top:1px solid var(--line);padding-top:14px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}.btn{display:inline-flex;align-items:center;justify-content:center;border-radius:11px;padding:11px 17px;text-decoration:none;font-weight:700}.primary{background:var(--green);color:#fff}.secondary{border:1px solid var(--line);color:var(--green);background:#fff}.links{margin-top:24px;border-top:1px solid var(--line);padding-top:18px}.links h2{font-size:1.05rem;color:var(--green)}.links a{display:block;color:var(--blue);margin:8px 0;overflow-wrap:anywhere}.notice{background:#fff8e8;border:1px solid #ead9a9;color:#76551a;border-radius:12px;padding:12px;margin-top:16px}.error{text-align:center;color:var(--muted);padding:38px}footer{text-align:center;color:var(--muted);font-size:.85rem;margin:28px 0}@media(max-width:600px){.topin{min-height:60px}.panel{border-radius:15px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="topin"><a href="/">GO SVT Maroc</a><a href="/education-updates.html">مستجدات التربية والتعليم</a></div></header>
+<main><a class="back" href="/education-updates.html">← العودة إلى قائمة المستجدات</a><article class="panel" id="detail"><div class="error">جارٍ تحميل تفاصيل الإعلان…</div></article><footer>GO SVT Maroc · المصدر الرسمي محفوظ ومتاح للرجوع إليه.</footer></main>
+<script>
+(function(){
+ const root=document.getElementById('detail');
+ const labels={notes:'مذكرات وبلاغات',jobs:'مباريات وتوظيف',exams:'امتحانات وتقويم',training:'تكوين مستمر',school:'الحياة المدرسية'};
+ const params=new URLSearchParams(location.search),wanted=params.get('url');
+ const esc=v=>String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function safe(v,hosts){try{const u=new URL(v);return u.protocol==='https:'&&hosts.has(u.hostname.toLowerCase())?u.href:'#'}catch(_){return '#'}}
+ if(!wanted){root.innerHTML='<div class="error">لم يتم تحديد الإعلان المطلوب. <a href="/education-updates.html">العودة إلى المستجدات</a></div>';return}
+ Promise.all([fetch('/education-updates-sources.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}),fetch('/education-updates.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()})]).then(([registry,data])=>{
+  const hosts=new Set();(registry.feeds||[]).forEach(x=>(x.allowed_hosts||[]).forEach(h=>hosts.add(String(h).toLowerCase())));
+  (registry.categories?Object.values(registry.categories):[]).forEach(c=>(c.sources||[]).forEach(x=>{try{hosts.add(new URL(x.url).hostname.toLowerCase())}catch(_){}}));
+  const item=(data.items||[]).find(x=>x.url===wanted);
+  if(!item||!['official_link_verified','manual_official_review'].includes(item.verification_status)){root.innerHTML='<div class="error">تعذر العثور على إعلان موثق بهذا الرابط. <a href="/education-updates.html">العودة إلى المستجدات</a></div>';return}
+  const official=safe(item.url,hosts);
+  if(official==='#'){root.innerHTML='<div class="error">تعذر التحقق من نطاق المصدر الرسمي لهذا الإعلان.</div>';return}
+  const date=new Date(item.date+'T00:00:00');
+  root.innerHTML='<div class="meta"><span class="tag">'+esc(labels[item.category]||'مستجد تربوي')+'</span><time datetime="'+esc(item.date)+'">'+esc(date.toLocaleDateString('ar-MA',{year:'numeric',month:'long',day:'numeric'}))+'</time></div><h1>'+esc(item.title_ar||item.title_fr)+'</h1><div class="summary">'+esc(item.summary_ar||item.summary_fr)+'</div><div class="source">المصدر: '+esc(item.source)+'</div>'+(item.verification_note_ar?'<div class="notice">'+esc(item.verification_note_ar)+'</div>':'')+'<div class="actions"><a class="btn primary" href="'+official+'" target="_blank" rel="noopener noreferrer">فتح الإعلان الأصلي لدى المصدر الرسمي ↗</a><a class="btn secondary" href="/education-updates.html">العودة إلى قائمة المستجدات</a></div>'+(Array.isArray(item.official_links)&&item.official_links.length?'<section class="links"><h2>وثائق وروابط رسمية إضافية</h2>'+item.official_links.map(x=>'<a href="'+safe(x.url,hosts)+'" target="_blank" rel="noopener noreferrer">'+esc(x.label_ar||x.label_fr||'وثيقة رسمية')+' ↗</a>').join('')+'</section>':'');
+ }).catch(()=>{root.innerHTML='<div class="error">تعذر تحميل تفاصيل الإعلان حالياً. يرجى المحاولة لاحقاً أو العودة إلى <a href="/education-updates.html">قائمة المستجدات</a>.</div>'});
+})();
+</script>
+</body></html>
