@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 3
     steps:
       - name: Confirm runner environment
-        shell: pwsh
+        shell: powershell
         run: |
           Write-Host "Runner OS: $env:RUNNER_OS"
           Write-Host "Runner architecture: $env:RUNNER_ARCH"
@@ -26,7 +26,7 @@ jobs:
           if (-not (Test-Path $env:GITHUB_WORKSPACE)) { throw "GitHub workspace is missing." }
 
       - name: Verify Python runtime
-        shell: pwsh
+        shell: powershell
         run: |
           $python = Get-Command python -ErrorAction Stop
           Write-Host "Python executable: $($python.Source)"
@@ -34,7 +34,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Python is not working." }
 
       - name: Verify outbound HTTPS
-        shell: pwsh
+        shell: powershell
         run: |
           $response = Invoke-WebRequest -Uri "https://api.github.com/" -Method Get -TimeoutSec 20
           Write-Host "GitHub API HTTP status: $([int]$response.StatusCode)"
