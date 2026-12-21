@@ -419,6 +419,11 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
         )
         self.assertEqual(summary, "")
 
+    def test_ministry_session_cookie_metadata_is_rejected(self):
+        html = """<html><head><title>مذكرات</title><meta name="description" content="تخزين البيانات (مثل ملفات تعريف الارتباط لجلسة المستخدم) في متصفحك (مطلوب لاستخدام هذا الموقع)."></head><body><time datetime="2026-12-18"></time></body></html>""".encode("utf-8")
+        _, summary, _, _ = COLLECTOR.page_metadata(html, "https://www.men.gov.ma/مذكرات")
+        self.assertEqual(summary, "")
+
     def test_cookie_consent_boilerplate_is_rejected(self):
         html = """
         <html><head>
