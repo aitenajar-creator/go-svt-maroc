@@ -5,11 +5,13 @@ on:
     branches: [main]
     paths:
       - "scripts/collect-education-updates.py"
+      - "scripts/enrich-legacy-education-pdfs.py"
       - "scripts/check-education-updates.py"
       - "scripts/discover-education-candidates.py"
       - "education-updates-sources.json"
       - "requirements-education-updates.txt"
       - "tests/test_education_updates_collector.py"
+      - "tests/test_legacy_pdf_enrichment.py"
       - "tests/test_education_updates_discovery.py"
       - ".github/workflows/self-hosted-education-collector-test.yml"
   workflow_dispatch:
@@ -75,6 +77,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Collector regression tests failed." }
           & .\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_education_updates_discovery.py" -v
           if ($LASTEXITCODE -ne 0) { throw "Discovery regression tests failed." }
+          & .\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_legacy_pdf_enrichment.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "Legacy PDF enrichment regression tests failed." }
 
       - name: Collect official announcements without committing
         shell: powershell
