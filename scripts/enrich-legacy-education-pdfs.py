@@ -30,7 +30,7 @@ SPEC.loader.exec_module(COLLECTOR)
 
 ARCHIVE = ROOT / "education-updates.json"
 MIN_EXTRACTED_CHARS = 100
-OCR_MAX_PAGES = 10
+OCR_MAX_PAGES = 10  # Keep OCR bounded for long or malformed scanned files.
 OCR_RENDER_SCALE = 2.0  # Portable rendering for Windows and Linux OCR workers.
 
 
