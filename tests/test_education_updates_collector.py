@@ -904,6 +904,30 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
             self.assertEqual(call.kwargs["max_attempts"], 1)
             self.assertLessEqual(call.kwargs["deadline"] - COLLECTOR.time.monotonic(), 8.1)
 
+    def test_discovery_verification_obeys_a_shared_wall_clock_budget(self):
+        now = COLLECTOR.datetime(2026, 12, 14, tzinfo=COLLECTOR.timezone.utc)
+        config = {"feeds": [{
+            "name": "وزارة التربية الوطنية",
+            "categories": ["notes"],
+            "allowed_hosts": ["www.men.gov.ma"],
+        }]}
+        candidates = [{
+            "review_status": "pending_review",
+            "official_links": [{"url": f"https://www.men.gov.ma/notice-{index}"}],
+        } for index in range(12)]
+        clock = iter((0.0, 0.0, 0.0, COLLECTOR.DISCOVERY_TIME_BUDGET + 1.0))
+
+        with (mock.patch.object(COLLECTOR.time, "monotonic", side_effect=lambda: next(clock)),
+              mock.patch.object(COLLECTOR, "get", side_effect=TimeoutError("simulated timeout")) as fetch):
+            results = COLLECTOR.collect_discovered_official_links(config, now, candidates)
+
+        self.assertEqual(results, [])
+        self.assertEqual(fetch.call_count, 1)
+        self.assertLessEqual(
+            fetch.call_args.kwargs["deadline"],
+            COLLECTOR.DISCOVERY_TIME_BUDGET,
+        )
+
     def test_discovery_verification_rotates_batches_every_four_hours(self):
         config = {"feeds": [{
             "name": "وزارة التربية الوطنية",
