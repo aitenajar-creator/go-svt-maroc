@@ -26,6 +26,9 @@ jobs:
     name: Test collection without publishing
     runs-on: [self-hosted, Windows, X64]
     timeout-minutes: 20
+    env:
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: "utf-8"
     steps:
       - name: Checkout main
         uses: actions/checkout@v5
