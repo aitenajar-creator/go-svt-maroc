@@ -1,0 +1,28 @@
+name: Diagnose official education source connectivity
+
+on:
+  pull_request:
+    paths:
+      - "scripts/diagnose-education-source-connectivity.py"
+      - "education-updates-sources.json"
+      - ".github/workflows/diagnose-official-sources.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: official-source-diagnostics-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Checkout the exact revision under review
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - name: Run read-only DNS, TCP, TLS and HTTP probes
+        run: python3 scripts/diagnose-education-source-connectivity.py
