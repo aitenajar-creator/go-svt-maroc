@@ -38,18 +38,15 @@ jobs:
 
   diagnose-from-owner-network:
     name: Probe from the owner's Windows network
-    # Never run untrusted fork PR code on a self-hosted machine.
-    if: >-
-      github.event_name == 'pull_request' &&
-      github.event.pull_request.user.login == 'aitenajar-creator' &&
-      github.event.pull_request.head.repo.full_name == github.repository
+    # Manual dispatch only: an offline personal runner must not hold PR checks queued.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: [self-hosted, Windows, X64]
     timeout-minutes: 8
     steps:
-      - name: Checkout the exact revision under review
+      - name: Checkout the selected revision
         uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.sha }}
           fetch-depth: 1
       - name: Verify local Python runtime
         shell: pwsh
