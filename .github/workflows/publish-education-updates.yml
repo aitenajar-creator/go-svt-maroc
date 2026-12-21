@@ -67,7 +67,6 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Official announcement collection failed; existing public feed will not be changed." }
 
       - name: Prepare Arabic OCR engine for scanned PDFs
-        continue-on-error: true
         shell: powershell
         run: |
           $toolRoot = Join-Path $env:RUNNER_TOOL_CACHE "gosvt-tesseract\5.4.0"
@@ -77,7 +76,8 @@ jobs:
           if (-not (Test-Path $tesseract)) {
             $installer = Join-Path $env:RUNNER_TEMP "tesseract-ocr-w64-setup-5.4.0.20240606.exe"
             Invoke-WebRequest -UseBasicParsing "https://github.com/UB-Mannheim/tesseract/releases/download/v5.4.0.20240606/tesseract-ocr-w64-setup-5.4.0.20240606.exe" -OutFile $installer
-            $process = Start-Process -FilePath $installer -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/DIR=$toolRoot") -Wait -PassThru
+            $arguments = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$toolRoot`""
+            $process = Start-Process -FilePath $installer -ArgumentList $arguments -Wait -PassThru
             if ($process.ExitCode -ne 0) { throw "Tesseract installer exited with code $($process.ExitCode)." }
           }
           if (-not (Test-Path $tesseract)) {
