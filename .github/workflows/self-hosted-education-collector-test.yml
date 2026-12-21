@@ -1,6 +1,17 @@
 name: Test education collector on self-hosted Windows
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/collect-education-updates.py"
+      - "scripts/check-education-updates.py"
+      - "scripts/discover-education-candidates.py"
+      - "education-updates-sources.json"
+      - "requirements-education-updates.txt"
+      - "tests/test_education_updates_collector.py"
+      - "tests/test_education_updates_discovery.py"
+      - ".github/workflows/self-hosted-education-collector-test.yml"
   workflow_dispatch:
 
 permissions:
