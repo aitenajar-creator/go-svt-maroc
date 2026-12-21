@@ -8,11 +8,37 @@ import json
 import socket
 import ssl
 import time
+import queue
+import threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "education-updates-sources.json"
 PHASE_TIMEOUT = 4
+DNS_TIMEOUT = 5
+
+
+def resolve_with_timeout(host, timeout=DNS_TIMEOUT):
+    """Run getaddrinfo in a daemon thread so a stuck resolver cannot hang CI."""
+    result_queue = queue.Queue(maxsize=1)
+
+    def resolve():
+        try:
+            result_queue.put((True, socket.getaddrinfo(
+                host, 443, type=socket.SOCK_STREAM
+            )))
+        except Exception as exc:
+            result_queue.put((False, exc))
+
+    worker = threading.Thread(target=resolve, daemon=True)
+    worker.start()
+    try:
+        succeeded, value = result_queue.get(timeout=timeout)
+    except queue.Empty:
+        raise TimeoutError(f"DNS lookup exceeded {timeout}s")
+    if not succeeded:
+        raise value
+    return value
 
 
 def diagnose_host(host, timeout=PHASE_TIMEOUT):
@@ -20,7 +46,7 @@ def diagnose_host(host, timeout=PHASE_TIMEOUT):
               "tls": "not_run", "http": "not_run"}
     started = time.monotonic()
     try:
-        addresses = socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
+        addresses = resolve_with_timeout(host)
         ips = list(dict.fromkeys(item[4][0] for item in addresses))
         result["dns"] = "ok"
         result["resolved_ips"] = ips[:6]
