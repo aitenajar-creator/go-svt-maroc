@@ -51,6 +51,7 @@ class LegacyPdfEnrichmentTests(unittest.TestCase):
             )
         self.assertEqual(changed, 1)
         self.assertEqual(self.item["summary_ar"], actual_text.strip())
+        self.assertEqual(self.item["document_text_ar"], actual_text.strip())
         self.assertFalse(self.item["archive_legacy"])
         self.assertNotIn("verification_note_ar", self.item)
         self.assertEqual(self.item["content_extraction_status"], "text_extracted")
