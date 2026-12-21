@@ -25,9 +25,8 @@ create table public.school_memberships(
   id uuid primary key default gen_random_uuid(),
   school_id uuid not null references public.virtual_schools(id),
   user_id uuid not null references auth.users(id),
-  role text not null,
-  status text not null default 'active',
-  unique(school_id,user_id),
+  role text not null check (role in ('school_owner','school_admin','academic_director','finance_manager','coordinator','teacher','student','guardian')),
+  status text not null default 'active' check (status in ('invited','active','suspended','left')),
   unique(school_id,user_id,role)
 );
 create table public.school_class_members(
@@ -72,21 +71,25 @@ insert into auth.users(id) values
  ('00000000-0000-0000-0000-000000000002'),
  ('00000000-0000-0000-0000-000000000003'),
  ('00000000-0000-0000-0000-000000000004'),
- ('00000000-0000-0000-0000-000000000005');
+ ('00000000-0000-0000-0000-000000000005'),
+ ('00000000-0000-0000-0000-000000000006');
 
 insert into public.virtual_schools(id)
 values ('10000000-0000-0000-0000-000000000001');
 
 insert into public.school_classes(id,school_id,name,status) values
  ('20000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','2BAC SVT A','active'),
- ('20000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000001','1BAC SM B','active');
+ ('20000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000001','1BAC SM B','active'),
+ ('20000000-0000-0000-0000-000000000003','10000000-0000-0000-0000-000000000001','2BAC PC C','active');
 
 insert into public.school_memberships(school_id,user_id,role,status) values
  ('10000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000001','student','active'),
  ('10000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000002','student','active'),
  ('10000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000003','teacher','active'),
  ('10000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000004','teacher','active'),
- ('10000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000005','guardian','active');
+ ('10000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000005','guardian','active'),
+ ('10000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000003','finance_manager','active'),
+ ('10000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000006','coordinator','active');
 
 insert into public.school_class_members(school_id,class_id,student_id,status) values
  ('10000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000001','active'),
