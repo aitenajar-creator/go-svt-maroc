@@ -70,6 +70,10 @@ def is_boilerplate_summary(value):
         "ce formulaire est réservé aux questions, demandes d'informations et réclamations",
         "this form is reserved for questions, information requests and complaints",
         "نحن نستخدم ملفات تعريف الارتباط",
+        "يتم تحميل هذه الخدمة بشكل افتراضي",
+        "مع إمكانية إلغاء الاشتراك",
+        "this service is loaded by default",
+        "with the option to unsubscribe",
         "يرجى اختيار الخدمات والتطبيقات التابعة لجهات خارجية التي نود استخدامها",
         "please select the third-party services and applications you would like to use",
         "مدير ملفات تعريف الارتباط والموافقة يقوم بتخزين حالة موافقتك داخل المتصفح",
@@ -83,6 +87,16 @@ def is_boilerplate_summary(value):
         "cookies to improve your experience",
         "nous utilisons des cookies pour améliorer votre expérience",
     ))
+
+
+GENERIC_LISTING_TITLES = {"مذكرات", "إعلانات", "اعلانات", "بلاغات", "actualités", "actualites", "annonces", "communiqués", "communiques"}
+
+def is_generic_listing_page(title, url):
+    """Reject category landing pages even when their metadata looks dated."""
+    normalized_title = clean(title, 500).casefold().strip(" -–—:")
+    path = urllib.parse.unquote(urllib.parse.urlparse(url).path).rstrip("/")
+    final_segment = path.split("/")[-1].casefold() if path else ""
+    return normalized_title in GENERIC_LISTING_TITLES or final_segment in GENERIC_LISTING_TITLES
 
 def safe_official_url(url, hosts):
     parsed = urllib.parse.urlparse(url)
@@ -851,7 +865,7 @@ def collect_source(source, now):
             )
             title, summary, published, links = page_metadata(body, final_url)
             category = category_for(title, summary, categories)
-            if category and is_relevant_candidate(title, summary, category) and published and summary and final_url not in seen_urls:
+            if category and not is_generic_listing_page(title, final_url) and is_relevant_candidate(title, summary, category) and published and summary and final_url not in seen_urls:
                 items.append((title, summary, final_url, published, category))
                 seen_urls.add(final_url)
             listing_category = (navigation_category or category or
@@ -910,6 +924,7 @@ def collect_source(source, now):
             )
             in_window = bool(published and now - timedelta(days=MAX_AGE_DAYS) <= published <= now + timedelta(days=1))
             accepted = bool(title and summary and published and category and
+                            not is_generic_listing_page(title, final_url) and
                             is_relevant_candidate(title, summary, category) and
                             in_window and final_url not in seen_urls)
             if accepted:
@@ -1103,6 +1118,9 @@ def collect_discovered_official_links(config, now, candidates=None):
                     title, summary, published, _ = pdf_metadata(body, final_url)
                 else:
                     title, summary, published, _ = page_metadata(body, final_url)
+                if is_generic_listing_page(title, final_url):
+                    print(f"INFO candidate link rejected: generic category landing page, not an announcement: {final_url}")
+                    continue
                 if not title or not summary or not published:
                     print(f"INFO candidate link rejected: missing official title, summary or explicit publication date: {final_url}")
                     continue
