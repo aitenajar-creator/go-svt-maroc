@@ -1,0 +1,95 @@
+name: Enrich archived official PDFs with Arabic OCR
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/enrich-legacy-education-pdfs.py"
+      - ".github/workflows/enrich-legacy-education-pdfs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: education-pdf-ocr-enrichment-ubuntu
+  cancel-in-progress: false
+
+jobs:
+  enrich-archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: "utf-8"
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Install Arabic and English Tesseract OCR
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-ara tesseract-ocr-eng
+          command -v tesseract
+          tesseract --version
+          tesseract --list-langs
+          ARABIC_DATA="$(dpkg -L tesseract-ocr-ara | grep '/ara\.traineddata$' | head -n 1)"
+          if [ -z "$ARABIC_DATA" ]; then
+            echo "Arabic Tesseract language data was not installed." >&2
+            exit 1
+          fi
+          echo "GOSVT_TESSERACT_EXE=$(command -v tesseract)" >> "$GITHUB_ENV"
+          echo "GOSVT_TESSDATA_DIR=$(dirname "$ARABIC_DATA")" >> "$GITHUB_ENV"
+
+      - name: Set up Python 3.12 and dependencies
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Install pinned PDF dependencies
+        shell: bash
+        run: |
+          uv python install 3.12
+          uv venv --python 3.12 .venv
+          uv pip install --python .venv/bin/python --disable-pip-version-check -r requirements-education-updates.txt
+
+      - name: Extract text from legacy official PDFs
+        shell: bash
+        run: |
+          .venv/bin/python scripts/enrich-legacy-education-pdfs.py
+          .venv/bin/python scripts/check-education-updates.py
+          git diff --check
+
+      - name: Publish enriched archive safely
+        shell: bash
+        run: |
+          if git diff --quiet -- education-updates.json; then
+            echo "No legacy PDF record produced new verified text; archive left unchanged."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add education-updates.json
+          git commit -m "chore: enrich archived official PDF text"
+
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if ! git rebase origin/main; then
+              git rebase --abort || true
+              echo "Could not safely rebase enriched archive onto main." >&2
+              exit 1
+            fi
+            if git push origin HEAD:main; then
+              echo "Verified extracted PDF text was published."
+              exit 0
+            fi
+            echo "Push attempt $attempt failed; retrying after synchronization."
+            sleep 3
+          done
+
+          echo "Could not publish the enriched archive after three attempts." >&2
+          exit 1
