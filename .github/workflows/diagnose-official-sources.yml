@@ -1,0 +1,66 @@
+name: Diagnose official education source connectivity
+
+on:
+  pull_request:
+    paths:
+      - "scripts/diagnose-education-source-connectivity.py"
+      - "education-updates-sources.json"
+      - ".github/workflows/diagnose-official-sources.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: official-source-diagnostics-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  diagnose:
+    name: Probe on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - name: Checkout the exact revision under review
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Run read-only DNS, TCP, TLS and HTTP probes
+        run: python scripts/diagnose-education-source-connectivity.py
+
+  diagnose-from-owner-network:
+    name: Probe from the owner's Windows network
+    # Manual dispatch only: an offline personal runner must not hold PR checks queued.
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: [self-hosted, Windows, X64]
+    timeout-minutes: 8
+    steps:
+      - name: Checkout the selected revision
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+      - name: Verify local Python runtime
+        shell: pwsh
+        run: |
+          $python = Get-Command python -ErrorAction SilentlyContinue
+          if ($python) {
+            python --version
+            python scripts/diagnose-education-source-connectivity.py
+            exit $LASTEXITCODE
+          }
+          $launcher = Get-Command py -ErrorAction SilentlyContinue
+          if ($launcher) {
+            py -3 --version
+            py -3 scripts/diagnose-education-source-connectivity.py
+            exit $LASTEXITCODE
+          }
+          throw "Python 3 was not found on the self-hosted Windows runner."

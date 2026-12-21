@@ -35,6 +35,7 @@ PDF_MAX_TEXT = 16_000
 REQUEST_TIMEOUT = 12
 REQUEST_ATTEMPTS = 3
 SOURCE_TIME_BUDGET = 100
+DISCOVERY_TIME_BUDGET = 24
 # The homepage is only a discovery hint; do not let a slow landing page
 # consume the time needed for independent feeds and sitemap fallbacks.
 HOMEPAGE_TIME_BUDGET = 15
@@ -196,7 +197,47 @@ def explicit_publication_date(text):
     return None
 
 
-def pdf_metadata(body, url, anchor_title=""):
+def is_generic_document_label(value):
+    """Return True for UI labels that are not actual document titles."""
+    normalized = clean(value, 100).casefold().strip(" .:،؛-")
+    return normalized in {
+        "", "تنزيل", "تحميل", "اضغط هنا", "عرض", "فتح", "وثيقة", "ملف",
+        "download", "view", "open", "document", "pdf", "télécharger",
+        "telecharger", "consulter", "voir",
+    }
+
+
+def nearby_link_publication_date(parser, link_index, max_distance=500):
+    """Use a nearby semantic <time> only when it belongs closely to this link."""
+    if link_index >= len(parser.link_positions) or not parser.time_positions:
+        return None
+    anchor_position = parser.link_positions[link_index]
+    nearest = min(parser.time_positions, key=lambda item: abs(item[0] - anchor_position))
+    if abs(nearest[0] - anchor_position) > max_distance:
+        return None
+    return parse_date(nearest[1])
+
+
+def deduplicate_document_candidates(candidates):
+    """Deduplicate PDF URLs and retain the most informative label/date metadata."""
+    unique = {}
+    for url, label, category, published in candidates:
+        current = unique.get(url)
+        if current is None:
+            unique[url] = (url, label, category, published)
+            continue
+        old_url, old_label, old_category, old_published = current
+        if is_generic_document_label(old_label) and not is_generic_document_label(label):
+            old_label = label
+        if not old_category and category:
+            old_category = category
+        if old_published is None and published is not None:
+            old_published = published
+        unique[url] = (old_url, old_label, old_category, old_published)
+    return list(unique.values())
+
+
+def pdf_metadata(body, url, anchor_title="", fallback_published=None):
     """Extract a concise, dated notice from an official PDF attachment."""
     if PdfReader is None:
         raise RuntimeError("pypdf is required to inspect official PDF attachments")
@@ -212,13 +253,24 @@ def pdf_metadata(body, url, anchor_title=""):
             break
     full_text = clean(" ".join(page_text), PDF_MAX_TEXT)
     metadata_title = clean(getattr(reader.metadata, "title", "") or "", 500)
-    title = clean(anchor_title or metadata_title, 500)
+    # Link text such as "تنزيل" is a control label, not the announcement title.
+    # Prefer the PDF's own metadata, then a meaningful anchor, then its first
+    # substantive text line. Never let a generic download label mask PDF content.
+    title = metadata_title if not is_generic_document_label(metadata_title) else ""
+    if not title and not is_generic_document_label(anchor_title):
+        title = clean(anchor_title, 500)
+    if not title:
+        first_lines = [
+            clean(line, 500) for page in page_text for line in page.splitlines()
+            if len(clean(line, 500)) >= 8 and not is_boilerplate_summary(line)
+        ]
+        title = next((line for line in first_lines if not is_generic_document_label(line)), "")
     if not title:
         title = clean(full_text[:240], 500)
     summary = clean(full_text, 1800)
     if len(summary) < 100 or is_boilerplate_summary(summary):
         summary = ""
-    published = explicit_publication_date((anchor_title or "") + " " + full_text)
+    published = explicit_publication_date(full_text) or fallback_published
     return title, summary, published, url
 
 def category_for(title, summary, allowed):
@@ -232,6 +284,13 @@ def category_for(title, summary, allowed):
         if any(word.casefold() in text for word in KEYWORDS[category]):
             return category
     return None
+
+
+def resolve_candidate_category(title, summary, allowed, hinted_category=None):
+    """Content classification wins; a listing-page category is only a fallback."""
+    return category_for(title, summary, allowed) or (
+        hinted_category if hinted_category in allowed else None
+    )
 
 # The public-employment portal aggregates vacancies from many sectors. Keep
 # its jobs feed focused on education roles and education institutions relevant
@@ -314,6 +373,9 @@ class PageParser(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.base_url = base_url
         self.links = []
+        self.link_positions = []
+        self.time_positions = []
+        self.text_offset = 0
         self.meta = {}
         self.times = []
         self.title_parts = []
@@ -326,10 +388,32 @@ class PageParser(HTMLParser):
         self.text_parts = []
         self._capture = None
         self._buf = []
+        self.note_cards = []
+        self._active_note_card = None
+        self._note_card_depth = 0
+        self._note_title_active = False
+        self._note_title_buf = []
 
     def handle_starttag(self, tag, attrs):
         a = {k.lower(): (v or "") for k, v in attrs}
-        if tag.lower() in ("article", "main"):
+        tag = tag.lower()
+        if tag == "div":
+            classes = set(a.get("class", "").split())
+            if self._active_note_card is not None:
+                self._note_card_depth += 1
+            elif "noteCard" in classes:
+                self._active_note_card = {"title": "", "published": None, "pdf_urls": []}
+                self._note_card_depth = 1
+        if self._active_note_card is not None and tag == "p" and "noteTitle" in set(a.get("class", "").split()):
+            self._note_title_active = True
+            self._note_title_buf = []
+        if self._active_note_card is not None and tag == "time" and a.get("datetime"):
+            self._active_note_card["published"] = parse_date(a["datetime"])
+        if self._active_note_card is not None and tag == "a" and a.get("href"):
+            card_url = urllib.parse.urljoin(self.base_url, html.unescape(a["href"]).strip())
+            if urllib.parse.urlparse(card_url).path.casefold().endswith(".pdf"):
+                self._active_note_card["pdf_urls"].append(card_url)
+        if tag in ("article", "main"):
             self.semantic_depth += 1
         elif tag.lower() in ("div", "section"):
             container_hint = " ".join((a.get("id", ""), a.get("class", ""), a.get("itemprop", ""))).casefold()
@@ -343,6 +427,7 @@ class PageParser(HTMLParser):
         if tag.lower() == "a" and a.get("href"):
             url = urllib.parse.urljoin(self.base_url, html.unescape(a["href"]).strip())
             self.links.append((clean(a.get("aria-label") or a.get("title") or ""), url))
+            self.link_positions.append(self.text_offset)
             self._capture = "a"
             self._buf = []
         elif tag.lower() == "meta":
@@ -353,6 +438,7 @@ class PageParser(HTMLParser):
         elif tag.lower() == "time":
             if a.get("datetime"):
                 self.times.append(a["datetime"])
+                self.time_positions.append((self.text_offset, a["datetime"]))
             self._capture = "time"
             self._buf = []
         elif tag.lower() in ("title", "h1", "p"):
@@ -360,6 +446,10 @@ class PageParser(HTMLParser):
             self._buf = []
 
     def handle_data(self, data):
+        if self._note_title_active and data:
+            self._note_title_buf.append(data)
+        if data:
+            self.text_offset += len(data)
         if data and data.strip():
             self.text_parts.append(data.strip())
             # Some official portals render notice bodies as nested div/span
@@ -372,6 +462,16 @@ class PageParser(HTMLParser):
 
     def handle_endtag(self, tag):
         tag = tag.lower()
+        if tag == "p" and self._note_title_active:
+            self._active_note_card["title"] = clean(" ".join(self._note_title_buf), 500)
+            self._note_title_active = False
+            self._note_title_buf = []
+        if tag == "div" and self._active_note_card is not None:
+            self._note_card_depth -= 1
+            if self._note_card_depth == 0:
+                if self._active_note_card["pdf_urls"]:
+                    self.note_cards.append(self._active_note_card)
+                self._active_note_card = None
         if self._capture == tag:
             value = clean(" ".join(self._buf))
             if value:
@@ -729,7 +829,13 @@ def collect_source(source, now):
             print(f"INFO source time budget exhausted during listing discovery: {source['name']}")
             break
         try:
-            body, _, final_url = get(listing_url, hosts, deadline)
+            # A listing page is a discovery probe, not a critical data stream.
+            # One bounded request avoids spending three full network timeouts on
+            # each configured page when an upstream host is stalling.
+            listing_deadline = min(deadline, time.monotonic() + 8)
+            body, _, final_url = get(
+                listing_url, hosts, listing_deadline, max_attempts=1
+            )
             title, summary, published, links = page_metadata(body, final_url)
             category = category_for(title, summary, categories)
             if category and is_relevant_candidate(title, summary, category) and published and summary and final_url not in seen_urls:
@@ -747,7 +853,13 @@ def collect_source(source, now):
                 and urllib.parse.urlparse(link_url).path.casefold() not in ("", "/", "/fr", "/ar", "/en")
             )
             print(f"INFO listing {final_url}: title={title[:100]!r}; category={listing_category!r}; links={len(links)}; eligible_same_host_links={eligible_links}")
-            for label, url in links:
+            listing_parser = PageParser(final_url)
+            listing_parser.feed(body.decode("utf-8", errors="replace"))
+            card_metadata_by_url = {}
+            for card in listing_parser.note_cards:
+                for card_pdf_url in card["pdf_urls"]:
+                    card_metadata_by_url[card_pdf_url] = card
+            for link_index, (label, url) in enumerate(links):
                 parsed_path = urllib.parse.urlparse(url).path.casefold()
                 is_pdf = parsed_path.endswith(".pdf")
                 is_other_document = parsed_path.endswith((".doc", ".docx", ".xls", ".xlsx", ".zip", ".jpg", ".png"))
@@ -755,7 +867,14 @@ def collect_source(source, now):
                 hinted = listing_category or category_for(label, "", categories)
                 if safe_official_url(url, hosts) and url != final_url and not is_navigation:
                     if is_pdf:
-                        document_candidates.append((url, label, hinted))
+                        card = card_metadata_by_url.get(url, {})
+                        card_title = card.get("title") or label
+                        card_published = card.get("published") or nearby_link_publication_date(
+                            listing_parser, link_index
+                        )
+                        document_candidates.append((
+                            url, card_title, hinted, card_published
+                        ))
                     elif not is_other_document:
                         article_candidates.append((url, label, hinted))
         except Exception as exc:
@@ -773,7 +892,9 @@ def collect_source(source, now):
                 continue
             title, summary, published, _ = page_metadata(body, final_url)
             title = title or anchor_title
-            category = hinted_category or category_for(title, summary, categories)
+            category = resolve_candidate_category(
+                title, summary, categories, hinted_category
+            )
             in_window = bool(published and now - timedelta(days=MAX_AGE_DAYS) <= published <= now + timedelta(days=1))
             accepted = bool(title and summary and published and category and
                             is_relevant_candidate(title, summary, category) and
@@ -793,7 +914,8 @@ def collect_source(source, now):
         except Exception as exc:
             print(f"SKIP official article {url}: {exc}")
 
-    for url, anchor_title, hinted_category in document_candidates[:MAX_PAGES_PER_SOURCE]:
+    document_candidates = deduplicate_document_candidates(document_candidates)
+    for url, anchor_title, hinted_category, linked_published in document_candidates[:MAX_PAGES_PER_SOURCE]:
         if time.monotonic() >= deadline:
             print(f"INFO source time budget exhausted during PDF inspection: {source['name']}")
             break
@@ -803,8 +925,12 @@ def collect_source(source, now):
             body, content_type, final_url = get(url, hosts, deadline)
             if "pdf" not in content_type and not body.lstrip().startswith(b"%PDF"):
                 continue
-            title, summary, published, _ = pdf_metadata(body, final_url, anchor_title)
-            category = hinted_category or category_for(title, summary, categories)
+            title, summary, published, _ = pdf_metadata(
+                body, final_url, anchor_title, linked_published
+            )
+            category = resolve_candidate_category(
+                title, summary, categories, hinted_category
+            )
             in_window = bool(published and now - timedelta(days=MAX_AGE_DAYS) <= published <= now + timedelta(days=1))
             accepted = bool(title and summary and published and category and
                             is_relevant_candidate(title, summary, category) and
@@ -911,11 +1037,13 @@ def collect_discovered_official_links(config, now, candidates=None):
 
     promoted, seen_urls = [], set()
     # Keep discovery verification bounded so it cannot consume the entire
-    # publisher job before the primary official feeds are checked. Rotate the
-    # batch every four-hour publishing slot so a long candidate list is not
-    # permanently blocked behind the same first eight links.
+    # publisher job before the primary official feeds are checked. The shared
+    # wall-clock budget matters: eight individually bounded requests could
+    # otherwise consume 64 seconds during an upstream outage. Rotate batches
+    # every four-hour publishing slot so later candidates still get inspected.
     max_inspections = 8
     per_link_budget = 8
+    discovery_deadline = time.monotonic() + DISCOVERY_TIME_BUDGET
     ordered_candidates = sorted(
         (item for item in candidates if item.get("review_status") != "rejected"),
         key=lambda item: item.get("date", ""), reverse=True,
@@ -940,12 +1068,20 @@ def collect_discovered_official_links(config, now, candidates=None):
 
     inspected = 0
     for url, source_options in eligible_links[:max_inspections]:
+            remaining = discovery_deadline - time.monotonic()
+            if remaining <= 0:
+                print(
+                    f"INFO discovery verification stopped at shared "
+                    f"{DISCOVERY_TIME_BUDGET}s budget; inspected={inspected}"
+                )
+                break
             host = urllib.parse.urlparse(url).hostname
             inspected += 1
             try:
                 body, content_type, final_url = get(
                     url, source_options[0].get("allowed_hosts", []),
-                    deadline=time.monotonic() + per_link_budget, max_attempts=1,
+                    deadline=min(discovery_deadline, time.monotonic() + per_link_budget),
+                    max_attempts=1,
                 )
                 if not safe_official_url(final_url, source_options[0].get("allowed_hosts", [])):
                     raise ValueError("Official link redirected outside its allowlist")
@@ -1040,26 +1176,64 @@ def main():
             items.append(record)
             seen.add(key)
             added += 1
+    source_results = []
     for source in config["feeds"]:
-        for title, summary, url, published, category in collect_source(source, now):
-            date = published.date().isoformat()
-            if (date, url) in seen:
-                continue
-            path_parts = [part.casefold() for part in urllib.parse.urlparse(url).path.split("/") if part]
-            locale = next((part for part in path_parts if part in ("ar", "fr")), "")
-            language = locale or ("ar" if ARABIC_RE.search(title) else "fr")
-            # Classify title and summary independently: official pages may mix languages.
-            items.append({
-                "title_ar": title if ARABIC_RE.search(title) else "",
-                "title_fr": title if title and not ARABIC_RE.search(title) else "",
-                "summary_ar": summary if ARABIC_RE.search(summary) else "",
-                "summary_fr": summary if summary and not ARABIC_RE.search(summary) else "",
-                "source": source["name"], "category": category,
-                "date": date, "url": url, "original_language": language,
-                "verification_status": "official_link_verified"
+        source_name = source.get("name", "unnamed official source")
+        allowed_hosts = set(source.get("allowed_hosts", []))
+        started = time.monotonic()
+        try:
+            records = collect_source(source, now)
+            source_added = 0
+            for title, summary, url, published, category in records:
+                date = published.date().isoformat()
+                if (date, url) in seen:
+                    continue
+                path_parts = [part.casefold() for part in urllib.parse.urlparse(url).path.split("/") if part]
+                locale = next((part for part in path_parts if part in ("ar", "fr")), "")
+                language = locale or ("ar" if ARABIC_RE.search(title) else "fr")
+                # Classify title and summary independently: official pages may mix languages.
+                items.append({
+                    "title_ar": title if ARABIC_RE.search(title) else "",
+                    "title_fr": title if title and not ARABIC_RE.search(title) else "",
+                    "summary_ar": summary if ARABIC_RE.search(summary) else "",
+                    "summary_fr": summary if summary and not ARABIC_RE.search(summary) else "",
+                    "source": source_name, "category": category,
+                    "date": date, "url": url, "original_language": language,
+                    "verification_status": "official_link_verified"
+                })
+                seen.add((date, url))
+                added += 1
+                source_added += 1
+            reachable = sorted(REACHABLE_HOSTS & allowed_hosts)
+            source_results.append({
+                "source": source_name,
+                "status": (
+                    "unreachable" if not reachable
+                    else "completed_with_items" if source_added
+                    else "reachable_no_items"
+                ),
+                "reachable_hosts": reachable,
+                "verified_items": source_added,
+                "duration_seconds": round(time.monotonic() - started, 2),
             })
-            seen.add((date, url))
-            added += 1
+        except Exception as exc:
+            # Isolate unexpected parser/network errors so independent official
+            # sources can still be processed. The global guard below aborts if
+            # every configured source is unreachable and preserves the feed.
+            reachable = sorted(REACHABLE_HOSTS & allowed_hosts)
+            source_results.append({
+                "source": source_name,
+                "status": "partial_failure" if reachable else "failed",
+                "reachable_hosts": reachable,
+                "verified_items": 0,
+                "duration_seconds": round(time.monotonic() - started, 2),
+                "error": f"{type(exc).__name__}: {exc}"[:500],
+            })
+            print(
+                f"WARN source isolated after unexpected error: "
+                f"name={source_name}; {type(exc).__name__}: {exc}"
+            )
+    print("SOURCE_RUN_SUMMARY " + json.dumps(source_results, ensure_ascii=False, sort_keys=True))
     validate_source_connectivity(config)
     items = merge_bilingual_items(items)
     items.sort(key=lambda item: (item.get("date", ""), item.get("url", "")), reverse=True)

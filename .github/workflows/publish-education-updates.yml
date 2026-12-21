@@ -34,6 +34,9 @@ jobs:
           fetch-depth: 1
       - name: Install pinned official PDF text extraction dependency
         run: python3 -m pip install --disable-pip-version-check -r requirements-education-updates.txt
+      - name: Diagnose official source DNS, TCP, TLS and HTTP connectivity
+        continue-on-error: true
+        run: python3 scripts/diagnose-education-source-connectivity.py
       - name: Collect recent official RSS, HTML and PDF announcements
         run: python3 scripts/collect-education-updates.py
       - name: Validate collected announcements

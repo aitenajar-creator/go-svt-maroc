@@ -764,10 +764,12 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
         listing_url = "https://www.men.gov.ma/مذكرات"
         pdf_url = "https://www.men.gov.ma/docs/note.pdf"
         now = COLLECTOR.datetime(2026, 12, 13, tzinfo=COLLECTOR.timezone.utc)
+        listing_requests = []
 
         def fake_get(url, hosts, deadline=None, max_attempts=None):
             COLLECTOR.REACHABLE_HOSTS.add("www.men.gov.ma")
             if url == listing_url:
+                listing_requests.append((deadline, max_attempts))
                 return (
                     f'<html><a href="{pdf_url}">مذكرة تنظيمية بتاريخ 23 نونبر 2026</a></html>'.encode(),
                     "text/html", listing_url
@@ -793,6 +795,12 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
             results = COLLECTOR.collect_source(source, now)
 
         self.assertEqual(len(results), 1)
+        self.assertEqual(len(listing_requests), 1)
+        listing_deadline, listing_attempts = listing_requests[0]
+        self.assertEqual(listing_attempts, 1)
+        remaining = listing_deadline - COLLECTOR.time.monotonic()
+        self.assertGreater(remaining, 0)
+        self.assertLessEqual(remaining, 8)
         self.assertEqual(results[0][0], "مذكرة تنظيمية")
         self.assertEqual(results[0][4], "notes")
         self.assertEqual(results[0][2], pdf_url)
@@ -904,6 +912,30 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
             self.assertEqual(call.kwargs["max_attempts"], 1)
             self.assertLessEqual(call.kwargs["deadline"] - COLLECTOR.time.monotonic(), 8.1)
 
+    def test_discovery_verification_obeys_a_shared_wall_clock_budget(self):
+        now = COLLECTOR.datetime(2026, 12, 14, tzinfo=COLLECTOR.timezone.utc)
+        config = {"feeds": [{
+            "name": "وزارة التربية الوطنية",
+            "categories": ["notes"],
+            "allowed_hosts": ["www.men.gov.ma"],
+        }]}
+        candidates = [{
+            "review_status": "pending_review",
+            "official_links": [{"url": f"https://www.men.gov.ma/notice-{index}"}],
+        } for index in range(12)]
+        clock = iter((0.0, 0.0, 0.0, COLLECTOR.DISCOVERY_TIME_BUDGET + 1.0))
+
+        with (mock.patch.object(COLLECTOR.time, "monotonic", side_effect=lambda: next(clock)),
+              mock.patch.object(COLLECTOR, "get", side_effect=TimeoutError("simulated timeout")) as fetch):
+            results = COLLECTOR.collect_discovered_official_links(config, now, candidates)
+
+        self.assertEqual(results, [])
+        self.assertEqual(fetch.call_count, 1)
+        self.assertLessEqual(
+            fetch.call_args.kwargs["deadline"],
+            COLLECTOR.DISCOVERY_TIME_BUDGET,
+        )
+
     def test_discovery_verification_rotates_batches_every_four_hours(self):
         config = {"feeds": [{
             "name": "وزارة التربية الوطنية",
@@ -930,6 +962,118 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
 
         self.assertTrue(batches[0].isdisjoint(batches[1]))
 
+    def test_reachable_source_with_no_verified_items_is_reported_distinctly(self):
+        import contextlib
+        import io
+        import json
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            registry = root / "sources.json"
+            output = root / "feed.json"
+            registry.write_text(json.dumps({"feeds": [
+                {"name": "Reachable but empty", "homepage": "https://empty.gov.ma/",
+                 "categories": ["notes"], "allowed_hosts": ["empty.gov.ma"]},
+            ]}), encoding="utf-8")
+            output.write_text(json.dumps({"items": []}), encoding="utf-8")
+
+            def collect(source, now):
+                COLLECTOR.REACHABLE_HOSTS.add("empty.gov.ma")
+                return []
+
+            captured = io.StringIO()
+            with (mock.patch.object(COLLECTOR, "REGISTRY", registry),
+                  mock.patch.object(COLLECTOR, "OUTPUT", output),
+                  mock.patch.object(COLLECTOR, "REACHABLE_HOSTS", set()),
+                  mock.patch.object(COLLECTOR, "collect_discovered_official_links", return_value=[]),
+                  mock.patch.object(COLLECTOR, "collect_source", side_effect=collect),
+                  contextlib.redirect_stdout(captured)):
+                COLLECTOR.main()
+
+            summaries = [
+                line.removeprefix("SOURCE_RUN_SUMMARY ")
+                for line in captured.getvalue().splitlines()
+                if line.startswith("SOURCE_RUN_SUMMARY ")
+            ]
+            self.assertEqual(len(summaries), 1)
+            result = json.loads(summaries[0])[0]
+            self.assertEqual(result["status"], "reachable_no_items")
+            self.assertEqual(result["verified_items"], 0)
+            self.assertEqual(result["reachable_hosts"], ["empty.gov.ma"])
+
+    def test_unexpected_failure_in_one_source_does_not_block_an_independent_source(self):
+        import json
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            registry = root / "sources.json"
+            output = root / "feed.json"
+            registry.write_text(json.dumps({"feeds": [
+                {"name": "Unavailable parser", "homepage": "https://a.gov.ma/",
+                 "categories": ["notes"], "allowed_hosts": ["a.gov.ma"]},
+                {"name": "Reachable ministry", "homepage": "https://b.gov.ma/",
+                 "categories": ["notes"], "allowed_hosts": ["b.gov.ma"]},
+            ]}), encoding="utf-8")
+            output.write_text(json.dumps({"items": []}), encoding="utf-8")
+            published = COLLECTOR.datetime.now(COLLECTOR.timezone.utc)
+
+            def collect(source, now):
+                if source["name"] == "Unavailable parser":
+                    raise RuntimeError("simulated parser regression")
+                COLLECTOR.REACHABLE_HOSTS.add("b.gov.ma")
+                return [(
+                    "مذكرة تربوية رسمية",
+                    "تتضمن هذه المذكرة إجراءات تربوية مفصلة للمؤسسات التعليمية.",
+                    "https://b.gov.ma/notices/123",
+                    published,
+                    "notes",
+                )]
+
+            with (mock.patch.object(COLLECTOR, "REGISTRY", registry),
+                  mock.patch.object(COLLECTOR, "OUTPUT", output),
+                  mock.patch.object(COLLECTOR, "collect_discovered_official_links", return_value=[]),
+                  mock.patch.object(COLLECTOR, "collect_source", side_effect=collect)):
+                COLLECTOR.main()
+
+            saved = json.loads(output.read_text(encoding="utf-8"))["items"]
+            self.assertEqual(len(saved), 1)
+            self.assertEqual(saved[0]["source"], "Reachable ministry")
+            self.assertEqual(saved[0]["verification_status"], "official_link_verified")
+
+    def test_unexpected_failures_from_all_sources_preserve_the_existing_feed(self):
+        import json
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            registry = root / "sources.json"
+            output = root / "feed.json"
+            original = {"items": [{"title_ar": "إعلان موثق محفوظ"}]}
+            registry.write_text(json.dumps({"feeds": [
+                {"name": "Source A", "homepage": "https://a.gov.ma/",
+                 "categories": ["notes"], "allowed_hosts": ["a.gov.ma"]},
+                {"name": "Source B", "homepage": "https://b.gov.ma/",
+                 "categories": ["notes"], "allowed_hosts": ["b.gov.ma"]},
+            ]}), encoding="utf-8")
+            output.write_text(json.dumps(original, ensure_ascii=False), encoding="utf-8")
+
+            with (mock.patch.object(COLLECTOR, "REGISTRY", registry),
+                  mock.patch.object(COLLECTOR, "OUTPUT", output),
+                  mock.patch.object(COLLECTOR, "collect_discovered_official_links", return_value=[]),
+                  mock.patch.object(COLLECTOR, "collect_source",
+                                    side_effect=RuntimeError("simulated source failure"))):
+                with self.assertRaisesRegex(
+                    RuntimeError, "All configured official education sources are unreachable"
+                ):
+                    COLLECTOR.main()
+
+            self.assertEqual(json.loads(output.read_text(encoding="utf-8")), original)
+
     def test_discovery_lead_never_fetches_non_allowlisted_links(self):
         now = COLLECTOR.datetime(2026, 12, 14, tzinfo=COLLECTOR.timezone.utc)
         config = {"feeds": [{
@@ -946,6 +1090,105 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
         self.assertEqual(results, [])
         fetch.assert_not_called()
 
+
+    def test_pdf_title_does_not_use_generic_download_anchor(self):
+        class FakePage:
+            def extract_text(self):
+                return "مذكرة رقم 26-118 بتاريخ 08 دجنبر 2026\\n" + ("محتوى المذكرة الرسمية وشروط الاستفادة. " * 8)
+        class FakeReader:
+            is_encrypted = False
+            metadata = type("Metadata", (), {"title": "مذكرة رقم 26-118"})()
+            pages = [FakePage()]
+        with mock.patch.object(COLLECTOR, "PdfReader", return_value=FakeReader):
+            title, summary, published, _ = COLLECTOR.pdf_metadata(
+                b"%PDF-test", "https://www.men.gov.ma/sites/default/files/notice.pdf",
+                "تنزيل"
+            )
+        self.assertEqual(title, "مذكرة رقم 26-118")
+        self.assertTrue(summary)
+        self.assertEqual(published.date().isoformat(), "2026-12-08")
+
+    def test_pdf_uses_nearby_listing_time_when_pdf_has_no_publication_date(self):
+        class FakePage:
+            def extract_text(self):
+                return "إعلان رسمي حول إجراء الامتحانات. " * 8
+        class FakeReader:
+            is_encrypted = False
+            metadata = type("Metadata", (), {"title": "إعلان رسمي حول إجراء الامتحانات"})()
+            pages = [FakePage()]
+        with mock.patch.object(COLLECTOR, "PdfReader", return_value=FakeReader):
+            title, summary, published, _ = COLLECTOR.pdf_metadata(
+                b"%PDF-test", "https://www.men.gov.ma/sites/default/files/notice.pdf",
+                "تنزيل", COLLECTOR.parse_date("2026-12-17")
+            )
+        self.assertEqual(title, "إعلان رسمي حول إجراء الامتحانات")
+        self.assertEqual(published.date().isoformat(), "2026-12-17")
+
+    def test_nearby_time_is_associated_with_the_pdf_link_not_page_wide_dates(self):
+        html = """
+        <div class="notice-card">
+          <h2>مذكرة رقم 26-118</h2>
+          <time datetime="2026-12-08"></time>
+          <a href="/sites/default/files/notice.pdf">تنزيل</a>
+        </div>
+        <footer><time datetime="2026-10-01"></time></footer>
+        """.encode("utf-8")
+        parser = COLLECTOR.PageParser("https://www.men.gov.ma/مذكرات")
+        parser.feed(html.decode("utf-8"))
+        self.assertEqual(
+            COLLECTOR.nearby_link_publication_date(parser, 0).date().isoformat(),
+            "2026-12-08"
+        )
+
+    def test_duplicate_pdf_links_keep_the_best_label_and_date(self):
+        candidates = [
+            ("https://www.men.gov.ma/a.pdf", "تنزيل", "notes", None),
+            ("https://www.men.gov.ma/a.pdf", "مذكرة رقم 26-118", "notes",
+             COLLECTOR.parse_date("2026-12-08")),
+        ]
+        unique = COLLECTOR.deduplicate_document_candidates(candidates)
+        self.assertEqual(len(unique), 1)
+        self.assertEqual(unique[0][1], "مذكرة رقم 26-118")
+        self.assertEqual(unique[0][3].date().isoformat(), "2026-12-08")
+
+    def test_content_category_overrides_listing_page_fallback_category(self):
+        self.assertEqual(
+            COLLECTOR.resolve_candidate_category(
+                "لوائح المترشحين لاجتياز الاختبارات الشفوية",
+                "إعلان رسمي عن مواعيد الاختبارات",
+                ["notes", "exams"], "notes"
+            ),
+            "exams"
+        )
+        self.assertEqual(
+            COLLECTOR.resolve_candidate_category(
+                "مذكرة إدارية عامة", "معلومات رسمية",
+                ["notes", "exams"], "notes"
+            ),
+            "notes"
+        )
+
+
+    def test_ministry_note_card_binds_title_publication_time_and_pdf(self):
+        html = """<div class="noteCard">
+          <div class="title-mark"><p class="noteTitle">مذكرة رقم 26-122 بتاريخ 17 دجنبر 2026 في شأن الحركة الانتقالية</p></div>
+          <p class="noteDate"><time datetime="2026-12-18T12:14:37+00:00">18 دجنبر 2026</time></p>
+          <p><a href="/sites/default/files/2026-12/notice.pdf" download>تنزيل</a></p>
+        </div>
+        <div class="noteCard">
+          <p class="noteTitle">مذكرة رقم 26-121 في شأن معالجة طلبات الانتقال</p>
+          <time datetime="2026-12-19T09:00:00+00:00">19 دجنبر 2026</time>
+          <a href="/sites/default/files/2026-12/notice-2.pdf" download>تنزيل</a>
+        </div>"""
+        parser = COLLECTOR.PageParser("https://www.men.gov.ma/مذكرات")
+        parser.feed(html)
+        self.assertEqual(len(parser.note_cards), 2)
+        first = parser.note_cards[0]
+        self.assertIn("مذكرة رقم 26-122", first["title"])
+        self.assertEqual(first["published"], COLLECTOR.parse_date("2026-12-18T12:14:37+00:00"))
+        self.assertEqual(first["pdf_urls"], ["https://www.men.gov.ma/sites/default/files/2026-12/notice.pdf"])
+        self.assertNotEqual(first["published"], COLLECTOR.parse_date("2026-12-17"))
+        self.assertEqual(parser.note_cards[1]["published"], COLLECTOR.parse_date("2026-12-19T09:00:00+00:00"))
 
 if __name__ == "__main__":
     unittest.main()
