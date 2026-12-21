@@ -83,7 +83,7 @@ jobs:
 
           if (-not $tesseract) {
             $installer = Join-Path $env:RUNNER_TEMP "tesseract-ocr-w64-setup-5.4.0.20240606.exe"
-            Invoke-WebRequest -UseBasicParsing "https://github.com/UB-Mannheim/tesseract/releases/download/v5.4.0.20240606/tesseract-ocr-w64-setup-5.4.0.20240606.exe" -OutFile $installer
+            Invoke-WebRequest -UseBasicParsing -TimeoutSec 120 "https://github.com/UB-Mannheim/tesseract/releases/download/v5.4.0.20240606/tesseract-ocr-w64-setup-5.4.0.20240606.exe" -OutFile $installer
             $arguments = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=" + '"' + $toolRoot + '"'
             $process = Start-Process -FilePath $installer -ArgumentList $arguments -Wait -PassThru
             if ($process.ExitCode -ne 0) { throw "Tesseract installer exited with code $($process.ExitCode)." }
@@ -99,7 +99,7 @@ jobs:
           foreach ($language in @("ara", "eng")) {
             $traineddata = Join-Path $tessdata "$language.traineddata"
             if (-not (Test-Path $traineddata)) {
-              Invoke-WebRequest -UseBasicParsing "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/$language.traineddata" -OutFile $traineddata
+              Invoke-WebRequest -UseBasicParsing -TimeoutSec 120 "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/$language.traineddata" -OutFile $traineddata
             }
           }
 
