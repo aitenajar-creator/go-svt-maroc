@@ -1040,26 +1040,60 @@ def main():
             items.append(record)
             seen.add(key)
             added += 1
+    source_results = []
     for source in config["feeds"]:
-        for title, summary, url, published, category in collect_source(source, now):
-            date = published.date().isoformat()
-            if (date, url) in seen:
-                continue
-            path_parts = [part.casefold() for part in urllib.parse.urlparse(url).path.split("/") if part]
-            locale = next((part for part in path_parts if part in ("ar", "fr")), "")
-            language = locale or ("ar" if ARABIC_RE.search(title) else "fr")
-            # Classify title and summary independently: official pages may mix languages.
-            items.append({
-                "title_ar": title if ARABIC_RE.search(title) else "",
-                "title_fr": title if title and not ARABIC_RE.search(title) else "",
-                "summary_ar": summary if ARABIC_RE.search(summary) else "",
-                "summary_fr": summary if summary and not ARABIC_RE.search(summary) else "",
-                "source": source["name"], "category": category,
-                "date": date, "url": url, "original_language": language,
-                "verification_status": "official_link_verified"
+        source_name = source.get("name", "unnamed official source")
+        allowed_hosts = set(source.get("allowed_hosts", []))
+        started = time.monotonic()
+        try:
+            records = collect_source(source, now)
+            source_added = 0
+            for title, summary, url, published, category in records:
+                date = published.date().isoformat()
+                if (date, url) in seen:
+                    continue
+                path_parts = [part.casefold() for part in urllib.parse.urlparse(url).path.split("/") if part]
+                locale = next((part for part in path_parts if part in ("ar", "fr")), "")
+                language = locale or ("ar" if ARABIC_RE.search(title) else "fr")
+                # Classify title and summary independently: official pages may mix languages.
+                items.append({
+                    "title_ar": title if ARABIC_RE.search(title) else "",
+                    "title_fr": title if title and not ARABIC_RE.search(title) else "",
+                    "summary_ar": summary if ARABIC_RE.search(summary) else "",
+                    "summary_fr": summary if summary and not ARABIC_RE.search(summary) else "",
+                    "source": source_name, "category": category,
+                    "date": date, "url": url, "original_language": language,
+                    "verification_status": "official_link_verified"
+                })
+                seen.add((date, url))
+                added += 1
+                source_added += 1
+            reachable = sorted(REACHABLE_HOSTS & allowed_hosts)
+            source_results.append({
+                "source": source_name,
+                "status": "completed" if reachable else "unreachable",
+                "reachable_hosts": reachable,
+                "verified_items": source_added,
+                "duration_seconds": round(time.monotonic() - started, 2),
             })
-            seen.add((date, url))
-            added += 1
+        except Exception as exc:
+            # Isolate unexpected parser/network errors so independent official
+            # sources can still be processed. The global guard below aborts if
+            # every configured source is unreachable and preserves the feed.
+            reachable = sorted(REACHABLE_HOSTS & allowed_hosts)
+            source_results.append({
+                "source": source_name,
+                "status": "partial_failure" if reachable else "failed",
+                "reachable_hosts": reachable,
+                "verified_items": 0,
+                "duration_seconds": round(time.monotonic() - started, 2),
+                "error": f"{type(exc).__name__}: {exc}"[:500],
+            })
+            print(
+                f"WARN source isolated after unexpected error: "
+                f"name={source_name}; {type(exc).__name__}: {exc}"
+            )
+    print("SOURCE_RUN_SUMMARY " + json.dumps(source_results, ensure_ascii=False, sort_keys=True))
     validate_source_connectivity(config)
     items = merge_bilingual_items(items)
     items.sort(key=lambda item: (item.get("date", ""), item.get("url", "")), reverse=True)
