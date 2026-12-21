@@ -66,7 +66,8 @@ class LegacyPdfEnrichmentTests(unittest.TestCase):
         )), mock.patch.object(ENRICH, "ocr_pdf_text", return_value=actual_text):
             changed = ENRICH.enrich_items([self.item], self.config)
         self.assertEqual(changed, 1)
-        self.assertEqual(self.item["summary_ar"], actual_text)
+        self.assertEqual(self.item["summary_ar"], actual_text.strip())
+        self.assertEqual(self.item["document_text_ar"], actual_text.strip())
         self.assertEqual(self.item["content_extraction_method"], "tesseract_ocr")
 
     def test_empty_ocr_does_not_overwrite_archive_and_sets_retry_window(self):
