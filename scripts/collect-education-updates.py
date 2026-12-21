@@ -69,6 +69,11 @@ def is_boilerplate_summary(value):
         "هذا النموذج مخصص للأسئلة وطلبات المعلومات والشكايات",
         "ce formulaire est réservé aux questions, demandes d'informations et réclamations",
         "this form is reserved for questions, information requests and complaints",
+        "نحن نستخدم ملفات تعريف الارتباط",
+        "ملفات تعريف الارتباط لتحسين تجربتك",
+        "we use cookies to improve your experience",
+        "cookies to improve your experience",
+        "nous utilisons des cookies pour améliorer votre expérience",
     ))
 
 def safe_official_url(url, hosts):
