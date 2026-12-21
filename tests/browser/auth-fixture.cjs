@@ -12,6 +12,7 @@ module.exports = function installFixture(options = {}) {
     if (state.failTable === table) return { data: null, error: { message: 'Fixture unavailable table' } };
     if (mutation) return { data: single ? { id: 'fixture-row' } : [], error: null };
     if (table === 'profiles') return { data: single ? { id: person.id, display_name: 'Fixture Student', role: options.role || 'student' } : [], error: null };
+    if (table === 'school_memberships') return { data: options.memberships || [], error: null, count: (options.memberships || []).length };
     if (table === 'student_academic_profiles') return { data: { study_level: 'TC', study_track: 'TCS' }, error: null };
     if (table === 'student_quiz_attempts') return { data: [{ attempt_id: 'fixture-attempt', quiz_id: '/quiz/fixture.json', score: 2, total_questions: 2, percentage: 100, mistakes: [], attempted_at: '2026-11-24T10:00:00Z' }], error: null };
     return { data: single ? null : [], error: null, count: 0 };
@@ -33,6 +34,8 @@ module.exports = function installFixture(options = {}) {
       q.then = (resolve, reject) => Promise.resolve(response(table, false, mutation)).then(resolve, reject);
       return q;
     },
+    channel() { const channel = { on() { return channel; }, subscribe(callback) { if (callback) callback('SUBSCRIBED'); return channel; } }; return channel; },
+    removeChannel: async () => 'ok',
     rpc: async (name, args) => {
       if (options.deferRpc === name) return await new Promise(resolve => { state.pendingRpc = { name, args, resolve }; });
       return { data: [], error: null };
