@@ -1212,5 +1212,22 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
         self.assertNotEqual(first["published"], COLLECTOR.parse_date("2026-12-17"))
         self.assertEqual(parser.note_cards[1]["published"], COLLECTOR.parse_date("2026-12-19T09:00:00+00:00"))
 
+
+    def test_ministry_cookie_consent_prompt_is_not_an_announcement_summary(self):
+        body = """<html><head>
+          <title>مذكرات</title>
+          <meta name="description" content="يرجى اختيار الخدمات والتطبيقات التابعة لجهات خارجية التي نود استخدامها.">
+          <meta name="date" content="2026-12-18">
+        </head><body><main>
+          <p>يرجى اختيار الخدمات والتطبيقات التابعة لجهات خارجية التي نود استخدامها.</p>
+        </main></body></html>""".encode("utf-8")
+        title, summary, published, _ = COLLECTOR.page_metadata(
+            body, "https://www.men.gov.ma/مذكرات"
+        )
+        self.assertEqual(title, "مذكرات")
+        self.assertEqual(summary, "")
+        self.assertIsNotNone(published)
+
+
 if __name__ == "__main__":
     unittest.main()
