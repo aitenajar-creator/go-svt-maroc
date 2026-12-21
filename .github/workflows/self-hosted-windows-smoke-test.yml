@@ -1,0 +1,41 @@
+name: Self-hosted Windows runner smoke test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: self-hosted-windows-runner-smoke
+  cancel-in-progress: false
+
+jobs:
+  smoke-test:
+    name: Verify Windows runner execution
+    runs-on: [self-hosted, Windows, X64]
+    timeout-minutes: 3
+    steps:
+      - name: Confirm runner environment
+        shell: pwsh
+        run: |
+          Write-Host "Runner OS: $env:RUNNER_OS"
+          Write-Host "Runner architecture: $env:RUNNER_ARCH"
+          Write-Host "Workspace exists: $(Test-Path $env:GITHUB_WORKSPACE)"
+          if ($env:RUNNER_OS -ne "Windows") { throw "Unexpected runner OS." }
+          if (-not (Test-Path $env:GITHUB_WORKSPACE)) { throw "GitHub workspace is missing." }
+
+      - name: Verify Python runtime
+        shell: pwsh
+        run: |
+          $python = Get-Command python -ErrorAction Stop
+          Write-Host "Python executable: $($python.Source)"
+          python --version
+          if ($LASTEXITCODE -ne 0) { throw "Python is not working." }
+
+      - name: Verify outbound HTTPS
+        shell: pwsh
+        run: |
+          $response = Invoke-WebRequest -Uri "https://api.github.com/" -Method Get -TimeoutSec 20
+          Write-Host "GitHub API HTTP status: $([int]$response.StatusCode)"
+          if ([int]$response.StatusCode -ne 200) { throw "GitHub API HTTPS check failed." }
