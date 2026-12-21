@@ -27,6 +27,16 @@ class EducationSourceDiagnosticsTests(unittest.TestCase):
         self.assertEqual(result["http"], "not_run")
         connect.assert_not_called()
 
+    def test_empty_dns_result_is_not_reported_as_success(self):
+        with mock.patch.object(
+            DIAGNOSTICS.socket, "getaddrinfo", return_value=[]
+        ), mock.patch.object(DIAGNOSTICS.socket, "create_connection") as connect:
+            result = DIAGNOSTICS.diagnose_host("www.men.gov.ma")
+        self.assertEqual(result["dns"], "failed")
+        self.assertEqual(result["tcp"], "not_run")
+        self.assertIn("no usable addresses", result["error"])
+        connect.assert_not_called()
+
     def test_dns_lookup_timeout_is_bounded_and_reported(self):
         with mock.patch.object(
             DIAGNOSTICS, "DNS_TIMEOUT", 0.01
