@@ -46,13 +46,4 @@ jobs:
           if ($httpStatus -ne "200") {
             throw "Unexpected HTTP status: $httpStatus"
           }
-        shell: powershell
-        run: |
-          $curl = Get-Command curl.exe -ErrorAction Stop
-          Write-Host "curl executable: $($curl.Source)"
-          $status = & curl.exe --silent --show-error --location --output NUL --write-out "%{http_code}" --max-time 20 "https://api.github.com/"
-          $curlExit = $LASTEXITCODE
-          Write-Host "curl exit code: $curlExit"
-          Write-Host "GitHub API HTTP status: $status"
-          if ($curlExit -ne 0) { throw "curl could not complete the HTTPS request." }
-          if ($status -ne "200") { throw "GitHub API did not return HTTP 200." }
+      
