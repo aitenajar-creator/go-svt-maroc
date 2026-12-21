@@ -764,10 +764,12 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
         listing_url = "https://www.men.gov.ma/مذكرات"
         pdf_url = "https://www.men.gov.ma/docs/note.pdf"
         now = COLLECTOR.datetime(2026, 12, 13, tzinfo=COLLECTOR.timezone.utc)
+        listing_requests = []
 
         def fake_get(url, hosts, deadline=None, max_attempts=None):
             COLLECTOR.REACHABLE_HOSTS.add("www.men.gov.ma")
             if url == listing_url:
+                listing_requests.append((deadline, max_attempts))
                 return (
                     f'<html><a href="{pdf_url}">مذكرة تنظيمية بتاريخ 23 نونبر 2026</a></html>'.encode(),
                     "text/html", listing_url
@@ -793,6 +795,12 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
             results = COLLECTOR.collect_source(source, now)
 
         self.assertEqual(len(results), 1)
+        self.assertEqual(len(listing_requests), 1)
+        listing_deadline, listing_attempts = listing_requests[0]
+        self.assertEqual(listing_attempts, 1)
+        remaining = listing_deadline - COLLECTOR.time.monotonic()
+        self.assertGreater(remaining, 0)
+        self.assertLessEqual(remaining, 8)
         self.assertEqual(results[0][0], "مذكرة تنظيمية")
         self.assertEqual(results[0][4], "notes")
         self.assertEqual(results[0][2], pdf_url)
