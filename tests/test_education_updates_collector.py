@@ -1169,5 +1169,26 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
         )
 
 
+    def test_ministry_note_card_binds_title_publication_time_and_pdf(self):
+        html = """<div class="noteCard">
+          <div class="title-mark"><p class="noteTitle">مذكرة رقم 26-122 بتاريخ 17 دجنبر 2026 في شأن الحركة الانتقالية</p></div>
+          <p class="noteDate"><time datetime="2026-12-18T12:14:37+00:00">18 دجنبر 2026</time></p>
+          <p><a href="/sites/default/files/2026-12/notice.pdf" download>تنزيل</a></p>
+        </div>
+        <div class="noteCard">
+          <p class="noteTitle">مذكرة رقم 26-121 في شأن معالجة طلبات الانتقال</p>
+          <time datetime="2026-12-19T09:00:00+00:00">19 دجنبر 2026</time>
+          <a href="/sites/default/files/2026-12/notice-2.pdf" download>تنزيل</a>
+        </div>"""
+        parser = COLLECTOR.PageParser("https://www.men.gov.ma/مذكرات")
+        parser.feed(html)
+        self.assertEqual(len(parser.note_cards), 2)
+        first = parser.note_cards[0]
+        self.assertIn("مذكرة رقم 26-122", first["title"])
+        self.assertEqual(first["published"], COLLECTOR.parse_date("2026-12-18T12:14:37+00:00"))
+        self.assertEqual(first["pdf_urls"], ["https://www.men.gov.ma/sites/default/files/2026-12/notice.pdf"])
+        self.assertNotEqual(first["published"], COLLECTOR.parse_date("2026-12-17"))
+        self.assertEqual(parser.note_cards[1]["published"], COLLECTOR.parse_date("2026-12-19T09:00:00+00:00"))
+
 if __name__ == "__main__":
     unittest.main()
