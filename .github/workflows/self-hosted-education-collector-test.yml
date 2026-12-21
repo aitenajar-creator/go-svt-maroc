@@ -33,6 +33,11 @@ jobs:
           ref: main
           fetch-depth: 1
 
+      - name: Set up supported Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: Confirm Windows Python and Git
         shell: powershell
         run: |
@@ -40,6 +45,8 @@ jobs:
           $git = Get-Command git -ErrorAction Stop
           Write-Host "Python: $($python.Source)"
           python --version
+          python -c "import tempfile, pip; print('Python standard library and pip: OK')"
+          if ($LASTEXITCODE -ne 0) { throw "Selected Python installation is incomplete." }
           Write-Host "Git: $($git.Source)"
           git --version
           if ($LASTEXITCODE -ne 0) { throw "Git is not working." }
