@@ -66,6 +66,30 @@ jobs:
           & .\.venv\Scripts\python.exe scripts/collect-education-updates.py
           if ($LASTEXITCODE -ne 0) { throw "Official announcement collection failed; existing public feed will not be changed." }
 
+      - name: Prepare Arabic OCR engine for scanned PDFs
+        continue-on-error: true
+        shell: powershell
+        run: |
+          $toolRoot = Join-Path $env:RUNNER_TOOL_CACHE "gosvt-tesseract\5.4.0"
+          $tesseract = Join-Path $toolRoot "tesseract.exe"
+          $tessdata = Join-Path $toolRoot "tessdata"
+          New-Item -ItemType Directory -Force -Path $toolRoot, $tessdata | Out-Null
+          if (-not (Test-Path $tesseract)) {
+            $installer = Join-Path $env:RUNNER_TEMP "tesseract-ocr-w64-setup-5.4.0.20240606.exe"
+            Invoke-WebRequest -UseBasicParsing "https://github.com/UB-Mannheim/tesseract/releases/download/v5.4.0.20240606/tesseract-ocr-w64-setup-5.4.0.20240606.exe" -OutFile $installer
+            $process = Start-Process -FilePath $installer -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/DIR=$toolRoot") -Wait -PassThru
+            if ($process.ExitCode -ne 0 -or -not (Test-Path $tesseract)) { throw "Tesseract installation did not produce tesseract.exe." }
+          }
+          foreach ($language in @("ara", "eng")) {
+            $traineddata = Join-Path $tessdata "$language.traineddata"
+            if (-not (Test-Path $traineddata)) {
+              Invoke-WebRequest -UseBasicParsing "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/$language.traineddata" -OutFile $traineddata
+            }
+          }
+          Add-Content -Path $env:GITHUB_ENV -Value "GOSVT_TESSERACT_EXE=$tesseract"
+          Add-Content -Path $env:GITHUB_ENV -Value "GOSVT_TESSDATA_DIR=$tessdata"
+          Write-Host "Arabic OCR engine and language data are ready."
+
       - name: Extract text from legacy official PDF announcements
         shell: powershell
         run: |
