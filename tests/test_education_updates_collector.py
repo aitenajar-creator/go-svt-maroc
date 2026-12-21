@@ -962,6 +962,7 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
 
             with (mock.patch.object(COLLECTOR, "REGISTRY", registry),
                   mock.patch.object(COLLECTOR, "OUTPUT", output),
+                  mock.patch.object(COLLECTOR, "collect_discovered_official_links", return_value=[]),
                   mock.patch.object(COLLECTOR, "collect_source", side_effect=collect)):
                 COLLECTOR.main()
 
@@ -990,6 +991,7 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
 
             with (mock.patch.object(COLLECTOR, "REGISTRY", registry),
                   mock.patch.object(COLLECTOR, "OUTPUT", output),
+                  mock.patch.object(COLLECTOR, "collect_discovered_official_links", return_value=[]),
                   mock.patch.object(COLLECTOR, "collect_source",
                                     side_effect=RuntimeError("simulated source failure"))):
                 with self.assertRaisesRegex(
