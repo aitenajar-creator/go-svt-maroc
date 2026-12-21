@@ -197,7 +197,47 @@ def explicit_publication_date(text):
     return None
 
 
-def pdf_metadata(body, url, anchor_title=""):
+def is_generic_document_label(value):
+    """Return True for UI labels that are not actual document titles."""
+    normalized = clean(value, 100).casefold().strip(" .:،؛-")
+    return normalized in {
+        "", "تنزيل", "تحميل", "اضغط هنا", "عرض", "فتح", "وثيقة", "ملف",
+        "download", "view", "open", "document", "pdf", "télécharger",
+        "telecharger", "consulter", "voir",
+    }
+
+
+def nearby_link_publication_date(parser, link_index, max_distance=500):
+    """Use a nearby semantic <time> only when it belongs closely to this link."""
+    if link_index >= len(parser.link_positions) or not parser.time_positions:
+        return None
+    anchor_position = parser.link_positions[link_index]
+    nearest = min(parser.time_positions, key=lambda item: abs(item[0] - anchor_position))
+    if abs(nearest[0] - anchor_position) > max_distance:
+        return None
+    return parse_date(nearest[1])
+
+
+def deduplicate_document_candidates(candidates):
+    """Deduplicate PDF URLs and retain the most informative label/date metadata."""
+    unique = {}
+    for url, label, category, published in candidates:
+        current = unique.get(url)
+        if current is None:
+            unique[url] = (url, label, category, published)
+            continue
+        old_url, old_label, old_category, old_published = current
+        if is_generic_document_label(old_label) and not is_generic_document_label(label):
+            old_label = label
+        if not old_category and category:
+            old_category = category
+        if old_published is None and published is not None:
+            old_published = published
+        unique[url] = (old_url, old_label, old_category, old_published)
+    return list(unique.values())
+
+
+def pdf_metadata(body, url, anchor_title="", fallback_published=None):
     """Extract a concise, dated notice from an official PDF attachment."""
     if PdfReader is None:
         raise RuntimeError("pypdf is required to inspect official PDF attachments")
@@ -213,13 +253,24 @@ def pdf_metadata(body, url, anchor_title=""):
             break
     full_text = clean(" ".join(page_text), PDF_MAX_TEXT)
     metadata_title = clean(getattr(reader.metadata, "title", "") or "", 500)
-    title = clean(anchor_title or metadata_title, 500)
+    # Link text such as "تنزيل" is a control label, not the announcement title.
+    # Prefer the PDF's own metadata, then a meaningful anchor, then its first
+    # substantive text line. Never let a generic download label mask PDF content.
+    title = metadata_title if not is_generic_document_label(metadata_title) else ""
+    if not title and not is_generic_document_label(anchor_title):
+        title = clean(anchor_title, 500)
+    if not title:
+        first_lines = [
+            clean(line, 500) for page in page_text for line in page.splitlines()
+            if len(clean(line, 500)) >= 8 and not is_boilerplate_summary(line)
+        ]
+        title = next((line for line in first_lines if not is_generic_document_label(line)), "")
     if not title:
         title = clean(full_text[:240], 500)
     summary = clean(full_text, 1800)
     if len(summary) < 100 or is_boilerplate_summary(summary):
         summary = ""
-    published = explicit_publication_date((anchor_title or "") + " " + full_text)
+    published = explicit_publication_date(full_text) or fallback_published
     return title, summary, published, url
 
 def category_for(title, summary, allowed):
@@ -233,6 +284,13 @@ def category_for(title, summary, allowed):
         if any(word.casefold() in text for word in KEYWORDS[category]):
             return category
     return None
+
+
+def resolve_candidate_category(title, summary, allowed, hinted_category=None):
+    """Content classification wins; a listing-page category is only a fallback."""
+    return category_for(title, summary, allowed) or (
+        hinted_category if hinted_category in allowed else None
+    )
 
 # The public-employment portal aggregates vacancies from many sectors. Keep
 # its jobs feed focused on education roles and education institutions relevant
@@ -315,6 +373,9 @@ class PageParser(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.base_url = base_url
         self.links = []
+        self.link_positions = []
+        self.time_positions = []
+        self.text_offset = 0
         self.meta = {}
         self.times = []
         self.title_parts = []
@@ -344,6 +405,7 @@ class PageParser(HTMLParser):
         if tag.lower() == "a" and a.get("href"):
             url = urllib.parse.urljoin(self.base_url, html.unescape(a["href"]).strip())
             self.links.append((clean(a.get("aria-label") or a.get("title") or ""), url))
+            self.link_positions.append(self.text_offset)
             self._capture = "a"
             self._buf = []
         elif tag.lower() == "meta":
@@ -354,6 +416,7 @@ class PageParser(HTMLParser):
         elif tag.lower() == "time":
             if a.get("datetime"):
                 self.times.append(a["datetime"])
+                self.time_positions.append((self.text_offset, a["datetime"]))
             self._capture = "time"
             self._buf = []
         elif tag.lower() in ("title", "h1", "p"):
@@ -361,6 +424,8 @@ class PageParser(HTMLParser):
             self._buf = []
 
     def handle_data(self, data):
+        if data:
+            self.text_offset += len(data)
         if data and data.strip():
             self.text_parts.append(data.strip())
             # Some official portals render notice bodies as nested div/span
@@ -754,7 +819,9 @@ def collect_source(source, now):
                 and urllib.parse.urlparse(link_url).path.casefold() not in ("", "/", "/fr", "/ar", "/en")
             )
             print(f"INFO listing {final_url}: title={title[:100]!r}; category={listing_category!r}; links={len(links)}; eligible_same_host_links={eligible_links}")
-            for label, url in links:
+            listing_parser = PageParser(final_url)
+            listing_parser.feed(body.decode("utf-8", errors="replace"))
+            for link_index, (label, url) in enumerate(links):
                 parsed_path = urllib.parse.urlparse(url).path.casefold()
                 is_pdf = parsed_path.endswith(".pdf")
                 is_other_document = parsed_path.endswith((".doc", ".docx", ".xls", ".xlsx", ".zip", ".jpg", ".png"))
@@ -762,7 +829,10 @@ def collect_source(source, now):
                 hinted = listing_category or category_for(label, "", categories)
                 if safe_official_url(url, hosts) and url != final_url and not is_navigation:
                     if is_pdf:
-                        document_candidates.append((url, label, hinted))
+                        document_candidates.append((
+                            url, label, hinted,
+                            nearby_link_publication_date(listing_parser, link_index)
+                        ))
                     elif not is_other_document:
                         article_candidates.append((url, label, hinted))
         except Exception as exc:
@@ -780,7 +850,9 @@ def collect_source(source, now):
                 continue
             title, summary, published, _ = page_metadata(body, final_url)
             title = title or anchor_title
-            category = hinted_category or category_for(title, summary, categories)
+            category = resolve_candidate_category(
+                title, summary, categories, hinted_category
+            )
             in_window = bool(published and now - timedelta(days=MAX_AGE_DAYS) <= published <= now + timedelta(days=1))
             accepted = bool(title and summary and published and category and
                             is_relevant_candidate(title, summary, category) and
@@ -800,7 +872,8 @@ def collect_source(source, now):
         except Exception as exc:
             print(f"SKIP official article {url}: {exc}")
 
-    for url, anchor_title, hinted_category in document_candidates[:MAX_PAGES_PER_SOURCE]:
+    document_candidates = deduplicate_document_candidates(document_candidates)
+    for url, anchor_title, hinted_category, linked_published in document_candidates[:MAX_PAGES_PER_SOURCE]:
         if time.monotonic() >= deadline:
             print(f"INFO source time budget exhausted during PDF inspection: {source['name']}")
             break
@@ -810,8 +883,12 @@ def collect_source(source, now):
             body, content_type, final_url = get(url, hosts, deadline)
             if "pdf" not in content_type and not body.lstrip().startswith(b"%PDF"):
                 continue
-            title, summary, published, _ = pdf_metadata(body, final_url, anchor_title)
-            category = hinted_category or category_for(title, summary, categories)
+            title, summary, published, _ = pdf_metadata(
+                body, final_url, anchor_title, linked_published
+            )
+            category = resolve_candidate_category(
+                title, summary, categories, hinted_category
+            )
             in_window = bool(published and now - timedelta(days=MAX_AGE_DAYS) <= published <= now + timedelta(days=1))
             accepted = bool(title and summary and published and category and
                             is_relevant_candidate(title, summary, category) and
