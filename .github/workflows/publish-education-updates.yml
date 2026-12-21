@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "scripts/collect-education-updates.py"
+      - "scripts/enrich-legacy-education-pdfs.py"
       - "education-updates-sources.json"
       - "education-updates-candidates.json"
       - "requirements-education-updates.txt"
@@ -64,6 +65,12 @@ jobs:
         run: |
           & .\.venv\Scripts\python.exe scripts/collect-education-updates.py
           if ($LASTEXITCODE -ne 0) { throw "Official announcement collection failed; existing public feed will not be changed." }
+
+      - name: Extract text from legacy official PDF announcements
+        shell: powershell
+        run: |
+          & .\.venv\Scripts\python.exe scripts/enrich-legacy-education-pdfs.py
+          if ($LASTEXITCODE -ne 0) { throw "Legacy PDF enrichment failed; existing archive will not be published." }
 
       - name: Validate collected announcements
         shell: powershell
