@@ -5,7 +5,7 @@ import re
 import sys
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 
 ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(".")
 FEED = ROOT / "education-updates.json"
@@ -84,6 +84,10 @@ for index, item in enumerate(payload["items"], start=1):
             "ce formulaire est réservé aux questions, demandes d'informations et réclamations",
             "this form is reserved for questions, information requests and complaints",
             "نحن نستخدم ملفات تعريف الارتباط",
+            "يتم تحميل هذه الخدمة بشكل افتراضي",
+            "مع إمكانية إلغاء الاشتراك",
+            "this service is loaded by default",
+            "with the option to unsubscribe",
             "يرجى اختيار الخدمات والتطبيقات التابعة لجهات خارجية التي نود استخدامها",
             "please select the third-party services and applications you would like to use",
             "مدير ملفات تعريف الارتباط والموافقة يقوم بتخزين حالة موافقتك داخل المتصفح",
@@ -98,6 +102,11 @@ for index, item in enumerate(payload["items"], start=1):
             "nous utilisons des cookies pour améliorer votre expérience",
         )):
             fail(f'{prefix} contains site-wide contact-form boilerplate in "{field}"')
+    generic_titles = {"مذكرات", "إعلانات", "اعلانات", "بلاغات", "actualités", "actualites", "annonces", "communiqués", "communiques"}
+    title_text = (item.get("title_ar", "") or item.get("title_fr", "")).casefold().strip(" -–—:")
+    path_text = unquote(urlparse(item.get("url", "")).path).rstrip("/").split("/")[-1].casefold()
+    if title_text in generic_titles or path_text in generic_titles:
+        fail(f"{prefix} points to a generic category page, not a specific announcement")
     category = item.get("category")
     if category not in ALLOWED_CATEGORIES:
         fail(f"{prefix} has unsupported category {category!r}")
