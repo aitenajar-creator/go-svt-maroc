@@ -12,12 +12,12 @@ permissions:
   contents: write
 
 concurrency:
-  group: education-pdf-ocr-enrichment-ubuntu
+  group: education-pdf-ocr-enrichment-hosted-windows
   cancel-in-progress: false
 
 jobs:
   enrich-archive:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     timeout-minutes: 15
     env:
       PYTHONUTF8: "1"
@@ -29,67 +29,99 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      - name: Install Arabic and English Tesseract OCR
-        shell: bash
+      - name: Prepare Tesseract Arabic and English OCR
+        shell: powershell
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-ara tesseract-ocr-eng
-          command -v tesseract
-          tesseract --version
-          tesseract --list-langs
-          ARABIC_DATA="$(dpkg -L tesseract-ocr-ara | grep '/ara\.traineddata$' | head -n 1)"
-          if [ -z "$ARABIC_DATA" ]; then
-            echo "Arabic Tesseract language data was not installed." >&2
-            exit 1
-          fi
-          echo "GOSVT_TESSERACT_EXE=$(command -v tesseract)" >> "$GITHUB_ENV"
-          echo "GOSVT_TESSDATA_DIR=$(dirname "$ARABIC_DATA")" >> "$GITHUB_ENV"
+          $toolRoot = Join-Path $env:RUNNER_TEMP "gosvt-tesseract"
+          $tessdata = Join-Path $toolRoot "tessdata"
+          New-Item -ItemType Directory -Force -Path $toolRoot, $tessdata | Out-Null
 
-      - name: Set up Python 3.12 and dependencies
+          $candidates = @(
+            (Join-Path $toolRoot "tesseract.exe"),
+            (Join-Path $env:ProgramFiles "Tesseract-OCR\tesseract.exe"),
+            (Join-Path \${env:ProgramFiles(x86)} "Tesseract-OCR\tesseract.exe")
+          )
+          $tesseract = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+
+          if (-not $tesseract) {
+            $installer = Join-Path $env:RUNNER_TEMP "tesseract-ocr-w64-setup-5.4.0.20240606.exe"
+            Invoke-WebRequest -UseBasicParsing -TimeoutSec 120 "https://github.com/UB-Mannheim/tesseract/releases/download/v5.4.0.20240606/tesseract-ocr-w64-setup-5.4.0.20240606.exe" -OutFile $installer
+            $arguments = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=" + '"' + $toolRoot + '"'
+            $process = Start-Process -FilePath $installer -ArgumentList $arguments -Wait -PassThru
+            if ($process.ExitCode -ne 0) { throw "Tesseract installer exited with code $($process.ExitCode)." }
+            $tesseract = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          }
+          if (-not $tesseract) {
+            $tesseract = Get-ChildItem -Path $toolRoot -Filter "tesseract.exe" -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+          }
+          if (-not $tesseract) { throw "Tesseract executable could not be located after installation." }
+
+          foreach ($language in @("ara", "eng")) {
+            $traineddata = Join-Path $tessdata "$language.traineddata"
+            if (-not (Test-Path $traineddata)) {
+              Invoke-WebRequest -UseBasicParsing -TimeoutSec 120 "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/$language.traineddata" -OutFile $traineddata
+            }
+          }
+          & $tesseract --version
+          if ($LASTEXITCODE -ne 0) { throw "Tesseract executable failed its version check." }
+          Add-Content -Path $env:GITHUB_ENV -Value "GOSVT_TESSERACT_EXE=$tesseract"
+          Add-Content -Path $env:GITHUB_ENV -Value "GOSVT_TESSDATA_DIR=$tessdata"
+          Write-Host "Arabic and English OCR engine is ready."
+
+      - name: Set up uv
         uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
-      - name: Install pinned PDF dependencies
-        shell: bash
+
+      - name: Install Python 3.12 and pinned dependencies
+        shell: powershell
         run: |
           uv python install 3.12
+          if ($LASTEXITCODE -ne 0) { throw "Could not install Python 3.12." }
           uv venv --python 3.12 .venv
-          uv pip install --python .venv/bin/python --disable-pip-version-check -r requirements-education-updates.txt
+          if ($LASTEXITCODE -ne 0) { throw "Could not create Python environment." }
+          uv pip install --python .\.venv\Scripts\python.exe --disable-pip-version-check -r requirements-education-updates.txt
+          if ($LASTEXITCODE -ne 0) { throw "Could not install PDF dependencies." }
 
       - name: Extract text from legacy official PDFs
-        shell: bash
+        shell: powershell
         run: |
-          .venv/bin/python scripts/enrich-legacy-education-pdfs.py
-          .venv/bin/python scripts/check-education-updates.py
+          & .\.venv\Scripts\python.exe scripts/enrich-legacy-education-pdfs.py
+          if ($LASTEXITCODE -ne 0) { throw "PDF text extraction failed." }
+          & .\.venv\Scripts\python.exe scripts/check-education-updates.py
+          if ($LASTEXITCODE -ne 0) { throw "Enriched archive validation failed." }
           git diff --check
+          if ($LASTEXITCODE -ne 0) { throw "Archive diff validation failed." }
 
       - name: Publish enriched archive safely
-        shell: bash
+        shell: powershell
         run: |
-          if git diff --quiet -- education-updates.json; then
-            echo "No legacy PDF record produced new verified text; archive left unchanged."
+          git diff --quiet -- education-updates.json
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host "No legacy PDF record produced new verified text; archive left unchanged."
             exit 0
-          fi
+          }
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add education-updates.json
           git commit -m "chore: enrich archived official PDF text"
+          if ($LASTEXITCODE -ne 0) { throw "Could not commit enriched archive." }
 
-          for attempt in 1 2 3; do
+          for ($attempt = 1; $attempt -le 3; $attempt++) {
             git fetch origin main
-            if ! git rebase origin/main; then
-              git rebase --abort || true
-              echo "Could not safely rebase enriched archive onto main." >&2
-              exit 1
-            fi
-            if git push origin HEAD:main; then
-              echo "Verified extracted PDF text was published."
+            if ($LASTEXITCODE -ne 0) { throw "Could not fetch latest main." }
+            git rebase origin/main
+            if ($LASTEXITCODE -ne 0) {
+              git rebase --abort
+              throw "Could not safely rebase enriched archive onto main."
+            }
+            git push origin HEAD:main
+            if ($LASTEXITCODE -eq 0) {
+              Write-Host "Verified extracted PDF text was published."
               exit 0
-            fi
-            echo "Push attempt $attempt failed; retrying after synchronization."
-            sleep 3
-          done
-
-          echo "Could not publish the enriched archive after three attempts." >&2
-          exit 1
+            }
+            Write-Warning "Push attempt $attempt failed; retrying after synchronization."
+            Start-Sleep -Seconds 3
+          }
+          throw "Could not publish enriched archive after three attempts."
