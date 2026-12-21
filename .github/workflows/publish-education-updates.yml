@@ -78,7 +78,23 @@ jobs:
             $installer = Join-Path $env:RUNNER_TEMP "tesseract-ocr-w64-setup-5.4.0.20240606.exe"
             Invoke-WebRequest -UseBasicParsing "https://github.com/UB-Mannheim/tesseract/releases/download/v5.4.0.20240606/tesseract-ocr-w64-setup-5.4.0.20240606.exe" -OutFile $installer
             $process = Start-Process -FilePath $installer -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/DIR=$toolRoot") -Wait -PassThru
-            if ($process.ExitCode -ne 0 -or -not (Test-Path $tesseract)) { throw "Tesseract installation did not produce tesseract.exe." }
+            if ($process.ExitCode -ne 0) { throw "Tesseract installer exited with code $($process.ExitCode)." }
+          }
+          if (-not (Test-Path $tesseract)) {
+            $candidates = @(
+              (Join-Path $env:ProgramFiles "Tesseract-OCR\tesseract.exe"),
+              (Join-Path $env:ProgramFiles(x86) "Tesseract-OCR\tesseract.exe")
+            )
+            $found = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+            if (-not $found) {
+              $found = Get-ChildItem -Path $toolRoot, $env:ProgramFiles -Filter "tesseract.exe" -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+            }
+            if ($found) {
+              $tesseract = $found
+              Write-Host "Tesseract executable found at: $tesseract"
+            } else {
+              throw "Tesseract installer completed but executable could not be located."
+            }
           }
           foreach ($language in @("ara", "eng")) {
             $traineddata = Join-Path $tessdata "$language.traineddata"
