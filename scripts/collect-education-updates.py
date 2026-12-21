@@ -35,6 +35,7 @@ PDF_MAX_TEXT = 16_000
 REQUEST_TIMEOUT = 12
 REQUEST_ATTEMPTS = 3
 SOURCE_TIME_BUDGET = 100
+DISCOVERY_TIME_BUDGET = 24
 # The homepage is only a discovery hint; do not let a slow landing page
 # consume the time needed for independent feeds and sitemap fallbacks.
 HOMEPAGE_TIME_BUDGET = 15
@@ -911,11 +912,13 @@ def collect_discovered_official_links(config, now, candidates=None):
 
     promoted, seen_urls = [], set()
     # Keep discovery verification bounded so it cannot consume the entire
-    # publisher job before the primary official feeds are checked. Rotate the
-    # batch every four-hour publishing slot so a long candidate list is not
-    # permanently blocked behind the same first eight links.
+    # publisher job before the primary official feeds are checked. The shared
+    # wall-clock budget matters: eight individually bounded requests could
+    # otherwise consume 64 seconds during an upstream outage. Rotate batches
+    # every four-hour publishing slot so later candidates still get inspected.
     max_inspections = 8
     per_link_budget = 8
+    discovery_deadline = time.monotonic() + DISCOVERY_TIME_BUDGET
     ordered_candidates = sorted(
         (item for item in candidates if item.get("review_status") != "rejected"),
         key=lambda item: item.get("date", ""), reverse=True,
@@ -940,12 +943,20 @@ def collect_discovered_official_links(config, now, candidates=None):
 
     inspected = 0
     for url, source_options in eligible_links[:max_inspections]:
+            remaining = discovery_deadline - time.monotonic()
+            if remaining <= 0:
+                print(
+                    f"INFO discovery verification stopped at shared "
+                    f"{DISCOVERY_TIME_BUDGET}s budget; inspected={inspected}"
+                )
+                break
             host = urllib.parse.urlparse(url).hostname
             inspected += 1
             try:
                 body, content_type, final_url = get(
                     url, source_options[0].get("allowed_hosts", []),
-                    deadline=time.monotonic() + per_link_budget, max_attempts=1,
+                    deadline=min(discovery_deadline, time.monotonic() + per_link_budget),
+                    max_attempts=1,
                 )
                 if not safe_official_url(final_url, source_options[0].get("allowed_hosts", [])):
                     raise ValueError("Official link redirected outside its allowlist")
