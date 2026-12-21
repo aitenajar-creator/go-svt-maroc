@@ -83,7 +83,7 @@ jobs:
           if (-not (Test-Path $tesseract)) {
             $candidates = @(
               (Join-Path $env:ProgramFiles "Tesseract-OCR\tesseract.exe"),
-              (Join-Path $env:ProgramFiles(x86) "Tesseract-OCR\tesseract.exe")
+              (Join-Path ${env:ProgramFiles(x86)} "Tesseract-OCR\tesseract.exe")
             )
             $found = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
             if (-not $found) {
