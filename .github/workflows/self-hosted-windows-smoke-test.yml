@@ -14,7 +14,7 @@ jobs:
   smoke-test:
     name: Verify Windows runner execution
     runs-on: [self-hosted, Windows, X64]
-    timeout-minutes: 3
+    timeout-minutes: 5
     steps:
       - name: Confirm runner environment
         shell: powershell
@@ -43,8 +43,11 @@ jobs:
             throw "HTTPS request failed. Exit code: $LASTEXITCODE"
           }
           Write-Host "GitHub API HTTP status: $httpStatus"
-          if ($httpStatus -ne "200") 
-                - name: Verify Moroccan official sources
+          if ($httpStatus -ne "200") {
+            throw "Unexpected HTTP status: $httpStatus"
+          }
+
+      - name: Verify Moroccan official sources
         shell: powershell
         run: |
           $urls = @(
@@ -68,7 +71,3 @@ jobs:
               throw "Unexpected HTTP status for $url : $status"
             }
           }
-          {
-            throw "Unexpected HTTP status: $httpStatus"
-          }
-      
