@@ -5,6 +5,10 @@ on:
     branches: [main]
   schedule:
     - cron: "30 9 * * *"      # 09:30 UTC = après la réinitialisation quotidienne des quotas Google (minuit, heure du Pacifique) : termine les quiz restants. Supprimez ces 2 lignes si inutile.
+  workflow_run:
+    workflows: ["Publish official education updates"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       quiz_filter:
@@ -28,6 +32,7 @@ concurrency:
 jobs:
   validate:
     name: Quality gate
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     uses: ./.github/workflows/validate-site.yml
 
   build:
