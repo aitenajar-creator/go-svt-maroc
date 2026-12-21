@@ -43,7 +43,32 @@ jobs:
             throw "HTTPS request failed. Exit code: $LASTEXITCODE"
           }
           Write-Host "GitHub API HTTP status: $httpStatus"
-          if ($httpStatus -ne "200") {
+          if ($httpStatus -ne "200") 
+                - name: Verify Moroccan official sources
+        shell: powershell
+        run: |
+          $urls = @(
+            "https://www.men.gov.ma/",
+            "https://www.emploi-public.ma/"
+          )
+
+          foreach ($url in $urls) {
+            Write-Host "Testing: $url"
+            $status = & curl.exe -L -sS -o NUL -w "%{http_code}" --connect-timeout 15 --max-time 30 $url
+            $exitCode = $LASTEXITCODE
+
+            Write-Host "HTTP status: $status"
+            Write-Host "Exit code: $exitCode"
+
+            if ($exitCode -ne 0) {
+              throw "Connection failed: $url"
+            }
+
+            if ($status -ne "200") {
+              throw "Unexpected HTTP status for $url : $status"
+            }
+          }
+          {
             throw "Unexpected HTTP status: $httpStatus"
           }
       
