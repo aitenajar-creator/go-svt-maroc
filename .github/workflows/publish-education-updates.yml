@@ -70,41 +70,44 @@ jobs:
         shell: powershell
         run: |
           $toolRoot = Join-Path $env:RUNNER_TOOL_CACHE "gosvt-tesseract\5.4.0"
-          $tesseract = Join-Path $toolRoot "tesseract.exe"
           $tessdata = Join-Path $toolRoot "tessdata"
           New-Item -ItemType Directory -Force -Path $toolRoot, $tessdata | Out-Null
-          if (-not (Test-Path $tesseract)) {
+
+          $candidates = @(
+            (Join-Path $toolRoot "tesseract.exe"),
+            (Join-Path $env:ProgramFiles "Tesseract-OCR\tesseract.exe"),
+            (Join-Path \${env:ProgramFiles(x86)} "Tesseract-OCR\tesseract.exe"),
+            (Join-Path $env:LOCALAPPDATA "Programs\Tesseract-OCR\tesseract.exe")
+          )
+          $tesseract = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+
+          if (-not $tesseract) {
             $installer = Join-Path $env:RUNNER_TEMP "tesseract-ocr-w64-setup-5.4.0.20240606.exe"
             Invoke-WebRequest -UseBasicParsing "https://github.com/UB-Mannheim/tesseract/releases/download/v5.4.0.20240606/tesseract-ocr-w64-setup-5.4.0.20240606.exe" -OutFile $installer
-            $arguments = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$toolRoot`""
+            $arguments = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=" + '"' + $toolRoot + '"'
             $process = Start-Process -FilePath $installer -ArgumentList $arguments -Wait -PassThru
             if ($process.ExitCode -ne 0) { throw "Tesseract installer exited with code $($process.ExitCode)." }
+            $tesseract = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
           }
-          if (-not (Test-Path $tesseract)) {
-            $candidates = @(
-              (Join-Path $env:ProgramFiles "Tesseract-OCR\tesseract.exe"),
-              (Join-Path ${env:ProgramFiles(x86)} "Tesseract-OCR\tesseract.exe")
-            )
-            $found = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
-            if (-not $found) {
-              $found = Get-ChildItem -Path $toolRoot, $env:ProgramFiles -Filter "tesseract.exe" -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
-            }
-            if ($found) {
-              $tesseract = $found
-              Write-Host "Tesseract executable found at: $tesseract"
-            } else {
-              throw "Tesseract installer completed but executable could not be located."
-            }
+
+          if (-not $tesseract) {
+            $nested = Get-ChildItem -Path $toolRoot -Filter "tesseract.exe" -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+            if ($nested) { $tesseract = $nested }
           }
+          if (-not $tesseract) { throw "Tesseract installation completed but executable could not be located in known installation directories." }
+
           foreach ($language in @("ara", "eng")) {
             $traineddata = Join-Path $tessdata "$language.traineddata"
             if (-not (Test-Path $traineddata)) {
               Invoke-WebRequest -UseBasicParsing "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/$language.traineddata" -OutFile $traineddata
             }
           }
+
+          & $tesseract --version
+          if ($LASTEXITCODE -ne 0) { throw "Tesseract executable failed its version check." }
           Add-Content -Path $env:GITHUB_ENV -Value "GOSVT_TESSERACT_EXE=$tesseract"
           Add-Content -Path $env:GITHUB_ENV -Value "GOSVT_TESSDATA_DIR=$tessdata"
-          Write-Host "Arabic OCR engine and language data are ready."
+          Write-Host "Arabic and English OCR engine is ready: $tesseract"
 
       - name: Extract text from legacy official PDF announcements
         shell: powershell
