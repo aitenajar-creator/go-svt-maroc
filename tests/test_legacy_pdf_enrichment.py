@@ -50,7 +50,7 @@ class LegacyPdfEnrichmentTests(unittest.TestCase):
                 datetime(2026, 12, 21, tzinfo=timezone.utc)
             )
         self.assertEqual(changed, 1)
-        self.assertEqual(self.item["summary_ar"], actual_text)
+        self.assertEqual(self.item["summary_ar"], actual_text.strip())
         self.assertFalse(self.item["archive_legacy"])
         self.assertNotIn("verification_note_ar", self.item)
         self.assertEqual(self.item["content_extraction_status"], "text_extracted")
