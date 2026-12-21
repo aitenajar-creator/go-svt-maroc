@@ -70,6 +70,8 @@ def is_boilerplate_summary(value):
         "ce formulaire est réservé aux questions, demandes d'informations et réclamations",
         "this form is reserved for questions, information requests and complaints",
         "نحن نستخدم ملفات تعريف الارتباط",
+        "مدير ملفات تعريف الارتباط والموافقة يقوم بتخزين حالة موافقتك داخل المتصفح",
+        "cookie consent manager stores your consent state in your browser",
         "تخزين البيانات (مثل ملفات تعريف الارتباط لجلسة المستخدم)",
         "ملفات تعريف الارتباط لجلسة المستخدم",
         "cookies (such as session cookies)",
