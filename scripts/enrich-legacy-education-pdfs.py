@@ -149,10 +149,14 @@ def enrich_items(items, config, now=None):
                 continue
             language = item.get("original_language") or ("ar" if COLLECTOR.ARABIC_RE.search(summary) else "fr")
             if language == "ar":
-                item["summary_ar"] = summary
+                item["document_text_ar"] = summary
+                item["document_text_fr"] = ""
+                item["summary_ar"] = summary[:1800]
                 item["summary_fr"] = ""
             else:
-                item["summary_fr"] = summary
+                item["document_text_fr"] = summary
+                item["document_text_ar"] = ""
+                item["summary_fr"] = summary[:1800]
                 item["summary_ar"] = ""
             item["archive_legacy"] = False
             item.pop("verification_note_ar", None)
