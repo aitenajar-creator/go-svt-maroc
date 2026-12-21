@@ -730,7 +730,13 @@ def collect_source(source, now):
             print(f"INFO source time budget exhausted during listing discovery: {source['name']}")
             break
         try:
-            body, _, final_url = get(listing_url, hosts, deadline)
+            # A listing page is a discovery probe, not a critical data stream.
+            # One bounded request avoids spending three full network timeouts on
+            # each configured page when an upstream host is stalling.
+            listing_deadline = min(deadline, time.monotonic() + 8)
+            body, _, final_url = get(
+                listing_url, hosts, listing_deadline, max_attempts=1
+            )
             title, summary, published, links = page_metadata(body, final_url)
             category = category_for(title, summary, categories)
             if category and is_relevant_candidate(title, summary, category) and published and summary and final_url not in seen_urls:
