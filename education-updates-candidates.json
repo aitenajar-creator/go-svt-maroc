@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-20T21:38:03+00:00",
+  "updated_at": "2026-12-21T05:42:13+00:00",
   "discovery_source": "https://alwadifa-maroc.com/rss",
   "items": [
     {
@@ -71,7 +71,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-20T21:38:03+00:00",
+      "last_seen_at": "2026-12-21T05:42:13+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -148,7 +148,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-20T21:38:03+00:00",
+      "last_seen_at": "2026-12-21T05:42:13+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -173,7 +173,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-20T21:38:03+00:00",
+      "last_seen_at": "2026-12-21T05:42:13+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -242,7 +242,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-20T21:38:03+00:00",
+      "last_seen_at": "2026-12-21T05:42:13+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -311,7 +311,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-20T21:38:03+00:00",
+      "last_seen_at": "2026-12-21T05:42:13+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -380,7 +380,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-20T21:38:03+00:00",
+      "last_seen_at": "2026-12-21T05:42:13+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -465,32 +465,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-20T21:38:03+00:00",
-      "verification_status": "pending_manual_verification",
-      "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
-    },
-    {
-      "candidate_id": "alwadifa-23962",
-      "title_ar": "فتح باب الترشيحات لولوج إطار أستاذ التعليم العالي بمؤسسات تكوين الأطر العليا التابعة لوزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل",
-      "summary_ar": "تعلن الوزارة عن فتح باب الترشيح لولوج إطار أستاذ التعليم العالي بمركز تكوين مفتشي التعليم وبالمراكز الجهوية لمهن التربية والتكوين برسم دورة دجنبر 2026",
-      "date": "2026-12-10",
-      "discovery_source": "https://alwadifa-maroc.com/offre/show/id/23962",
-      "discovery_feed": "https://alwadifa-maroc.com/rss",
-      "official_links": [
-        {
-          "label_ar": "الإعلان الكامل",
-          "url": "https://www.men.gov.ma/sites/default/files/2026-12/%D8%A5%D8%B9%D9%84%D8%A7%D9%86_4.pdf"
-        },
-        {
-          "label_ar": "ملف المرفقات",
-          "url": "https://www.men.gov.ma/sites/default/files/2026-12/%D9%85%D8%B1%D9%81%D9%82.pdf"
-        }
-      ],
-      "discovery_detail_status": "fetched",
-      "review_status": "pending_review",
-      "review_notes": "",
-      "reviewed_at": null,
-      "last_seen_at": "2026-12-20T21:38:03+00:00",
+      "last_seen_at": "2026-12-21T05:42:13+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -559,7 +534,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-20T21:38:03+00:00",
+      "last_seen_at": "2026-12-21T05:42:13+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -604,56 +579,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-20T21:38:03+00:00",
-      "verification_status": "pending_manual_verification",
-      "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
-    },
-    {
-      "candidate_id": "alwadifa-23935",
-      "title_ar": "مكتب التكوين المهني وإنعاش الشغل: مباريات توظيف 14 منصبا في عدة تخصصات. آخر أجل للترشيح هو 17، 19 و21 دجنبر 2026",
-      "summary_ar": "مباريات لتوظيف مكونين وأطر في عدة تخصصات وبعدة مدن بمكتب التكوين المهني وإنعاش",
-      "date": "2026-12-05",
-      "discovery_source": "https://alwadifa-maroc.com/offre/show/id/23935",
-      "discovery_feed": "https://alwadifa-maroc.com/rss",
-      "official_links": [
-        {
-          "label_ar": "اضغط هنا",
-          "url": "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/arrete/c91cf758-2fe3-47cd-9a59-da5d0b0836eb"
-        },
-        {
-          "label_ar": "اضغط هنا",
-          "url": "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/arrete/4cfc9ca5-e4c7-47cf-8d14-e0f630e38414"
-        },
-        {
-          "label_ar": "اضغط هنا",
-          "url": "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/arrete/b155bc67-0197-43f1-811c-ac5d84fe2ad4"
-        },
-        {
-          "label_ar": "اضغط هنا",
-          "url": "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/arrete/7c69c86a-cd4e-47ff-bbbc-b234a233924e"
-        },
-        {
-          "label_ar": "اضغط هنا",
-          "url": "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/arrete/259763a6-e38e-47f6-8b0d-fe66c1c3829d"
-        },
-        {
-          "label_ar": "اضغط هنا",
-          "url": "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/arrete/ca795888-4340-4383-bb71-6b4b0dd12693"
-        },
-        {
-          "label_ar": "اضغط هنا",
-          "url": "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/arrete/d167f8e8-882c-4a91-bd84-7161b852d61e"
-        },
-        {
-          "label_ar": "اضغط هنا",
-          "url": "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/arrete/d7f7ae98-dca0-4179-be75-042a0fc33b78"
-        }
-      ],
-      "discovery_detail_status": "fetched",
-      "review_status": "pending_review",
-      "review_notes": "",
-      "reviewed_at": null,
-      "last_seen_at": "2026-12-20T21:38:03+00:00",
+      "last_seen_at": "2026-12-21T05:42:13+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     }
