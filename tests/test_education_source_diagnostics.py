@@ -27,6 +27,18 @@ class EducationSourceDiagnosticsTests(unittest.TestCase):
         self.assertEqual(result["http"], "not_run")
         connect.assert_not_called()
 
+    def test_dns_lookup_timeout_is_bounded_and_reported(self):
+        with mock.patch.object(
+            DIAGNOSTICS, "DNS_TIMEOUT", 0.01
+        ), mock.patch.object(
+            DIAGNOSTICS.socket, "getaddrinfo",
+            side_effect=lambda *args, **kwargs: __import__("time").sleep(0.1),
+        ):
+            result = DIAGNOSTICS.diagnose_host("www.men.gov.ma")
+        self.assertEqual(result["dns"], "failed")
+        self.assertIn("TimeoutError", result["error"])
+        self.assertEqual(result["tcp"], "not_run")
+
     def test_tcp_failure_is_distinguished_from_dns_failure(self):
         address = (socket_family(), socket_type(), 6, "", ("192.0.2.10", 443))
         with mock.patch.object(
