@@ -9,9 +9,11 @@ const ids={
   teacherA:'00000000-0000-0000-0000-000000000003',
   teacherB:'00000000-0000-0000-0000-000000000004',
   guardian:'00000000-0000-0000-0000-000000000005',
+  coordinator:'00000000-0000-0000-0000-000000000006',
   school:'10000000-0000-0000-0000-000000000001',
   classA:'20000000-0000-0000-0000-000000000001',
-  classB:'20000000-0000-0000-0000-000000000002'
+  classB:'20000000-0000-0000-0000-000000000002',
+  classC:'20000000-0000-0000-0000-000000000003'
 };
 
 test('class-group chat migration enforces membership, isolation, receipts and private attachments',async()=>{
@@ -41,6 +43,16 @@ test('class-group chat migration enforces membership, isolation, receipts and pr
     await as(ids.teacherB);
     const second=(await db.query('select (public.create_class_chat_group($1,null)).id as id',[ids.classB])).rows[0].id;
     assert.notEqual(first,second);
+
+    // Production permits more than one school role for the same user.
+    // A finance-manager role must not expand a teacher's class-chat access.
+    await as(ids.teacherA);
+    assert.equal((await db.query('select private.gosvt_is_chat_group_member($1) as allowed',[second])).rows[0].allowed,false);
+
+    // Coordinators may provision a group for a class without a teacher assignment.
+    await as(ids.coordinator);
+    const third=(await db.query('select (public.create_class_chat_group($1,null)).id as id',[ids.classC])).rows[0].id;
+    assert.equal((await db.query('select private.gosvt_is_chat_group_member($1) as allowed',[third])).rows[0].allowed,true);
 
     await as(ids.teacherA);
     const again=(await db.query("select (public.create_class_chat_group($1,'Renamed attempt')).id as id",[ids.classA])).rows[0].id;
