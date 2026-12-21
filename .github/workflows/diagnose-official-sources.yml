@@ -17,12 +17,21 @@ concurrency:
 
 jobs:
   diagnose:
-    runs-on: ubuntu-latest
-    timeout-minutes: 6
+    name: Probe on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
     steps:
       - name: Checkout the exact revision under review
         uses: actions/checkout@v5
         with:
           fetch-depth: 1
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
       - name: Run read-only DNS, TCP, TLS and HTTP probes
-        run: python3 scripts/diagnose-education-source-connectivity.py
+        run: python scripts/diagnose-education-source-connectivity.py
