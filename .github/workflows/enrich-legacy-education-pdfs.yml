@@ -39,7 +39,6 @@ jobs:
           $candidates = @(
             (Join-Path $toolRoot "tesseract.exe"),
             (Join-Path $env:ProgramFiles "Tesseract-OCR\tesseract.exe"),
-            (Join-Path \${env:ProgramFiles(x86)} "Tesseract-OCR\tesseract.exe")
           )
           $tesseract = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
 
