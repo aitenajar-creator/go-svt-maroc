@@ -930,6 +930,75 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
 
         self.assertTrue(batches[0].isdisjoint(batches[1]))
 
+    def test_unexpected_failure_in_one_source_does_not_block_an_independent_source(self):
+        import json
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            registry = root / "sources.json"
+            output = root / "feed.json"
+            registry.write_text(json.dumps({"feeds": [
+                {"name": "Unavailable parser", "homepage": "https://a.gov.ma/",
+                 "categories": ["notes"], "allowed_hosts": ["a.gov.ma"]},
+                {"name": "Reachable ministry", "homepage": "https://b.gov.ma/",
+                 "categories": ["notes"], "allowed_hosts": ["b.gov.ma"]},
+            ]}), encoding="utf-8")
+            output.write_text(json.dumps({"items": []}), encoding="utf-8")
+            published = COLLECTOR.datetime.now(COLLECTOR.timezone.utc)
+
+            def collect(source, now):
+                if source["name"] == "Unavailable parser":
+                    raise RuntimeError("simulated parser regression")
+                COLLECTOR.REACHABLE_HOSTS.add("b.gov.ma")
+                return [(
+                    "مذكرة تربوية رسمية",
+                    "تتضمن هذه المذكرة إجراءات تربوية مفصلة للمؤسسات التعليمية.",
+                    "https://b.gov.ma/notices/123",
+                    published,
+                    "notes",
+                )]
+
+            with (mock.patch.object(COLLECTOR, "REGISTRY", registry),
+                  mock.patch.object(COLLECTOR, "OUTPUT", output),
+                  mock.patch.object(COLLECTOR, "collect_source", side_effect=collect)):
+                COLLECTOR.main()
+
+            saved = json.loads(output.read_text(encoding="utf-8"))["items"]
+            self.assertEqual(len(saved), 1)
+            self.assertEqual(saved[0]["source"], "Reachable ministry")
+            self.assertEqual(saved[0]["verification_status"], "official_link_verified")
+
+    def test_unexpected_failures_from_all_sources_preserve_the_existing_feed(self):
+        import json
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            registry = root / "sources.json"
+            output = root / "feed.json"
+            original = {"items": [{"title_ar": "إعلان موثق محفوظ"}]}
+            registry.write_text(json.dumps({"feeds": [
+                {"name": "Source A", "homepage": "https://a.gov.ma/",
+                 "categories": ["notes"], "allowed_hosts": ["a.gov.ma"]},
+                {"name": "Source B", "homepage": "https://b.gov.ma/",
+                 "categories": ["notes"], "allowed_hosts": ["b.gov.ma"]},
+            ]}), encoding="utf-8")
+            output.write_text(json.dumps(original, ensure_ascii=False), encoding="utf-8")
+
+            with (mock.patch.object(COLLECTOR, "REGISTRY", registry),
+                  mock.patch.object(COLLECTOR, "OUTPUT", output),
+                  mock.patch.object(COLLECTOR, "collect_source",
+                                    side_effect=RuntimeError("simulated source failure"))):
+                with self.assertRaisesRegex(
+                    RuntimeError, "All configured official education sources are unreachable"
+                ):
+                    COLLECTOR.main()
+
+            self.assertEqual(json.loads(output.read_text(encoding="utf-8")), original)
+
     def test_discovery_lead_never_fetches_non_allowlisted_links(self):
         now = COLLECTOR.datetime(2026, 12, 14, tzinfo=COLLECTOR.timezone.utc)
         config = {"feeds": [{
