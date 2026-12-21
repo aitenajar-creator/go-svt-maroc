@@ -83,6 +83,11 @@ for index, item in enumerate(payload["items"], start=1):
             "هذا النموذج مخصص للأسئلة وطلبات المعلومات والشكايات",
             "ce formulaire est réservé aux questions, demandes d'informations et réclamations",
             "this form is reserved for questions, information requests and complaints",
+            "نحن نستخدم ملفات تعريف الارتباط",
+            "ملفات تعريف الارتباط لتحسين تجربتك",
+            "we use cookies to improve your experience",
+            "cookies to improve your experience",
+            "nous utilisons des cookies pour améliorer votre expérience",
         )):
             fail(f'{prefix} contains site-wide contact-form boilerplate in "{field}"')
     category = item.get("category")
