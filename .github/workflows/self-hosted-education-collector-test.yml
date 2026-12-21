@@ -33,10 +33,18 @@ jobs:
           ref: main
           fetch-depth: 1
 
-      - name: Set up supported Python
-        uses: actions/setup-python@v5
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
         with:
-          python-version: "3.12"
+          enable-cache: true
+
+      - name: Install isolated Python 3.12
+        shell: powershell
+        run: |
+          uv python install 3.12
+          if ($LASTEXITCODE -ne 0) { throw "Could not install managed Python 3.12." }
+          uv venv --python 3.12 .venv
+          if ($LASTEXITCODE -ne 0) { throw "Could not create isolated Python environment." }
 
       - name: Confirm Windows Python and Git
         shell: powershell
@@ -45,7 +53,7 @@ jobs:
           $git = Get-Command git -ErrorAction Stop
           Write-Host "Python: $($python.Source)"
           python --version
-          python -c "import tempfile, pip; print('Python standard library and pip: OK')"
+          & .\.venv\Scripts\python.exe -c "import tempfile, sys; print(sys.version); print('Python standard library: OK')"
           if ($LASTEXITCODE -ne 0) { throw "Selected Python installation is incomplete." }
           Write-Host "Git: $($git.Source)"
           git --version
@@ -54,31 +62,31 @@ jobs:
       - name: Install pinned collector dependency
         shell: powershell
         run: |
-          python -m pip install --disable-pip-version-check -r requirements-education-updates.txt
+          uv pip install --python .\.venv\Scripts\python.exe --disable-pip-version-check -r requirements-education-updates.txt
           if ($LASTEXITCODE -ne 0) { throw "Could not install collector dependencies." }
 
       - name: Run collector regression tests
         shell: powershell
         run: |
-          python -m unittest discover -s tests -p "test_education_updates_collector.py" -v
+          & .\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_education_updates_collector.py" -v
           if ($LASTEXITCODE -ne 0) { throw "Collector regression tests failed." }
-          python -m unittest discover -s tests -p "test_education_updates_discovery.py" -v
+          & .\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_education_updates_discovery.py" -v
           if ($LASTEXITCODE -ne 0) { throw "Discovery regression tests failed." }
 
       - name: Collect official announcements without committing
         shell: powershell
         run: |
-          $baselineCount = [int](python -c "import json; print(len(json.load(open('education-updates.json', encoding='utf-8'))['items']))")
+          $baselineCount = [int](& .\.venv\Scripts\python.exe -c "import json; print(len(json.load(open('education-updates.json', encoding='utf-8'))['items']))")
           if ($LASTEXITCODE -ne 0) { throw "Could not read the existing public feed." }
           Write-Host "Existing public archive contains $baselineCount item(s)."
 
-          python scripts/collect-education-updates.py
+          & .\.venv\Scripts\python.exe scripts/collect-education-updates.py
           if ($LASTEXITCODE -ne 0) { throw "Official-source collection failed; no publishing was attempted." }
 
-          python scripts/check-education-updates.py
+          & .\.venv\Scripts\python.exe scripts/check-education-updates.py
           if ($LASTEXITCODE -ne 0) { throw "Collected feed validation failed." }
 
-          $currentCount = [int](python -c "import json; print(len(json.load(open('education-updates.json', encoding='utf-8'))['items']))")
+          $currentCount = [int](& .\.venv\Scripts\python.exe -c "import json; print(len(json.load(open('education-updates.json', encoding='utf-8'))['items']))")
           if ($LASTEXITCODE -ne 0) { throw "Could not read the collected feed." }
           Write-Host "Collected public archive contains $currentCount item(s)."
           if ($currentCount -lt $baselineCount) {
