@@ -7,12 +7,20 @@ substantial document text distinct from the archived title.
 """
 import importlib.util
 import json
+import os
 import re
+import subprocess
 import sys
+import tempfile
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlparse
+
+try:
+    import fitz
+except ImportError:
+    fitz = None
 
 ROOT = Path(__file__).resolve().parents[1]
 COLLECTOR_PATH = ROOT / "scripts" / "collect-education-updates.py"
@@ -22,6 +30,8 @@ SPEC.loader.exec_module(COLLECTOR)
 
 ARCHIVE = ROOT / "education-updates.json"
 MIN_EXTRACTED_CHARS = 100
+OCR_MAX_PAGES = 10
+OCR_RENDER_SCALE = 2.0
 
 
 def normalized(value):
@@ -39,6 +49,13 @@ def allowed_hosts_for(item, config):
 def needs_enrichment(item):
     if not isinstance(item, dict):
         return False
+    retry_after = item.get("content_extraction_retry_after")
+    if retry_after:
+        try:
+            if datetime.now(timezone.utc) < datetime.fromisoformat(retry_after.replace("Z", "+00:00")):
+                return False
+        except (TypeError, ValueError):
+            pass
     url = item.get("url", "")
     parsed = urlparse(url)
     if parsed.scheme != "https" or not parsed.path.casefold().endswith(".pdf"):
@@ -46,6 +63,45 @@ def needs_enrichment(item):
     summary = item.get("summary_ar") or item.get("summary_fr") or ""
     title = item.get("title_ar") or item.get("title_fr") or ""
     return bool(item.get("archive_legacy") or not summary.strip() or normalized(summary) == normalized(title))
+
+
+
+def ocr_pdf_text(body):
+    """Render scanned PDF pages and recognize Arabic/English text with Tesseract."""
+    if fitz is None:
+        raise RuntimeError("PyMuPDF is not installed; scanned-PDF OCR is unavailable")
+    executable = os.environ.get("GOSVT_TESSERACT_EXE", "")
+    tessdata = os.environ.get("GOSVT_TESSDATA_DIR", "")
+    if not executable or not Path(executable).is_file():
+        raise RuntimeError("Tesseract OCR executable is not configured on this runner")
+    if not tessdata or not (Path(tessdata) / "ara.traineddata").is_file():
+        raise RuntimeError("Arabic Tesseract language data is not installed")
+    document = fitz.open(stream=body, filetype="pdf")
+    extracted = []
+    total = 0
+    with tempfile.TemporaryDirectory(prefix="gosvt-pdf-ocr-") as temporary:
+        for page_index, page in enumerate(document):
+            if page_index >= OCR_MAX_PAGES or total >= COLLECTOR.PDF_MAX_TEXT:
+                break
+            pixmap = page.get_pixmap(matrix=fitz.Matrix(OCR_RENDER_SCALE, OCR_RENDER_SCALE), alpha=False)
+            image_path = Path(temporary) / ("page-" + str(page_index + 1) + ".png")
+            pixmap.save(str(image_path))
+            result = subprocess.run(
+                [
+                    executable, str(image_path), "stdout", "-l", "ara+eng",
+                    "--tessdata-dir", tessdata, "--psm", "6",
+                ],
+                capture_output=True, text=True, encoding="utf-8", errors="replace",
+                timeout=60, check=False,
+            )
+            if result.returncode != 0:
+                detail = (result.stderr or "").strip()[:500]
+                raise RuntimeError("Tesseract OCR failed: " + detail)
+            page_text = (result.stdout or "").strip()
+            if page_text:
+                extracted.append(page_text)
+                total += len(page_text)
+    return COLLECTOR.clean(" ".join(extracted), COLLECTOR.PDF_MAX_TEXT)
 
 
 def enrich_items(items, config, now=None):
@@ -78,8 +134,15 @@ def enrich_items(items, config, now=None):
             )
             title = item.get("title_ar") or item.get("title_fr") or extracted_title
             summary = (extracted_summary or "").strip()
+            extraction_method = "pypdf"
             if len(summary) < MIN_EXTRACTED_CHARS:
-                print("WARN legacy PDF has no substantial extractable text; archive record left unchanged: " + item["url"])
+                print("INFO legacy PDF has no text layer; attempting Arabic/English OCR: " + item["url"])
+                summary = ocr_pdf_text(body).strip()
+                extraction_method = "tesseract_ocr"
+            if len(summary) < MIN_EXTRACTED_CHARS:
+                item["content_extraction_status"] = "ocr_attempted_no_text"
+                item["content_extraction_retry_after"] = (now + timedelta(days=7)).astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+                print("WARN legacy PDF OCR returned no substantial text; archive record left unchanged: " + item["url"])
                 continue
             if normalized(summary) == normalized(title):
                 print("WARN legacy PDF extraction returned only the title; archive record left unchanged: " + item["url"])
@@ -95,7 +158,8 @@ def enrich_items(items, config, now=None):
             item.pop("verification_note_ar", None)
             item["content_extraction_status"] = "text_extracted"
             item["content_extracted_at"] = now.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
-            item["content_extraction_method"] = "pypdf"
+            item["content_extraction_method"] = extraction_method
+            item.pop("content_extraction_retry_after", None)
             changed += 1
             print("EXTRACTED official PDF text: " + item["url"] + " (" + str(len(summary)) + " characters)")
         except Exception as exc:
