@@ -10,13 +10,12 @@ on:
       - "requirements-education-updates.txt"
       - ".github/workflows/publish-education-updates.yml"
   schedule:
-    # Retry source collection six times per day to catch intermittent official-site availability.
+    # Collect every four hours; the Windows runner must be online.
     - cron: "17 */4 * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
-  actions: write
 
 concurrency:
   group: education-updates-publisher
@@ -24,43 +23,91 @@ concurrency:
 
 jobs:
   collect-and-publish:
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
+    runs-on: [self-hosted, Windows, X64]
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: "utf-8"
     steps:
       - name: Checkout main
         uses: actions/checkout@v5
         with:
           ref: main
-          fetch-depth: 1
-      - name: Install pinned official PDF text extraction dependency
-        run: python3 -m pip install --disable-pip-version-check -r requirements-education-updates.txt
+          fetch-depth: 0
+
+      - name: Set up isolated Python 3.12
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: false
+
+      - name: Install isolated Python and pinned dependency
+        shell: powershell
+        run: |
+          uv python install 3.12
+          if ($LASTEXITCODE -ne 0) { throw "Could not install managed Python 3.12." }
+          uv venv --python 3.12 .venv
+          if ($LASTEXITCODE -ne 0) { throw "Could not create isolated Python environment." }
+          uv pip install --python .\.venv\Scripts\python.exe --disable-pip-version-check -r requirements-education-updates.txt
+          if ($LASTEXITCODE -ne 0) { throw "Could not install pinned collector dependencies." }
+          & .\.venv\Scripts\python.exe -c "import tempfile, sys; print(sys.version); print('Python standard library: OK')"
+          if ($LASTEXITCODE -ne 0) { throw "Managed Python environment is incomplete." }
+
       - name: Diagnose official source DNS, TCP, TLS and HTTP connectivity
         continue-on-error: true
-        run: python3 scripts/diagnose-education-source-connectivity.py
-      - name: Collect recent official RSS, HTML and PDF announcements
-        run: python3 scripts/collect-education-updates.py
-      - name: Validate collected announcements
-        run: python3 scripts/check-education-updates.py
-      - name: Publish changed feed
-        env:
-          GH_TOKEN: ${{ github.token }}
+        shell: powershell
         run: |
-          if git diff --quiet -- education-updates.json; then
-            echo "No verified new announcements; nothing to publish."
+          & .\.venv\Scripts\python.exe scripts/diagnose-education-source-connectivity.py
+          if ($LASTEXITCODE -ne 0) { Write-Warning "Connectivity diagnostics reported a problem; collector will apply its own source isolation." }
+
+      - name: Collect recent official RSS, HTML and PDF announcements
+        shell: powershell
+        run: |
+          & .\.venv\Scripts\python.exe scripts/collect-education-updates.py
+          if ($LASTEXITCODE -ne 0) { throw "Official announcement collection failed; existing public feed will not be changed." }
+
+      - name: Validate collected announcements
+        shell: powershell
+        run: |
+          & .\.venv\Scripts\python.exe scripts/check-education-updates.py
+          if ($LASTEXITCODE -ne 0) { throw "Collected feed validation failed; refusing publication." }
+
+      - name: Publish changed feed with synchronized retries
+        shell: powershell
+        run: |
+          git diff --check
+          if ($LASTEXITCODE -ne 0) { throw "Whitespace validation failed." }
+
+          git diff --quiet -- education-updates.json
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host "No verified new announcements; nothing to publish."
             exit 0
-          fi
+          }
+          if ($LASTEXITCODE -ne 1) { throw "Could not inspect feed changes." }
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add education-updates.json
+          if ($LASTEXITCODE -ne 0) { throw "Could not stage the validated feed." }
           git commit -m "chore: publish verified education updates"
-          for attempt in 1 2 3; do
+          if ($LASTEXITCODE -ne 0) { throw "Could not create feed commit." }
+
+          for ($attempt = 1; $attempt -le 3; $attempt++) {
             git fetch origin main
+            if ($LASTEXITCODE -ne 0) { throw "Could not fetch latest main." }
+
             git rebase origin/main
-            if git push origin HEAD:main; then
-              gh workflow run pages.yml --ref main
+            if ($LASTEXITCODE -ne 0) {
+              git rebase --abort
+              throw "Rebase conflict detected; feed was not pushed."
+            }
+
+            git push origin HEAD:main
+            if ($LASTEXITCODE -eq 0) {
+              Write-Host "Verified education feed published successfully. The normal Pages workflow will deploy the update."
               exit 0
-            fi
-            echo "Push raced with another main update; retrying (attempt $attempt/3)."
-          done
-          echo "Could not publish after three synchronized attempts."
-          exit 1
+            }
+
+            Write-Warning "Push did not complete; synchronizing and retrying attempt $attempt of 3."
+          }
+
+          throw "Could not publish after three synchronized attempts."
