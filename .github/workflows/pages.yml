@@ -1,4 +1,5 @@
 name: Déploiement Go SVT Maroc
+# Education feed publication also triggers this deployment after a successful collector run.
 
 on:
   push:
