@@ -1088,7 +1088,11 @@ def main():
             reachable = sorted(REACHABLE_HOSTS & allowed_hosts)
             source_results.append({
                 "source": source_name,
-                "status": "completed" if reachable else "unreachable",
+                "status": (
+                    "unreachable" if not reachable
+                    else "completed_with_items" if source_added
+                    else "reachable_no_items"
+                ),
                 "reachable_hosts": reachable,
                 "verified_items": source_added,
                 "duration_seconds": round(time.monotonic() - started, 2),
