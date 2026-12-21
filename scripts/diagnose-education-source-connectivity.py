@@ -48,6 +48,8 @@ def diagnose_host(host, timeout=PHASE_TIMEOUT):
     try:
         addresses = resolve_with_timeout(host)
         ips = list(dict.fromkeys(item[4][0] for item in addresses))
+        if not ips:
+            raise OSError("DNS lookup returned no usable addresses")
         result["dns"] = "ok"
         result["resolved_ips"] = ips[:6]
     except Exception as exc:
