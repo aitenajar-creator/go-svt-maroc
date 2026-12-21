@@ -388,10 +388,32 @@ class PageParser(HTMLParser):
         self.text_parts = []
         self._capture = None
         self._buf = []
+        self.note_cards = []
+        self._active_note_card = None
+        self._note_card_depth = 0
+        self._note_title_active = False
+        self._note_title_buf = []
 
     def handle_starttag(self, tag, attrs):
         a = {k.lower(): (v or "") for k, v in attrs}
-        if tag.lower() in ("article", "main"):
+        tag = tag.lower()
+        if tag == "div":
+            classes = set(a.get("class", "").split())
+            if self._active_note_card is not None:
+                self._note_card_depth += 1
+            elif "noteCard" in classes:
+                self._active_note_card = {"title": "", "published": None, "pdf_urls": []}
+                self._note_card_depth = 1
+        if self._active_note_card is not None and tag == "p" and "noteTitle" in set(a.get("class", "").split()):
+            self._note_title_active = True
+            self._note_title_buf = []
+        if self._active_note_card is not None and tag == "time" and a.get("datetime"):
+            self._active_note_card["published"] = parse_date(a["datetime"])
+        if self._active_note_card is not None and tag == "a" and a.get("href"):
+            card_url = urllib.parse.urljoin(self.base_url, html.unescape(a["href"]).strip())
+            if urllib.parse.urlparse(card_url).path.casefold().endswith(".pdf"):
+                self._active_note_card["pdf_urls"].append(card_url)
+        if tag in ("article", "main"):
             self.semantic_depth += 1
         elif tag.lower() in ("div", "section"):
             container_hint = " ".join((a.get("id", ""), a.get("class", ""), a.get("itemprop", ""))).casefold()
@@ -424,6 +446,8 @@ class PageParser(HTMLParser):
             self._buf = []
 
     def handle_data(self, data):
+        if self._note_title_active and data:
+            self._note_title_buf.append(data)
         if data:
             self.text_offset += len(data)
         if data and data.strip():
@@ -438,6 +462,16 @@ class PageParser(HTMLParser):
 
     def handle_endtag(self, tag):
         tag = tag.lower()
+        if tag == "p" and self._note_title_active:
+            self._active_note_card["title"] = clean(" ".join(self._note_title_buf), 500)
+            self._note_title_active = False
+            self._note_title_buf = []
+        if tag == "div" and self._active_note_card is not None:
+            self._note_card_depth -= 1
+            if self._note_card_depth == 0:
+                if self._active_note_card["pdf_urls"]:
+                    self.note_cards.append(self._active_note_card)
+                self._active_note_card = None
         if self._capture == tag:
             value = clean(" ".join(self._buf))
             if value:
@@ -821,6 +855,10 @@ def collect_source(source, now):
             print(f"INFO listing {final_url}: title={title[:100]!r}; category={listing_category!r}; links={len(links)}; eligible_same_host_links={eligible_links}")
             listing_parser = PageParser(final_url)
             listing_parser.feed(body.decode("utf-8", errors="replace"))
+            card_metadata_by_url = {}
+            for card in listing_parser.note_cards:
+                for card_pdf_url in card["pdf_urls"]:
+                    card_metadata_by_url[card_pdf_url] = card
             for link_index, (label, url) in enumerate(links):
                 parsed_path = urllib.parse.urlparse(url).path.casefold()
                 is_pdf = parsed_path.endswith(".pdf")
@@ -829,9 +867,13 @@ def collect_source(source, now):
                 hinted = listing_category or category_for(label, "", categories)
                 if safe_official_url(url, hosts) and url != final_url and not is_navigation:
                     if is_pdf:
+                        card = card_metadata_by_url.get(url, {})
+                        card_title = card.get("title") or label
+                        card_published = card.get("published") or nearby_link_publication_date(
+                            listing_parser, link_index
+                        )
                         document_candidates.append((
-                            url, label, hinted,
-                            nearby_link_publication_date(listing_parser, link_index)
+                            url, card_title, hinted, card_published
                         ))
                     elif not is_other_document:
                         article_candidates.append((url, label, hinted))
