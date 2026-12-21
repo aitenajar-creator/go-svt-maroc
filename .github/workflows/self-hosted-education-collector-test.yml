@@ -1,0 +1,79 @@
+name: Test education collector on self-hosted Windows
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: self-hosted-education-collector-test
+  cancel-in-progress: false
+
+jobs:
+  test-collector:
+    name: Test collection without publishing
+    runs-on: [self-hosted, Windows, X64]
+    timeout-minutes: 20
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Confirm Windows Python and Git
+        shell: powershell
+        run: |
+          $python = Get-Command python -ErrorAction Stop
+          $git = Get-Command git -ErrorAction Stop
+          Write-Host "Python: $($python.Source)"
+          python --version
+          Write-Host "Git: $($git.Source)"
+          git --version
+          if ($LASTEXITCODE -ne 0) { throw "Git is not working." }
+
+      - name: Install pinned collector dependency
+        shell: powershell
+        run: |
+          python -m pip install --disable-pip-version-check -r requirements-education-updates.txt
+          if ($LASTEXITCODE -ne 0) { throw "Could not install collector dependencies." }
+
+      - name: Run collector regression tests
+        shell: powershell
+        run: |
+          python -m unittest discover -s tests -p "test_education_updates_collector.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "Collector regression tests failed." }
+          python -m unittest discover -s tests -p "test_education_updates_discovery.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "Discovery regression tests failed." }
+
+      - name: Collect official announcements without committing
+        shell: powershell
+        run: |
+          $baselineCount = [int](python -c "import json; print(len(json.load(open('education-updates.json', encoding='utf-8'))['items']))")
+          if ($LASTEXITCODE -ne 0) { throw "Could not read the existing public feed." }
+          Write-Host "Existing public archive contains $baselineCount item(s)."
+
+          python scripts/collect-education-updates.py
+          if ($LASTEXITCODE -ne 0) { throw "Official-source collection failed; no publishing was attempted." }
+
+          python scripts/check-education-updates.py
+          if ($LASTEXITCODE -ne 0) { throw "Collected feed validation failed." }
+
+          $currentCount = [int](python -c "import json; print(len(json.load(open('education-updates.json', encoding='utf-8'))['items']))")
+          if ($LASTEXITCODE -ne 0) { throw "Could not read the collected feed." }
+          Write-Host "Collected public archive contains $currentCount item(s)."
+          if ($currentCount -lt $baselineCount) {
+            throw "Safety guard: collection reduced the existing public archive from $baselineCount to $currentCount items."
+          }
+
+          git diff --check
+          if ($LASTEXITCODE -ne 0) { throw "Whitespace or patch validation failed." }
+          Write-Host "PASS: collection and validation completed; no repository changes were committed or pushed."
+
+      - name: Report changed files for inspection
+        if: always()
+        shell: powershell
+        run: |
+          git status --short
+          git diff --stat -- education-updates.json
