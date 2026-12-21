@@ -1091,5 +1091,83 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
         fetch.assert_not_called()
 
 
+    def test_pdf_title_does_not_use_generic_download_anchor(self):
+        class FakePage:
+            def extract_text(self):
+                return "مذكرة رقم 26-118 بتاريخ 08 دجنبر 2026\\n" + ("محتوى المذكرة الرسمية وشروط الاستفادة. " * 8)
+        class FakeReader:
+            is_encrypted = False
+            metadata = type("Metadata", (), {"title": "مذكرة رقم 26-118"})()
+            pages = [FakePage()]
+        with mock.patch.object(COLLECTOR, "PdfReader", return_value=FakeReader):
+            title, summary, published, _ = COLLECTOR.pdf_metadata(
+                b"%PDF-test", "https://www.men.gov.ma/sites/default/files/notice.pdf",
+                "تنزيل"
+            )
+        self.assertEqual(title, "مذكرة رقم 26-118")
+        self.assertTrue(summary)
+        self.assertEqual(published.date().isoformat(), "2026-12-08")
+
+    def test_pdf_uses_nearby_listing_time_when_pdf_has_no_publication_date(self):
+        class FakePage:
+            def extract_text(self):
+                return "إعلان رسمي حول إجراء الامتحانات. " * 8
+        class FakeReader:
+            is_encrypted = False
+            metadata = type("Metadata", (), {"title": "إعلان رسمي حول إجراء الامتحانات"})()
+            pages = [FakePage()]
+        with mock.patch.object(COLLECTOR, "PdfReader", return_value=FakeReader):
+            title, summary, published, _ = COLLECTOR.pdf_metadata(
+                b"%PDF-test", "https://www.men.gov.ma/sites/default/files/notice.pdf",
+                "تنزيل", COLLECTOR.parse_date("2026-12-17")
+            )
+        self.assertEqual(title, "إعلان رسمي حول إجراء الامتحانات")
+        self.assertEqual(published.date().isoformat(), "2026-12-17")
+
+    def test_nearby_time_is_associated_with_the_pdf_link_not_page_wide_dates(self):
+        html = """
+        <div class="notice-card">
+          <h2>مذكرة رقم 26-118</h2>
+          <time datetime="2026-12-08"></time>
+          <a href="/sites/default/files/notice.pdf">تنزيل</a>
+        </div>
+        <footer><time datetime="2026-10-01"></time></footer>
+        """.encode("utf-8")
+        parser = COLLECTOR.PageParser("https://www.men.gov.ma/مذكرات")
+        parser.feed(html.decode("utf-8"))
+        self.assertEqual(
+            COLLECTOR.nearby_link_publication_date(parser, 0).date().isoformat(),
+            "2026-12-08"
+        )
+
+    def test_duplicate_pdf_links_keep_the_best_label_and_date(self):
+        candidates = [
+            ("https://www.men.gov.ma/a.pdf", "تنزيل", "notes", None),
+            ("https://www.men.gov.ma/a.pdf", "مذكرة رقم 26-118", "notes",
+             COLLECTOR.parse_date("2026-12-08")),
+        ]
+        unique = COLLECTOR.deduplicate_document_candidates(candidates)
+        self.assertEqual(len(unique), 1)
+        self.assertEqual(unique[0][1], "مذكرة رقم 26-118")
+        self.assertEqual(unique[0][3].date().isoformat(), "2026-12-08")
+
+    def test_content_category_overrides_listing_page_fallback_category(self):
+        self.assertEqual(
+            COLLECTOR.resolve_candidate_category(
+                "لوائح المترشحين لاجتياز الاختبارات الشفوية",
+                "إعلان رسمي عن مواعيد الاختبارات",
+                ["notes", "exams"], "notes"
+            ),
+            "exams"
+        )
+        self.assertEqual(
+            COLLECTOR.resolve_candidate_category(
+                "مذكرة إدارية عامة", "معلومات رسمية",
+                ["notes", "exams"], "notes"
+            ),
+            "notes"
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
