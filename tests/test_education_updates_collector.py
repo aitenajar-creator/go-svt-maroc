@@ -419,6 +419,18 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
         )
         self.assertEqual(summary, "")
 
+    def test_cookie_consent_boilerplate_is_rejected(self):
+        html = """
+        <html><head>
+          <title>مذكرات</title>
+          <meta name="description" content="نحن نستخدم ملفات تعريف الارتباط لتحسين تجربتك على موقعنا، وتحليل حركة المرور، وتخصيص المحتوى.">
+        </head><body><time datetime="2026-12-18"></time></body></html>
+        """.encode("utf-8")
+        _, summary, _, _ = COLLECTOR.page_metadata(
+            html, "https://www.men.gov.ma/مذكرات"
+        )
+        self.assertEqual(summary, "")
+
     def test_detail_pages_are_prioritized_and_account_links_are_skipped(self):
         candidates = [
             ("https://www.emploi-public.ma/ar/المترشح/تسجيل", "إنشاء حساب", "jobs"),
