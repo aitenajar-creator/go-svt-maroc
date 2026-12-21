@@ -1229,5 +1229,21 @@ class EducationUpdatesExtractionTests(unittest.TestCase):
         self.assertIsNotNone(published)
 
 
+    def test_generic_ministry_category_pages_are_not_announcements(self):
+        cases = [
+            ("مذكرات", "https://www.men.gov.ma/مذكرات"),
+            ("إعلانات", "https://www.men.gov.ma/إعلانات"),
+            ("بلاغات", "https://www.men.gov.ma/بلاغات"),
+        ]
+        for title, url in cases:
+            with self.subTest(title=title):
+                self.assertTrue(COLLECTOR.is_generic_listing_page(title, url))
+
+    def test_ministry_cookie_service_metadata_is_rejected(self):
+        self.assertTrue(COLLECTOR.is_boilerplate_summary(
+            "يتم تحميل هذه الخدمة بشكل افتراضي (مع إمكانية إلغاء الاشتراك)."
+        ))
+
+
 if __name__ == "__main__":
     unittest.main()
