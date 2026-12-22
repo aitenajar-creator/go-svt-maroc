@@ -33,3 +33,22 @@ test('school class management migration is registered after invitation foundatio
  const classes=migrations.indexOf('20261222001400_school_class_management_operations.sql');
  assert.ok(invite>=0 && classes>invite);
 });
+
+test('school admin interface wires all class operations in three languages',()=>{
+ const html=source('school-admin.html');
+ const js=source('school-admin.js');
+ for(const id of ['create-class-form','enroll-student-form','assign-teacher-form','withdraw-student-form','end-assignment-form'])
+  assert.match(html,new RegExp('id="'+id+'"'));
+ for(const rpc of [
+  'gosvt_school_admin_create_class',
+  'gosvt_school_admin_enroll_student',
+  'gosvt_school_admin_assign_teacher',
+  'gosvt_school_admin_withdraw_student',
+  'gosvt_school_admin_end_teacher_assignment'
+ ]) assert.ok(js.includes(rpc), 'Missing UI RPC '+rpc);
+ assert.match(html,/data-lang-ar=/);
+ assert.match(html,/data-lang-fr=/);
+ assert.match(html,/data-lang-en=/);
+ assert.match(js,/school_academic_years/);
+ assert.match(js,/tutoring_subjects/);
+});
