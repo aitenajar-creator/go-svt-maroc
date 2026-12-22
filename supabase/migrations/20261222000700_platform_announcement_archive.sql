@@ -47,8 +47,8 @@ begin
   return query
     select a.id, a.title_ar, a.title_fr, a.title_en, a.audience_roles,
            a.recipient_count,
-           count(d.id) filter (where d.read_at is not null)::bigint,
-           count(d.id) filter (where d.read_at is null)::bigint,
+           (count(d.id) filter (where d.read_at is not null))::bigint,
+           (count(d.id) filter (where d.read_at is null))::bigint,
            a.created_by, a.created_at, a.published_at,
            count(*) over()::bigint
     from public.platform_announcements a
