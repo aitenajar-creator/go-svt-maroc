@@ -92,7 +92,8 @@
         "20261222001100_school_admin_member_directory.sql",
         "20261222001200_school_admin_membership_lifecycle.sql",
         "20261222001300_school_membership_invitations.sql",
-        "20261222001400_school_class_management_operations.sql"
+        "20261222001400_school_class_management_operations.sql",
+        "20261222001500_storage_recording_policy_select_grant.sql"
       ]
     },
     "teacher-community": {
