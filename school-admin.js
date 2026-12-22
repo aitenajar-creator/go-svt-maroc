@@ -163,7 +163,7 @@ async function loadClassOperations(){
  hide('class-operations-denied');hide('class-operations-forms');
  if(!allowed){show('class-operations-denied');return;}
  show('class-operations-forms');
- const [years,departments,classes,students,teachers,subjects,assignments,enrollments]=await Promise.all([
+ const [years,departments,classes,students,teachers,subjects,assignments]=await Promise.all([
   db.from('school_academic_years').select('id,name,status').eq('school_id',selectedSchool).eq('status','current').order('starts_on',{ascending:false}),
   db.from('school_departments').select('id,name').eq('school_id',selectedSchool).order('name'),
   db.from('school_classes').select('id,name,code,status,academic_year_id').eq('school_id',selectedSchool).eq('status','active').order('name'),
