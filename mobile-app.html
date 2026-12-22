@@ -31,7 +31,7 @@
 <main class="app">
 <header class="top"><div class="brand"><span class="logo">⚗</span><span>GO SVT Maroc<small>التطبيق المدرسي الموحد</small></span></div><button id="install" class="install" type="button" hidden>تثبيت التطبيق</button></header>
 <section class="hero"><div class="eyebrow">VIRTUAL SCHOOL · ONE APP</div><h1>مدرستك الافتراضية،<br>في متناول يدك.</h1><p>فضاء واحد للتعلم والتدريس والتواصل المدرسي، بواجهة تتكيف مع صلاحيات حسابك.</p></section>
-<section id="login" class="panel"><h2>تسجيل الدخول</h2><p class="muted">استعمل حسابك الحالي في GO SVT Maroc.</p><form id="login-form"><label class="field"><span>البريد الإلكتروني</span><input id="email" type="email" autocomplete="username" required></label><label class="field"><span>كلمة المرور</span><input id="password" type="password" autocomplete="current-password" required></label><button class="primary" id="login-button">الدخول إلى التطبيق</button></form><p id="login-status" class="status" role="status"></p></section>
+<section id="login" class="panel hidden"><h2>تسجيل الدخول</h2><p class="muted">استعمل حسابك الحالي في GO SVT Maroc.</p><form id="login-form"><label class="field"><span>البريد الإلكتروني</span><input id="email" type="email" autocomplete="username" required></label><label class="field"><span>كلمة المرور</span><input id="password" type="password" autocomplete="current-password" required></label><button class="primary" id="login-button">الدخول إلى التطبيق</button></form><p id="login-status" class="status" role="status"></p></section>
 <section id="dashboard" class="panel hidden">
 <div class="welcome"><div><h2 id="hello">مرحباً بك</h2><p class="muted" id="identity"></p></div><span class="role" id="role-label">الحساب</span></div>
 <nav class="app-nav" aria-label="التنقل الرئيسي">
@@ -211,7 +211,7 @@ await refreshPushControl();
 }catch(error){pushStatus('تعذر تفعيل الإشعارات: '+(error.message||'خطأ غير معروف'),true);}
 finally{button.disabled=false;}
 }
-async function boot(){if(!client){message('login-status','تعذر الاتصال بخدمة تسجيل الدخول.');return;}const {data,error}=await client.auth.getSession();if(error)throw error;await showSession(data.session?.user||null);client.auth.onAuthStateChange((_event,session)=>{showSession(session?.user||null).catch(e=>message('dashboard-status',e.message));});}
+async function boot(){if(!client){$('login').classList.remove('hidden');message('login-status','تعذر الاتصال بخدمة تسجيل الدخول.');return;}const {data,error}=await client.auth.getSession();if(error)throw error;await showSession(data.session?.user||null);client.auth.onAuthStateChange((_event,session)=>{showSession(session?.user||null).catch(e=>message('dashboard-status',e.message));});}
 $('login-form').addEventListener('submit',async e=>{e.preventDefault();if(!client)return;const button=$('login-button');button.disabled=true;button.textContent='جارٍ التحقق...';message('login-status','',false);try{const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await showSession(data.user);}catch(err){message('login-status',err.message||'تعذر تسجيل الدخول.');}finally{button.disabled=false;button.textContent='الدخول إلى التطبيق';}});
 $('logout').addEventListener('click',async()=>{if(!client)return;if(currentUser)await removePushSubscription(currentUser.id);const {error}=await client.auth.signOut();if(error)message('dashboard-status',error.message);else{const frame=$('chat-frame');frame.removeAttribute('src');frame.dataset.userId='';await showSession(null);}});
 $('push-toggle').addEventListener('click',togglePushNotifications);
@@ -222,7 +222,7 @@ $('notification-list').addEventListener('click',async e=>{const b=e.target.close
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').hidden=false;});
 $('install').addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('install').hidden=true;});
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(e=>console.warn('[GO SVT] service worker:',e)));
-boot().catch(e=>message('login-status',e.message||'تعذر تحميل التطبيق.'));
+boot().catch(e=>{$('login').classList.remove('hidden');$('dashboard').classList.add('hidden');message('login-status',e.message||'تعذر تحميل التطبيق.');});
 })();
 </script>
 </body></html>
