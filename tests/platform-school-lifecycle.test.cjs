@@ -53,6 +53,7 @@ test('platform school lifecycle RPC enforces permissions, safe transitions, prim
   const suspended=(await db.query('select * from public.gosvt_platform_set_school_status($1,$2,$3)',[ids.otherSchool,'suspended','Documented suspension after institutional compliance review'])).rows[0];
   assert.equal(suspended.previous_status,'active');
   assert.equal(suspended.school_status,'suspended');
+  await admin();
   assert.equal((await db.query('select status from public.virtual_schools where id=$1',[ids.otherSchool])).rows[0].status,'suspended');
   const audit=(await db.query("select actor_id,action,target_type,target_id,reason,metadata from public.platform_governance_audit where action='platform.school_suspended'")).rows[0];
   assert.equal(audit.actor_id,ids.manager);
@@ -61,14 +62,20 @@ test('platform school lifecycle RPC enforces permissions, safe transitions, prim
   assert.match(audit.reason,/Documented suspension/);
   assert.equal(audit.metadata.previous_status,'active');
   assert.equal(audit.metadata.new_status,'suspended');
+  await as(ids.manager);
   await db.query('select * from public.gosvt_platform_set_school_status($1,$2,$3)',[ids.otherSchool,'active','Institution review completed and access is approved']);
+  await admin();
   assert.equal((await db.query('select status from public.virtual_schools where id=$1',[ids.otherSchool])).rows[0].status,'active');
+  await as(ids.manager);
   await db.query('select * from public.gosvt_platform_set_school_status($1,$2,$3)',[ids.draftSchool,'active','Initial school verification is complete']);
+  await admin();
   assert.equal((await db.query('select status from public.virtual_schools where id=$1',[ids.draftSchool])).rows[0].status,'active');
+  await as(ids.manager);
   await assert.rejects(db.query('select * from public.gosvt_platform_set_school_status($1,$2,$3)',[ids.archivedSchool,'active','Restore this archived institution']),/platform_school_status_transition_invalid/);
   await assert.rejects(db.query('select * from public.gosvt_platform_set_school_status($1,$2,$3)',[ids.otherSchool,'active','Repeat an unchanged status transition']),/platform_school_status_unchanged/);
   await assert.rejects(db.query('select * from public.gosvt_platform_set_school_status($1,$2,$3)',[ids.otherSchool,'suspended','too short']),/administrative_reason_required/);
   await assert.rejects(db.query('select * from public.gosvt_platform_set_school_status($1,$2,$3)',[ids.mainSchool,'suspended','Attempt to suspend the primary GO SVT institution']),/platform_primary_school_protected/);
+  await admin();
   assert.equal((await db.query('select status from public.virtual_schools where id=$1',[ids.mainSchool])).rows[0].status,'active');
   await as(ids.reader);
   await assert.rejects(db.query('select * from public.gosvt_platform_set_school_status($1,$2,$3)',[ids.otherSchool,'suspended','Reader has no lifecycle permission']),/platform_school_manage_not_authorized/);
@@ -81,7 +88,7 @@ test('platform school lifecycle RPC enforces permissions, safe transitions, prim
 test('school lifecycle controls are capability-gated and expose only reversible operational transitions',()=>{
  const sql=source('supabase/migrations/20261222000500_platform_school_lifecycle_management.sql');
  assert.match(sql,/schools\.manage/);
-  assert.match(sql,/not \(v_permissions <@ v_allowed\)/i);
+ assert.match(sql,/not \(v_permissions <@ v_allowed\)/);
  assert.match(sql,/schools\.manage' = any\(permissions\)[\s\S]*schools\.read' = any\(permissions\)/);
  assert.match(sql,/platform_has_permission\('schools\.manage'\)/);
  assert.match(sql,/for update/i);
