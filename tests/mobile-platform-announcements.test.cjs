@@ -45,3 +45,7 @@ test('mobile notification loading degrades safely before the contact-notificatio
  assert.match(html,/missingContactNotifications/);
  assert.match(html,/if\(platformContactNotificationsAvailable\)channel=channel\.on/);
 });
+
+test('private-message read receipts refresh the app notification badge in realtime',()=>{
+ assert.match(html,/event:'\\*',schema:'public',table:'platform_contact_notifications'/);
+});
