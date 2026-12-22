@@ -50,3 +50,16 @@ Canonical announcement content is stored separately from per-user delivery recei
 ## Official announcement archive
 
 The `gosvt_platform_list_announcements` RPC provides a paginated archive to managers with either `communications.send` or `audit.read`. It returns translated titles, target role groups, recipient totals, and aggregate read/unread counts only. It does not return announcement bodies, recipient identities, or publisher identifiers. Every archive page read is recorded in the append-only governance audit log. Opening the archive does not mark any user's announcement as read or change an individual delivery receipt. The command centre displays the archive in Arabic, French, and English using the shared language system. The archive migration is registered after the announcement-centre migration and has not been applied to production.
+
+
+## Private two-way platform contact
+
+The `20261222000800_platform_direct_messaging.sql` migration adds one-to-one threads between a delegated platform manager and each selected active school-community member. Sending to multiple roles creates a separate thread for every distinct recipient; no recipient can discover another recipient or their conversation. The manager needs `communications.send`, and manager-side thread access is revoked when that capability is revoked. A recipient retains access to their own thread.
+
+The manager and recipient can exchange Arabic, French, and English messages. Thread and message access is performed through bounded, permission-checked RPCs; both message tables have RLS enabled and no direct client table grants. The initial release is text-only and does not enable conversation surveillance or bulk export.
+
+## Private message notifications
+
+The `20261222000900_platform_contact_notifications.sql` migration creates one private notification event per new message. A notification contains only a generic translated prompt and a link to the protected thread; it never contains the message body. RLS exposes each event only to its intended user. The mobile app combines these events with existing notifications and listens for inserts through the existing Supabase Realtime channel. Opening the linked thread verifies that the signed-in user is already an authorized participant, then marks the message and its notification as read.
+
+This is in-app realtime delivery while the app is active. It is not a claim of background Web Push delivery; push delivery remains a separate integration and must be tested with real devices and configured secrets before it is advertised as available. Both migrations are proposed only and have not been applied to production.
