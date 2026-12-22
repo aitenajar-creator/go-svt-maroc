@@ -91,6 +91,9 @@ async function loadInvitations(){
  $('invitation-list').innerHTML='';
  $('invitation-result').textContent='';
  if(!allowed){show('invitation-denied');return;}
+ const school=schools.find(x=>x.id===selectedSchool);
+ for(const option of $('invitation-role').options){option.hidden=school.membershipRole==='school_admin'&&!['teacher','student','guardian','coordinator'].includes(option.value);}
+ if($('invitation-role').selectedOptions[0]?.hidden)$('invitation-role').value='teacher';
  show('invitation-form');
  const {data,error}=await db.rpc('gosvt_school_admin_list_invitations',{p_school_id:selectedSchool});
  if(error)throw error;
