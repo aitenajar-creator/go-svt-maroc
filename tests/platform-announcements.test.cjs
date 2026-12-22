@@ -155,8 +155,8 @@ test('announcement archive exposes aggregate read metrics only and audits author
    ['أرشيف المنصة','محتوى لا يجب أن يظهر في الأرشيف','Archive plateforme','Contenu privé','Platform archive','Private content',['student','teacher'],'Documented archive test announcement']
   )).rows[0];
   await as(ids.student);
-  const delivery=(await db.query('select id from public.gosvt_platform_list_my_announcements(10)')).rows[0];
-  await db.query('select public.gosvt_platform_mark_announcement_read($1)',[delivery.id]);
+  const delivery=(await db.query('select delivery_id from public.gosvt_platform_list_my_announcements(10)')).rows[0];
+  await db.query('select public.gosvt_platform_mark_announcement_read($1)',[delivery.delivery_id]);
   await as(ids.manager);
   await assert.rejects(
    db.query('select * from public.gosvt_platform_list_announcements(20,0)'),
