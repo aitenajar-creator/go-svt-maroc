@@ -21,7 +21,7 @@
       direct:'فردية', group:'جماعية', unnamed:'غير محدد', readOnly:'قراءة فقط',
       revoke:'سحب الصلاحية', revokedTag:'مسحوب', auditTitle:'سجل التدقيق',
       noPermission:'لا توجد صلاحية لهذا القسم.', managerUpdated:'تم تحديث صلاحيات المدير.',
-      permissionAudit:'قراءة سجل التدقيق', permissionChat:'مراجعة المحادثات', permissionOverview:'عرض الإحصائيات الإجمالية', overviewFailed:'تعذر تحميل الإحصائيات الإجمالية.', permissionSchools:'الاطلاع على المؤسسات المدرسية', schoolsLoad:'تعذر تحميل المؤسسات المدرسية.', noSchools:'لا توجد مؤسسات مطابقة.', schoolSearch:'اسم المؤسسة أو رمزها', schoolPage:'صفحة', schoolOf:'من', schoolStatus:'الحالة', schoolCreated:'تاريخ الإنشاء', schoolClasses:'الأقسام', schoolMembers:'الانخراطات', schoolHomework:'الواجبات', revokePrompt:'سبب سحب التفويض:', reviewDisabled:'مراجعة محتوى المحادثات غير مفعلة بعد نشر سياسة الخصوصية.'
+      permissionAudit:'قراءة سجل التدقيق', permissionChat:'مراجعة المحادثات', permissionOverview:'عرض الإحصائيات الإجمالية', overviewFailed:'تعذر تحميل الإحصائيات الإجمالية.', permissionSchools:'الاطلاع على المؤسسات المدرسية', schoolsLoad:'تعذر تحميل المؤسسات المدرسية.', noSchools:'لا توجد مؤسسات مطابقة.', schoolSearch:'اسم المؤسسة أو رمزها', schoolPage:'صفحة', schoolOf:'من', schoolStatus:'الحالة', schoolCreated:'تاريخ الإنشاء', schoolClasses:'الأقسام', schoolMembers:'الانخراطات', schoolHomework:'الواجبات', schoolActive:'نشطة', revokePrompt:'سبب سحب التفويض:', reviewDisabled:'مراجعة محتوى المحادثات غير مفعلة بعد نشر سياسة الخصوصية.'
     },
     fr: {
       loading:'Chargement du centre de pilotage…', noSession:'Aucune session de connexion trouvée.',
@@ -40,7 +40,7 @@
       direct:'Individuelle', group:'Groupe', unnamed:'Non défini', readOnly:'Lecture seule',
       revoke:'Révoquer', revokedTag:'Révoqué', auditTitle:'Journal d’audit',
       noPermission:'Aucune autorisation pour cette section.', managerUpdated:'Autorisations mises à jour.',
-      permissionAudit:'Consulter le journal d’audit', permissionChat:'Examiner les conversations', permissionOverview:'Consulter les statistiques agrégées', overviewFailed:'Impossible de charger les statistiques agrégées.', permissionSchools:'Consulter les établissements scolaires', schoolsLoad:'Impossible de charger les établissements.', noSchools:'Aucun établissement correspondant.', schoolSearch:'Nom ou code de l’établissement', schoolPage:'Page', schoolOf:'sur', schoolStatus:'Statut', schoolCreated:'Créé le', schoolClasses:'Classes', schoolMembers:'Adhésions', schoolHomework:'Devoirs', revokePrompt:'Motif de révocation :', reviewDisabled:'L’examen des conversations n’est pas encore activé après publication de la politique de confidentialité.'
+      permissionAudit:'Consulter le journal d’audit', permissionChat:'Examiner les conversations', permissionOverview:'Consulter les statistiques agrégées', overviewFailed:'Impossible de charger les statistiques agrégées.', permissionSchools:'Consulter les établissements scolaires', schoolsLoad:'Impossible de charger les établissements.', noSchools:'Aucun établissement correspondant.', schoolSearch:'Nom ou code de l’établissement', schoolPage:'Page', schoolOf:'sur', schoolStatus:'Statut', schoolCreated:'Créé le', schoolClasses:'Classes', schoolMembers:'Adhésions', schoolHomework:'Devoirs', schoolActive:'Active', revokePrompt:'Motif de révocation :', reviewDisabled:'L’examen des conversations n’est pas encore activé après publication de la politique de confidentialité.'
     },
     en: {
       loading:'Loading command centre…', noSession:'No signed-in session was found.',
@@ -59,7 +59,7 @@
       direct:'Direct', group:'Group', unnamed:'Unknown', readOnly:'Read only',
       revoke:'Revoke access', revokedTag:'Revoked', auditTitle:'Audit log',
       noPermission:'No permission for this section.', managerUpdated:'Manager permissions updated.',
-      permissionAudit:'Read audit log', permissionChat:'Review conversations', permissionOverview:'View aggregate statistics', overviewFailed:'Could not load aggregate statistics.', permissionSchools:'View school institutions', schoolsLoad:'Could not load school institutions.', noSchools:'No matching institutions.', schoolSearch:'Institution name or code', schoolPage:'Page', schoolOf:'of', schoolStatus:'Status', schoolCreated:'Created', schoolClasses:'Classes', schoolMembers:'Memberships', schoolHomework:'Homework', revokePrompt:'Reason for revocation:', reviewDisabled:'Conversation review is not enabled yet; the privacy notice rollout is still pending.'
+      permissionAudit:'Read audit log', permissionChat:'Review conversations', permissionOverview:'View aggregate statistics', overviewFailed:'Could not load aggregate statistics.', permissionSchools:'View school institutions', schoolsLoad:'Could not load school institutions.', noSchools:'No matching institutions.', schoolSearch:'Institution name or code', schoolPage:'Page', schoolOf:'of', schoolStatus:'Status', schoolCreated:'Created', schoolClasses:'Classes', schoolMembers:'Memberships', schoolHomework:'Homework', schoolActive:'Active', revokePrompt:'Reason for revocation:', reviewDisabled:'Conversation review is not enabled yet; the privacy notice rollout is still pending.'
     }
   };
   let lang = 'ar';
@@ -165,6 +165,8 @@
 
   async function loadSchools(offset = 0) {
     const target = $('pm-schools-list');
+    $('pm-schools-search').placeholder = t('schoolSearch');
+    $('pm-schools-search').setAttribute('aria-label', t('schoolSearch'));
     schoolOffset = Math.max(0, Number(offset) || 0);
     target.replaceChildren(node('div', t('loading'), 'pm-empty'));
     setStatus('pm-schools-status', '', '');
@@ -184,7 +186,7 @@
           const details = node('div');
           details.append(node('strong', row.school_name || row.school_slug || row.school_id));
           details.append(node('small', row.school_slug || row.school_id));
-          details.append(node('small', t('schoolStatus') + ': ' + (row.school_status || '—')));
+          details.append(node('small', t('schoolStatus') + ': ' + (row.school_status === 'active' ? t('schoolActive') : row.school_status || '—')));
           details.append(node('small', t('schoolCreated') + ': ' + formatDate(row.school_created_at)));
           details.append(node('small', t('schoolClasses') + ': ' + Number(row.classes_count || 0).toLocaleString()));
           details.append(node('small', t('schoolMembers') + ': ' + Number(row.memberships_count || 0).toLocaleString()));
@@ -195,7 +197,7 @@
       }
       const currentPage = schoolTotal ? Math.floor(schoolOffset / schoolPageSize) + 1 : 0;
       const totalPages = Math.ceil(schoolTotal / schoolPageSize);
-      $('pm-schools-page').textContent = currentPage + ' / ' + totalPages;
+      $('pm-schools-page').textContent = currentPage ? t('schoolPage') + ' ' + currentPage + ' ' + t('schoolOf') + ' ' + totalPages : '—';
       $('pm-schools-prev').disabled = schoolOffset <= 0;
       $('pm-schools-next').disabled = schoolOffset + schoolPageSize >= schoolTotal;
     } catch (error) {
