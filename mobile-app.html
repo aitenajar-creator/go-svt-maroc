@@ -63,6 +63,7 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/supabase-config.js?v=20261125-review1"></script>
+<script src="/language-system.js?v=20261222-platform-announcements"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),client=window.supabaseClient;
@@ -105,17 +106,36 @@ if(roleSet.has('admin'))out.push(tile('🏫','إدارة المدرسة','تدب
 out.push(tile('💬','المراسلات المدرسية','المحادثات المباشرة مع أعضاء المؤسسة','/chat.html'));
 return out.length?out.join(''):tile('🌐','الموقع الرئيسي','الدروس والموارد التعليمية','/');
 }
+const esc=value=>String(value==null?'':value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 async function loadNotifications(uid){
 const box=$('notification-list');if(!box||!uid)return;
 box.innerHTML='<p class="muted">جارٍ تحميل التنبيهات...</p>';
-const {data,error}=await client.from('user_notifications').select('id,notification_type,title,message,action_url,created_at,read_at').eq('user_id',uid).order('created_at',{ascending:false}).limit(15);
-if(error)throw error;
-setNotificationBadge((data||[]).filter(n=>!n.read_at).length);
-if(!data?.length){box.innerHTML='<p class="muted">لا توجد تنبيهات جديدة.</p>';return;}
-box.innerHTML=data.map(n=>{
+const [{data,error},{data:announcements,error:announcementError}]=await Promise.all([
+client.from('user_notifications').select('id,notification_type,title,message,action_url,created_at,read_at').eq('user_id',uid).order('created_at',{ascending:false}).limit(15),
+client.rpc('gosvt_platform_list_my_announcements',{p_limit:15})
+]);
+if(error)throw error;if(announcementError)throw announcementError;
+const lang=window.GOSVTLanguage?.get?.()||'ar';
+const locale=lang==='fr'?'fr-FR':lang==='en'?'en-GB':'ar-MA';
+const platformRows=(announcements||[]).map(n=>({
+id:n.delivery_id,notification_type:'platform_announcement',
+title:n['title_'+lang]||n.title_ar||'',
+message:n['body_'+lang]||n.body_ar||'',
+action_url:null,created_at:n.created_at,read_at:n.read_at,
+announcement_delivery_id:n.delivery_id
+}));
+const rows=[...(data||[]),...platformRows]
+.sort((a,b)=>new Date(b.created_at).getTime()-new Date(a.created_at).getTime()).slice(0,15);
+setNotificationBadge(rows.filter(n=>!n.read_at).length);
+if(!rows.length){box.innerHTML='<p class="muted">'+esc(window.GOSVTLanguage?.t?.('لا توجد تنبيهات جديدة.')||'لا توجد تنبيهات جديدة.')+'</p>';return;}
+const readLabel=esc(window.GOSVTLanguage?.t?.('تحديد كمقروء')||'تحديد كمقروء');
+box.innerHTML=rows.map(n=>{
 const safeUrl=typeof n.action_url==='string'&&(n.action_url.startsWith('/')||n.action_url.startsWith('https://gosvtmaroc.com'))?n.action_url:null;
-const title=esc(n.title||'تنبيه مدرسي'),body=esc(n.message||''),date=esc(new Date(n.created_at).toLocaleString('ar-MA',{dateStyle:'medium',timeStyle:'short'}));
-return '<article class="notification '+(!n.read_at?'unread':'')+'"><strong>'+title+'</strong><p>'+body+'</p><small>'+date+'</small>'+(safeUrl?'<p><a href="'+esc(safeUrl)+'">فتح التفاصيل</a></p>':'')+(!n.read_at?'<p><button class="secondary" type="button" data-read-notification="'+esc(n.id)+'">تحديد كمقروء</button></p>':'')+'</article>';
+const title=esc(n.title||'تنبيه مدرسي'),body=esc(n.message||''),date=esc(new Date(n.created_at).toLocaleString(locale,{dateStyle:'medium',timeStyle:'short'}));
+const readButton=!n.read_at?(n.notification_type==='platform_announcement'
+?'<p><button class="secondary" type="button" data-read-announcement="'+esc(n.announcement_delivery_id)+'">'+readLabel+'</button></p>'
+:'<p><button class="secondary" type="button" data-read-notification="'+esc(n.id)+'">'+readLabel+'</button></p>'):'';
+return '<article class="notification '+(!n.read_at?'unread':'')+'"><strong>'+title+'</strong><p>'+body+'</p><small>'+date+'</small>'+(safeUrl?'<p><a href="'+esc(safeUrl)+'">'+esc(window.GOSVTLanguage?.t?.('فتح التفاصيل')||'فتح التفاصيل')+'</a></p>':'')+readButton+'</article>';
 }).join('');
 }
 async function bindNotificationRealtime(uid){
@@ -123,6 +143,7 @@ if(notificationChannel){await client.removeChannel(notificationChannel);notifica
 if(!uid)return;
 notificationChannel=client.channel('user-notifications:'+uid)
 .on('postgres_changes',{event:'*',schema:'public',table:'user_notifications',filter:'user_id=eq.'+uid},()=>{if(currentUser?.id===uid)loadNotifications(uid).catch(e=>message('dashboard-status',e.message));})
+.on('postgres_changes',{event:'*',schema:'public',table:'platform_announcement_deliveries',filter:'user_id=eq.'+uid},()=>{if(currentUser?.id===uid)loadNotifications(uid).catch(e=>message('dashboard-status',e.message));})
 .subscribe((state)=>{if(state==='CHANNEL_ERROR'||state==='TIMED_OUT')message('dashboard-status','تعذر الاتصال الفوري بالتنبيهات؛ يمكنك تحديثها يدوياً.');});
 }
 async function showSession(user){
@@ -234,7 +255,18 @@ $('push-toggle').addEventListener('click',togglePushNotifications);
 document.querySelector('.app-nav').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)setActiveView(b.dataset.view);});
 $('refresh').addEventListener('click',()=>currentUser&&showSession(currentUser).catch(e=>message('dashboard-status',e.message)));
 $('refresh-notifications').addEventListener('click',()=>currentUser&&loadNotifications(currentUser.id).catch(e=>message('dashboard-status',e.message)));
-$('notification-list').addEventListener('click',async e=>{const b=e.target.closest('[data-read-notification]');if(!b||!currentUser)return;b.disabled=true;const {error}=await client.from('user_notifications').update({read_at:new Date().toISOString()}).eq('id',b.dataset.readNotification).eq('user_id',currentUser.id);if(error){message('dashboard-status',error.message);b.disabled=false;return;}await loadNotifications(currentUser.id);});
+$('notification-list').addEventListener('click',async e=>{
+const b=e.target.closest('[data-read-notification],[data-read-announcement]');if(!b||!currentUser)return;b.disabled=true;
+if(b.dataset.readAnnouncement){
+const {error}=await client.rpc('gosvt_platform_mark_announcement_read',{p_delivery_id:b.dataset.readAnnouncement});
+if(error){message('dashboard-status',error.message);b.disabled=false;return;}
+}else{
+const {error}=await client.from('user_notifications').update({read_at:new Date().toISOString()}).eq('id',b.dataset.readNotification).eq('user_id',currentUser.id);
+if(error){message('dashboard-status',error.message);b.disabled=false;return;}
+}
+await loadNotifications(currentUser.id);
+});
+document.addEventListener('gosvt:languagechange',()=>{if(currentUser)loadNotifications(currentUser.id).catch(e=>message('dashboard-status',e.message));});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').hidden=false;});
 $('install').addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('install').hidden=true;});
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(e=>console.warn('[GO SVT] service worker:',e)));
