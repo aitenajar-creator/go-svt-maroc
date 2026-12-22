@@ -41,7 +41,7 @@ begin
  if v_actor is null then raise exception 'authentication_required' using errcode='42501'; end if;
  if not exists(select 1 from public.school_memberships sm join public.virtual_schools vs on vs.id=sm.school_id
    where sm.school_id=p_school_id and sm.user_id=v_actor and sm.status='active'
-   and vs.status='active' and sm.role in ('school_owner','school_admin','academic_director','coordinator')) then
+   and vs.status='active' and sm.role in ('school_owner','school_admin','academic_director')) then
   raise exception 'school_class_management_not_authorized' using errcode='42501';
  end if;
  if char_length(v_name) not between 2 and 100 or char_length(v_code) not between 2 and 40 then
@@ -50,9 +50,12 @@ begin
  if p_study_level is null or upper(btrim(p_study_level)) not in ('TC','1BAC','2BAC') then
   raise exception 'invalid_study_level' using errcode='22023';
  end if;
- if p_study_track is not null and upper(btrim(p_study_track)) not in
-   ('TCS','TCL','1BACSE','1BACSM','1BACL','2BACSVT','2BACSP','2BACSM') then
-  raise exception 'invalid_study_track' using errcode='22023';
+ if p_study_track is not null and not (
+   (upper(btrim(p_study_level))='TC' and upper(btrim(p_study_track)) in ('TCS','TCL'))
+   or (upper(btrim(p_study_level))='1BAC' and upper(btrim(p_study_track)) in ('1BACSE','1BACSM','1BACL'))
+   or (upper(btrim(p_study_level))='2BAC' and upper(btrim(p_study_track)) in ('2BACSVT','2BACSP','2BACSM'))
+ ) then
+  raise exception 'study_track_level_mismatch' using errcode='22023';
  end if;
  if p_capacity is null or p_capacity not between 1 and 500 then
   raise exception 'invalid_class_capacity' using errcode='22023';
@@ -86,7 +89,7 @@ begin
  if v_actor is null then raise exception 'authentication_required' using errcode='42501'; end if;
  if not exists(select 1 from public.school_memberships sm join public.virtual_schools vs on vs.id=sm.school_id
    where sm.school_id=p_school_id and sm.user_id=v_actor and sm.status='active'
-   and vs.status='active' and sm.role in ('school_owner','school_admin','academic_director','coordinator')) then
+   and vs.status='active' and sm.role in ('school_owner','school_admin','academic_director')) then
   raise exception 'school_class_management_not_authorized' using errcode='42501';
  end if;
  perform 1 from public.school_memberships sm where sm.school_id=p_school_id
@@ -134,7 +137,7 @@ begin
  end if;
  if not exists(select 1 from public.school_memberships sm join public.virtual_schools vs on vs.id=sm.school_id
    where sm.school_id=p_school_id and sm.user_id=v_actor and sm.status='active'
-   and vs.status='active' and sm.role in ('school_owner','school_admin','academic_director','coordinator')) then
+   and vs.status='active' and sm.role in ('school_owner','school_admin','academic_director')) then
   raise exception 'school_class_management_not_authorized' using errcode='42501';
  end if;
  if not exists(
@@ -163,7 +166,7 @@ begin
  if v_actor is null then raise exception 'authentication_required' using errcode='42501'; end if;
  if not exists(select 1 from public.school_memberships sm join public.virtual_schools vs on vs.id=sm.school_id
    where sm.school_id=p_school_id and sm.user_id=v_actor and sm.status='active'
-   and vs.status='active' and sm.role in ('school_owner','school_admin','academic_director','coordinator')) then
+   and vs.status='active' and sm.role in ('school_owner','school_admin','academic_director')) then
   raise exception 'school_class_management_not_authorized' using errcode='42501';
  end if;
  if p_weekly_hours is null or p_weekly_hours<0.5 or p_weekly_hours>40
@@ -207,7 +210,7 @@ begin
  end if;
  if not exists(select 1 from public.school_memberships sm join public.virtual_schools vs on vs.id=sm.school_id
    where sm.school_id=p_school_id and sm.user_id=v_actor and sm.status='active'
-   and vs.status='active' and sm.role in ('school_owner','school_admin','academic_director','coordinator')) then
+   and vs.status='active' and sm.role in ('school_owner','school_admin','academic_director')) then
   raise exception 'school_class_management_not_authorized' using errcode='42501';
  end if;
  update public.school_teacher_assignments set status='ended'
