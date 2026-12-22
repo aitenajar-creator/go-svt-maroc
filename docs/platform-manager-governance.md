@@ -33,3 +33,8 @@ The repository is being edited through the remote GitHub connector in this sessi
 ## School lifecycle access gate
 
 The `20261222000400_enforce_school_lifecycle_access.sql` migration updates the shared school-membership authorization helper used by the virtual-school RLS policies and workflows. Students, teachers, guardians, and finance managers require an active school as well as an active membership. The school owner, school administrator, academic director, and coordinator retain access to manage or recover a draft, suspended, or archived institution. A user's unrelated second role cannot bypass a role-specific check. The change does not edit school records or membership rows and does not grant platform-manager capabilities.
+
+
+## Delegated institution lifecycle controls
+
+The `schools.manage` capability is separate from `schools.read` and requires the latter as a prerequisite. It exposes only audited transitions: draft to active, active to suspended, and suspended to active. Archived institutions are terminal in this workflow. Every transition requires a 20–1000 character reason, locks the target row during the change, and writes an append-only audit event in the same transaction. A delegated manager cannot suspend the primary `go-svt-maroc` institution; the platform owner retains that authority. No institution is changed by the migration itself.
