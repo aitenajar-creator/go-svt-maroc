@@ -175,6 +175,7 @@ async function loadClassOperations(){
  for(const r of [years,departments,classes,subjects,assignments])if(r.error)throw r.error;
  classOpsStudents=students;const currentYearIds=new Set((years.data||[]).map(x=>x.id));classOpsClasses=(classes.data||[]).filter(x=>currentYearIds.has(x.academic_year_id));classOpsTeachers=teachers;classOpsSubjects=subjects.data||[];
  fillSelect('class-year',years.data||[],x=>x.name,tr('لا توجد سنة حالية','Aucune année en cours','No current academic year'));
+ if((years.data||[]).length)$('class-year').value=years.data[0].id;
  fillSelect('class-department',departments.data||[],x=>x.name,tr('دون قسم تنظيمي','No department','No department'));
  fillSelect('enroll-class',classOpsClasses,x=>x.name+' ('+x.code+')',tr('اختر القسم','Choisir une classe','Select class'));
  fillSelect('assign-class',classOpsClasses,x=>x.name+' ('+x.code+')',tr('اختر القسم','Choisir une classe','Select class'));
@@ -204,7 +205,10 @@ function refreshWithdrawStudents(enrollments=[]){
  fillSelect('withdraw-student',eligible,x=>x.display_name,tr('اختر التلميذ المسجل','Choisir un élève inscrit','Select enrolled student'));
 }
 async function submitWithdrawal(event){
- event.preventDefault();const button=$('withdraw-student-form').querySelector('button[type=submit]');button.disabled=true;
+ event.preventDefault();
+ const studentLabel=$('withdraw-student').selectedOptions?.[0]?.textContent||'';
+ if(!window.confirm(tr('تأكيد سحب التلميذ من هذا القسم؟ ','Confirmer le retrait de cet élève de la classe ? ','Confirm withdrawing this student from the class? ')+studentLabel))return;
+ const button=$('withdraw-student-form').querySelector('button[type=submit]');button.disabled=true;
  try{
   const {error}=await db.rpc('gosvt_school_admin_withdraw_student',{p_school_id:selectedSchool,p_class_id:$('withdraw-class').value,p_student_id:$('withdraw-student').value,p_reason:$('withdraw-reason').value.trim()});
   if(error)throw error;
@@ -214,7 +218,10 @@ async function submitWithdrawal(event){
  finally{button.disabled=false;}
 }
 async function submitEndAssignment(event){
- event.preventDefault();const button=$('end-assignment-form').querySelector('button[type=submit]');button.disabled=true;
+ event.preventDefault();
+ const assignmentLabel=$('end-assignment').selectedOptions?.[0]?.textContent||'';
+ if(!window.confirm(tr('تأكيد إنهاء الإسناد التالي؟ ','Confirmer la fin de cette affectation ? ','Confirm ending this assignment? ')+assignmentLabel))return;
+ const button=$('end-assignment-form').querySelector('button[type=submit]');button.disabled=true;
  try{
   const {error}=await db.rpc('gosvt_school_admin_end_teacher_assignment',{p_school_id:selectedSchool,p_assignment_id:$('end-assignment').value,p_reason:$('end-assignment-reason').value.trim()});
   if(error)throw error;
