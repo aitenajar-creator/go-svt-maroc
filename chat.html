@@ -65,7 +65,7 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/supabase-config.js?v=20261125-review1"></script>
 <script>
-(()=>{'use strict';const $=id=>document.getElementById(id),db=window.supabaseClient;let user=null,active=null,activeGroup=null,channel=null,conversations=[],groups=[],searchTerm='';
+(()=>{'use strict';const $=id=>document.getElementById(id),db=window.supabaseClient;let user=null,active=null,activeGroup=null,channel=null,conversations=[],groups=[],searchTerm='',typingStopTimer=null,lastTypingAt=0,remoteTyping=false;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const status=s=>$('status').textContent=s||'';
 function peerId(c){return c.participant_one===user.id?c.participant_two:c.participant_one;}
@@ -189,8 +189,12 @@ const sentIds=rows.filter(m=>m.sender_id===user.id).map(m=>m.id);let readIds=new
 if(sentIds.length){const {data:reads,error:readError}=await db.from('chat_message_reads').select('message_id').in('message_id',sentIds).neq('user_id',user.id);if(!readError)readIds=new Set((reads||[]).map(x=>x.message_id));}
 await renderMessages(rows,readIds);
 }
-async function stopChannel(){if(channel&&db){await db.removeChannel(channel);channel=null;}}
-async function openConversation(id){const c=conversations.find(x=>x.id===id);if(!c)return;active=c;activeGroup=null;renderList();$('thread-title').textContent=label(c);$('thread-avatar').textContent=initials(label(c));$('thread-subtitle').textContent='محادثة مباشرة';showMobileThread(true);$('message-body').disabled=false;$('send').disabled=false;$('attach').disabled=false;await loadMessages();await loadConversations();await stopChannel();await db.realtime.setAuth();channel=db.channel('chat:'+c.id,{config:{private:true}}).on('broadcast',{event:'chat_message'},async payload=>{if(payload?.payload?.message?.conversation_id===active?.id)await loadMessages();await loadConversations();}).subscribe(s=>{$('live-state').textContent=s==='SUBSCRIBED'?'متصل الآن':'جارٍ الاتصال';});}
+function baseThreadSubtitle(){return activeGroup?'مجموعة القسم · الأعضاء الحاليون بالقسم فقط':active?'محادثة مباشرة':'الرسائل محمية بصلاحيات المؤسسة';}
+function showTyping(payload){const data=payload?.payload||{};if(!user||data.user_id===user.id)return;remoteTyping=!!data.typing;$('thread-subtitle').textContent=remoteTyping?'يكتب الآن…':baseThreadSubtitle();}
+function sendTypingState(typing){if(!channel||!user)return;channel.send({type:'broadcast',event:'typing',payload:{user_id:user.id,typing:!!typing}});}
+function handleComposerTyping(){if(!channel||!user)return;const hasText=!!$('message-body').value.trim();if(!hasText){if(typingStopTimer)clearTimeout(typingStopTimer);typingStopTimer=null;sendTypingState(false);return;}const now=Date.now();if(now-lastTypingAt>1000){lastTypingAt=now;sendTypingState(true);}if(typingStopTimer)clearTimeout(typingStopTimer);typingStopTimer=setTimeout(()=>{sendTypingState(false);typingStopTimer=null;},1700);}
+async function stopChannel(){if(typingStopTimer)clearTimeout(typingStopTimer);typingStopTimer=null;remoteTyping=false;if(channel&&db){await db.removeChannel(channel);channel=null;}}
+async function openConversation(id){const c=conversations.find(x=>x.id===id);if(!c)return;active=c;activeGroup=null;renderList();$('thread-title').textContent=label(c);$('thread-avatar').textContent=initials(label(c));$('thread-subtitle').textContent='محادثة مباشرة';showMobileThread(true);$('message-body').disabled=false;$('send').disabled=false;$('attach').disabled=false;await loadMessages();await loadConversations();await stopChannel();await db.realtime.setAuth();channel=db.channel('chat:'+c.id,{config:{private:true}}).on('broadcast',{event:'chat_message'},async payload=>{if(payload?.payload?.message?.conversation_id===active?.id)await loadMessages();await loadConversations();}).on('broadcast',{event:'typing'},showTyping).subscribe(s=>{$('live-state').textContent=s==='SUBSCRIBED'?'متصل الآن':'جارٍ الاتصال';});}
 async function loadGroupMessages(){
  if(!activeGroup)return;
  const {data,error}=await db.from('chat_group_messages').select('id,group_id,sender_id,body,created_at,attachment_path,attachment_name,attachment_mime,attachment_size').eq('group_id',activeGroup.id).order('created_at',{ascending:true}).limit(250);
@@ -209,7 +213,7 @@ async function openGroup(id){
  $('thread-title').textContent=g.name;$('thread-avatar').textContent='👥';$('thread-subtitle').textContent='مجموعة القسم · الأعضاء الحاليون بالقسم فقط';showMobileThread(true);
  $('message-body').disabled=false;$('send').disabled=false;$('attach').disabled=false;$('attachment').value='';
  await loadGroupMessages();await stopChannel();await db.realtime.setAuth();
- channel=db.channel('school-group:'+g.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_group_messages',filter:'group_id=eq.'+g.id},async payload=>{if(payload?.new?.group_id===activeGroup?.id)await loadGroupMessages();await loadGroups(false);}).subscribe(s=>{$('live-state').textContent=s==='SUBSCRIBED'?'متصل الآن':'جارٍ الاتصال';});
+ channel=db.channel('school-group:'+g.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_group_messages',filter:'group_id=eq.'+g.id},async payload=>{if(payload?.new?.group_id===activeGroup?.id)await loadGroupMessages();await loadGroups(false);}).on('broadcast',{event:'typing'},showTyping).subscribe(s=>{$('live-state').textContent=s==='SUBSCRIBED'?'متصل الآن':'جارٍ الاتصال';});
 }
 async function sendMessage(){if(!active&&!activeGroup)return;const body=$('message-body').value.trim(),file=$('attachment').files[0];if(!body&&!file)return;const button=$('send');button.disabled=true;$('attach').disabled=true;status('');let uploadedPath=null;try{if(activeGroup){
  let groupPath=null,groupMeta={};
@@ -238,7 +242,8 @@ $('new-chat').addEventListener('click',()=>loadContacts().catch(e=>status(e.mess
 $('group-list').addEventListener('click',()=>loadGroups(true).then(()=>status(groups.length?'تم تحميل مجموعات الأقسام المتاحة.':'لا توجد مجموعات متاحة لهذا الحساب بعد.')).catch(e=>status(e.message)));
 $('conversation-search').addEventListener('input',e=>{searchTerm=String(e.target.value||'').trim().toLowerCase();renderList();});
 $('conversation-list').addEventListener('click',e=>{const contact=e.target.closest('[data-contact]');if(contact){startConversation(contact.dataset.contact,contact.dataset.school).catch(err=>status(err.message));return;}const group=e.target.closest('[data-group-id]');if(group){openGroup(group.dataset.groupId).catch(err=>status(err.message));return;}const b=e.target.closest('[data-id]');if(b)openConversation(b.dataset.id).catch(err=>status(err.message));});
-$('send').addEventListener('click',sendMessage);$('attach').addEventListener('click',()=>$('attachment').click());$('attachment').addEventListener('change',()=>{const f=$('attachment').files[0];if(f)status('المرفق المحدد: '+f.name+' · '+Math.ceil(f.size/1024)+' KB');});$('message-body').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}});
+$('send').addEventListener('click',sendMessage);$('attach').addEventListener('click',()=>$('attachment').click());$('attachment').addEventListener('change',()=>{const f=$('attachment').files[0];if(f)status('المرفق المحدد: '+f.name+' · '+Math.ceil(f.size/1024)+' KB');});$('message-body').addEventListener('input',handleComposerTyping);
+$('message-body').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}});
 window.addEventListener('beforeunload',()=>{if(channel)db.removeChannel(channel);});
 if(new URLSearchParams(location.search).has('embedded'))document.body.classList.add('embedded');
 if(db)db.auth.getSession().then(({data,error})=>{if(error)throw error;return session(data.session?.user||null);}).catch(e=>{$('login').classList.remove('hidden');$('login-status').textContent=e.message;});else{$('login').classList.remove('hidden');$('login-status').textContent='تعذر الاتصال بقاعدة البيانات.';}
