@@ -65,7 +65,7 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/supabase-config.js?v=20261125-review1"></script>
 <script>
-(()=>{'use strict';const $=id=>document.getElementById(id),db=window.supabaseClient;let user=null,active=null,activeGroup=null,channel=null,conversations=[],groups=[],searchTerm='',typingStopTimer=null,lastTypingAt=0,remoteTyping=false;
+(()=>{'use strict';const $=id=>document.getElementById(id),db=window.supabaseClient;let user=null,active=null,activeGroup=null,channel=null,conversations=[],groups=[],searchTerm='',typingStopTimer=null,remoteTypingTimer=null,lastTypingAt=0,remoteTyping=false;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const status=s=>$('status').textContent=s||'';
 function peerId(c){return c.participant_one===user.id?c.participant_two:c.participant_one;}
@@ -190,10 +190,10 @@ if(sentIds.length){const {data:reads,error:readError}=await db.from('chat_messag
 await renderMessages(rows,readIds);
 }
 function baseThreadSubtitle(){return activeGroup?'مجموعة القسم · الأعضاء الحاليون بالقسم فقط':active?'محادثة مباشرة':'الرسائل محمية بصلاحيات المؤسسة';}
-function showTyping(payload){const data=payload?.payload||{};if(!user||data.user_id===user.id)return;remoteTyping=!!data.typing;$('thread-subtitle').textContent=remoteTyping?'يكتب الآن…':baseThreadSubtitle();}
+function showTyping(payload){const data=payload?.payload||{};if(!user||data.user_id===user.id)return;if(remoteTypingTimer)clearTimeout(remoteTypingTimer);remoteTyping=!!data.typing;$('thread-subtitle').textContent=remoteTyping?'يكتب الآن…':baseThreadSubtitle();if(remoteTyping)remoteTypingTimer=setTimeout(()=>{remoteTyping=false;$('thread-subtitle').textContent=baseThreadSubtitle();remoteTypingTimer=null;},4500);}
 function sendTypingState(typing){if(!channel||!user)return;channel.send({type:'broadcast',event:'typing',payload:{user_id:user.id,typing:!!typing}});}
 function handleComposerTyping(){if(!channel||!user)return;const hasText=!!$('message-body').value.trim();if(!hasText){if(typingStopTimer)clearTimeout(typingStopTimer);typingStopTimer=null;sendTypingState(false);return;}const now=Date.now();if(now-lastTypingAt>1000){lastTypingAt=now;sendTypingState(true);}if(typingStopTimer)clearTimeout(typingStopTimer);typingStopTimer=setTimeout(()=>{sendTypingState(false);typingStopTimer=null;},1700);}
-async function stopChannel(){if(typingStopTimer)clearTimeout(typingStopTimer);typingStopTimer=null;remoteTyping=false;if(channel&&db){await db.removeChannel(channel);channel=null;}}
+async function stopChannel(){if(typingStopTimer)clearTimeout(typingStopTimer);if(remoteTypingTimer)clearTimeout(remoteTypingTimer);typingStopTimer=null;remoteTypingTimer=null;remoteTyping=false;if(channel&&db){await db.removeChannel(channel);channel=null;}}
 async function openConversation(id){const c=conversations.find(x=>x.id===id);if(!c)return;active=c;activeGroup=null;renderList();$('thread-title').textContent=label(c);$('thread-avatar').textContent=initials(label(c));$('thread-subtitle').textContent='محادثة مباشرة';showMobileThread(true);$('message-body').disabled=false;$('send').disabled=false;$('attach').disabled=false;await loadMessages();await loadConversations();await stopChannel();await db.realtime.setAuth();channel=db.channel('chat:'+c.id,{config:{private:true}}).on('broadcast',{event:'chat_message'},async payload=>{if(payload?.payload?.message?.conversation_id===active?.id)await loadMessages();await loadConversations();}).on('broadcast',{event:'typing'},showTyping).subscribe(s=>{$('live-state').textContent=s==='SUBSCRIBED'?'متصل الآن':'جارٍ الاتصال';});}
 async function loadGroupMessages(){
  if(!activeGroup)return;
