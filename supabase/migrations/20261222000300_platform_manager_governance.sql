@@ -29,6 +29,23 @@ revoke all on public.platform_staff_roles from public, anon, authenticated;
 revoke all on public.platform_staff_roles from anon, authenticated;
 -- Intentionally no client-facing policies or grants. All writes go through the owner-only RPC.
 
+-- Conversation review stays disabled until a separate, reviewed rollout confirms
+-- that the platform privacy notice has been published to all affected users.
+create table if not exists public.platform_governance_settings (
+  singleton boolean primary key default true check (singleton),
+  chat_review_enabled boolean not null default false,
+  chat_review_notice_version text,
+  updated_at timestamptz not null default now(),
+  constraint platform_governance_notice_required check (
+    chat_review_enabled = false or nullif(btrim(chat_review_notice_version), '') is not null
+  )
+);
+insert into public.platform_governance_settings(singleton, chat_review_enabled)
+values (true, false)
+on conflict (singleton) do nothing;
+alter table public.platform_governance_settings enable row level security;
+revoke all on public.platform_governance_settings from public, anon, authenticated;
+
 create table if not exists public.platform_governance_audit (
   id bigint generated always as identity primary key,
   actor_id uuid,
@@ -254,6 +271,13 @@ declare
 begin
   if (select auth.uid()) is null or not gosvt_governance_private.platform_has_permission('chat.review') then
     raise exception 'chat_review_not_authorized' using errcode = '42501';
+  end if;
+  if not exists (
+    select 1 from public.platform_governance_settings s
+    where s.singleton and s.chat_review_enabled
+      and nullif(btrim(s.chat_review_notice_version), '') is not null
+  ) then
+    raise exception 'chat_review_policy_not_enabled' using errcode = '55000';
   end if;
   if p_conversation_id is null
      or p_conversation_kind is null
