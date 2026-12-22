@@ -310,6 +310,68 @@ end;
 $$;revoke all on function public.gosvt_platform_list_schools(text,integer,integer) from public, anon;
 grant execute on function public.gosvt_platform_list_schools(text,integer,integer) to authenticated;
 
+-- Per-school administrative detail: aggregate-only, read-only and audited.
+create or replace function public.gosvt_platform_school_detail(p_school_id uuid)
+returns table (
+  school_id uuid, school_name text, school_slug text, school_description text,
+  school_timezone text, school_status text, school_created_at timestamptz,
+  classes_total bigint, classes_active bigint, classes_paused bigint, classes_archived bigint,
+  memberships_total bigint, memberships_active bigint, memberships_invited bigint,
+  memberships_suspended bigint, memberships_left bigint,
+  students_total bigint, teachers_total bigint, guardians_total bigint,
+  homework_total bigint, homework_published bigint,
+  submissions_total bigint, submissions_graded bigint,
+  assessments_total bigint, assessments_published bigint,
+  attendance_total bigint
+)
+language plpgsql volatile security definer
+set search_path = pg_catalog, public, gosvt_governance_private
+as $
+begin
+  if (select auth.uid()) is null
+     or not gosvt_governance_private.platform_has_permission('schools.read') then
+    raise exception 'platform_schools_not_authorized' using errcode = '42501';
+  end if;
+  if p_school_id is null or not exists (
+    select 1 from public.virtual_schools s where s.id = p_school_id
+  ) then
+    raise exception 'school_not_found' using errcode = '22023';
+  end if;
+
+  perform gosvt_governance_private.platform_audit_append(
+    'platform.school_detail_viewed', 'virtual_school', p_school_id::text,
+    'Authorized institution detail access',
+    jsonb_build_object('scope', 'aggregate_only')
+  );
+
+  return query
+  select s.id, s.name, s.slug, s.description, s.timezone, s.status, s.created_at,
+    (select count(*) from public.school_classes c where c.school_id = s.id),
+    (select count(*) from public.school_classes c where c.school_id = s.id and c.status = 'active'),
+    (select count(*) from public.school_classes c where c.school_id = s.id and c.status = 'paused'),
+    (select count(*) from public.school_classes c where c.school_id = s.id and c.status = 'archived'),
+    (select count(*) from public.school_memberships m where m.school_id = s.id),
+    (select count(*) from public.school_memberships m where m.school_id = s.id and m.status = 'active'),
+    (select count(*) from public.school_memberships m where m.school_id = s.id and m.status = 'invited'),
+    (select count(*) from public.school_memberships m where m.school_id = s.id and m.status = 'suspended'),
+    (select count(*) from public.school_memberships m where m.school_id = s.id and m.status = 'left'),
+    (select count(*) from public.school_memberships m where m.school_id = s.id and m.role = 'student'),
+    (select count(*) from public.school_memberships m where m.school_id = s.id and m.role = 'teacher'),
+    (select count(*) from public.school_memberships m where m.school_id = s.id and m.role = 'guardian'),
+    (select count(*) from public.school_homework h where h.school_id = s.id),
+    (select count(*) from public.school_homework h where h.school_id = s.id and h.is_published),
+    (select count(*) from public.school_homework_submissions sub where sub.school_id = s.id),
+    (select count(*) from public.school_homework_submissions sub where sub.school_id = s.id and sub.status = 'graded'),
+    (select count(*) from public.school_assessments a where a.school_id = s.id),
+    (select count(*) from public.school_assessments a where a.school_id = s.id and a.is_published),
+    (select count(*) from public.school_attendance_records ar where ar.school_id = s.id)
+  from public.virtual_schools s
+  where s.id = p_school_id;
+end;
+$;
+revoke all on function public.gosvt_platform_school_detail(uuid) from public, anon;
+grant execute on function public.gosvt_platform_school_detail(uuid) to authenticated;
+
 -- Aggregate-only platform overview. No names, emails, message bodies, or learner records
 -- are exposed by this endpoint.
 create or replace function public.gosvt_platform_overview()
