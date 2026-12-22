@@ -36,7 +36,7 @@ test('push sender authenticates database webhook and removes expired endpoints',
  assert.match(source,/VAPID_PRIVATE_KEY/);
  assert.match(source,/statusCode === 404 \|\| statusCode === 410/);
  assert.match(source,/targetUrl/);
- assert.match(source,/admin\.from\('push_subscriptions'\)/);
+ assert.match(source,/admin\.from\([\"']push_subscriptions[\"']\)/);
 });
 
 test('push delivery migration is registered after homework notification migration',()=>{
