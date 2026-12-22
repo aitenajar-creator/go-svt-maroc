@@ -2,8 +2,8 @@
 -- Platform owner remains profiles.role = 'admin'. School roles are unchanged.
 -- Managers receive explicit capabilities; they never inherit gosvt_platform_admin().
 
-create schema if not exists private;
-revoke all on schema private from public, anon, authenticated;
+create schema if not exists gosvt_governance_private;
+revoke all on schema gosvt_governance_private from public, anon, authenticated;
 
 create table if not exists public.platform_staff_roles (
   user_id uuid primary key references public.profiles(id) on delete restrict,
@@ -57,7 +57,7 @@ alter table public.platform_governance_audit enable row level security;
 revoke all on public.platform_governance_audit from public, anon, authenticated;
 grant select on public.platform_governance_audit to authenticated;
 
-create or replace function private.platform_owner()
+create or replace function gosvt_governance_private.platform_owner()
 returns boolean
 language sql stable security definer
 set search_path = pg_catalog, public
@@ -67,14 +67,14 @@ as $$
     where p.id = (select auth.uid()) and p.role::text = 'admin'
   );
 $$;
-revoke all on function private.platform_owner() from public, anon, authenticated;
+revoke all on function gosvt_governance_private.platform_owner() from public, anon, authenticated;
 
-create or replace function private.platform_has_permission(p_permission text)
+create or replace function gosvt_governance_private.platform_has_permission(p_permission text)
 returns boolean
 language sql stable security definer
 set search_path = pg_catalog, public
 as $$
-  select private.platform_owner()
+  select gosvt_governance_private.platform_owner()
     or exists (
       select 1
       from public.platform_staff_roles r
@@ -83,26 +83,26 @@ as $$
         and p_permission = any(r.permissions)
     );
 $$;
-revoke all on function private.platform_has_permission(text) from public, anon, authenticated;
+revoke all on function gosvt_governance_private.platform_has_permission(text) from public, anon, authenticated;
 
 create or replace function public.gosvt_platform_has_permission(p_permission text)
 returns boolean
 language sql stable security definer
-set search_path = pg_catalog, public, private
+set search_path = pg_catalog, public, gosvt_governance_private
 as $$
   select coalesce(
     p_permission = any(array[
       'platform.overview','accounts.read','accounts.manage','content.review',
       'content.manage','school.support','reports.read','chat.monitor','chat.review','audit.read'
     ]::text[])
-    and private.platform_has_permission(p_permission),
+    and gosvt_governance_private.platform_has_permission(p_permission),
     false
   );
 $$;
 revoke all on function public.gosvt_platform_has_permission(text) from public, anon;
 grant execute on function public.gosvt_platform_has_permission(text) to authenticated;
 
-create or replace function private.platform_audit_append(
+create or replace function gosvt_governance_private.platform_audit_append(
   p_action text,
   p_target_type text,
   p_target_id text,
@@ -121,9 +121,9 @@ begin
   return v_id;
 end;
 $$;
-revoke all on function private.platform_audit_append(text,text,text,text,jsonb) from public, anon, authenticated;
+revoke all on function gosvt_governance_private.platform_audit_append(text,text,text,text,jsonb) from public, anon, authenticated;
 
-create or replace function private.platform_audit_immutable()
+create or replace function gosvt_governance_private.platform_audit_immutable()
 returns trigger
 language plpgsql
 set search_path = pg_catalog
@@ -132,12 +132,12 @@ begin
   raise exception 'platform_governance_audit_is_append_only' using errcode = '42501';
 end;
 $$;
-revoke all on function private.platform_audit_immutable() from public, anon, authenticated;
+revoke all on function gosvt_governance_private.platform_audit_immutable() from public, anon, authenticated;
 
 drop trigger if exists platform_governance_audit_no_mutation on public.platform_governance_audit;
 create trigger platform_governance_audit_no_mutation
 before update or delete on public.platform_governance_audit
-for each row execute function private.platform_audit_immutable();
+for each row execute function gosvt_governance_private.platform_audit_immutable();
 
 create policy platform_governance_audit_read
 on public.platform_governance_audit
@@ -152,7 +152,7 @@ create or replace function public.gosvt_platform_set_manager(
 )
 returns void
 language plpgsql security definer
-set search_path = pg_catalog, public, private
+set search_path = pg_catalog, public, gosvt_governance_private
 as $$
 declare
   v_allowed text[] := array[
@@ -161,7 +161,7 @@ declare
   ]::text[];
   v_permissions text[] := coalesce(p_permissions, '{}'::text[]);
 begin
-  if (select auth.uid()) is null or not private.platform_owner() then
+  if (select auth.uid()) is null or not gosvt_governance_private.platform_owner() then
     raise exception 'owner_only' using errcode = '42501';
   end if;
   if p_user_id is null or p_user_id = (select auth.uid()) then
@@ -189,7 +189,7 @@ begin
         granted_at = now(),
         revoked_at = case when excluded.is_active then null else now() end;
 
-  perform private.platform_audit_append(
+  perform gosvt_governance_private.platform_audit_append(
     case when p_is_active then 'platform_manager.granted_or_updated' else 'platform_manager.revoked' end,
     'profile', p_user_id::text, btrim(p_reason),
     jsonb_build_object('permissions', v_permissions, 'active', p_is_active)
@@ -214,12 +214,12 @@ returns table (
   message_created_at timestamptz
 )
 language plpgsql security definer
-set search_path = pg_catalog, public, private
+set search_path = pg_catalog, public, gosvt_governance_private
 as $$
 declare
   v_limit integer := least(greatest(coalesce(p_limit, 100), 1), 200);
 begin
-  if (select auth.uid()) is null or not private.platform_has_permission('chat.review') then
+  if (select auth.uid()) is null or not gosvt_governance_private.platform_has_permission('chat.review') then
     raise exception 'chat_review_not_authorized' using errcode = '42501';
   end if;
   if p_conversation_id is null
@@ -234,7 +234,7 @@ begin
     if not exists (select 1 from public.chat_conversations c where c.id = p_conversation_id) then
       raise exception 'conversation_not_found' using errcode = 'P0002';
     end if;
-    perform private.platform_audit_append(
+    perform gosvt_governance_private.platform_audit_append(
       'chat.reviewed', 'direct_conversation', p_conversation_id::text, btrim(p_reason),
       jsonb_build_object('limit', v_limit)
     );
@@ -248,7 +248,7 @@ begin
     if not exists (select 1 from public.chat_group_conversations c where c.id = p_conversation_id) then
       raise exception 'conversation_not_found' using errcode = 'P0002';
     end if;
-    perform private.platform_audit_append(
+    perform gosvt_governance_private.platform_audit_append(
       'chat.reviewed', 'group_conversation', p_conversation_id::text, btrim(p_reason),
       jsonb_build_object('limit', v_limit)
     );
