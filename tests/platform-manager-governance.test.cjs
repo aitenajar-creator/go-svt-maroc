@@ -18,7 +18,7 @@ test('platform managers are separate from the platform owner role', () => {
 test('only the owner can grant or revoke platform managers', () => {
   assert.match(sql, /gosvt_governance_private\.platform_owner\(\)/i);
   assert.match(sql, /raise exception 'owner_only'/i);
-  assert.match(sql,/not \(v_permissions <@ v_allowed\)/i);
+  assert.match(sql, /not \(v_permissions <@ v_allowed\)/i);
   assert.match(sql, /p_user_id = \(select auth\.uid\(\)\)/i);
   assert.match(sql, /revoke all on function public\.gosvt_platform_set_manager\(uuid,text\[\],boolean,text\) from public, anon/i);
   assert.match(sql, /grant execute on function public\.gosvt_platform_set_manager\(uuid,text\[\],boolean,text\) to authenticated/i);
