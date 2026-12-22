@@ -74,3 +74,9 @@ test('school directory is trilingual, capability-gated and uses only the audited
   assert.match(js, /pm-schools-next/);
   assert.doesNotMatch(js, /\.from\(['"]virtual_schools['"]\)/);
 });
+test('school directory UI refreshes language-dependent labels and renders server data as text', () => {
+  assert.match(js, /placeholder = t\('schoolSearch'\)/);
+  assert.match(js, /node\('strong', row\.school_name/);
+  assert.match(js, /node\('small', t\('schoolStatus'\)/);
+  assert.match(js, /schoolActive:/);
+});
