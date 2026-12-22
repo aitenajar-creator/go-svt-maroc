@@ -137,21 +137,87 @@ async function revokeInvitation(id,button){
  }catch(err){button.disabled=false;$('invitation-result').textContent=err.message;}
 }
 
-async function boot(){
+const CLASS_MANAGER_ROLES=['school_owner','school_admin','academic_director','coordinator'];
+function classOpsSay(message){$('class-operations-status').textContent=message||'';}
+function fillSelect(id,rows,labeler,emptyLabel){
+ const el=$(id);el.innerHTML='';
+ if(emptyLabel){const opt=document.createElement('option');opt.value='';opt.textContent=emptyLabel;el.appendChild(opt);}
+ for(const row of rows){const opt=document.createElement('option');opt.value=row.id;opt.textContent=labeler(row);el.appendChild(opt);}
+}
+async function loadClassOperations(){
+ const school=schools.find(x=>x.id===selectedSchool);
+ const allowed=school&&CLASS_MANAGER_ROLES.includes(school.membershipRole)&&school.status==='active';
+ hide('class-operations-denied');hide('class-operations-forms');
+ if(!allowed){show('class-operations-denied');return;}
+ show('class-operations-forms');
+ const [years,departments,classes,students,teachers,subjects]=await Promise.all([
+  db.from('school_academic_years').select('id,name,status').eq('school_id',selectedSchool).eq('status','current').order('starts_on',{ascending:false}),
+  db.from('school_departments').select('id,name').eq('school_id',selectedSchool).order('name'),
+  db.from('school_classes').select('id,name,code,status').eq('school_id',selectedSchool).eq('status','active').order('name'),
+  db.rpc('gosvt_school_admin_list_members',{p_school_id:selectedSchool,p_role:'student',p_search:null,p_limit:100,p_offset:0}),
+  db.rpc('gosvt_school_admin_list_members',{p_school_id:selectedSchool,p_role:'teacher',p_search:null,p_limit:100,p_offset:0}),
+  db.from('tutoring_subjects').select('id,name').order('name')
+ ]);
+ for(const r of [years,departments,classes,students,teachers,subjects])if(r.error)throw r.error;
+ fillSelect('class-year',years.data||[],x=>x.name,tr('لا توجد سنة حالية','Aucune année en cours','No current academic year'));
+ fillSelect('class-department',departments.data||[],x=>x.name,tr('دون قسم تنظيمي','No department','No department'));
+ fillSelect('enroll-class',classes.data||[],x=>x.name+' ('+x.code+')',tr('اختر القسم','Choisir une classe','Select class'));
+ fillSelect('assign-class',classes.data||[],x=>x.name+' ('+x.code+')',tr('اختر القسم','Choisir une classe','Select class'));
+ fillSelect('enroll-student',students.data||[],x=>x.display_name+' · '+x.membership_status,tr('اختر التلميذ','Choisir un élève','Select student'));
+ fillSelect('assign-teacher',teachers.data||[],x=>x.display_name+' · '+x.membership_status,tr('اختر الأستاذ','Choisir un enseignant','Select teacher'));
+ fillSelect('assign-subject',subjects.data||[],x=>x.name,tr('اختر المادة','Choisir une matière','Select subject'));
+ const ready=(years.data||[]).length>0;
+ $('create-class-form').querySelector('button[type=submit]').disabled=!ready;
+ if(!ready)classOpsSay(tr('يجب تحديد سنة دراسية حالية أولاً.','Définissez d’abord une année scolaire actuelle.','Set a current academic year first.'));
+}
+async function submitCreateClass(event){
+ event.preventDefault();
+ const button=$('create-class-form').querySelector('button[type=submit]');button.disabled=true;
+ try{
+  const level=$('class-level').value,track=$('class-track').value;
+  if(track&& !({TC:['TCS','TCL'], '1BAC':['1BACSE','1BACSM','1BACL'],'2BAC':['2BACSVT','2BACSP','2BACSM']}[level]||[]).includes(track))throw new Error(tr('المسلك لا يطابق المستوى المحدد.','La filière ne correspond pas au niveau.','The track does not match the selected level.'));
+  const {data,error}=await db.rpc('gosvt_school_admin_create_class',{p_school_id:selectedSchool,p_academic_year_id:$('class-year').value,p_name:$('class-name').value.trim(),p_code:$('class-code').value.trim(),p_study_level:level,p_study_track:track||null,p_capacity:Number($('class-capacity').value),p_department_id:$('class-department').value||null});
+  if(error)throw error;
+  $('create-class-form').reset();$('class-capacity').value='30';
+  classOpsSay(tr('تم إنشاء القسم بنجاح.','Classe créée.','Class created successfully.'));
+  await loadOverview();await loadClassOperations();
+ }catch(err){classOpsSay(err.message||tr('تعذر إنشاء القسم.','Impossible de créer la classe.','Could not create class.'));}
+ finally{button.disabled=false;}
+}
+async function submitEnrollment(event){
+ event.preventDefault();const button=$('#enroll-student-form').querySelector('button[type=submit]');button.disabled=true;
+ try{
+  const {error}=await db.rpc('gosvt_school_admin_enroll_student',{p_school_id:selectedSchool,p_class_id:$('enroll-class').value,p_student_id:$('enroll-student').value});
+  if(error)throw error;
+  classOpsSay(tr('تم تسجيل التلميذ في القسم.','Élève inscrit dans la classe.','Student enrolled in class.'));
+  await loadOverview();await loadDirectory();await loadClassOperations();
+ }catch(err){classOpsSay(err.message||tr('تعذر تسجيل التلميذ.','Inscription impossible.','Could not enroll student.'));}
+ finally{button.disabled=false;}
+}
+async function submitTeacherAssignment(event){
+ event.preventDefault();const button=$('#assign-teacher-form').querySelector('button[type=submit]');button.disabled=true;
+ try{
+  const {error}=await db.rpc('gosvt_school_admin_assign_teacher',{p_school_id:selectedSchool,p_class_id:$('assign-class').value,p_teacher_id:$('assign-teacher').value,p_subject_id:$('assign-subject').value,p_weekly_hours:Number($('assign-hours').value)});
+  if(error)throw error;
+  classOpsSay(tr('تم حفظ إسناد الأستاذ والمادة.','Affectation enregistrée.','Teacher and subject assignment saved.'));
+ }catch(err){classOpsSay(err.message||tr('تعذر حفظ الإسناد.','Impossible d’enregistrer l’affectation.','Could not save assignment.'));}
+ finally{button.disabled=false;}
+}
+\nasync function boot(){
  if(!db)throw new Error(tr('تعذر الاتصال بخدمة قاعدة البيانات.','Connexion à la base de données impossible.','Could not connect to the database service.'));
  const {data,error}=await db.auth.getSession();if(error)throw error;user=data.session?.user||null;
  if(!user){hide('loading');show('denied');return;}
  $('admin-user').textContent=user.email||tr('حساب المؤسسة','Compte établissement','School account');
  schools=await loadMemberships();
  if(!schools.length){hide('loading');show('denied');return;}
- selectedSchool=schools[0].id;renderSchoolOptions();hide('loading');show('workspace');await loadOverview();await loadDirectory();await loadInvitations();
+ selectedSchool=schools[0].id;renderSchoolOptions();hide('loading');show('workspace');await loadOverview();await loadDirectory();await loadInvitations();await loadClassOperations();
  db.auth.onAuthStateChange((_event,session)=>{if(!session?.user){location.replace('/mobile-app.html');}});
 }
-$('school-select').addEventListener('change',async e=>{selectedSchool=e.target.value;directoryOffset=0;try{say('');await loadOverview();await loadDirectory();await loadInvitations();}catch(err){say(err.message);}});
-$('refresh').addEventListener('click',async()=>{const b=$('refresh');b.disabled=true;try{say('');await loadOverview();await loadDirectory();await loadInvitations();say(tr('تم تحديث البيانات.','Données actualisées.','Data refreshed.'),false);}catch(err){say(err.message);}finally{b.disabled=false;}});
+$('school-select').addEventListener('change',async e=>{selectedSchool=e.target.value;directoryOffset=0;try{say('');await loadOverview();await loadDirectory();await loadInvitations();await loadClassOperations();}catch(err){say(err.message);}});
+$('refresh').addEventListener('click',async()=>{const b=$('refresh');b.disabled=true;try{say('');await loadOverview();await loadDirectory();await loadInvitations();await loadClassOperations();say(tr('تم تحديث البيانات.','Données actualisées.','Data refreshed.'),false);}catch(err){say(err.message);}finally{b.disabled=false;}});
 $('signout').addEventListener('click',async()=>{if(!db)return;const {error}=await db.auth.signOut();if(error)say(error.message);else location.replace('/mobile-app.html');});
 
-$('invitation-form').addEventListener('submit',createInvitation);
+$('invitation-form').addEventListener('submit',createInvitation);\n$('create-class-form').addEventListener('submit',submitCreateClass);\n$('enroll-student-form').addEventListener('submit',submitEnrollment);\n$('assign-teacher-form').addEventListener('submit',submitTeacherAssignment);
 $('invitation-list').addEventListener('click',e=>{const button=e.target.closest('[data-invitation-revoke]');if(button)revokeInvitation(button.dataset.invitationRevoke,button);});
 $('directory-list').addEventListener('click',async e=>{
  const button=e.target.closest('[data-member-action]');
