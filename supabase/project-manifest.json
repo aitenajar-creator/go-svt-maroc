@@ -81,7 +81,14 @@
         "20261209000500_school_class_resource_file_uploads.sql",
         "20261209000600_school_class_resource_https_links.sql",
         "20261211000100_meeting_notifications.sql",
-        "20261220000100_secure_class_chat_groups.sql"
+        "20261220000100_secure_class_chat_groups.sql",
+        "20261222000300_platform_manager_governance.sql",
+        "20261222000400_enforce_school_lifecycle_access.sql",
+        "20261222000500_platform_school_lifecycle_management.sql",
+        "20261222000600_platform_announcement_center.sql",
+        "20261222000700_platform_announcement_archive.sql",
+        "20261222000800_platform_direct_messaging.sql",
+        "20261222000900_platform_contact_notifications.sql"
       ]
     },
     "teacher-community": {
