@@ -261,7 +261,7 @@ language plpgsql
 volatile
 security definer
 set search_path = pg_catalog, public, gosvt_governance_private
-as $
+as $$
 declare
   v_result jsonb;
 begin
@@ -291,7 +291,7 @@ begin
   );
   return v_result;
 end;
-$;
+$$;
 revoke all on function public.gosvt_platform_overview() from public, anon;
 grant execute on function public.gosvt_platform_overview() to authenticated;
 
