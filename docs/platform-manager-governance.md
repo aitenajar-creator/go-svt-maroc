@@ -38,3 +38,10 @@ The `20261222000400_enforce_school_lifecycle_access.sql` migration updates the s
 ## Delegated institution lifecycle controls
 
 The `schools.manage` capability is separate from `schools.read` and requires the latter as a prerequisite. It exposes only audited transitions: draft to active, active to suspended, and suspended to active. Archived institutions are terminal in this workflow. Every transition requires a 20–1000 character reason, locks the target row during the change, and writes an append-only audit event in the same transaction. A delegated manager cannot suspend the primary `go-svt-maroc` institution; the platform owner retains that authority. No institution is changed by the migration itself.
+
+
+## Official multilingual communications
+
+The `communications.send` capability publishes Arabic, French, and English announcements to selected active school-membership audiences. Recipient selection is role-based and deduplicated across active institutions; suspended, draft, and archived institutions are excluded. A single announcement is capped at 5,000 recipients and requires a documented publication reason. The RPC records the audience and recipient total in the governance audit log without exposing recipient identities to the manager.
+
+Canonical announcement content is stored separately from per-user delivery receipts. Users can read only their own delivery rows; the content is returned through an authenticated, user-scoped RPC and read receipts are updated through a second user-scoped RPC. The existing meeting and homework notification types are not modified. The mobile app uses the site's shared three-language system to display the appropriate translation and receives new deliveries through Supabase Realtime.
