@@ -21,7 +21,7 @@
       direct:'فردية', group:'جماعية', unnamed:'غير محدد', readOnly:'قراءة فقط',
       revoke:'سحب الصلاحية', revokedTag:'مسحوب', auditTitle:'سجل التدقيق',
       noPermission:'لا توجد صلاحية لهذا القسم.', managerUpdated:'تم تحديث صلاحيات المدير.',
-      permissionAudit:'قراءة سجل التدقيق', permissionChat:'مراجعة المحادثات', permissionOverview:'عرض الإحصائيات الإجمالية', overviewFailed:'تعذر تحميل الإحصائيات الإجمالية.', permissionSchools:'الاطلاع على المؤسسات المدرسية', schoolsLoad:'تعذر تحميل المؤسسات المدرسية.', noSchools:'لا توجد مؤسسات مطابقة.', schoolSearch:'اسم المؤسسة أو رمزها', schoolPage:'صفحة', schoolOf:'من', schoolStatus:'الحالة', schoolCreated:'تاريخ الإنشاء', schoolClasses:'الأقسام', schoolMembers:'الانخراطات', schoolHomework:'الواجبات', schoolActive:'نشطة', schoolDetails:'التفاصيل', schoolDescription:'نبذة', schoolTimezone:'المنطقة الزمنية', schoolClassesActive:'الأقسام النشطة', schoolClassesPaused:'الأقسام المتوقفة مؤقتاً', schoolClassesArchived:'الأقسام المؤرشفة', schoolMembersActive:'انخراطات نشطة', schoolMembersInvited:'دعوات معلقة', schoolMembersSuspended:'انخراطات موقوفة', schoolMembersLeft:'منسحبون', schoolStudents:'انخراطات التلاميذ النشطة', schoolTeachers:'انخراطات الأساتذة النشطة', schoolGuardians:'انخراطات أولياء الأمور النشطة', schoolHomeworkPublished:'واجبات منشورة', schoolSubmissions:'التسليمات', schoolSubmissionsGraded:'تسليمات مصححة', schoolAssessments:'التقويمات', schoolAssessmentsPublished:'تقويمات منشورة', schoolAttendance:'سجلات الحضور', schoolDetailFailed:'تعذر تحميل تفاصيل المؤسسة.', schoolStatusDraft:'مسودة', schoolStatusSuspended:'موقوفة', schoolStatusArchived:'مؤرشفة', revokePrompt:'سبب سحب التفويض:', reviewDisabled:'مراجعة محتوى المحادثات غير مفعلة بعد نشر سياسة الخصوصية.'
+      permissionAudit:'قراءة سجل التدقيق', permissionChat:'مراجعة المحادثات', permissionOverview:'عرض الإحصائيات الإجمالية', overviewFailed:'تعذر تحميل الإحصائيات الإجمالية.', permissionSchools:'الاطلاع على المؤسسات المدرسية', permissionManageSchools:'تفعيل المؤسسات وتعليقها', schoolsLoad:'تعذر تحميل المؤسسات المدرسية.', noSchools:'لا توجد مؤسسات مطابقة.', schoolSearch:'اسم المؤسسة أو رمزها', schoolPage:'صفحة', schoolOf:'من', schoolStatus:'الحالة', schoolCreated:'تاريخ الإنشاء', schoolClasses:'الأقسام', schoolMembers:'الانخراطات', schoolHomework:'الواجبات', schoolActive:'نشطة', schoolDetails:'التفاصيل', schoolDescription:'نبذة', schoolTimezone:'المنطقة الزمنية', schoolClassesActive:'الأقسام النشطة', schoolClassesPaused:'الأقسام المتوقفة مؤقتاً', schoolClassesArchived:'الأقسام المؤرشفة', schoolMembersActive:'انخراطات نشطة', schoolMembersInvited:'دعوات معلقة', schoolMembersSuspended:'انخراطات موقوفة', schoolMembersLeft:'منسحبون', schoolStudents:'انخراطات التلاميذ النشطة', schoolTeachers:'انخراطات الأساتذة النشطة', schoolGuardians:'انخراطات أولياء الأمور النشطة', schoolHomeworkPublished:'واجبات منشورة', schoolSubmissions:'التسليمات', schoolSubmissionsGraded:'تسليمات مصححة', schoolAssessments:'التقويمات', schoolAssessmentsPublished:'تقويمات منشورة', schoolAttendance:'سجلات الحضور', schoolDetailFailed:'تعذر تحميل تفاصيل المؤسسة.', schoolStatusDraft:'مسودة', schoolStatusSuspended:'موقوفة', schoolStatusArchived:'مؤرشفة', schoolSuspend:'تعليق المؤسسة', schoolActivate:'تفعيل المؤسسة', schoolConfirmSuspend:'هل تؤكد تعليق هذه المؤسسة؟ سيُمنع الوصول الدراسي العادي.', schoolConfirmActivate:'هل تؤكد تفعيل هذه المؤسسة؟', schoolStatusReason:'أدخل سبباً إدارياً موثقاً (20 حرفاً على الأقل):', schoolStatusSuccessSuspend:'تم تعليق المؤسسة وتسجيل العملية في سجل التدقيق.', schoolStatusSuccessActivate:'تم تفعيل المؤسسة وتسجيل العملية في سجل التدقيق.', schoolStatusFailed:'تعذر تغيير حالة المؤسسة.', primarySchoolProtected:'لا يمكن للمدير المفوض تعليق المؤسسة الرئيسية للمنصة.', statusTransitionInvalid:'انتقال الحالة غير مسموح. المؤسسة المؤرشفة لا يمكن استعادتها بهذه العملية.', manageRequiresRead:'صلاحية التحكم بالمؤسسات تتطلب صلاحية الاطلاع عليها.', revokePrompt:'سبب سحب التفويض:', reviewDisabled:'مراجعة محتوى المحادثات غير مفعلة بعد نشر سياسة الخصوصية.'
     },
     fr: {
       loading:'Chargement du centre de pilotage…', noSession:'Aucune session de connexion trouvée.',
@@ -40,7 +40,7 @@
       direct:'Individuelle', group:'Groupe', unnamed:'Non défini', readOnly:'Lecture seule',
       revoke:'Révoquer', revokedTag:'Révoqué', auditTitle:'Journal d’audit',
       noPermission:'Aucune autorisation pour cette section.', managerUpdated:'Autorisations mises à jour.',
-      permissionAudit:'Consulter le journal d’audit', permissionChat:'Examiner les conversations', permissionOverview:'Consulter les statistiques agrégées', overviewFailed:'Impossible de charger les statistiques agrégées.', permissionSchools:'Consulter les établissements scolaires', schoolsLoad:'Impossible de charger les établissements.', noSchools:'Aucun établissement correspondant.', schoolSearch:'Nom ou code de l’établissement', schoolPage:'Page', schoolOf:'sur', schoolStatus:'Statut', schoolCreated:'Créé le', schoolClasses:'Classes', schoolMembers:'Adhésions', schoolHomework:'Devoirs', schoolActive:'Active', schoolDetails:'Détails', schoolDescription:'Description', schoolTimezone:'Fuseau horaire', schoolClassesActive:'Classes actives', schoolClassesPaused:'Classes en pause', schoolClassesArchived:'Classes archivées', schoolMembersActive:'Adhésions actives', schoolMembersInvited:'Invitations en attente', schoolMembersSuspended:'Adhésions suspendues', schoolMembersLeft:'Départs', schoolStudents:'Adhésions actives des élèves', schoolTeachers:'Adhésions actives des enseignants', schoolGuardians:'Adhésions actives des parents', schoolHomeworkPublished:'Devoirs publiés', schoolSubmissions:'Remises', schoolSubmissionsGraded:'Remises corrigées', schoolAssessments:'Évaluations', schoolAssessmentsPublished:'Évaluations publiées', schoolAttendance:'Présences', schoolDetailFailed:'Impossible de charger les détails de l’établissement.', schoolStatusDraft:'Brouillon', schoolStatusSuspended:'Suspendu', schoolStatusArchived:'Archivé', revokePrompt:'Motif de révocation :', reviewDisabled:'L’examen des conversations n’est pas encore activé après publication de la politique de confidentialité.'
+      permissionAudit:'Consulter le journal d’audit', permissionChat:'Examiner les conversations', permissionOverview:'Consulter les statistiques agrégées', overviewFailed:'Impossible de charger les statistiques agrégées.', permissionSchools:'Consulter les établissements scolaires', permissionManageSchools:'Activer ou suspendre les établissements', schoolsLoad:'Impossible de charger les établissements.', noSchools:'Aucun établissement correspondant.', schoolSearch:'Nom ou code de l’établissement', schoolPage:'Page', schoolOf:'sur', schoolStatus:'Statut', schoolCreated:'Créé le', schoolClasses:'Classes', schoolMembers:'Adhésions', schoolHomework:'Devoirs', schoolActive:'Active', schoolDetails:'Détails', schoolDescription:'Description', schoolTimezone:'Fuseau horaire', schoolClassesActive:'Classes actives', schoolClassesPaused:'Classes en pause', schoolClassesArchived:'Classes archivées', schoolMembersActive:'Adhésions actives', schoolMembersInvited:'Invitations en attente', schoolMembersSuspended:'Adhésions suspendues', schoolMembersLeft:'Départs', schoolStudents:'Adhésions actives des élèves', schoolTeachers:'Adhésions actives des enseignants', schoolGuardians:'Adhésions actives des parents', schoolHomeworkPublished:'Devoirs publiés', schoolSubmissions:'Remises', schoolSubmissionsGraded:'Remises corrigées', schoolAssessments:'Évaluations', schoolAssessmentsPublished:'Évaluations publiées', schoolAttendance:'Présences', schoolDetailFailed:'Impossible de charger les détails de l’établissement.', schoolStatusDraft:'Brouillon', schoolStatusSuspended:'Suspendu', schoolStatusArchived:'Archivé', schoolSuspend:'Suspendre l’établissement', schoolActivate:'Activer l’établissement', schoolConfirmSuspend:'Confirmez-vous la suspension de cet établissement ? L’accès scolaire normal sera bloqué.', schoolConfirmActivate:'Confirmez-vous l’activation de cet établissement ?', schoolStatusReason:'Saisissez un motif administratif documenté (20 caractères minimum) :', schoolStatusSuccessSuspend:'Établissement suspendu et opération inscrite au journal d’audit.', schoolStatusSuccessActivate:'Établissement activé et opération inscrite au journal d’audit.', schoolStatusFailed:'Impossible de modifier le statut de l’établissement.', primarySchoolProtected:'Un responsable délégué ne peut pas suspendre l’établissement principal de la plateforme.', statusTransitionInvalid:'Transition de statut non autorisée. Un établissement archivé ne peut pas être restauré par cette opération.', manageRequiresRead:'La gestion des établissements exige également le droit de consultation.', revokePrompt:'Motif de révocation :', reviewDisabled:'L’examen des conversations n’est pas encore activé après publication de la politique de confidentialité.'
     },
     en: {
       loading:'Loading command centre…', noSession:'No signed-in session was found.',
@@ -59,7 +59,7 @@
       direct:'Direct', group:'Group', unnamed:'Unknown', readOnly:'Read only',
       revoke:'Revoke access', revokedTag:'Revoked', auditTitle:'Audit log',
       noPermission:'No permission for this section.', managerUpdated:'Manager permissions updated.',
-      permissionAudit:'Read audit log', permissionChat:'Review conversations', permissionOverview:'View aggregate statistics', overviewFailed:'Could not load aggregate statistics.', permissionSchools:'View school institutions', schoolsLoad:'Could not load school institutions.', noSchools:'No matching institutions.', schoolSearch:'Institution name or code', schoolPage:'Page', schoolOf:'of', schoolStatus:'Status', schoolCreated:'Created', schoolClasses:'Classes', schoolMembers:'Memberships', schoolHomework:'Homework', schoolActive:'Active', schoolDetails:'Details', schoolDescription:'Description', schoolTimezone:'Time zone', schoolClassesActive:'Active classes', schoolClassesPaused:'Paused classes', schoolClassesArchived:'Archived classes', schoolMembersActive:'Active memberships', schoolMembersInvited:'Pending invitations', schoolMembersSuspended:'Suspended memberships', schoolMembersLeft:'Departures', schoolStudents:'Active student memberships', schoolTeachers:'Active teacher memberships', schoolGuardians:'Active guardian memberships', schoolHomeworkPublished:'Published homework', schoolSubmissions:'Submissions', schoolSubmissionsGraded:'Graded submissions', schoolAssessments:'Assessments', schoolAssessmentsPublished:'Published assessments', schoolAttendance:'Attendance records', schoolDetailFailed:'Could not load institution details.', schoolStatusDraft:'Draft', schoolStatusSuspended:'Suspended', schoolStatusArchived:'Archived', revokePrompt:'Reason for revocation:', reviewDisabled:'Conversation review is not enabled yet; the privacy notice rollout is still pending.'
+      permissionAudit:'Read audit log', permissionChat:'Review conversations', permissionOverview:'View aggregate statistics', overviewFailed:'Could not load aggregate statistics.', permissionSchools:'View school institutions', permissionManageSchools:'Activate or suspend institutions', schoolsLoad:'Could not load school institutions.', noSchools:'No matching institutions.', schoolSearch:'Institution name or code', schoolPage:'Page', schoolOf:'of', schoolStatus:'Status', schoolCreated:'Created', schoolClasses:'Classes', schoolMembers:'Memberships', schoolHomework:'Homework', schoolActive:'Active', schoolDetails:'Details', schoolDescription:'Description', schoolTimezone:'Time zone', schoolClassesActive:'Active classes', schoolClassesPaused:'Paused classes', schoolClassesArchived:'Archived classes', schoolMembersActive:'Active memberships', schoolMembersInvited:'Pending invitations', schoolMembersSuspended:'Suspended memberships', schoolMembersLeft:'Departures', schoolStudents:'Active student memberships', schoolTeachers:'Active teacher memberships', schoolGuardians:'Active guardian memberships', schoolHomeworkPublished:'Published homework', schoolSubmissions:'Submissions', schoolSubmissionsGraded:'Graded submissions', schoolAssessments:'Assessments', schoolAssessmentsPublished:'Published assessments', schoolAttendance:'Attendance records', schoolDetailFailed:'Could not load institution details.', schoolStatusDraft:'Draft', schoolStatusSuspended:'Suspended', schoolStatusArchived:'Archived', schoolSuspend:'Suspend institution', schoolActivate:'Activate institution', schoolConfirmSuspend:'Confirm suspension of this institution? Normal school access will be blocked.', schoolConfirmActivate:'Confirm activation of this institution?', schoolStatusReason:'Enter a documented administrative reason (at least 20 characters):', schoolStatusSuccessSuspend:'Institution suspended and action recorded in the audit log.', schoolStatusSuccessActivate:'Institution activated and action recorded in the audit log.', schoolStatusFailed:'Could not change institution status.', primarySchoolProtected:'A delegated manager cannot suspend the platform’s primary institution.', statusTransitionInvalid:'Status transition is not allowed. Archived institutions cannot be restored through this action.', manageRequiresRead:'Institution management also requires institution read access.', revokePrompt:'Reason for revocation:', reviewDisabled:'Conversation review is not enabled yet; the privacy notice rollout is still pending.'
     }
   };
   let lang = 'ar';
@@ -86,7 +86,12 @@
       administrative_reason_required: t('reasonRequired'),
       owner_only: t('denied'),
       invalid_manager_target: t('grantFailed'),
-      invalid_manager_permissions: t('choosePermission'),
+      invalid_manager_permissions: t('manageRequiresRead'),
+      platform_school_manage_not_authorized: t('denied'),
+      platform_primary_school_protected: t('primarySchoolProtected'),
+      platform_school_status_transition_invalid: t('statusTransitionInvalid'),
+      platform_school_status_unchanged: t('statusTransitionInvalid'),
+      platform_school_not_found: t('schoolDetailFailed'),
       conversation_not_found: t('reviewFailed')
     };
     return known[code] || (code.length < 120 ? code : fallback);
@@ -117,8 +122,10 @@
   }
   function permissionNames(list) {
     return (Array.isArray(list) ? list : []).map(value => value === 'audit.read' ? t('permissionAudit') :
-      value === 'chat.review' ? t('permissionChat') : value === 'platform.overview' ? t('permissionOverview') : value === 'schools.read' ? t('permissionSchools') : value).join(' · ') || '—';
+      value === 'chat.review' ? t('permissionChat') : value === 'platform.overview' ? t('permissionOverview') : value === 'schools.read' ? t('permissionSchools') : value === 'schools.manage' ? t('permissionManageSchools') : value).join(' · ') || '—';
   }
+  function canReadSchools() { return isOwner || permissions.includes('schools.read') || permissions.includes('schools.manage'); }
+
   function show(section) {
     ['pm-login','pm-denied','pm-app'].forEach(id => $(id).classList.toggle('pm-hidden', id !== section));
   }
@@ -258,6 +265,7 @@
       intro.append(node('small', t('schoolTimezone') + ': ' + (data.school_timezone || '—')));
       heading.append(intro);
       target.replaceChildren(heading);
+      appendSchoolStatusActions(target, data);
       addDetailGroup(target, t('schoolClasses'), [
         [t('schoolClasses'), number(data.classes_total)],
         [t('schoolClassesActive'), number(data.classes_active)],
@@ -290,6 +298,58 @@
       emptyState(target, t('schoolDetailFailed'));
       setStatus('pm-school-detail-status', friendlyError(error, t('schoolDetailFailed')), 'error');
     }
+  }
+
+
+  function appendSchoolStatusActions(target, data) {
+    if (!canReadSchools() || !(isOwner || permissions.includes('schools.manage'))) return;
+    let nextStatus = null;
+    let label = '';
+    if (data.school_status === 'active') {
+      nextStatus = 'suspended';
+      label = t('schoolSuspend');
+    } else if (data.school_status === 'draft' || data.school_status === 'suspended') {
+      nextStatus = 'active';
+      label = t('schoolActivate');
+    }
+    if (!nextStatus) return;
+    const actions = node('div', null, 'pm-actions');
+    const button = node('button', label, nextStatus === 'suspended' ? 'pm-btn danger' : 'pm-btn');
+    button.type = 'button';
+    if (nextStatus === 'suspended' && data.school_slug === 'go-svt-maroc' && !isOwner) {
+      button.disabled = true;
+      button.title = t('primarySchoolProtected');
+    }
+    button.addEventListener('click', () => changeSchoolStatus(data, nextStatus, button));
+    actions.append(button);
+    target.append(actions);
+  }
+
+  async function changeSchoolStatus(data, nextStatus, button) {
+    if (busy || !data || !(isOwner || permissions.includes('schools.manage'))) return;
+    const confirmation = nextStatus === 'suspended' ? t('schoolConfirmSuspend') : t('schoolConfirmActivate');
+    if (!window.confirm(confirmation)) return;
+    const reason = window.prompt(t('schoolStatusReason'));
+    if (!reason || reason.trim().length < 20) {
+      setStatus('pm-school-detail-status', t('reasonRequired'), 'error');
+      return;
+    }
+    button.disabled = true;
+    setBusy(true);
+    try {
+      await rpc('gosvt_platform_set_school_status', {
+        p_school_id: data.school_id,
+        p_status: nextStatus,
+        p_reason: reason.trim()
+      });
+      setStatus('pm-school-detail-status', nextStatus === 'suspended' ? t('schoolStatusSuccessSuspend') : t('schoolStatusSuccessActivate'), 'success');
+      await loadSchoolDetails(data.school_id);
+      await loadSchools(schoolOffset);
+      if (isOwner || permissions.includes('audit.read')) await loadAudit();
+    } catch (error) {
+      setStatus('pm-school-detail-status', friendlyError(error, t('schoolStatusFailed')), 'error');
+      button.disabled = false;
+    } finally { setBusy(false); }
   }
 
   async function loadManagers() {
@@ -449,7 +509,7 @@
       $('pm-chat-card').classList.toggle('pm-hidden', !(isOwner || permissions.includes('chat.review')));
       $('pm-audit-card').classList.toggle('pm-hidden', !(isOwner || permissions.includes('audit.read')));
       $('pm-overview-card').classList.toggle('pm-hidden', !(isOwner || permissions.includes('platform.overview')));
-      $('pm-schools-card').classList.toggle('pm-hidden', !(isOwner || permissions.includes('schools.read')));
+      $('pm-schools-card').classList.toggle('pm-hidden', !canReadSchools());
       $('pm-school-detail').classList.add('pm-hidden');
       const nameResult = await client.from('profiles').select('display_name').eq('id', sessionUser.id).maybeSingle();
       $('pm-identity-name').textContent = nameResult.data?.display_name || sessionUser.email || sessionUser.id;
@@ -457,7 +517,7 @@
       if (isOwner) tasks.push(loadManagers());
       if (isOwner || permissions.includes('audit.read')) tasks.push(loadAudit());
       if (isOwner || permissions.includes('platform.overview')) tasks.push(loadOverview());
-      if (isOwner || permissions.includes('schools.read')) tasks.push(loadSchools(0));
+      if (canReadSchools()) tasks.push(loadSchools(0));
       if (!(isOwner || permissions.includes('chat.review'))) $('pm-chat-card').classList.add('pm-hidden');
       await Promise.allSettled(tasks);
     } catch (error) {
@@ -476,6 +536,14 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     $('pm-grant-form').addEventListener('submit', saveManager);
+    const schoolsReadPermission = document.querySelector('input[name="pm-permission"][value="schools.read"]');
+    const schoolsManagePermission = document.querySelector('input[name="pm-permission"][value="schools.manage"]');
+    schoolsManagePermission.addEventListener('change', () => {
+      if (schoolsManagePermission.checked) schoolsReadPermission.checked = true;
+    });
+    schoolsReadPermission.addEventListener('change', () => {
+      if (!schoolsReadPermission.checked) schoolsManagePermission.checked = false;
+    });
     $('pm-chat-form').addEventListener('submit', reviewConversation);
     $('pm-school-detail-back').addEventListener('click', () => { selectedSchoolId = null; $('pm-school-detail').classList.add('pm-hidden'); });
     $('pm-schools-search-form').addEventListener('submit', event => {
@@ -492,8 +560,8 @@
         if (isOwner) loadManagers();
         if (isOwner || permissions.includes('audit.read')) loadAudit();
         if (isOwner || permissions.includes('platform.overview')) loadOverview();
-        if (isOwner || permissions.includes('schools.read')) loadSchools(schoolOffset);
-        if (selectedSchoolId && (isOwner || permissions.includes('schools.read'))) loadSchoolDetails(selectedSchoolId);
+        if (canReadSchools()) loadSchools(schoolOffset);
+        if (selectedSchoolId && canReadSchools()) loadSchoolDetails(selectedSchoolId);
       }
     });
     if (client?.auth?.onAuthStateChange) {
