@@ -72,3 +72,22 @@ test('conversation review remains disabled until an approved privacy notice roll
   assert.match(sql, /s\.chat_review_enabled/i);
   assert.match(sql, /nullif\(btrim\(s\.chat_review_notice_version\), ''\) is not null/i);
 });
+
+test('conversation review columns match the direct and class-group chat schemas', () => {
+  const groupMigrationPath = path.join(__dirname, '..', 'supabase', 'migrations', '20261220000100_secure_class_chat_groups.sql');
+  const groupSql = fs.readFileSync(groupMigrationPath, 'utf8');
+  assert.match(groupSql, /create table if not exists public\\.chat_group_messages\\s*\\([\\s\\S]*?group_id uuid[\\s\\S]*?sender_id uuid[\\s\\S]*?body text[\\s\\S]*?created_at timestamptz/i);
+  assert.match(sql, /from public\\.chat_messages m[\\s\\S]*?m\\.conversation_id[\\s\\S]*?m\\.sender_id[\\s\\S]*?m\\.body[\\s\\S]*?m\\.created_at/i);
+  assert.match(sql, /from public\\.chat_group_messages m[\\s\\S]*?m\\.group_id[\\s\\S]*?m\\.sender_id[\\s\\S]*?m\\.body[\\s\\S]*?m\\.created_at/i);
+});
+
+test('platform governance migration is ordered after its class-group chat prerequisite', () => {
+  const manifestPath = path.join(__dirname, '..', 'supabase', 'project-manifest.json');
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  const migrations = manifest.projects.main.migrations;
+  const prerequisite = migrations.indexOf('20261220000100_secure_class_chat_groups.sql');
+  const governance = migrations.indexOf('20261222000300_platform_manager_governance.sql');
+  assert.notEqual(prerequisite, -1, 'class-group chat migration must be registered');
+  assert.notEqual(governance, -1, 'platform governance migration must be registered');
+  assert.ok(prerequisite < governance, 'platform governance must run after class-group chat');
+});
