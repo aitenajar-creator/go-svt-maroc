@@ -51,13 +51,17 @@ test('platform private messaging creates isolated threads, supports replies and 
   await db.query(`
    insert into public.profiles(id,role,display_name)
    select ('20000000-0000-0000-0000-'||lpad(n::text,12,'0'))::uuid,'student','Bulk student '||n
-   from generate_series(1,5001) n;
+   from generate_series(1,5001) n
+  `);
+  await db.query(`
    insert into auth.users(id)
    select id from public.profiles
-   where id::text like '20000000-0000-0000-0000-%';
+   where id::text like '20000000-0000-0000-0000-%'
+  `);
+  await db.query(`
    insert into public.school_memberships(school_id,user_id,role,status)
    select $1,id,'student','active' from public.profiles
-   where id::text like '20000000-0000-0000-0000-%';
+   where id::text like '20000000-0000-0000-0000-%'
   `,[ids.schoolA]);
   await assert.rejects(
    db.query('select * from public.gosvt_platform_contact_send_to_roles($1,$2,$3,$4,$5,$6,$7,$8)',[
