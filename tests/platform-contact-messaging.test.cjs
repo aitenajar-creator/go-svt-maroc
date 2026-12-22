@@ -47,6 +47,32 @@ test('platform private messaging creates isolated threads, supports replies and 
   await as(ids.owner);
   await db.query('select public.gosvt_platform_set_manager($1,$2,true,$3)',[ids.manager,['schools.read','communications.send'],'Grant direct communication authority to delegated platform manager']);
   await as(ids.manager);
+  // An oversized audience must be rejected before any thread or message writes.
+  await db.query(`
+   insert into public.profiles(id,role,display_name)
+   select ('20000000-0000-0000-0000-'||lpad(n::text,12,'0'))::uuid,'student','Bulk student '||n
+   from generate_series(1,5001) n;
+   insert into auth.users(id)
+   select id from public.profiles
+   where id::text like '20000000-0000-0000-0000-%';
+   insert into public.school_memberships(school_id,user_id,role,status)
+   select $1,id,'student','active' from public.profiles
+   where id::text like '20000000-0000-0000-0000-%';
+  `,[ids.schoolA]);
+  await assert.rejects(
+   db.query('select * from public.gosvt_platform_contact_send_to_roles($1,$2,$3,$4,$5,$6,$7,$8)',[
+    'تواصل إداري','Contact administratif','Platform contact','رسالة عربية','Message en français','English message',
+    ['student'],'Oversized audience must be rejected before fan-out'
+   ]),
+   /platform_contact_audience_too_large/
+  );
+  await admin();
+  assert.equal((await db.query('select count(*)::int n from public.platform_contact_threads')).rows[0].n,0);
+  assert.equal((await db.query('select count(*)::int n from public.platform_contact_messages')).rows[0].n,0);
+  await db.query("delete from public.school_memberships where user_id::text like '20000000-0000-0000-0000-%'");
+  await db.query("delete from auth.users where id::text like '20000000-0000-0000-0000-%'");
+  await db.query("delete from public.profiles where id::text like '20000000-0000-0000-0000-%'");
+  await as(ids.manager);
   const sent=(await db.query('select * from public.gosvt_platform_contact_send_to_roles($1,$2,$3,$4,$5,$6,$7,$8)',[
    'تواصل إداري','Contact administratif','Platform contact','رسالة عربية','Message en français','English message',
    ['student','teacher','guardian','school_admin'],'Official direct contact for school community follow-up'
@@ -110,6 +136,7 @@ test('platform direct messaging migration has no direct client table grants and 
  assert.match(sql,/revoke all on public\.platform_contact_messages from public,anon,authenticated/i);
  assert.match(sql,/platform_has_permission\('communications\.send'\)/);
  assert.match(sql,/platform_contact_audience_too_large/);
+ assert.ok(sql.indexOf("if v_recipients>5000") < sql.indexOf("with recipients as"),"audience cap must be checked before fan-out writes");
  assert.match(sql,/limit v_limit/i);
  assert.match(sql,/platform\.contact_campaign_sent/);
  for(const fn of ['send_to_roles','list_threads','list_messages','mark_read','reply'])assert.match(sql,new RegExp('revoke all on function public\\.gosvt_platform_contact_'+fn+'\\('));
