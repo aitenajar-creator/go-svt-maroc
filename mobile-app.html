@@ -162,7 +162,7 @@ if(!uid)return;
 let channel=client.channel('user-notifications:'+uid)
 .on('postgres_changes',{event:'*',schema:'public',table:'user_notifications',filter:'user_id=eq.'+uid},()=>{if(currentUser?.id===uid)loadNotifications(uid).catch(e=>message('dashboard-status',e.message));});
 if(platformAnnouncementsAvailable)channel=channel.on('postgres_changes',{event:'*',schema:'public',table:'platform_announcement_deliveries',filter:'user_id=eq.'+uid},()=>{if(currentUser?.id===uid)loadNotifications(uid).catch(e=>message('dashboard-status',e.message));});
-if(platformContactNotificationsAvailable)channel=channel.on('postgres_changes',{event:'INSERT',schema:'public',table:'platform_contact_notifications',filter:'user_id=eq.'+uid},()=>{if(currentUser?.id===uid)loadNotifications(uid).catch(e=>message('dashboard-status',e.message));});
+if(platformContactNotificationsAvailable)channel=channel.on('postgres_changes',{event:'*',schema:'public',table:'platform_contact_notifications',filter:'user_id=eq.'+uid},()=>{if(currentUser?.id===uid)loadNotifications(uid).catch(e=>message('dashboard-status',e.message));});
 notificationChannel=channel.subscribe((state)=>{if(state==='CHANNEL_ERROR'||state==='TIMED_OUT')message('dashboard-status','تعذر الاتصال الفوري بالتنبيهات؛ يمكنك تحديثها يدوياً.');});
 }
 async function showSession(user){
