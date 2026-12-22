@@ -85,7 +85,7 @@ function roleTiles(roleSet){
 const out=[];
 if(roleSet.has('student'))out.push(tile('📚','فضاء التلميذ','الدروس والواجبات والنتائج والحصص','/school-student.html'),tile('🧪','مكتبة علوم الحياة والأرض','الدروس والموارد والامتحانات','/#student-space'));
 if(roleSet.has('teacher'))out.push(tile('🧑‍🏫','فضاء الأستاذ','الأقسام والحضور والتقويمات','/teacher-school.html'),tile('👥','مجتمع الأساتذة','الموارد والتبادل المهني','/teacher-community.html'));
-if(roleSet.has('guardian'))out.push(tile('👨‍👩‍👧','فضاء ولي الأمر','متابعة الأبناء والحضور والنتائج المنشورة','/parent-portal.html'));
+if(roleSet.has('guardian')||roleSet.has('parent'))out.push(tile('👨‍👩‍👧','فضاء ولي الأمر','الجدول والواجبات والنتائج والحضور','/school-guardian.html'));
 if(roleSet.has('admin'))out.push(tile('🏫','إدارة المدرسة','تدبير المؤسسة والأقسام','/school-admin.html'));
 out.push(tile('💬','المراسلات المدرسية','المحادثات المباشرة مع أعضاء المؤسسة','/chat.html'));
 return out.length?out.join(''):tile('🌐','الموقع الرئيسي','الدروس والموارد التعليمية','/');
@@ -130,7 +130,8 @@ if(membershipRoles.includes('student'))roleSet.add('student');
 if(membershipRoles.some(x=>['school_owner','school_admin','academic_director','coordinator','finance_manager'].includes(x)))roleSet.add('admin');
 if(!membershipRoles.length&&!roleSet.has('guardian')&&!roleSet.has('teacher')&&!roleSet.has('student')){
 const profileRole=String(profile?.role||user.user_metadata?.role||'student').toLowerCase();
-roleSet.add(profileRole==='admin'?'admin':profileRole);
+const normalizedRole=profileRole==='admin'?'admin':profileRole==='parent'?'guardian':profileRole;
+roleSet.add(normalizedRole);
 }
 $('hello').textContent='مرحباً، '+(profile?.display_name||user.user_metadata?.display_name||'بك');
 $('role-label').textContent=[...roleSet].map(x=>roles[x]||x).join(' / ')||'مستخدم';
