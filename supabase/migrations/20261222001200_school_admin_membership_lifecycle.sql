@@ -15,6 +15,10 @@ create table if not exists public.school_membership_audit_events (
 );
 create index if not exists school_membership_audit_school_created_idx
   on public.school_membership_audit_events(school_id,created_at desc);
+-- Prevent direct client-side role/status edits. All membership writes must pass audited RPCs.
+revoke insert,update,delete on public.school_memberships from authenticated;
+grant select on public.school_memberships to authenticated;
+
 alter table public.school_membership_audit_events enable row level security;
 revoke all on public.school_membership_audit_events from public,anon,authenticated;
 grant all on public.school_membership_audit_events to service_role;
