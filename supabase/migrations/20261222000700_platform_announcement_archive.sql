@@ -1,5 +1,6 @@
 -- Permission-gated archive of official announcements with aggregate-only delivery metrics.
 -- No recipient identities, message bodies, or per-user read receipts are returned.
+-- A fixed audit reason records access without collecting extra free-text personal data.
 create or replace function public.gosvt_platform_list_announcements(
   p_limit integer default 20,
   p_offset integer default 0
