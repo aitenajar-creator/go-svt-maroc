@@ -85,6 +85,8 @@ test('platform announcements fan out once per active recipient, preserve transla
   assert.equal(mine[0].body_en,'English test message');
   assert.equal(mine[0].read_at,null);
   assert.equal((await db.query('select count(*)::int as n from public.platform_announcement_deliveries')).rows[0].n,1,'a recipient can read only their own delivery row');
+  await assert.rejects(db.query('select * from public.platform_announcements'),/permission denied/);
+  await assert.rejects(db.query('update public.platform_announcement_deliveries set read_at=now()'),/permission denied/);
   const marked=(await db.query('select public.gosvt_platform_mark_announcement_read($1) as ok',[mine[0].delivery_id])).rows[0].ok;
   assert.equal(marked,true);
   assert.equal((await db.query('select read_at from public.gosvt_platform_list_my_announcements(15)')).rows[0].read_at!==null,true);
