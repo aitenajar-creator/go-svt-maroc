@@ -56,3 +56,7 @@ test('private contact notification read actions use the protected thread RPC, no
  assert.match(html,/p_thread_id:b\.dataset\.readContact/);
 });
 
+test('mobile app loads the shared language runtime exactly once before application startup',()=>{
+ assert.equal((html.match(/<script src="\\/language-system\\.js/g)||[]).length,1);
+ assert.ok(html.indexOf('<script src="/language-system.js')<html.indexOf('<script>'));
+});
