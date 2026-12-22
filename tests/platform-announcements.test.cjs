@@ -173,6 +173,7 @@ test('announcement archive exposes aggregate read metrics only and audits author
   assert.equal(rows[0].title_fr,'Archive plateforme');
   assert.equal(Object.hasOwn(rows[0],'body_ar'),false);
   assert.equal(Object.hasOwn(rows[0],'user_id'),false);
+  assert.equal(Object.hasOwn(rows[0],'created_by'),false);
   const negativeOffset=(await db.query('select * from public.gosvt_platform_list_announcements(20,-1)')).rows;
   assert.equal(negativeOffset.length,1,'negative offsets are safely normalized to the first page');
   await admin();
@@ -187,6 +188,6 @@ test('announcement archive RPC is capability-gated, paginated, audited and metad
  assert.match(sql,/platform\.announcement_archive_viewed/);
  assert.match(sql,/limit v_limit offset v_offset/i);
  assert.match(sql,/read_count bigint[\s\S]*unread_count bigint/);
- assert.doesNotMatch(sql,/body_ar|body_fr|body_en|user_id/);
+ assert.doesNotMatch(sql,/body_ar|body_fr|body_en|user_id|created_by/);
  assert.match(sql,/revoke all on function public\.gosvt_platform_list_announcements\(integer, integer\) from public, anon/i);
 });
