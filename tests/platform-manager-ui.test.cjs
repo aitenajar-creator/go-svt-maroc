@@ -128,3 +128,21 @@ test('communications center is permission-gated and publishes fully translated a
   assert.match(js, /t\('announcementSuccess'\)\.replace\('\{count\}'/);
   assert.match(js, /announcementUnauthorized:/);
 });
+
+
+test('announcement archive is permission-gated, paginated, multilingual and aggregate-only in the interface',()=>{
+  assert.match(html,/id="pm-announcement-archive-card" class="pm-card pm-hidden"/);
+  assert.match(html,/id="pm-announcement-archive-list"/);
+  assert.match(html,/id="pm-announcement-archive-prev"/);
+  assert.match(html,/id="pm-announcement-archive-next"/);
+  assert.match(js,/gosvt_platform_list_announcements/);
+  assert.match(js,/canReadAnnouncementArchive\(\)/);
+  assert.match(js,/permissions\.includes\('communications\.send'\) \|\| permissions\.includes\('audit\.read'\)/);
+  assert.match(js,/announcementArchivePageSize/);
+  assert.match(js,/announcementArchiveOffset/);
+  assert.match(js,/announcementArchiveRead:/);
+  assert.match(js,/announcementArchiveUnread:/);
+  assert.match(js,/announcementArchiveFailed:/);
+  assert.doesNotMatch(js,/\.from\(['"]platform_announcement_deliveries['"]\)/);
+  assert.doesNotMatch(js,/\.from\(['"]platform_announcements['"]\)/);
+});
