@@ -21,7 +21,8 @@ test('school class management operations are permission checked and audited',()=
  assert.match(sql,/active_school_student_required/i);
  assert.match(sql,/active_school_teacher_required/i);
  assert.match(sql,/invalid_study_level/i);
- assert.match(sql,/invalid_study_track/i);
+ assert.match(sql,/study_track_level_mismatch/i);
+ assert.doesNotMatch(sql,/sm\.role in \('school_owner','school_admin','academic_director','coordinator'\)/i);
  assert.match(sql,/active_subject_required/i);
  assert.match(sql,/p_weekly_hours\*2<>trunc\(p_weekly_hours\*2\)/i);
  assert.match(sql,/meaningful_withdrawal_reason_required/i);
