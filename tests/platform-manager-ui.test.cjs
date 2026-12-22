@@ -7,12 +7,11 @@ const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'platform-management.html'), 'utf8');
 const js = fs.readFileSync(path.join(root, 'platform-management.js'), 'utf8');
 const migration = fs.readFileSync(path.join(root, 'supabase/migrations/20261222000300_platform_manager_governance.sql'), 'utf8');
+const languageSystem = fs.readFileSync(path.join(root, 'language-system.js'), 'utf8');
 
 test('platform command centre uses the site-wide Arabic, French and English language system', () => {
   assert.match(html, /language-system\.js/);
-  assert.match(html, /value="ar"/);
-  assert.match(html, /value="fr"/);
-  assert.match(html, /value="en"/);
+  assert.match(languageSystem, /var LANGS = \['ar', 'fr', 'en'\]/);
   assert.match(html, /data-lang-ar=/);
   assert.match(html, /data-lang-fr=/);
   assert.match(html, /data-lang-en=/);
