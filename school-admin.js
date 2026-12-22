@@ -115,8 +115,8 @@ $('directory-list').addEventListener('click',async e=>{
   say(tr('تم تحديث حالة العضوية وتسجيل العملية.','Statut mis à jour et action auditée.','Membership status updated and audited.'),false);
  }catch(err){button.disabled=false;say(err.message||tr('تعذر تحديث العضوية.','Impossible de modifier le membre.','Could not update membership.'));}
 });
-$('directory-refresh').addEventListener('click',()=>{directoryOffset=0;return loadDirectory();.catch(e=>{$('directory-status').textContent=e.message;}));
-$('directory-role').addEventListener('change',()=>{directoryOffset=0;return loadDirectory();.catch(e=>{$('directory-status').textContent=e.message;}));
+$('directory-refresh').addEventListener('click',()=>{directoryOffset=0;loadDirectory().catch(e=>{$('directory-status').textContent=e.message;});});
+$('directory-role').addEventListener('change',()=>{directoryOffset=0;loadDirectory().catch(e=>{$('directory-status').textContent=e.message;});});
 $('directory-search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();directoryOffset=0;loadDirectory().catch(err=>{$('directory-status').textContent=err.message;});}});
 $('directory-prev').addEventListener('click',()=>{directoryOffset=Math.max(0,directoryOffset-100);loadDirectory().catch(e=>say(e.message));});
 $('directory-next').addEventListener('click',()=>{directoryOffset+=100;loadDirectory().catch(e=>say(e.message));});
