@@ -18,6 +18,8 @@ test('membership lifecycle RPC enforces school and role boundaries',()=>{
   assert.match(sql,/insert into public\.school_membership_audit_events/);
   assert.match(sql,/revoke all on function public\.gosvt_school_admin_set_member_status[\s\S]*from public,anon/);
   assert.match(sql,/grant execute on function public\.gosvt_school_admin_set_member_status[\s\S]*to authenticated/);
+  assert.match(sql,/revoke insert,update,delete on public\\.school_memberships from authenticated/i);
+  assert.match(sql,/grant select on public\\.school_memberships to authenticated/i);
   assert.doesNotMatch(sql,/\b(delete from public\.school_memberships|drop table public\.school_memberships)\b/i);
 });
 
