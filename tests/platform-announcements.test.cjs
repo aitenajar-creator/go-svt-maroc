@@ -68,6 +68,7 @@ test('platform announcements fan out once per active recipient, preserve transla
    ['إعلان المنصة','رسالة عربية للتجربة','Annonce plateforme','Message français de test','Platform notice','English test message',['student','teacher','guardian','school_admin','finance_manager'],'Documented platform-wide academic information notice']
   )).rows[0];
   assert.equal(result.recipient_count,6);
+  await admin();
   const counts=(await db.query('select count(*)::int as n from public.platform_announcement_deliveries where announcement_id=$1',[result.announcement_id])).rows[0];
   assert.equal(counts.n,6);
   const announcement=(await db.query('select title_ar,title_fr,title_en,audience_roles,recipient_count from public.platform_announcements where id=$1',[result.announcement_id])).rows[0];
