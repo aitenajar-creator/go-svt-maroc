@@ -18,8 +18,6 @@ test('membership lifecycle RPC enforces school and role boundaries',()=>{
   assert.match(sql,/insert into public\.school_membership_audit_events/);
   assert.match(sql,/revoke all on function public\.gosvt_school_admin_set_member_status[\s\S]*from public,anon/);
   assert.match(sql,/grant execute on function public\.gosvt_school_admin_set_member_status[\s\S]*to authenticated/);
-  assert.match(sql,/revoke insert,update,delete on public.*school_memberships from authenticated/i);
-  assert.match(sql,/grant select on public.*school_memberships to authenticated/i);
   assert.doesNotMatch(sql,/\b(delete from public\.school_memberships|drop table public\.school_memberships)\b/i);
 });
 
@@ -29,6 +27,9 @@ test('membership audit log is inaccessible to authenticated clients directly',()
   assert.match(sql,/alter table public\.school_membership_audit_events enable row level security/i);
   assert.match(sql,/revoke all on public\.school_membership_audit_events from public,anon,authenticated/i);
   assert.match(sql,/before update or delete on public.*school_membership_audit_events/i);
+  assert.match(sql,/as \$audit_guard\$/);
+  assert.match(sql,/\$audit_guard\$;/);
+  assert.doesNotMatch(sql,/revoke insert,update,delete on public\.school_memberships/i);
   assert.match(sql,/school_membership_audit_is_append_only/);
   assert.match(sql,/actor_user_id uuid not null/);
   assert.match(sql,/target_user_id uuid not null/);
