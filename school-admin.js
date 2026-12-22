@@ -170,10 +170,9 @@ async function loadClassOperations(){
   loadAllClassMembers('student'),
   loadAllClassMembers('teacher'),
   db.from('tutoring_subjects').select('id,name').eq('is_active',true).order('name'),
-  db.from('school_teacher_assignments').select('id,class_id,teacher_id,subject_id,weekly_hours,status').eq('school_id',selectedSchool).in('status',['active','paused']),
-  db.from('school_class_members').select('class_id,student_id').eq('school_id',selectedSchool).eq('status','active')
+  db.from('school_teacher_assignments').select('id,class_id,teacher_id,subject_id,weekly_hours,status').eq('school_id',selectedSchool).in('status',['active','paused'])
  ]);
- for(const r of [years,departments,classes,subjects,assignments,enrollments])if(r.error)throw r.error;
+ for(const r of [years,departments,classes,subjects,assignments])if(r.error)throw r.error;
  classOpsStudents=students;const currentYearIds=new Set((years.data||[]).map(x=>x.id));classOpsClasses=(classes.data||[]).filter(x=>currentYearIds.has(x.academic_year_id));classOpsTeachers=teachers;classOpsSubjects=subjects.data||[];
  fillSelect('class-year',years.data||[],x=>x.name,tr('لا توجد سنة حالية','Aucune année en cours','No current academic year'));
  fillSelect('class-department',departments.data||[],x=>x.name,tr('دون قسم تنظيمي','No department','No department'));
@@ -183,7 +182,12 @@ async function loadClassOperations(){
  fillSelect('enroll-student',classOpsStudents,x=>x.display_name,tr('اختر التلميذ النشط','Choisir un élève actif','Select active student'));
  fillSelect('assign-teacher',classOpsTeachers,x=>x.display_name,tr('اختر الأستاذ النشط','Choisir un enseignant actif','Select active teacher'));
  fillSelect('assign-subject',classOpsSubjects,x=>x.name,tr('اختر المادة','Choisir une matière','Select subject'));
- refreshWithdrawStudents(enrollments.data||[]);
+ let initialEnrollments=[];
+ if($('withdraw-class').value){
+  const {data,error}=await db.from('school_class_members').select('class_id,student_id').eq('school_id',selectedSchool).eq('class_id',$('withdraw-class').value).eq('status','active');
+  if(error)throw error;initialEnrollments=data||[];
+ }
+ refreshWithdrawStudents(initialEnrollments);
  const classMap=new Map(classOpsClasses.map(x=>[x.id,x.name]));
  const teacherMap=new Map(classOpsTeachers.map(x=>[x.user_id,x.display_name]));
  const subjectMap=new Map(classOpsSubjects.map(x=>[x.id,x.name]));
@@ -274,7 +278,7 @@ $('enroll-student-form').addEventListener('submit',submitEnrollment);
 $('assign-teacher-form').addEventListener('submit',submitTeacherAssignment);
 $('withdraw-student-form').addEventListener('submit',submitWithdrawal);
 $('end-assignment-form').addEventListener('submit',submitEndAssignment);
-$('withdraw-class').addEventListener('change',async()=>{try{const {data,error}=await db.from('school_class_members').select('class_id,student_id').eq('school_id',selectedSchool).eq('status','active');if(error)throw error;refreshWithdrawStudents(data||[]);}catch(e){classOpsSay(e.message);}});
+$('withdraw-class').addEventListener('change',async()=>{try{const classId=$('withdraw-class').value;if(!classId){refreshWithdrawStudents([]);return;}const {data,error}=await db.from('school_class_members').select('class_id,student_id').eq('school_id',selectedSchool).eq('class_id',classId).eq('status','active');if(error)throw error;refreshWithdrawStudents(data||[]);}catch(e){classOpsSay(e.message);}});
 $('invitation-list').addEventListener('click',e=>{const button=e.target.closest('[data-invitation-revoke]');if(button)revokeInvitation(button.dataset.invitationRevoke,button);});
 $('directory-list').addEventListener('click',async e=>{
  const button=e.target.closest('[data-member-action]');
