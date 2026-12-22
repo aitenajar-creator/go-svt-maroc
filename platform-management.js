@@ -1,0 +1,319 @@
+(function () {
+  'use strict';
+
+  const client = window.supabaseClient;
+  const $ = id => document.getElementById(id);
+  const tr = {
+    ar: {
+      loading:'جارٍ تحميل مركز القيادة…', noSession:'لم يتم العثور على جلسة دخول.',
+      denied:'لا تملك صلاحية الوصول إلى مركز القيادة.', loadError:'تعذر تحميل بيانات الصلاحيات.',
+      owner:'مالك المنصة', manager:'مدير مفوض', managersLoad:'تعذر تحميل قائمة المديرين.',
+      noManagers:'لا يوجد مديرون مفوضون بعد.', active:'نشط', revoked:'مسحوب',
+      grantSuccess:'تم حفظ التفويض بنجاح.', revokeSuccess:'تم سحب التفويض.',
+      choosePermission:'اختر صلاحية واحدة على الأقل.', grantFailed:'تعذر حفظ التفويض.',
+      reasonRequired:'يرجى إدخال سبب إداري واضح.', reviewFailed:'تعذرت مراجعة المحادثة.',
+      reviewSuccess:'تم تسجيل المراجعة. الرسائل المعروضة محدودة بآخر 200 رسالة.',
+      noMessages:'لا توجد رسائل في هذه المحادثة.', auditFailed:'تعذر تحميل سجل التدقيق.',
+      noAudit:'لا توجد سجلات بعد.', notConfigured:'خدمة قاعدة البيانات غير متاحة.',
+      permissions:'الصلاحيات', grantedAt:'تاريخ التفويض', action:'الإجراء',
+      target:'العنصر المستهدف', reason:'السبب', date:'التاريخ', actor:'المنفذ',
+      sender:'المرسل', message:'الرسالة', conversation:'المحادثة', review:'مراجعة',
+      direct:'فردية', group:'جماعية', unnamed:'غير محدد', readOnly:'قراءة فقط',
+      revoke:'سحب الصلاحية', revokedTag:'مسحوب', auditTitle:'سجل التدقيق',
+      noPermission:'لا توجد صلاحية لهذا القسم.', managerUpdated:'تم تحديث صلاحيات المدير.',
+      permissionAudit:'قراءة سجل التدقيق', permissionChat:'مراجعة المحادثات'
+    },
+    fr: {
+      loading:'Chargement du centre de pilotage…', noSession:'Aucune session de connexion trouvée.',
+      denied:'Vous n’êtes pas autorisé à accéder au centre de pilotage.', loadError:'Impossible de charger les autorisations.',
+      owner:'Propriétaire de la plateforme', manager:'Responsable délégué', managersLoad:'Impossible de charger la liste des responsables.',
+      noManagers:'Aucun responsable délégué pour le moment.', active:'Actif', revoked:'Révoqué',
+      grantSuccess:'Délégation enregistrée.', revokeSuccess:'Autorisation révoquée.',
+      choosePermission:'Sélectionnez au moins une autorisation.', grantFailed:'Impossible d’enregistrer la délégation.',
+      reasonRequired:'Veuillez saisir un motif administratif précis.', reviewFailed:'Impossible d’examiner la conversation.',
+      reviewSuccess:'Examen journalisé. Les messages affichés sont limités aux 200 plus récents.',
+      noMessages:'Aucun message dans cette conversation.', auditFailed:'Impossible de charger le journal d’audit.',
+      noAudit:'Aucune entrée pour le moment.', notConfigured:'Service de base de données indisponible.',
+      permissions:'Autorisations', grantedAt:'Date de délégation', action:'Action',
+      target:'Élément cible', reason:'Motif', date:'Date', actor:'Auteur',
+      sender:'Expéditeur', message:'Message', conversation:'Conversation', review:'Examen',
+      direct:'Individuelle', group:'Groupe', unnamed:'Non défini', readOnly:'Lecture seule',
+      revoke:'Révoquer', revokedTag:'Révoqué', auditTitle:'Journal d’audit',
+      noPermission:'Aucune autorisation pour cette section.', managerUpdated:'Autorisations mises à jour.',
+      permissionAudit:'Consulter le journal d’audit', permissionChat:'Examiner les conversations'
+    },
+    en: {
+      loading:'Loading command centre…', noSession:'No signed-in session was found.',
+      denied:'You are not authorized to access the command centre.', loadError:'Could not load permissions.',
+      owner:'Platform owner', manager:'Delegated manager', managersLoad:'Could not load the manager list.',
+      noManagers:'No delegated managers yet.', active:'Active', revoked:'Revoked',
+      grantSuccess:'Delegation saved successfully.', revokeSuccess:'Permission revoked.',
+      choosePermission:'Select at least one permission.', grantFailed:'Could not save delegation.',
+      reasonRequired:'Enter a clear administrative reason.', reviewFailed:'Could not review the conversation.',
+      reviewSuccess:'Review recorded. Display is limited to the latest 200 messages.',
+      noMessages:'No messages in this conversation.', auditFailed:'Could not load the audit log.',
+      noAudit:'No audit entries yet.', notConfigured:'Database service is unavailable.',
+      permissions:'Permissions', grantedAt:'Granted', action:'Action',
+      target:'Target', reason:'Reason', date:'Date', actor:'Actor',
+      sender:'Sender', message:'Message', conversation:'Conversation', review:'Review',
+      direct:'Direct', group:'Group', unnamed:'Unknown', readOnly:'Read only',
+      revoke:'Revoke access', revokedTag:'Revoked', auditTitle:'Audit log',
+      noPermission:'No permission for this section.', managerUpdated:'Manager permissions updated.',
+      permissionAudit:'Read audit log', permissionChat:'Review conversations'
+    }
+  };
+  let lang = 'ar';
+  let sessionUser = null;
+  let permissions = [];
+  let isOwner = false;
+  let busy = false;
+
+  function language() {
+    const current = window.GOSVTLanguage && window.GOSVTLanguage.get();
+    return Object.prototype.hasOwnProperty.call(tr, current) ? current : lang;
+  }
+  function t(key) { return (tr[language()] || tr.ar)[key] || tr.ar[key] || key; }
+  function setStatus(id, text, kind) {
+    const node = $(id);
+    if (!node) return;
+    node.textContent = text || '';
+    node.className = 'pm-status' + (kind ? ' ' + kind : '');
+  }
+  function node(tag, text, className) {
+    const el = document.createElement(tag);
+    if (text != null) el.textContent = String(text);
+    if (className) el.className = className;
+    return el;
+  }
+  function emptyState(target, text) {
+    target.replaceChildren(node('div', text, 'pm-empty'));
+  }
+  function formatDate(value) {
+    if (!value) return '—';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '—';
+    return new Intl.DateTimeFormat(language() === 'ar' ? 'ar-MA' : language() === 'fr' ? 'fr-FR' : 'en-GB', {
+      dateStyle: 'medium', timeStyle: 'short'
+    }).format(date);
+  }
+  function permissionNames(list) {
+    return (Array.isArray(list) ? list : []).map(value => value === 'audit.read' ? t('permissionAudit') :
+      value === 'chat.review' ? t('permissionChat') : value).join(' · ') || '—';
+  }
+  function show(section) {
+    ['pm-login','pm-denied','pm-app'].forEach(id => $(id).classList.toggle('pm-hidden', id !== section));
+  }
+  function setBusy(value) {
+    busy = value;
+    $('pm-refresh').disabled = value;
+    document.querySelectorAll('#pm-app button[type="submit"]').forEach(button => { button.disabled = value; });
+  }
+
+  async function rpc(name, args) {
+    if (!client || typeof client.rpc !== 'function') throw new Error(t('notConfigured'));
+    const result = await client.rpc(name, args || {});
+    if (result.error) throw result.error;
+    return result.data;
+  }
+
+  async function loadManagers() {
+    const target = $('pm-managers-list');
+    target.replaceChildren();
+    try {
+      const rows = await rpc('gosvt_platform_list_managers');
+      if (!Array.isArray(rows) || !rows.length) return emptyState(target, t('noManagers'));
+      rows.forEach(row => {
+        const item = node('article', null, 'pm-item');
+        const details = node('div');
+        details.append(node('strong', row.display_name || row.user_id));
+        details.append(node('small', row.user_id));
+        details.append(node('small', permissionNames(row.permissions)));
+        details.append(node('small', t('grantedAt') + ': ' + formatDate(row.granted_at)));
+        details.append(node('small', row.is_active ? t('active') : t('revoked')));
+        item.append(details);
+        if (row.is_active) {
+          const revoke = node('button', t('revoke'), 'pm-btn danger');
+          revoke.type = 'button';
+          revoke.addEventListener('click', () => revokeManager(row.user_id));
+          item.append(revoke);
+        }
+        target.append(item);
+      });
+    } catch (error) {
+      emptyState(target, t('managersLoad'));
+    }
+  }
+
+  async function revokeManager(userId) {
+    if (busy) return;
+    const reason = window.prompt(language() === 'ar' ? 'سبب سحب التفويض:' : language() === 'fr' ? 'Motif de révocation :' : 'Reason for revocation:');
+    if (!reason || reason.trim().length < 10) {
+      setStatus('pm-grant-status', t('reasonRequired'), 'error');
+      return;
+    }
+    setBusy(true);
+    try {
+      await rpc('gosvt_platform_set_manager', {
+        p_user_id: userId, p_permissions: [], p_is_active: false, p_reason: reason.trim()
+      });
+      setStatus('pm-grant-status', t('revokeSuccess'), 'success');
+      await loadManagers();
+      await loadAudit();
+    } catch (error) {
+      setStatus('pm-grant-status', error.message || t('grantFailed'), 'error');
+    } finally { setBusy(false); }
+  }
+
+  async function saveManager(event) {
+    event.preventDefault();
+    if (busy) return;
+    const userId = $('pm-user-id').value.trim();
+    const selected = Array.from(document.querySelectorAll('input[name="pm-permission"]:checked')).map(input => input.value);
+    const reason = $('pm-grant-reason').value.trim();
+    if (!selected.length) return setStatus('pm-grant-status', t('choosePermission'), 'error');
+    if (reason.length < 10) return setStatus('pm-grant-status', t('reasonRequired'), 'error');
+    setBusy(true);
+    try {
+      await rpc('gosvt_platform_set_manager', {
+        p_user_id: userId, p_permissions: selected, p_is_active: true, p_reason: reason
+      });
+      $('pm-grant-form').reset();
+      setStatus('pm-grant-status', t('grantSuccess'), 'success');
+      await loadManagers();
+      await loadAudit();
+    } catch (error) {
+      setStatus('pm-grant-status', error.message || t('grantFailed'), 'error');
+    } finally { setBusy(false); }
+  }
+
+  async function reviewConversation(event) {
+    event.preventDefault();
+    if (busy) return;
+    const kind = $('pm-chat-kind').value;
+    const id = $('pm-chat-id').value.trim();
+    const reason = $('pm-chat-reason').value.trim();
+    if (reason.length < 20) return setStatus('pm-chat-status', t('reasonRequired'), 'error');
+    setBusy(true);
+    $('pm-chat-results').replaceChildren();
+    try {
+      const rows = await rpc('gosvt_platform_review_chat', {
+        p_conversation_kind: kind, p_conversation_id: id, p_reason: reason, p_limit: 100
+      });
+      setStatus('pm-chat-status', t('reviewSuccess'), 'success');
+      renderMessages(Array.isArray(rows) ? rows : []);
+      await loadAudit();
+    } catch (error) {
+      setStatus('pm-chat-status', error.message || t('reviewFailed'), 'error');
+    } finally { setBusy(false); }
+  }
+
+  function renderMessages(rows) {
+    const target = $('pm-chat-results');
+    target.replaceChildren();
+    if (!rows.length) return emptyState(target, t('noMessages'));
+    const table = node('table');
+    const head = node('thead');
+    const header = node('tr');
+    [t('date'), t('sender'), t('message')].forEach(label => header.append(node('th', label)));
+    head.append(header); table.append(head);
+    const body = node('tbody');
+    rows.forEach(row => {
+      const trNode = node('tr');
+      trNode.append(node('td', formatDate(row.message_created_at)));
+      trNode.append(node('td', row.sender_id || '—'));
+      trNode.append(node('td', row.message_body || ''));
+      body.append(trNode);
+    });
+    table.append(body); target.append(table);
+  }
+
+  async function loadAudit() {
+    const target = $('pm-audit-list');
+    if (!permissions.includes('audit.read') && !isOwner) {
+      $('pm-audit-card').classList.add('pm-hidden');
+      return;
+    }
+    target.replaceChildren();
+    try {
+      const { data, error } = await client.from('platform_governance_audit')
+        .select('id,actor_id,action,target_type,target_id,reason,created_at')
+        .order('created_at', { ascending: false }).limit(50);
+      if (error) throw error;
+      if (!data || !data.length) return emptyState(target, t('noAudit'));
+      const table = node('table');
+      const head = node('thead');
+      const header = node('tr');
+      [t('date'), t('actor'), t('action'), t('target'), t('reason')].forEach(label => header.append(node('th', label)));
+      head.append(header); table.append(head);
+      const body = node('tbody');
+      data.forEach(row => {
+        const trNode = node('tr');
+        [formatDate(row.created_at), row.actor_id || '—', row.action, [row.target_type, row.target_id].filter(Boolean).join(' · '), row.reason || '—']
+          .forEach(value => trNode.append(node('td', value)));
+        body.append(trNode);
+      });
+      table.append(body); target.append(table);
+    } catch (error) {
+      emptyState(target, t('auditFailed'));
+    }
+  }
+
+  async function refresh() {
+    if (busy) return;
+    setBusy(true);
+    try {
+      permissions = await rpc('gosvt_platform_my_permissions');
+      permissions = Array.isArray(permissions) ? permissions : [];
+      isOwner = false;
+      try { await rpc('gosvt_platform_list_managers'); isOwner = true; } catch (_) {}
+      if (!permissions.length && !isOwner) { show('pm-denied'); return; }
+      show('pm-app');
+      $('pm-role').textContent = isOwner ? t('owner') : t('manager');
+      $('pm-managers-card').classList.toggle('pm-hidden', !isOwner);
+      $('pm-chat-card').classList.toggle('pm-hidden', !(isOwner || permissions.includes('chat.review')));
+      $('pm-audit-card').classList.toggle('pm-hidden', !(isOwner || permissions.includes('audit.read')));
+      const nameResult = await client.from('profiles').select('display_name').eq('id', sessionUser.id).maybeSingle();
+      $('pm-identity-name').textContent = nameResult.data?.display_name || sessionUser.email || sessionUser.id;
+      const tasks = [];
+      if (isOwner) tasks.push(loadManagers());
+      if (isOwner || permissions.includes('audit.read')) tasks.push(loadAudit());
+      if (!(isOwner || permissions.includes('chat.review'))) $('pm-chat-card').classList.add('pm-hidden');
+      await Promise.allSettled(tasks);
+    } catch (error) {
+      show('pm-denied');
+      setStatus('pm-global-status', error.message || t('loadError'), 'error');
+    } finally { setBusy(false); }
+  }
+
+  async function start() {
+    if (!client || !client.auth) { show('pm-login'); return; }
+    const { data, error } = await client.auth.getSession();
+    if (error || !data?.session?.user) { show('pm-login'); return; }
+    sessionUser = data.session.user;
+    await refresh();
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    $('pm-grant-form').addEventListener('submit', saveManager);
+    $('pm-chat-form').addEventListener('submit', reviewConversation);
+    $('pm-refresh').addEventListener('click', refresh);
+    document.addEventListener('gosvt:languagechange', event => {
+      lang = event.detail?.language || lang;
+      if (sessionUser) {
+        $('pm-role').textContent = isOwner ? t('owner') : t('manager');
+        loadManagers();
+        loadAudit();
+      }
+    });
+    if (client?.auth?.onAuthStateChange) {
+      client.auth.onAuthStateChange((event, session) => {
+        if (event === 'SIGNED_OUT' || !session?.user) {
+          sessionUser = null; permissions = []; isOwner = false; show('pm-login');
+        } else if (session.user.id !== sessionUser?.id) {
+          sessionUser = session.user; refresh();
+        }
+      });
+    }
+    start();
+  });
+})();
