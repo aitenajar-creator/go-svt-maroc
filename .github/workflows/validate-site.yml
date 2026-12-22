@@ -1,3 +1,4 @@
+# CI lane for the stacked school class-management workstream
 name: Validate site assets
 
 on:
