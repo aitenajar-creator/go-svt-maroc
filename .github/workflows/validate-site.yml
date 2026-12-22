@@ -3,7 +3,7 @@ name: Validate site assets
 on:
   workflow_call:
   push:
-    branches: [main]
+    branches: [main, feature/school-class-management]
   pull_request:
     branches: [main]
   workflow_dispatch:
