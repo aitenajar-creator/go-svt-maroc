@@ -1,6 +1,6 @@
 -- Role-scoped, read-only school member directory.
 -- School owner/admin/academic director can inspect the school roster.
--- Coordinators are limited to learners in classes and teachers assigned to those classes.
+-- Coordinators are limited to learners in active classes and teachers assigned to active classes.
 -- Finance managers deliberately receive no roster access.
 
 create or replace function public.gosvt_school_admin_list_members(
@@ -26,6 +26,7 @@ as $$
 declare
   v_actor uuid := auth.uid();
   v_role text;
+  v_filter text := coalesce(p_role, 'all');
   v_search text := nullif(btrim(p_search), '');
   v_limit integer := least(greatest(coalesce(p_limit, 50), 1), 100);
   v_offset integer := greatest(coalesce(p_offset, 0), 0);
@@ -33,7 +34,7 @@ begin
   if v_actor is null or p_school_id is null then
     raise exception 'school_directory_not_authorized' using errcode = '42501';
   end if;
-  if p_role not in ('all','student','teacher') then
+  if v_filter not in ('all','student','teacher') then
     raise exception 'invalid_school_directory_role' using errcode = '22023';
   end if;
 
@@ -53,40 +54,49 @@ begin
 
   return query
   with scoped_members as (
-    select distinct sm.user_id, sm.role, sm.status, sm.joined_at,
-      coalesce(array_agg(distinct c.name) filter (where c.name is not null), '{}'::text[]) as class_names
+    select sm.user_id, sm.role, sm.status, sm.joined_at,
+      array(
+        select distinct linked.class_name
+        from (
+          select c.name as class_name
+          from public.school_class_members scm
+          join public.school_classes c on c.id=scm.class_id and c.school_id=scm.school_id
+          where sm.role='student' and scm.school_id=p_school_id
+            and scm.student_id=sm.user_id and scm.status='active' and c.status='active'
+          union all
+          select c.name
+          from public.school_teacher_assignments sta
+          join public.school_classes c on c.id=sta.class_id and c.school_id=sta.school_id
+          where sm.role='teacher' and sta.school_id=p_school_id
+            and sta.teacher_id=sm.user_id and sta.status='active' and c.status='active'
+        ) linked
+        order by linked.class_name
+      )::text[] as class_names
     from public.school_memberships sm
-    left join public.school_class_members scm
-      on scm.school_id = sm.school_id
-     and scm.student_id = sm.user_id
-     and scm.status = 'active'
-    left join public.school_classes c
-      on c.id = scm.class_id and c.school_id = sm.school_id
     where sm.school_id = p_school_id
       and sm.status in ('active','invited','suspended')
       and sm.role in ('student','teacher')
-      and (p_role = 'all' or sm.role = p_role)
+      and (v_filter = 'all' or sm.role = v_filter)
       and (
         v_role in ('school_owner','school_admin','academic_director')
         or (
           v_role = 'coordinator'
           and (
             (sm.role = 'student' and exists (
-              select 1 from public.school_class_members scm2
-              join public.school_classes c2 on c2.id=scm2.class_id and c2.school_id=scm2.school_id
-              where scm2.school_id=p_school_id and scm2.student_id=sm.user_id
-                and scm2.status='active' and c2.status='active'
+              select 1 from public.school_class_members scm
+              join public.school_classes c on c.id=scm.class_id and c.school_id=scm.school_id
+              where scm.school_id=p_school_id and scm.student_id=sm.user_id
+                and scm.status='active' and c.status='active'
             ))
             or (sm.role = 'teacher' and exists (
               select 1 from public.school_teacher_assignments sta
-              join public.school_classes c3 on c3.id=sta.class_id and c3.school_id=sta.school_id
+              join public.school_classes c on c.id=sta.class_id and c.school_id=sta.school_id
               where sta.school_id=p_school_id and sta.teacher_id=sm.user_id
-                and sta.status='active' and c3.status='active'
+                and sta.status='active' and c.status='active'
             ))
           )
         )
       )
-    group by sm.user_id, sm.role, sm.status, sm.joined_at
   )
   select m.user_id,
     coalesce(nullif(btrim(p.display_name), ''), '—')::text,
