@@ -115,3 +115,11 @@ test('school administration is not linked to a nonexistent page while its worksp
  assert.match(html,/واجهة التدبير المدرسي قيد الاستكمال/);
  assert.match(html,/School management workspace is being completed/);
 });
+
+
+test('role-based cards are re-rendered when the shared language selector changes and role cache is cleared on logout',()=>{
+ assert.match(html,/document\.addEventListener\('gosvt:languagechange'/);
+ assert.match(html,/\$\('tiles'\)\.innerHTML=roleTiles\(currentRoleSet\)/);
+ assert.match(html,/currentRoleSet=new Set\(roleSet\)/);
+ assert.match(html,/if\(!user\)\{currentRoleSet=new Set\(\)/);
+});
