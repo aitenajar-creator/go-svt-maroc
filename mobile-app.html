@@ -68,7 +68,7 @@
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),client=window.supabaseClient;
-let installPrompt=null,currentUser=null,notificationChannel=null,platformAnnouncementsAvailable=false;
+let installPrompt=null,currentUser=null,notificationChannel=null,platformAnnouncementsAvailable=false,platformContactNotificationsAvailable=false;
 const roles={student:'تلميذ(ة)',teacher:'أستاذ(ة)',parent:'ولي الأمر',guardian:'ولي الأمر',admin:'الإدارة',school_admin:'إدارة المؤسسة'};
 const tile=(icon,title,desc,url,disabled=false)=>'<a class="tile'+(disabled?' disabled':'')+'" '+(disabled?'aria-disabled="true"':'href="'+url+'"')+'><span class="ico">'+icon+'</span><strong>'+title+'</strong><small>'+desc+'</small></a>';
 function message(id,value,error=true){$(id).textContent=value||'';$(id).style.color=error?'#a34436':'#28704c';}
@@ -111,11 +111,17 @@ const esc=value=>String(value==null?'':value).replace(/[&<>"']/g,char=>({'&':'&a
 async function loadNotifications(uid){
 const box=$('notification-list');if(!box||!uid)return;
 box.innerHTML='<p class="muted">جارٍ تحميل التنبيهات...</p>';
-const [{data,error},announcementResult]=await Promise.all([
+const [notificationResult,announcementResult,contactResult]=await Promise.all([
 client.from('user_notifications').select('id,notification_type,title,message,action_url,created_at,read_at').eq('user_id',uid).order('created_at',{ascending:false}).limit(15),
-client.rpc('gosvt_platform_list_my_announcements',{p_limit:15})
+client.rpc('gosvt_platform_list_my_announcements',{p_limit:15}),
+client.from('platform_contact_notifications').select('id,title_ar,title_fr,title_en,message_ar,message_fr,message_en,action_url,created_at,read_at').eq('user_id',uid).order('created_at',{ascending:false}).limit(15)
 ]);
-if(error)throw error;
+if(notificationResult.error)throw notificationResult.error;
+const data=notificationResult.data||[];
+const contactError=contactResult?.error||null;
+const missingContactNotifications=contactError&&(contactError.code==='42P01'||contactError.code==='PGRST205'||/platform_contact_notifications.*(not found|schema cache)|relation .* does not exist/i.test(contactError.message||''));
+if(contactError&&!missingContactNotifications)throw contactError;
+platformContactNotificationsAvailable=!contactError;
 const announcementError=announcementResult?.error||null;
 const missingAnnouncementRpc=announcementError&&(announcementError.code==='PGRST202'||/gosvt_platform_list_my_announcements.*(not found|schema cache)|function .* does not exist/i.test(announcementError.message||''));
 if(announcementError&&!missingAnnouncementRpc)throw announcementError;
@@ -130,7 +136,13 @@ message:n['body_'+lang]||n.body_ar||'',
 action_url:null,created_at:n.created_at,read_at:n.read_at,
 announcement_delivery_id:n.delivery_id
 }));
-const rows=[...(data||[]),...platformRows]
+const contactRows=platformContactNotificationsAvailable?(contactResult.data||[]).map(n=>({
+id:n.id,notification_type:'platform_contact_message',
+title:n['title_'+lang]||n.title_ar||'',
+message:n['message_'+lang]||n.message_ar||'',
+action_url:n.action_url,created_at:n.created_at,read_at:n.read_at
+})):[];
+const rows=[...(data||[]),...platformRows,...contactRows]
 .sort((a,b)=>new Date(b.created_at).getTime()-new Date(a.created_at).getTime()).slice(0,15);
 setNotificationBadge(rows.filter(n=>!n.read_at).length);
 if(!rows.length){box.innerHTML='<p class="muted">'+esc(window.GOSVTLanguage?.t?.('لا توجد تنبيهات جديدة.')||'لا توجد تنبيهات جديدة.')+'</p>';return;}
@@ -150,6 +162,7 @@ if(!uid)return;
 let channel=client.channel('user-notifications:'+uid)
 .on('postgres_changes',{event:'*',schema:'public',table:'user_notifications',filter:'user_id=eq.'+uid},()=>{if(currentUser?.id===uid)loadNotifications(uid).catch(e=>message('dashboard-status',e.message));});
 if(platformAnnouncementsAvailable)channel=channel.on('postgres_changes',{event:'*',schema:'public',table:'platform_announcement_deliveries',filter:'user_id=eq.'+uid},()=>{if(currentUser?.id===uid)loadNotifications(uid).catch(e=>message('dashboard-status',e.message));});
+if(platformContactNotificationsAvailable)channel=channel.on('postgres_changes',{event:'INSERT',schema:'public',table:'platform_contact_notifications',filter:'user_id=eq.'+uid},()=>{if(currentUser?.id===uid)loadNotifications(uid).catch(e=>message('dashboard-status',e.message));});
 notificationChannel=channel.subscribe((state)=>{if(state==='CHANNEL_ERROR'||state==='TIMED_OUT')message('dashboard-status','تعذر الاتصال الفوري بالتنبيهات؛ يمكنك تحديثها يدوياً.');});
 }
 async function showSession(user){
