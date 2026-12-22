@@ -67,7 +67,7 @@ async function loadDirectory(){
   const classes=Array.isArray(row.class_names)?row.class_names.filter(Boolean):[];
   const joined=row.joined_at?new Date(row.joined_at).toLocaleDateString(lang()==='fr'?'fr-FR':lang()==='en'?'en-GB':'ar-MA'):'';
   const actorRole=school.membershipRole;
-  const canManage=['school_owner','school_admin'].includes(actorRole)&&row.member_role!=='school_owner';
+  const canManage=['school_owner','school_admin'].includes(actorRole)&&row.member_role!=='school_owner'&&['active','suspended'].includes(row.membership_status);
   const actionLabel=row.membership_status==='suspended'?tr('إعادة التفعيل','Réactiver','Reactivate'):tr('تعليق العضوية','Suspendre','Suspend membership');
   const actionButton=canManage?'<button type="button" class="directory-action" data-member-action="'+(row.membership_status==='suspended'?'active':'suspended')+'" data-user-id="'+esc(row.user_id)+'" data-member-name="'+esc(row.display_name)+'">'+actionLabel+'</button>':'';
   return '<article class="directory-person"><div class="directory-avatar">'+(row.member_role==='teacher'?'🧑‍🏫':'🎓')+'</div><div class="directory-person-main"><strong>'+esc(row.display_name)+'</strong><div class="directory-meta"><span>'+esc(roleLabel(row.member_role))+'</span><span>'+esc(statusLabel(row.membership_status))+'</span></div><small>'+esc(classes.length?classes.join('، '):tr('لا يوجد قسم مرتبط','Aucune classe associée','No linked class'))+'</small><small>'+esc(joined?tr('تاريخ الانضمام: ','Date d’adhésion : ','Joined: ')+joined:'')+'</small>'+actionButton+'</div></article>';
