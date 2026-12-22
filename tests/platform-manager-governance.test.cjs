@@ -60,6 +60,11 @@ test('owner can list delegated managers and signed-in users can read only their 
   assert.match(sql, /grant execute on function public\.gosvt_platform_list_managers\(\) to authenticated/i);
 });
 
+test('governance settings are inaccessible to browser roles', () => {
+  assert.match(sql, /alter table public\\.platform_governance_settings enable row level security/i);
+  assert.match(sql, /revoke all on public\\.platform_governance_settings from anon, authenticated/i);
+});
+
 test('conversation review remains disabled until an approved privacy notice rollout', () => {
   assert.match(sql, /chat_review_enabled boolean not null default false/i);
   assert.match(sql, /chat_review_notice_version text/i);
