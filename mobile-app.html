@@ -81,6 +81,21 @@ badge.textContent=count>99?'99+':String(count);
 badge.classList.toggle('hidden',!count);
 }
 
+async function loadPlatformManagementEntry(user){
+const grid=$('tiles');if(!grid||!user)return;
+try{
+const result=await client.rpc('gosvt_platform_my_permissions');
+let allowed=!result.error&&Array.isArray(result.data)&&result.data.length>0;
+if(!allowed){const owner=await client.rpc('gosvt_platform_list_managers');allowed=!owner.error;}
+if(!allowed||currentUser?.id!==user.id)return;
+if(document.getElementById('platform-management-entry'))return;
+const link=document.createElement('a');link.id='platform-management-entry';link.className='tile';link.href='/platform-management.html';
+const icon=document.createElement('span');icon.className='ico';icon.textContent='🛡️';
+const title=document.createElement('strong');title.textContent='مركز قيادة المنصة';title.setAttribute('data-lang-ar','مركز قيادة المنصة');title.setAttribute('data-lang-fr','Centre de pilotage');title.setAttribute('data-lang-en','Platform command centre');
+const desc=document.createElement('small');desc.textContent='إدارة مفوضة وإشراف موثق';desc.setAttribute('data-lang-ar','إدارة مفوضة وإشراف موثق');desc.setAttribute('data-lang-fr','Administration déléguée et supervision');desc.setAttribute('data-lang-en','Delegated administration and oversight');
+link.append(icon,title,desc);grid.append(link);
+}catch(error){console.warn('[GO SVT] platform management entry unavailable:',error);}
+}
 function roleTiles(roleSet){
 const out=[];
 if(roleSet.has('student'))out.push(tile('📚','فضاء التلميذ','الدروس والواجبات والنتائج والحصص','/school-student.html'),tile('🧪','مكتبة علوم الحياة والأرض','الدروس والموارد والامتحانات','/#student-space'));
@@ -135,6 +150,7 @@ roleSet.add(profileRole==='admin'?'admin':profileRole);
 $('hello').textContent='مرحباً، '+(profile?.display_name||user.user_metadata?.display_name||'بك');
 $('role-label').textContent=[...roleSet].map(x=>roles[x]||x).join(' / ')||'مستخدم';
 $('tiles').innerHTML=roleTiles(roleSet);
+loadPlatformManagementEntry(user);
 $('role-notice').innerHTML='';
 $('account-identity').textContent=user.email||'حساب GO SVT Maroc';
 const chatFrame=$('chat-frame');if(chatFrame.dataset.userId!==user.id){chatFrame.dataset.userId=user.id;chatFrame.src='/chat.html?embedded=1';}
@@ -225,4 +241,5 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serv
 boot().catch(e=>{$('login').classList.remove('hidden');$('dashboard').classList.add('hidden');message('login-status',e.message||'تعذر تحميل التطبيق.');});
 })();
 </script>
+<script src="/language-system.js?v=20261210-english-dictionary-v14" defer></script>
 </body></html>
