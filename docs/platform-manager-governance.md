@@ -15,9 +15,13 @@ This migration introduces a delegated platform-staff model without changing `pro
 
 The only grantable capabilities in this first increment are `audit.read` and `chat.review`. Additional permissions will be added only alongside their working database operations, tests, and manager UI modules; there are no placeholder grants.
 
+## Interface and language
+
+The command centre uses the same three-language selector and persisted language preference as the main site: Arabic, French, and English. Its static labels use the shared language system, while dynamic manager, audit, and review states are translated in the page module. Arabic uses RTL; French and English use LTR.
+
 ## Important rollout boundary
 
-This PR only adds the governance backend foundation. It does not add a manager login shortcut or a manager dashboard, does not change any existing RLS policy to grant managers broad access, does not apply the migration to production, and does not activate any manager account. The UI and each domain permission must be delivered in separate reviewed increments.
+This PR adds a responsive command-centre page at `platform-management.html`, connected to the authenticated governance RPCs. The mobile app reveals its entry only after the permission RPC authorizes the signed-in account. The page uses the site's shared Arabic/French/English language system (`language-system.js`), including RTL/LTR direction switching. The page does not grant permissions itself, and existing RLS policies are not widened. The migration has not been applied to production and no manager account has been activated; the page remains unavailable until the reviewed migration is applied. Additional domain permissions and management modules will be delivered only with their own backend enforcement and tests.
 
 Before enabling conversation review for real users, publish a clear platform privacy notice explaining that authorized safety staff may review conversations for documented safeguarding and platform-governance reasons. Access must remain reasoned and audited; no hidden bulk export is provided.
 
