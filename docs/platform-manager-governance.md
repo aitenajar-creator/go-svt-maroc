@@ -8,7 +8,7 @@ This migration introduces a delegated platform-staff model without changing `pro
 - The owner-only `gosvt_platform_set_manager` RPC grants, updates, or revokes a delegated manager's explicit permission set.
 - Browser clients cannot read or write `platform_staff_roles` directly.
 - `platform_governance_audit` is append-only for application roles. It records manager changes and privileged conversation reviews without copying message content into the audit record.
-- The conversation-review RPC requires the `chat.review` capability and a reason of 20–1000 characters. It returns at most 200 recent message rows from one direct or group conversation and records the review before returning message content.
+- The conversation-review RPC requires the `chat.review` capability and a reason of 20–1000 characters. It returns at most 200 recent message rows from one direct or group conversation and records the review before returning message content. **It is disabled by default in the database** until a separate reviewed rollout publishes and confirms the privacy notice for affected users.
 - `gosvt_platform_admin()` is intentionally unchanged; delegated managers do not inherit existing owner-only administration policies.
 
 ## Initial permission keys
@@ -23,7 +23,7 @@ The command centre uses the same three-language selector and persisted language 
 
 This PR adds a responsive command-centre page at `platform-management.html`, connected to the authenticated governance RPCs. The mobile app reveals its entry only after the permission RPC authorizes the signed-in account. The page uses the site's shared Arabic/French/English language system (`language-system.js`), including RTL/LTR direction switching. The page does not grant permissions itself, and existing RLS policies are not widened. The migration has not been applied to production and no manager account has been activated; the page remains unavailable until the reviewed migration is applied. Additional domain permissions and management modules will be delivered only with their own backend enforcement and tests.
 
-Before enabling conversation review for real users, publish a clear platform privacy notice explaining that authorized safety staff may review conversations for documented safeguarding and platform-governance reasons. Access must remain reasoned and audited; no hidden bulk export is provided.
+Conversation review remains disabled by default. A future, separate reviewed migration must enable it only after a clear platform privacy notice has been published to affected users, explaining that authorized safety staff may review conversations for documented safeguarding and platform-governance reasons. Access must remain reasoned and audited; no hidden bulk export is provided.
 
 ## Migration creation note
 
