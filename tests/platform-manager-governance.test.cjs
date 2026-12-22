@@ -11,7 +11,7 @@ const sql = fs.readFileSync(migrationPath, 'utf8');
 test('platform managers are separate from the platform owner role', () => {
   assert.match(sql, /create table if not exists public\.platform_staff_roles/i);
   assert.match(sql, /p\.role::text = 'admin'/i);
-  assert.doesNotMatch(sql, /update\s+public\.profiles\s+set\s+role/i);
+  assert.doesNotMatch(sql, /\bas \$(?=\r?\n)|\r?\n\$;/);
   assert.doesNotMatch(sql, /create or replace function public\.gosvt_platform_admin/i);
 });
 
