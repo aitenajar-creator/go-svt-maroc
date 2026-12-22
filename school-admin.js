@@ -173,7 +173,16 @@ async function loadClassOperations(){
   db.from('school_teacher_assignments').select('id,class_id,teacher_id,subject_id,weekly_hours,status').eq('school_id',selectedSchool).in('status',['active','paused'])
  ]);
  for(const r of [years,departments,classes,subjects,assignments])if(r.error)throw r.error;
- classOpsStudents=students;const currentYearIds=new Set((years.data||[]).map(x=>x.id));classOpsClasses=(classes.data||[]).filter(x=>currentYearIds.has(x.academic_year_id));classOpsTeachers=teachers;classOpsSubjects=subjects.data||[];
+ const currentYearIds=new Set((years.data||[]).map(x=>x.id));
+ classOpsClasses=(classes.data||[]).filter(x=>currentYearIds.has(x.academic_year_id));
+ let currentEnrollments=[];
+ if(classOpsClasses.length){
+  const {data,error}=await db.from('school_class_members').select('student_id').eq('school_id',selectedSchool).eq('status','active').in('class_id',classOpsClasses.map(x=>x.id));
+  if(error)throw error;currentEnrollments=data||[];
+ }
+ const enrolledStudentIds=new Set(currentEnrollments.map(x=>x.student_id));
+ classOpsStudents=students.filter(x=>!enrolledStudentIds.has(x.user_id));
+ classOpsTeachers=teachers;classOpsSubjects=subjects.data||[];
  fillSelect('class-year',years.data||[],x=>x.name,tr('لا توجد سنة حالية','Aucune année en cours','No current academic year'));
  if((years.data||[]).length)$('class-year').value=years.data[0].id;
  fillSelect('class-department',departments.data||[],x=>x.name,tr('دون قسم تنظيمي','No department','No department'));
