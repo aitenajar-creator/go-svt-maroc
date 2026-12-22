@@ -155,7 +155,8 @@ body{background:radial-gradient(ellipse at 88% 2%,#dce6ff 0,transparent 34%),lin
 const $=id=>document.getElementById(id),client=window.supabaseClient;
 let installPrompt=null,currentUser=null,notificationChannel=null,platformAnnouncementsAvailable=false,platformContactNotificationsAvailable=false;
 const roles={student:'تلميذ(ة)',teacher:'أستاذ(ة)',parent:'ولي الأمر',guardian:'ولي الأمر',admin:'الإدارة',school_admin:'إدارة المؤسسة'};
-const tile=(icon,title,desc,url,disabled=false)=>'<a class="tile'+(disabled?' disabled':'')+'" '+(disabled?'aria-disabled="true"':'href="'+url+'"')+'><span class="ico">'+icon+'</span><strong>'+title+'</strong><small>'+desc+'</small></a>';
+const t3=(ar,fr,en)=>{const lang=window.GOSVTLanguage?.get?.()||'ar';return lang==='fr'?fr:lang==='en'?en:ar;};
+const tile=(icon,title,desc,url,disabled=false)=>'<a class="tile'+(disabled?' disabled':'')+'" '+(disabled?'aria-disabled="true"':'href="'+url+'"')+'><span class="ico">'+icon+'</span><strong>'+esc(title)+'</strong><small>'+esc(desc)+'</small></a>';
 function message(id,value,error=true){$(id).textContent=value||'';$(id).style.color=error?'#a34436':'#28704c';}
 function setActiveView(name){
 const views=['chats','school','notifications','account'];
@@ -185,12 +186,22 @@ link.append(icon,title,desc);grid.append(link);
 }
 function roleTiles(roleSet){
 const out=[];
-if(roleSet.has('student'))out.push(tile('📚','فضاء التلميذ','الدروس والواجبات والنتائج والحصص','/school-student.html'),tile('🧪','مكتبة علوم الحياة والأرض','الدروس والموارد والامتحانات','/#student-space'));
-if(roleSet.has('teacher'))out.push(tile('🧑‍🏫','فضاء الأستاذ','الأقسام والحضور والتقويمات','/teacher-school.html'),tile('👥','مجتمع الأساتذة','الموارد والتبادل المهني','/teacher-community.html'));
-if(roleSet.has('guardian'))out.push(tile('👨‍👩‍👧','فضاء ولي الأمر','متابعة الأبناء والحضور والنتائج المنشورة','/parent-portal.html'));
-if(roleSet.has('admin'))out.push(tile('🏫','إدارة المدرسة','تدبير المؤسسة والأقسام','/school-admin.html'));
-out.push(tile('💬','المراسلات المدرسية','المحادثات المباشرة مع أعضاء المؤسسة','/chat.html'));
-return out.length?out.join(''):tile('🌐','الموقع الرئيسي','الدروس والموارد التعليمية','/');
+if(roleSet.has('student'))out.push(
+ tile('📚',t3('فضاء التلميذ','Espace élève','Student space'),t3('الدروس والواجبات والنتائج والحصص','Cours, devoirs, résultats et séances','Lessons, assignments, results and sessions'),'/school-student.html'),
+ tile('🧪',t3('مكتبة علوم الحياة والأرض','Bibliothèque SVT','Life & Earth Sciences library'),t3('الدروس والموارد والامتحانات','Cours, ressources et examens','Lessons, resources and exams'),'/#student-space')
+);
+if(roleSet.has('teacher'))out.push(
+ tile('🧑‍🏫',t3('فضاء الأستاذ','Espace enseignant','Teacher space'),t3('الأقسام والحضور والتقويمات','Classes, présence et évaluations','Classes, attendance and assessments'),'/teacher-school.html'),
+ tile('👥',t3('مجتمع الأساتذة','Communauté enseignante','Teacher community'),t3('الموارد والتبادل المهني','Ressources et échanges professionnels','Resources and professional exchange'),'/teacher-community.html')
+);
+if(roleSet.has('guardian'))out.push(
+ tile('👨‍👩‍👧',t3('فضاء ولي الأمر','Espace parent','Parent space'),t3('متابعة الأبناء والحضور والنتائج المنشورة','Suivi des enfants, absences et résultats publiés','Children, attendance and published results'),'/parent-portal.html')
+);
+if(roleSet.has('admin'))out.push(
+ tile('🏫',t3('إدارة المدرسة','Administration scolaire','School administration'),t3('تدبير المؤسسة والأقسام','Gestion de l’établissement et des classes','Manage the school and classes'),'/school-admin.html')
+);
+out.push(tile('💬',t3('المراسلات المدرسية','Messagerie scolaire','School messaging'),t3('المحادثات المباشرة مع أعضاء المؤسسة','Échanges directs avec les membres de l’établissement','Direct conversations with school members'),'/chat.html'));
+return out.length?out.join(''):tile('🌐',t3('الموقع الرئيسي','Site principal','Main website'),t3('الدروس والموارد التعليمية','Cours et ressources pédagogiques','Lessons and learning resources'),'/');
 }
 const esc=value=>String(value==null?'':value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 async function loadNotifications(uid){
