@@ -876,6 +876,9 @@ function buildUI() {
     const fab = document.createElement('div');
     fab.className = 'gs-fab-group';
     fab.innerHTML = `
+        <a class="gs-app-entry" href="/mobile-app.html" aria-label="الدخول إلى التطبيق">
+            <span aria-hidden="true">📱</span><span>الدخول إلى التطبيق</span>
+        </a>
         <button type="button" class="gs-fab" id="gs-install-btn" hidden>📲</button>
         <button type="button" class="gs-fab" id="gs-theme-btn">🌙</button>
         <button type="button" class="gs-fab" id="gs-search-btn">🔎</button>`;
