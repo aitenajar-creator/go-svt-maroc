@@ -349,6 +349,7 @@
         $('pm-role').textContent = isOwner ? t('owner') : t('manager');
         loadManagers();
         loadAudit();
+        if (isOwner || permissions.includes('platform.overview')) loadOverview();
       }
     });
     if (client?.auth?.onAuthStateChange) {
