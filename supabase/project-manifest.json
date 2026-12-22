@@ -89,7 +89,8 @@
         "20261222000700_platform_announcement_archive.sql",
         "20261222000800_platform_direct_messaging.sql",
         "20261222000900_platform_contact_notifications.sql",
-        "20261222001100_school_admin_member_directory.sql"
+        "20261222001100_school_admin_member_directory.sql",
+        "20261222001200_school_admin_membership_lifecycle.sql"
       ]
     },
     "teacher-community": {
