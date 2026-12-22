@@ -153,6 +153,9 @@ test('school detail RPC is permission-gated, audited and aggregate-only', () => 
   assert.match(body, /from public\.school_homework_submissions sub/i);
   assert.match(body, /from public\.school_assessments a/i);
   assert.match(body, /from public\.school_attendance_records ar/i);
+  assert.match(body, /m\.role = 'student' and m\.status = 'active'/i);
+  assert.match(body, /m\.role = 'teacher' and m\.status = 'active'/i);
+  assert.match(body, /m\.role = 'guardian' and m\.status = 'active'/i);
   assert.match(body, /language plpgsql volatile security definer/i);
   assert.match(body, /as \$\$[\s\S]*end;\s*\$\$;/i);
   assert.doesNotMatch(body, /contact_email|display_name|student_id|guardian_id|school_description|description|response|feedback|score/i);
