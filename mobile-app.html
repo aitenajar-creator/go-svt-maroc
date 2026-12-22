@@ -153,7 +153,7 @@ body{background:radial-gradient(ellipse at 88% 2%,#dce6ff 0,transparent 34%),lin
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),client=window.supabaseClient;
-let installPrompt=null,currentUser=null,notificationChannel=null,platformAnnouncementsAvailable=false,platformContactNotificationsAvailable=false;
+let installPrompt=null,currentUser=null,currentRoleSet=new Set(),notificationChannel=null,platformAnnouncementsAvailable=false,platformContactNotificationsAvailable=false;
 const roles={student:'تلميذ(ة)',teacher:'أستاذ(ة)',parent:'ولي الأمر',guardian:'ولي الأمر',admin:'الإدارة',school_admin:'إدارة المؤسسة'};
 const t3=(ar,fr,en)=>{const lang=window.GOSVTLanguage?.get?.()||'ar';return lang==='fr'?fr:lang==='en'?en:ar;};
 const tile=(icon,title,desc,url,disabled=false)=>'<a class="tile'+(disabled?' disabled':'')+'" '+(disabled?'aria-disabled="true"':'href="'+url+'"')+'><span class="ico">'+icon+'</span><strong>'+esc(title)+'</strong><small>'+esc(desc)+'</small></a>';
@@ -285,6 +285,7 @@ if(!membershipRoles.length&&!roleSet.has('guardian')&&!roleSet.has('teacher')&&!
 const profileRole=String(profile?.role||user.user_metadata?.role||'student').toLowerCase();
 roleSet.add(profileRole==='admin'?'admin':profileRole);
 }
+currentRoleSet=new Set(roleSet);
 $('hello').textContent='مرحباً، '+(profile?.display_name||user.user_metadata?.display_name||'بك');
 $('role-label').textContent=[...roleSet].map(x=>roles[x]||x).join(' / ')||'مستخدم';
 $('tiles').innerHTML=roleTiles(roleSet);
@@ -297,6 +298,11 @@ await loadNotifications(user.id);
 await bindNotificationRealtime(user.id);
 await refreshPushControl();
 }
+document.addEventListener('gosvt:languagechange',()=>{
+ if(!currentUser||!currentRoleSet.size)return;
+ $('tiles').innerHTML=roleTiles(currentRoleSet);
+ loadPlatformManagementEntry(currentUser);
+});
 function base64UrlToUint8Array(value){
 const padding='='.repeat((4-value.length%4)%4),base64=(value+padding).replace(/-/g,'+').replace(/_/g,'/'),raw=atob(base64),output=new Uint8Array(raw.length);
 for(let i=0;i<raw.length;i++)output[i]=raw.charCodeAt(i);
