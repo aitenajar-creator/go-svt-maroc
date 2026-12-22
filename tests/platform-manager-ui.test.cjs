@@ -66,8 +66,8 @@ test('school directory is trilingual, capability-gated and uses only the audited
   assert.match(html, /id="pm-schools-card"/);
   assert.match(html, /value="schools\.read"/);
   assert.match(html, /data-lang-ar=.*المؤسسات المدرسية/s);
-  assert.match(html, /data-lang-fr=.*établissements scolaires/s);
-  assert.match(html, /data-lang-en=.*school institutions/s);
+  assert.match(html, /data-lang-fr=.*Établissements scolaires/is);
+  assert.match(html, /data-lang-en=.*School institutions/is);
   assert.match(js, /gosvt_platform_list_schools/);
   assert.match(js, /permissions\.includes\('schools\.read'\)/);
   assert.match(js, /pm-schools-search-form/);
