@@ -1,4 +1,5 @@
-create extension if not exists pgcrypto;
+create schema if not exists extensions;
+create extension if not exists pgcrypto with schema extensions;
 
 -- Secure, email-bound school invitations. New users register normally, then accept.
 create table if not exists public.school_membership_invitations (
@@ -65,9 +66,9 @@ begin
    where i.school_id=p_school_id and i.email=v_email and i.role=v_role and i.status='pending' and i.expires_at>now()) then
   raise exception 'school_invitation_already_pending' using errcode='23505';
  end if;
- v_token:=encode(gen_random_bytes(32),'hex');
+ v_token:=encode(extensions.gen_random_bytes(32),'hex');
  insert into public.school_membership_invitations(school_id,email,role,token_hash,invited_by,expires_at)
- values(p_school_id,v_email,v_role,encode(digest(v_token,'sha256'),'hex'),v_actor,v_expires)
+ values(p_school_id,v_email,v_role,encode(extensions.digest(v_token,'sha256'),'hex'),v_actor,v_expires)
  returning id into v_id;
  return jsonb_build_object('id',v_id,'email',v_email,'role',v_role,'token',v_token,'expires_at',v_expires);
 end;
@@ -138,7 +139,7 @@ begin
   raise exception 'verified_email_required' using errcode='42501';
  end if;
  select * into v_inv from public.school_membership_invitations
- where token_hash=encode(digest(p_token,'sha256'),'hex') for update;
+ where token_hash=encode(extensions.digest(p_token,'sha256'),'hex') for update;
  if not found then raise exception 'invitation_not_found' using errcode='P0002'; end if;
  if v_inv.status<>'pending' then raise exception 'invitation_not_pending' using errcode='55000'; end if;
  if v_inv.expires_at<=now() then
