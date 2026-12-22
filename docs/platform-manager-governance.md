@@ -45,3 +45,8 @@ The `schools.manage` capability is separate from `schools.read` and requires the
 The `communications.send` capability publishes Arabic, French, and English announcements to selected active school-membership audiences. Recipient selection is role-based and deduplicated across active institutions; suspended, draft, and archived institutions are excluded. A single announcement is capped at 5,000 recipients and requires a documented publication reason. The RPC records the audience and recipient total in the governance audit log without exposing recipient identities to the manager.
 
 Canonical announcement content is stored separately from per-user delivery receipts. Users can read only their own delivery rows; the content is returned through an authenticated, user-scoped RPC and read receipts are updated through a second user-scoped RPC. The existing meeting and homework notification types are not modified. The mobile app uses the site's shared three-language system to display the appropriate translation and receives new deliveries through Supabase Realtime.
+
+
+## Official announcement archive
+
+The `gosvt_platform_list_announcements` RPC provides a paginated archive to managers with either `communications.send` or `audit.read`. It returns translated titles, target role groups, recipient totals, and aggregate read/unread counts only. It does not return announcement bodies, recipient identities, or publisher identifiers. Every archive page read is recorded in the append-only governance audit log. The command centre displays the archive in Arabic, French, and English using the shared language system. The archive migration is registered after the announcement-centre migration and has not been applied to production.
