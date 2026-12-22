@@ -25,6 +25,7 @@ create index if not exists school_membership_invites_school_status_idx
  on public.school_membership_invitations(school_id,status,created_at desc);
 alter table public.school_membership_invitations enable row level security;
 revoke all on public.school_membership_invitations from public,anon,authenticated;
+revoke all on public.school_membership_invitations from anon, authenticated;
 grant all on public.school_membership_invitations to service_role;
 
 create or replace function public.gosvt_school_admin_create_invitation(
@@ -183,6 +184,7 @@ create index if not exists school_membership_invitation_events_school_idx
  on public.school_membership_invitation_events(school_id,created_at desc);
 alter table public.school_membership_invitation_events enable row level security;
 revoke all on public.school_membership_invitation_events from public,anon,authenticated;
+revoke all on public.school_membership_invitation_events from anon, authenticated;
 grant all on public.school_membership_invitation_events to service_role;
 
 create or replace function private.gosvt_log_school_invitation_event()
