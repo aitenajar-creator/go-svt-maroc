@@ -30,3 +30,18 @@ test('mobile notification loading remains compatible before the announcement mig
  assert.match(html,/platformAnnouncementsAvailable=!announcementError/);
  assert.match(html,/if\(platformAnnouncementsAvailable\)channel=channel\.on/);
 });
+
+
+test('mobile notifications surface private platform messages with a protected thread link and live updates',()=>{
+ assert.match(html,/from\('platform_contact_notifications'\)\.select\(/);
+ assert.match(html,/filter\('user_id',uid\)/);
+ assert.match(html,/platformContactNotificationsAvailable=!contactError/);
+ assert.match(html,/\['title_'\+lang\]/);
+ assert.match(html,/\['message_'\+lang\]/);
+ assert.match(html,/table:'platform_contact_notifications',filter:'user_id=eq\.'\+uid/);
+ assert.match(html,/platform-messages\.html\?thread=/);
+});
+test('mobile notification loading degrades safely before the contact-notification migration is deployed',()=>{
+ assert.match(html,/missingContactNotifications/);
+ assert.match(html,/if\(platformContactNotificationsAvailable\)channel=channel\.on/);
+});
