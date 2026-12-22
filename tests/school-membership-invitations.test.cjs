@@ -67,7 +67,7 @@ test('school invitations are role-scoped, single-use, email-bound and audited',a
    $;
   `);
   const migration=source('supabase/migrations/20261222001300_school_membership_invitations.sql')
-   .replace(/create schema if not exists extensions;\\s*create extension if not exists pgcrypto with schema extensions;/i,'');
+   .replace(/create extension if not exists pgcrypto with schema extensions;/i,'');
   await db.exec(migration);
   await as(ids.admin,'admin@example.org');
   const created=await db.query(
