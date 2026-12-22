@@ -219,7 +219,7 @@ returns table (
 )
 language plpgsql security definer
 set search_path = pg_catalog, public, gosvt_governance_private
-as $
+as $$
 begin
   if (select auth.uid()) is null or not gosvt_governance_private.platform_owner() then
     raise exception 'owner_only' using errcode = '42501';
@@ -239,7 +239,7 @@ create or replace function public.gosvt_platform_my_permissions()
 returns text[]
 language sql stable security definer
 set search_path = pg_catalog, public, gosvt_governance_private
-as $
+as $$
   select case
     when gosvt_governance_private.platform_owner() then array['chat.review','audit.read']::text[]
     else coalesce((
