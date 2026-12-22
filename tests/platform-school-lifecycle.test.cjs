@@ -81,6 +81,7 @@ test('platform school lifecycle RPC enforces permissions, safe transitions, prim
 test('school lifecycle controls are capability-gated and expose only reversible operational transitions',()=>{
  const sql=source('supabase/migrations/20261222000500_platform_school_lifecycle_management.sql');
  assert.match(sql,/schools\.manage/);
+ assert.match(sql,/not \(v_permissions <@ v_allowed\)/);
  assert.match(sql,/schools\.manage' = any\(permissions\)[\s\S]*schools\.read' = any\(permissions\)/);
  assert.match(sql,/platform_has_permission\('schools\.manage'\)/);
  assert.match(sql,/for update/i);
