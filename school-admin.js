@@ -66,7 +66,11 @@ async function loadDirectory(){
  $('directory-list').innerHTML=rows.map(row=>{
   const classes=Array.isArray(row.class_names)?row.class_names.filter(Boolean):[];
   const joined=row.joined_at?new Date(row.joined_at).toLocaleDateString(lang()==='fr'?'fr-FR':lang()==='en'?'en-GB':'ar-MA'):'';
-  return '<article class="directory-person"><div class="directory-avatar">'+(row.member_role==='teacher'?'🧑‍🏫':'🎓')+'</div><div class="directory-person-main"><strong>'+esc(row.display_name)+'</strong><div class="directory-meta"><span>'+esc(roleLabel(row.member_role))+'</span><span>'+esc(statusLabel(row.membership_status))+'</span></div><small>'+esc(classes.length?classes.join('، '):tr('لا يوجد قسم مرتبط','Aucune classe associée','No linked class'))+'</small><small>'+esc(joined?tr('تاريخ الانضمام: ','Date d’adhésion : ','Joined: ')+joined:'')+'</small></div></article>';
+  const actorRole=school.membershipRole;
+  const canManage=['school_owner','school_admin'].includes(actorRole)&&row.member_role!=='school_owner';
+  const actionLabel=row.membership_status==='suspended'?tr('إعادة التفعيل','Réactiver','Reactivate'):tr('تعليق العضوية','Suspendre','Suspend membership');
+  const actionButton=canManage?'<button type="button" class="directory-action" data-member-action="'+(row.membership_status==='suspended'?'active':'suspended')+'" data-user-id="'+esc(row.user_id)+'" data-member-name="'+esc(row.display_name)+'">'+actionLabel+'</button>':'';
+  return '<article class="directory-person"><div class="directory-avatar">'+(row.member_role==='teacher'?'🧑‍🏫':'🎓')+'</div><div class="directory-person-main"><strong>'+esc(row.display_name)+'</strong><div class="directory-meta"><span>'+esc(roleLabel(row.member_role))+'</span><span>'+esc(statusLabel(row.membership_status))+'</span></div><small>'+esc(classes.length?classes.join('، '):tr('لا يوجد قسم مرتبط','Aucune classe associée','No linked class'))+'</small><small>'+esc(joined?tr('تاريخ الانضمام: ','Date d’adhésion : ','Joined: ')+joined:'')+'</small>'+actionButton+'</div></article>';
  }).join('');
  $('directory-status').textContent=rows.length?tr('عدد النتائج المعروضة: ','Résultats affichés : ','Results shown: ')+rows.length+(rows.length===100?tr(' — اعرض بحثاً أدق لمزيد من التحديد.',' — affinez la recherche pour préciser.',' — refine your search for more specific results.'):''):tr('لا توجد نتائج مطابقة.','Aucun résultat correspondant.','No matching results.');
 }
@@ -83,6 +87,27 @@ async function loadDirectory(){
 $('school-select').addEventListener('change',async e=>{selectedSchool=e.target.value;try{say('');await loadOverview();await loadDirectory();}catch(err){say(err.message);}});
 $('refresh').addEventListener('click',async()=>{const b=$('refresh');b.disabled=true;try{say('');await loadOverview();await loadDirectory();say(tr('تم تحديث البيانات.','Données actualisées.','Data refreshed.'),false);}catch(err){say(err.message);}finally{b.disabled=false;}});
 $('signout').addEventListener('click',async()=>{if(!db)return;const {error}=await db.auth.signOut();if(error)say(error.message);else location.replace('/mobile-app.html');});
+
+$('directory-list').addEventListener('click',async e=>{
+ const button=e.target.closest('[data-member-action]');
+ if(!button||button.disabled)return;
+ const next=button.dataset.memberAction;
+ const name=button.dataset.memberName||'';
+ const promptText=next==='suspended'?tr('هل تريد تعليق عضوية ','Voulez-vous suspendre le compte de ','Suspend membership for '):tr('هل تريد إعادة تفعيل عضوية ','Voulez-vous réactiver le compte de ','Reactivate membership for ');
+ if(!window.confirm(promptText+name+'؟'))return;
+ button.disabled=true;
+ try{
+  const {error}=await db.rpc('gosvt_school_admin_set_member_status',{
+   p_school_id:selectedSchool,
+   p_user_id:button.dataset.userId,
+   p_new_status:next,
+   p_reason:tr('تغيير حالة العضوية من لوحة إدارة المؤسسة','Changement du statut depuis le panneau de gestion scolaire','Membership status changed from the school administration dashboard')
+  });
+  if(error)throw error;
+  await loadDirectory();
+  say(tr('تم تحديث حالة العضوية وتسجيل العملية.','Statut mis à jour et action auditée.','Membership status updated and audited.'),false);
+ }catch(err){button.disabled=false;say(err.message||tr('تعذر تحديث العضوية.','Impossible de modifier le membre.','Could not update membership.'));}
+});
 $('directory-refresh').addEventListener('click',()=>loadDirectory().catch(e=>{$('directory-status').textContent=e.message;}));\n$('directory-role').addEventListener('change',()=>loadDirectory().catch(e=>{$('directory-status').textContent=e.message;}));\n$('directory-search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();loadDirectory().catch(err=>{$('directory-status').textContent=err.message;});}});\ndocument.addEventListener('gosvt:languagechange',()=>{if(schools.length){renderSchoolOptions();loadOverview().then(loadDirectory).catch(e=>say(e.message));}});
 boot().catch(e=>{hide('loading');show('denied');say(e.message||tr('تعذر تحميل لوحة المؤسسة.','Impossible de charger le tableau de bord.','Could not load the dashboard.'));});
 })();
