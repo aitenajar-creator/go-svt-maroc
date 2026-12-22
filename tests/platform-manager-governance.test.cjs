@@ -78,7 +78,7 @@ test('conversation review columns match the direct and class-group chat schemas'
   const groupSql = fs.readFileSync(groupMigrationPath, 'utf8');
   assert.match(groupSql, /create table if not exists public\.chat_group_messages\s*\([\s\S]*?group_id uuid[\s\S]*?sender_id uuid[\s\S]*?body text[\s\S]*?created_at timestamptz/i);
   assert.match(sql, /from public\.chat_messages m[\s\S]*?m\.conversation_id[\s\S]*?m\.sender_id[\s\S]*?m\.body[\s\S]*?m\.created_at/i);
-  assert.match(sql, /from public\.chat_group_messages m[\s\S]*?m\.group_id[\s\S]*?m\.sender_id[\s\S]*?m\.body[\s\S]*?m\.created_at/i);
+  assert.match(sql, /select 'group'::text, m\.group_id, m\.id, m\.sender_id, m\.body, m\.created_at[\s\S]*?from public\.chat_group_messages m[\s\S]*?where m\.group_id = p_conversation_id/i);
 });
 
 test('platform governance migration is ordered after its class-group chat prerequisite', () => {
