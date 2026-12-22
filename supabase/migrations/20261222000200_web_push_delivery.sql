@@ -21,9 +21,12 @@ create index if not exists push_subscriptions_user_id_idx
 
 alter table public.push_subscriptions enable row level security;
 revoke all on public.push_subscriptions from anon, authenticated;
-grant insert, update, delete on public.push_subscriptions to authenticated;
+grant select, insert, update, delete on public.push_subscriptions to authenticated;
 grant all on public.push_subscriptions to service_role;
 
+drop policy if exists push_subscriptions_select_own on public.push_subscriptions;
+create policy push_subscriptions_select_own on public.push_subscriptions
+  for select to authenticated using (user_id = (select auth.uid()));
 drop policy if exists push_subscriptions_insert_own on public.push_subscriptions;
 create policy push_subscriptions_insert_own on public.push_subscriptions
   for insert to authenticated with check (user_id = (select auth.uid()));
