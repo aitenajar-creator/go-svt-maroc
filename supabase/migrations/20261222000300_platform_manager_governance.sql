@@ -146,10 +146,7 @@ language plpgsql security definer
 set search_path = pg_catalog, public, gosvt_governance_private
 as $$
 declare
-  v_allowed text[] := array[
-    'platform.overview','accounts.read','accounts.manage','content.review',
-    'content.manage','school.support','reports.read','chat.monitor','chat.review','audit.read'
-  ]::text[];
+  v_allowed text[] := array['chat.review','audit.read']::text[];
   v_permissions text[] := coalesce(p_permissions, '{}'::text[]);
 begin
   if (select auth.uid()) is null or not gosvt_governance_private.platform_owner() then
