@@ -16,7 +16,8 @@ create table if not exists public.platform_staff_roles (
     permissions <@ array[
       'chat.review',
       'audit.read',
-      'platform.overview'
+      'platform.overview',
+      'schools.read'
     ]::text[]
     and array_position(permissions, null) is null
   ),
@@ -104,7 +105,7 @@ set search_path = pg_catalog, public, gosvt_governance_private
 as $$
   select coalesce(
     p_permission = any(array[
-      'chat.review','audit.read','platform.overview'
+      'chat.review','audit.read','platform.overview','schools.read'
     ]::text[])
     and gosvt_governance_private.platform_has_permission(p_permission),
     false
@@ -166,7 +167,7 @@ language plpgsql security definer
 set search_path = pg_catalog, public, gosvt_governance_private
 as $$
 declare
-  v_allowed text[] := array['chat.review','audit.read','platform.overview']::text[];
+  v_allowed text[] := array['chat.review','audit.read','platform.overview','schools.read']::text[];
   v_permissions text[] := coalesce(p_permissions, '{}'::text[]);
 begin
   if (select auth.uid()) is null or not gosvt_governance_private.platform_owner() then
@@ -252,6 +253,63 @@ $$;
 revoke all on function public.gosvt_platform_my_permissions() from public, anon;
 grant execute on function public.gosvt_platform_my_permissions() to authenticated;
 
+
+
+-- Read-only institution directory for explicitly delegated platform managers.
+-- Returns school metadata and aggregate counts only; no staff, learner or guardian PII.
+create or replace function public.gosvt_platform_list_schools(
+  p_search text default null,
+  p_limit integer default 50,
+  p_offset integer default 0
+)
+returns table (
+  school_id uuid, school_name text, school_slug text, school_status text,
+  school_created_at timestamptz, classes_count bigint, memberships_count bigint,
+  homework_count bigint, total_count bigint
+)
+language plpgsql stable security definer
+set search_path = pg_catalog, public, gosvt_governance_private
+as $
+declare
+  v_search text := nullif(btrim(p_search), '');
+  v_limit integer := least(greatest(coalesce(p_limit, 50), 1), 100);
+  v_offset integer := greatest(coalesce(p_offset, 0), 0);
+begin
+  if (select auth.uid()) is null
+     or not gosvt_governance_private.platform_has_permission('schools.read') then
+    raise exception 'platform_schools_not_authorized' using errcode = '42501';
+  end if;
+  perform gosvt_governance_private.platform_audit_append(
+    'platform.schools_directory_viewed', 'platform', 'schools_directory',
+    'Authorized institution directory access',
+    jsonb_build_object('search_used', v_search is not null, 'limit', v_limit, 'offset', v_offset)
+  );
+  return query
+    select s.id, s.name, s.slug, s.status, s.created_at,
+      coalesce(c.classes_count, 0), coalesce(m.memberships_count, 0),
+      coalesce(h.homework_count, 0), count(*) over()::bigint
+    from public.virtual_schools s
+    left join (
+      select sc.school_id, count(*)::bigint as classes_count
+      from public.school_classes sc group by sc.school_id
+    ) c on c.school_id = s.id
+    left join (
+      select sm.school_id, count(*)::bigint as memberships_count
+      from public.school_memberships sm group by sm.school_id
+    ) m on m.school_id = s.id
+    left join (
+      select sh.school_id, count(*)::bigint as homework_count
+      from public.school_homework sh group by sh.school_id
+    ) h on h.school_id = s.id
+    where v_search is null
+       or position(lower(v_search) in lower(s.name)) > 0
+       or position(lower(v_search) in lower(s.slug)) > 0
+    order by s.created_at desc, s.name asc
+    limit v_limit offset v_offset;
+end;
+$;
+revoke all on function public.gosvt_platform_list_schools(text,integer,integer) from public, anon;
+grant execute on function public.gosvt_platform_list_schools(text,integer,integer) to authenticated;
 
 -- Aggregate-only platform overview. No names, emails, message bodies, or learner records
 -- are exposed by this endpoint.
