@@ -144,7 +144,7 @@ test('school administration card opens a dedicated institution dashboard instead
  new Function(js);
 });
 
-test('institution dashboard is read-only and scopes every metric and list to the selected school',()=>{
+test('institution dashboard scopes school data and gates class operations by role',()=>{
  const js=read('school-admin.js'),page=read('school-admin.html');
  for(const table of ['school_memberships','school_classes','school_academic_years','school_departments'])assert.ok(js.includes("count('"+table+"'")||js.includes("from('"+table+"')"),table);
  assert.match(js,/eq\('school_id',school\.id\)/);
@@ -152,7 +152,8 @@ test('institution dashboard is read-only and scopes every metric and list to the
  assert.doesNotMatch(js,/\.insert\(/);
  assert.doesNotMatch(js,/\.update\(/);
  assert.doesNotMatch(js,/\.delete\(/);
- assert.match(page,/مرحلة العرض الأولي/);
+ assert.match(page,/id="class-operations"/);
+ assert.match(js,/CLASS_MANAGER_ROLES=\['school_owner','school_admin','academic_director'\]/);
  assert.match(page,/data-lang-ar=/);
  assert.match(page,/data-lang-fr=/);
  assert.match(page,/data-lang-en=/);
