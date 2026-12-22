@@ -1,4 +1,4 @@
-# CI lane for the stacked school class-management workstream
+# CI lane for school class-management security and regression validation
 name: Validate site assets
 
 on:
