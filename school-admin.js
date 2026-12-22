@@ -77,6 +77,63 @@ async function loadDirectory(){
  $('directory-next').disabled=rows.length<100;
 }
 
+
+const INVITE_ROLES=['school_owner','school_admin'];
+const invitationRoleLabel=role=>({school_admin:tr('مدير المؤسسة','Administrateur scolaire','School administrator'),academic_director:tr('مدير تربوي','Directeur pédagogique','Academic director'),finance_manager:tr('مسؤول مالي','Responsable financier','Finance manager'),coordinator:tr('منسق','Coordinateur','Coordinator'),teacher:tr('أستاذ','Enseignant','Teacher'),student:tr('تلميذ','Élève','Student'),guardian:tr('ولي أمر','Parent / tuteur','Guardian')})[role]||role;
+const invitationStatusLabel=status=>({pending:tr('في انتظار القبول','En attente','Pending'),accepted:tr('مقبولة','Acceptée','Accepted'),revoked:tr('ملغاة','Révoquée','Revoked'),expired:tr('منتهية','Expirée','Expired')})[status]||status;
+function invitationAccess(){
+ const school=schools.find(x=>x.id===selectedSchool);
+ return !!school&&INVITE_ROLES.includes(school.membershipRole)&&school.status==='active';
+}
+async function loadInvitations(){
+ const allowed=invitationAccess();
+ hide('invitation-denied');hide('invitation-form');
+ $('invitation-list').innerHTML='';
+ $('invitation-result').textContent='';
+ if(!allowed){show('invitation-denied');return;}
+ show('invitation-form');
+ const {data,error}=await db.rpc('gosvt_school_admin_list_invitations',{p_school_id:selectedSchool});
+ if(error)throw error;
+ const rows=Array.isArray(data)?data:[];
+ $('invitation-list').innerHTML=rows.map(row=>{
+  const expiry=new Date(row.expires_at).toLocaleString(lang()==='fr'?'fr-FR':lang()==='en'?'en-GB':'ar-MA');
+  const revoke=row.status==='pending'?'<button type="button" class="directory-action" data-invitation-revoke="'+esc(row.id)+'">'+tr('إلغاء الدعوة','Révoquer','Revoke')+'</button>':'';
+  return '<article class="list-item"><div><strong>'+esc(row.email)+'</strong><small>'+esc(invitationRoleLabel(row.role))+' · '+esc(invitationStatusLabel(row.status))+'</small><small>'+esc(tr('تنتهي: ','Expire : ','Expires: ')+expiry)+'</small></div>'+revoke+'</article>';
+ }).join('');
+ if(!rows.length)$('invitation-list').innerHTML='<p class="muted">'+tr('لا توجد دعوات مسجلة.','Aucune invitation enregistrée.','No invitations recorded.')+'</p>';
+}
+async function createInvitation(event){
+ event.preventDefault();
+ if(!invitationAccess()){say(tr('ليست لديك صلاحية إرسال الدعوات.','Vous ne pouvez pas envoyer d’invitations.','You cannot send invitations.'));return;}
+ const email=$('invitation-email').value.trim().toLowerCase();
+ const role=$('invitation-role').value;
+ const button=$('invitation-submit');
+ button.disabled=true;$('invitation-result').textContent=tr('جارٍ إنشاء الدعوة...','Création de l’invitation...','Creating invitation...');
+ try{
+  const {data,error}=await db.rpc('gosvt_school_admin_create_invitation',{p_school_id:selectedSchool,p_email:email,p_role:role});
+  if(error)throw error;
+  const link=location.origin+'/school-invite.html?token='+encodeURIComponent(data.token);
+  $('invitation-result').textContent=tr('أنشئت الدعوة. انسخ الرابط وأرسله إلى البريد المحدد. لا يمكن استرجاع الرمز لاحقاً. ','Invitation créée. Copiez le lien et envoyez-le à l’adresse indiquée. Le code ne pourra plus être récupéré. ','Invitation created. Copy the link and send it to the specified email. The token cannot be retrieved again. ')+link;
+  $('invitation-result').dataset.invitationUrl=link;
+  const copy=document.createElement('button');copy.type='button';copy.className='directory-action';copy.textContent=tr('نسخ رابط الدعوة','Copier le lien','Copy invitation link');
+  copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(link);copy.textContent=tr('تم النسخ','Copié','Copied');}catch(_){$('invitation-result').textContent=link;}});
+  $('invitation-result').appendChild(document.createTextNode(' '));$('invitation-result').appendChild(copy);
+  $('invitation-email').value='';
+  await loadInvitations();
+ }catch(err){$('invitation-result').textContent=err.message||tr('تعذر إنشاء الدعوة.','Impossible de créer l’invitation.','Could not create invitation.');}
+ finally{button.disabled=false;}
+}
+async function revokeInvitation(id,button){
+ if(button.disabled||!window.confirm(tr('هل تريد إلغاء هذه الدعوة؟','Révoquer cette invitation ?','Revoke this invitation?')))return;
+ button.disabled=true;
+ try{
+  const {error}=await db.rpc('gosvt_school_admin_revoke_invitation',{p_invitation_id:id});
+  if(error)throw error;
+  await loadInvitations();
+  $('invitation-result').textContent=tr('تم إلغاء الدعوة.','Invitation révoquée.','Invitation revoked.');
+ }catch(err){button.disabled=false;$('invitation-result').textContent=err.message;}
+}
+
 async function boot(){
  if(!db)throw new Error(tr('تعذر الاتصال بخدمة قاعدة البيانات.','Connexion à la base de données impossible.','Could not connect to the database service.'));
  const {data,error}=await db.auth.getSession();if(error)throw error;user=data.session?.user||null;
@@ -84,13 +141,15 @@ async function boot(){
  $('admin-user').textContent=user.email||tr('حساب المؤسسة','Compte établissement','School account');
  schools=await loadMemberships();
  if(!schools.length){hide('loading');show('denied');return;}
- selectedSchool=schools[0].id;renderSchoolOptions();hide('loading');show('workspace');await loadOverview();await loadDirectory();
+ selectedSchool=schools[0].id;renderSchoolOptions();hide('loading');show('workspace');await loadOverview();await loadDirectory();await loadInvitations();
  db.auth.onAuthStateChange((_event,session)=>{if(!session?.user){location.replace('/mobile-app.html');}});
 }
-$('school-select').addEventListener('change',async e=>{selectedSchool=e.target.value;directoryOffset=0;try{say('');await loadOverview();await loadDirectory();}catch(err){say(err.message);}});
-$('refresh').addEventListener('click',async()=>{const b=$('refresh');b.disabled=true;try{say('');await loadOverview();await loadDirectory();say(tr('تم تحديث البيانات.','Données actualisées.','Data refreshed.'),false);}catch(err){say(err.message);}finally{b.disabled=false;}});
+$('school-select').addEventListener('change',async e=>{selectedSchool=e.target.value;directoryOffset=0;try{say('');await loadOverview();await loadDirectory();await loadInvitations();}catch(err){say(err.message);}});
+$('refresh').addEventListener('click',async()=>{const b=$('refresh');b.disabled=true;try{say('');await loadOverview();await loadDirectory();await loadInvitations();say(tr('تم تحديث البيانات.','Données actualisées.','Data refreshed.'),false);}catch(err){say(err.message);}finally{b.disabled=false;}});
 $('signout').addEventListener('click',async()=>{if(!db)return;const {error}=await db.auth.signOut();if(error)say(error.message);else location.replace('/mobile-app.html');});
 
+$('invitation-form').addEventListener('submit',createInvitation);
+$('invitation-list').addEventListener('click',e=>{const button=e.target.closest('[data-invitation-revoke]');if(button)revokeInvitation(button.dataset.invitationRevoke,button);});
 $('directory-list').addEventListener('click',async e=>{
  const button=e.target.closest('[data-member-action]');
  if(!button||button.disabled)return;
@@ -120,6 +179,6 @@ $('directory-role').addEventListener('change',()=>{directoryOffset=0;loadDirecto
 $('directory-search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();directoryOffset=0;loadDirectory().catch(err=>{$('directory-status').textContent=err.message;});}});
 $('directory-prev').addEventListener('click',()=>{directoryOffset=Math.max(0,directoryOffset-100);loadDirectory().catch(e=>say(e.message));});
 $('directory-next').addEventListener('click',()=>{directoryOffset+=100;loadDirectory().catch(e=>say(e.message));});
-document.addEventListener('gosvt:languagechange',()=>{if(schools.length){renderSchoolOptions();loadOverview().then(loadDirectory).catch(e=>say(e.message));}});
+document.addEventListener('gosvt:languagechange',()=>{if(schools.length){renderSchoolOptions();loadOverview().then(loadDirectory).then(loadInvitations).catch(e=>say(e.message));}});
 boot().catch(e=>{hide('loading');show('denied');say(e.message||tr('تعذر تحميل لوحة المؤسسة.','Impossible de charger le tableau de bord.','Could not load the dashboard.'));});
 })();
