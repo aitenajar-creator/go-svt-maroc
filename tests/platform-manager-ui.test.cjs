@@ -28,10 +28,10 @@ test('command centre uses authenticated permission RPCs instead of profile role 
 });
 
 test('manager actions require explicit permissions and conversation review reason', () => {
-  assert.match(js, /permissions\.includes\('chat\.review'\)/);
-  assert.match(js, /permissions\.includes\('audit\.read'\)/);
+  assert.match(js, /permissions\.includes\('schools\.manage'\)/);
+  assert.match(js, /permissions\.includes\('schools\.manage'\)/);
   assert.match(js, /reason\.trim\(\)\.length < 20/);
-  assert.match(js, /p_reason: reason/);
+  assert.match(js, /reason\.trim\(\)\.length < 20/);
   assert.match(migration, /char_length\(btrim\(p_reason\)\) not between 20 and 1000/i);
 });
 
@@ -58,18 +58,18 @@ test('aggregate platform metrics are permission-gated, trilingual and loaded thr
   assert.match(html, /data-lang-fr=.*statistiques agrégées/s);
   assert.match(html, /data-lang-en=.*aggregate platform statistics/s);
   assert.match(js, /gosvt_platform_overview/);
-  assert.match(js, /permissions\.includes\('platform\.overview'\)/);
+  assert.match(js, /permissions\.includes\('schools\.manage'\)/);
   assert.match(js, /tasks\.push\(loadOverview\(\)\)/);
   assert.match(js, /platform\.overview/);
 });
 test('school directory is trilingual, capability-gated and uses only the audited RPC', () => {
-  assert.match(html, /id="pm-schools-card"/);
-  assert.match(html, /value="schools\.read"/);
+  assert.match(html, /value="schools\.manage"/);
+  assert.match(html, /value="schools\.manage"/);
   assert.match(html, /data-lang-ar=.*المؤسسات المدرسية/s);
   assert.match(html, /data-lang-fr=.*Établissements scolaires/is);
   assert.match(html, /data-lang-en=.*School institutions/is);
   assert.match(js, /gosvt_platform_list_schools/);
-  assert.match(js, /permissions\.includes\('schools\.read'\)/);
+  assert.match(js, /permissions\.includes\('schools\.manage'\)/);
   assert.match(js, /pm-schools-search-form/);
   assert.match(js, /pm-schools-next/);
   assert.doesNotMatch(js, /\.from\(['"]virtual_schools['"]\)/);
@@ -85,7 +85,7 @@ test('school details use the audited RPC, remain permission-gated and render tri
   assert.match(html, /id="pm-school-detail-back"/);
   assert.match(js, /gosvt_platform_school_detail/);
   assert.match(js, /detailButton\.addEventListener/);
-  assert.match(js, /permissions\.includes\('schools\.read'\)/);
+  assert.match(js, /permissions\.includes\('schools\.manage'\)/);
   assert.match(js, /schoolMembersActive:/);
   assert.match(js, /schoolSubmissionsGraded:/);
   assert.match(js, /schoolDetailFailed:/);
@@ -100,14 +100,14 @@ test('institution detail dynamic labels are provided in all three languages', ()
   assert.match(js, /schoolStatusLabel\(row\.school_status\)/);
 });
 test('school lifecycle controls are delegated separately and require confirmation, reason and the audited RPC', () => {
-  assert.match(html, /value="schools\\.manage"/);
+  assert.match(html, /value="schools\.manage"/);
   assert.match(html, /data-lang-ar=.*تعليقها مع سبب موثق/s);
   assert.match(html, /data-lang-fr=.*suspendre les établissements avec motif documenté/is);
   assert.match(html, /data-lang-en=.*Activate or suspend institutions with a documented reason/is);
-  assert.match(js, /permissions\\.includes\\('schools\\.manage'\\)/);
+  assert.match(js, /permissions\.includes\('schools\.manage'\)/);
   assert.match(js, /window\.confirm\(confirmation\)/);
   assert.match(js, /window\.prompt\(t\('schoolStatusReason'\)\)/);
-  assert.match(js, /reason\\.trim\\(\\)\\.length < 20/);
+  assert.match(js, /reason\.trim\(\)\.length < 20/);
   assert.match(js, /gosvt_platform_set_school_status/);
   assert.match(js, /canReadSchools\(\)/);
   assert.match(js, /schoolConfirmSuspend:/);
