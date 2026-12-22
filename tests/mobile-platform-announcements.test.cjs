@@ -39,7 +39,7 @@ test('mobile notifications surface private platform messages with a protected th
  assert.match(html,/\['title_'\+lang\]/);
  assert.match(html,/\['message_'\+lang\]/);
  assert.match(html,/table:'platform_contact_notifications',filter:'user_id=eq\.'\+uid/);
- assert.match(html,/platform-messages\.html\?thread=/);
+ assert.match(html,/action_url:n\.action_url/);
 });
 test('mobile notification loading degrades safely before the contact-notification migration is deployed',()=>{
  assert.match(html,/missingContactNotifications/);
