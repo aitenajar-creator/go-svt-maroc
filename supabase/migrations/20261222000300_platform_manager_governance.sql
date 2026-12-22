@@ -15,7 +15,8 @@ create table if not exists public.platform_staff_roles (
   constraint platform_staff_roles_permissions_valid check (
     permissions <@ array[
       'chat.review',
-      'audit.read'
+      'audit.read',
+      'platform.overview'
     ]::text[]
     and array_position(permissions, null) is null
   ),
@@ -103,7 +104,7 @@ set search_path = pg_catalog, public, gosvt_governance_private
 as $$
   select coalesce(
     p_permission = any(array[
-      'chat.review','audit.read'
+      'chat.review','audit.read','platform.overview'
     ]::text[])
     and gosvt_governance_private.platform_has_permission(p_permission),
     false
@@ -165,7 +166,7 @@ language plpgsql security definer
 set search_path = pg_catalog, public, gosvt_governance_private
 as $$
 declare
-  v_allowed text[] := array['chat.review','audit.read']::text[];
+  v_allowed text[] := array['chat.review','audit.read','platform.overview']::text[];
   v_permissions text[] := coalesce(p_permissions, '{}'::text[]);
 begin
   if (select auth.uid()) is null or not gosvt_governance_private.platform_owner() then
@@ -241,7 +242,7 @@ language sql stable security definer
 set search_path = pg_catalog, public, gosvt_governance_private
 as $$
   select case
-    when gosvt_governance_private.platform_owner() then array['chat.review','audit.read']::text[]
+    when gosvt_governance_private.platform_owner() then array['chat.review','audit.read','platform.overview']::text[]
     else coalesce((
       select r.permissions from public.platform_staff_roles r
       where r.user_id = (select auth.uid()) and r.is_active
@@ -250,6 +251,49 @@ as $$
 $$;
 revoke all on function public.gosvt_platform_my_permissions() from public, anon;
 grant execute on function public.gosvt_platform_my_permissions() to authenticated;
+
+
+-- Aggregate-only platform overview. No names, emails, message bodies, or learner records
+-- are exposed by this endpoint.
+create or replace function public.gosvt_platform_overview()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = pg_catalog, public, gosvt_governance_private
+as $
+declare
+  v_result jsonb;
+begin
+  if (select auth.uid()) is null
+     or not gosvt_governance_private.platform_has_permission('platform.overview') then
+    raise exception 'platform_overview_not_authorized' using errcode = '42501';
+  end if;
+
+  select jsonb_build_object(
+    'profiles_total', (select count(*) from public.profiles),
+    'students_total', (select count(*) from public.profiles where role = 'student'),
+    'teachers_total', (select count(*) from public.profiles where role = 'teacher'),
+    'schools_total', (select count(*) from public.virtual_schools),
+    'classes_total', (select count(*) from public.school_classes),
+    'memberships_total', (select count(*) from public.school_memberships),
+    'homework_total', (select count(*) from public.school_homework),
+    'homework_published', (select count(*) from public.school_homework where is_published),
+    'submissions_total', (select count(*) from public.school_homework_submissions),
+    'assessments_total', (select count(*) from public.school_assessments),
+    'attendance_records_total', (select count(*) from public.school_attendance_records),
+    'guardian_links_total', (select count(*) from public.school_guardian_students)
+  ) into v_result;
+
+  perform gosvt_governance_private.platform_audit_append(
+    'platform.overview_viewed', 'platform', 'aggregate_overview',
+    'Authorized aggregate platform overview access', '{}'::jsonb
+  );
+  return v_result;
+end;
+$;
+revoke all on function public.gosvt_platform_overview() from public, anon;
+grant execute on function public.gosvt_platform_overview() to authenticated;
 
 create or replace function public.gosvt_platform_review_chat(
   p_conversation_kind text,
