@@ -76,6 +76,9 @@ test('platform announcements fan out once per active recipient, preserve transla
   assert.equal(announcement.title_en,'Platform notice');
   assert.equal(announcement.recipient_count,6);
   assert.equal((await db.query("select count(*)::int as n from public.platform_governance_audit where action='platform.announcement_published'")).rows[0].n,1);
+  const audit=(await db.query("select metadata from public.platform_governance_audit where action='platform.announcement_published'")).rows[0];
+  assert.equal(audit.metadata.recipient_count,6);
+  assert.deepEqual(audit.metadata.languages,['ar','fr','en']);
 
   await as(ids.student);
   const mine=(await db.query('select * from public.gosvt_platform_list_my_announcements(15)')).rows;
@@ -94,6 +97,7 @@ test('platform announcements fan out once per active recipient, preserve transla
   await as(ids.suspendedStudent);
   assert.equal((await db.query('select * from public.gosvt_platform_list_my_announcements(15)')).rows.length,0);
   await as(ids.reader);
+  assert.equal((await db.query('select * from public.gosvt_platform_list_my_announcements(15)')).rows.length,0);
   assert.equal((await db.query('select public.gosvt_platform_mark_announcement_read($1) as ok',[mine[0].delivery_id])).rows[0].ok,false);
   await assert.rejects(
    db.query('select * from public.gosvt_platform_publish_announcement($1,$2,$3,$4,$5,$6,$7,$8)',[
