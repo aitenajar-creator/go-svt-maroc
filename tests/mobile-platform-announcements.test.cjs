@@ -98,3 +98,20 @@ test('dashboard shell and primary navigation expose Arabic, French and English l
  assert.match(html,/data-lang-en="My account"/);
  assert.match(html,/data-lang-fr="Votre école virtuelle, à portée de main\."/);
 });
+
+
+test('role-based service cards use the selected application language and escape dynamic labels',()=>{
+ assert.match(html,/const t3=\(ar,fr,en\)=>/);
+ assert.match(html,/function roleTiles\(roleSet\)/);
+ assert.match(html,/t3\('فضاء التلميذ','Espace élève','Student space'\)/);
+ assert.match(html,/t3\('فضاء الأستاذ','Espace enseignant','Teacher space'\)/);
+ assert.match(html,/t3\('فضاء ولي الأمر','Espace parent','Parent space'\)/);
+ assert.match(html,/esc\(title\)/);
+ assert.match(html,/esc\(desc\)/);
+});
+
+test('school administration is not linked to a nonexistent page while its workspace is unfinished',()=>{
+ assert.doesNotMatch(html,/href="\/school-admin\.html"/);
+ assert.match(html,/واجهة التدبير المدرسي قيد الاستكمال/);
+ assert.match(html,/School management workspace is being completed/);
+});
