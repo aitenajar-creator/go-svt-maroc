@@ -16,7 +16,7 @@ test('platform managers are separate from the platform owner role', () => {
 });
 
 test('only the owner can grant or revoke platform managers', () => {
-  assert.match(sql, /private\.platform_owner\(\)/i);
+  assert.match(sql, /gosvt_governance_private\.platform_owner\(\)/i);
   assert.match(sql, /raise exception 'owner_only'/i);
   assert.match(sql, /p_user_id = \(select auth\.uid\(\)\)/i);
   assert.match(sql, /revoke all on function public\.gosvt_platform_set_manager\(uuid,text\[\],boolean,text\) from public, anon/i);
@@ -38,7 +38,7 @@ test('governance audit is append-only and readable only with audit permission', 
 
 test('conversation content review requires a reason and is audited before messages are returned', () => {
   assert.match(sql, /gosvt_platform_review_chat/i);
-  assert.match(sql, /private\.platform_has_permission\('chat\.review'\)/i);
+  assert.match(sql, /gosvt_governance_private\.platform_has_permission\('chat\.review'\)/i);
   assert.match(sql, /char_length\(btrim\(p_reason\)\) not between 20 and 1000/i);
   assert.match(sql, /'chat\.reviewed'/i);
   assert.match(sql, /from public\.chat_messages m/i);
