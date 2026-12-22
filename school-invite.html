@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#123b82">
+<title>قبول دعوة المؤسسة | GO SVT Maroc</title>
+<link rel="stylesheet" href="/school-admin.css?v=20261222-invitations-v1">
+<style>
+.invite-wrap{width:min(620px,calc(100% - 28px));margin:9vh auto}.invite-card{padding:clamp(22px,5vw,38px);border:1px solid #dfe7f5;border-radius:22px;background:#fff;box-shadow:0 18px 50px #173b8718}.invite-card h1{margin:8px 0 12px;color:#173b87}.invite-card p{line-height:1.9;color:#667695}.invite-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.invite-actions button,.invite-actions a{padding:12px 17px;border:0;border-radius:11px;background:#176fe0;color:#fff;font:inherit;font-weight:800;text-decoration:none;cursor:pointer}.invite-actions button:disabled{opacity:.55}.invite-message{margin-top:16px;padding:12px;border-radius:12px;background:#f3f6fc;color:#33466f;overflow-wrap:anywhere}.invite-message.error{background:#fff0f0;color:#9b3440}
+</style>
+</head>
+<body>
+<main class="invite-wrap"><section class="invite-card">
+<div class="eyebrow" data-lang-ar="GO SVT MAROC · المؤسسات" data-lang-fr="GO SVT MAROC · ÉTABLISSEMENTS" data-lang-en="GO SVT MAROC · SCHOOLS">GO SVT MAROC · المؤسسات</div>
+<h1 data-lang-ar="قبول دعوة الانضمام" data-lang-fr="Accepter l’invitation" data-lang-en="Accept your invitation">قبول دعوة الانضمام</h1>
+<p data-lang-ar="تأكد من الدخول بالحساب الذي استقبل الدعوة. لا يمكن قبول الدعوة إلا من البريد الإلكتروني المطابق." data-lang-fr="Connectez-vous avec le compte qui a reçu l’invitation. Seule l’adresse e-mail correspondante peut l’accepter." data-lang-en="Sign in with the account that received the invitation. Only the matching email address can accept it.">تأكد من الدخول بالحساب الذي استقبل الدعوة. لا يمكن قبول الدعوة إلا من البريد الإلكتروني المطابق.</p>
+<div id="invite-account" class="muted"></div>
+<div class="invite-actions"><button id="accept-invite" type="button" disabled data-lang-ar="قبول الدعوة" data-lang-fr="Accepter l’invitation" data-lang-en="Accept invitation">قبول الدعوة</button><a href="/mobile-app.html" data-lang-ar="تسجيل الدخول / التطبيق" data-lang-fr="Connexion / Application" data-lang-en="Sign in / App">تسجيل الدخول / التطبيق</a></div>
+<div id="invite-message" class="invite-message" role="status" aria-live="polite" data-lang-ar="جارٍ التحقق من الدعوة والحساب..." data-lang-fr="Vérification de l’invitation et du compte..." data-lang-en="Checking invitation and account...">جارٍ التحقق من الدعوة والحساب...</div>
+</section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/supabase-config.js?v=20261125-review1"></script>
+<script src="/language-system.js?v=20261222-platform-announcements"></script>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),db=window.supabaseClient,token=new URLSearchParams(location.search).get('token')||'';
+const tr=(ar,fr,en)=>((window.GOSVTLanguage?.get?.()||document.documentElement.lang)==='fr'?fr:(window.GOSVTLanguage?.get?.()||document.documentElement.lang)==='en'?en:ar);
+const say=(message,error=false)=>{$('invite-message').textContent=message;$('invite-message').classList.toggle('error',error);};
+async function boot(){
+ if(!/^[0-9a-f]{64}$/.test(token)){say(tr('رابط الدعوة غير صالح أو ناقص. اطلب رابطاً جديداً من إدارة المؤسسة.','Le lien d’invitation est invalide ou incomplet. Demandez un nouveau lien à l’administration.','This invitation link is invalid or incomplete. Ask the school administrator for a new link.'),true);return;}
+ if(!db){say(tr('تعذر الاتصال بخدمة الحسابات.','Service de compte indisponible.','Account service is unavailable.'),true);return;}
+ const {data,error}=await db.auth.getSession();if(error)throw error;
+ const user=data.session?.user;
+ if(!user){$('invite-account').textContent=tr('لم يتم تسجيل الدخول بعد. سجل الدخول ثم أعد فتح رابط الدعوة.','Vous n’êtes pas connecté. Connectez-vous puis rouvrez le lien d’invitation.','You are not signed in. Sign in, then reopen the invitation link.');say(tr('الدعوة محفوظة في الرابط. بعد تسجيل الدخول، افتح الرابط نفسه مجدداً.','Le lien conserve votre invitation. Après connexion, rouvrez ce même lien.','Your invitation remains in this link. After signing in, reopen this same link.'));return;}
+ $('invite-account').textContent=tr('الحساب الحالي: ','Compte actuel : ','Current account: ')+(user.email||'');
+ $('accept-invite').disabled=false;
+}
+$('accept-invite').addEventListener('click',async()=>{
+ const button=$('accept-invite');if(button.disabled)return;button.disabled=true;
+ try{
+  const {data,error}=await db.rpc('gosvt_school_accept_invitation',{p_token:token});
+  if(error)throw error;
+  say(tr('تم قبول الدعوة والانضمام إلى المؤسسة: ','Invitation acceptée. Vous avez rejoint : ','Invitation accepted. You joined: ')+(data.school_name||'')+'.');
+  button.textContent=tr('تم القبول','Acceptée','Accepted');
+  setTimeout(()=>location.replace('/mobile-app.html'),1300);
+ }catch(error){say(error.message||tr('تعذر قبول الدعوة.','Impossible d’accepter l’invitation.','Could not accept invitation.'),true);button.disabled=false;}
+});
+boot().catch(error=>say(error.message||tr('تعذر التحقق من الدعوة.','Impossible de vérifier l’invitation.','Could not verify invitation.'),true));
+})();
+</script>
+</body></html>

@@ -23,29 +23,114 @@
 .account-view .push-controls{padding:14px;border:1px solid #e4ece5;border-radius:15px;background:#f8fbf8}
 .account-view .push-controls .secondary{width:100%;flex:none}
 .account-view .actions{display:grid;grid-template-columns:1fr 1fr;margin-top:12px}
+
+/* Professional dashboard visual layer inspired by the GO SVT Maroc reference */
+:root{color-scheme:light;--navy:#102b72;--blue:#1678e8;--violet:#6738d5;--mint:#12a879;--orange:#f08b28;--ink:#17244a;--surface:#fff;--line:#e5eaff}
+body{background:radial-gradient(ellipse at 88% 2%,#dce6ff 0,transparent 34%),linear-gradient(145deg,#edf1ff 0%,#f8f9ff 52%,#eef4ff 100%);color:var(--ink)}
+.app{width:min(100%,1440px);padding:env(safe-area-inset-top) clamp(12px,2.2vw,30px) calc(24px + env(safe-area-inset-bottom))}
+.top{padding:14px 4px 18px}.brand{gap:13px;color:var(--navy);font-size:17px}.logo{width:49px;height:49px;border-radius:17px;background:linear-gradient(145deg,#092b7d,#167de8);color:#fff;box-shadow:0 8px 20px #1748a52c}.brand small{color:#68779e}.install{border:1px solid #dce5ff;color:#174b9e;box-shadow:0 4px 14px #233e7a0c}
+.hero{position:relative;overflow:hidden;isolation:isolate;padding:clamp(22px,3vw,38px);border-radius:27px;background:linear-gradient(112deg,#092b7d 0%,#1458c8 57%,#1688df 100%);box-shadow:0 18px 42px #123f982b}
+.hero:before,.hero:after{content:"";position:absolute;z-index:-1;border-radius:50%;pointer-events:none}
+.hero:before{width:290px;height:290px;inset-inline-end:-70px;top:-145px;background:#ffffff12;border:1px solid #ffffff20}
+.hero:after{width:190px;height:190px;inset-inline-end:90px;bottom:-140px;background:#27d4b21c}
+.eyebrow{color:#c9e4ff;letter-spacing:.09em}.hero h1{font-size:clamp(24px,3.2vw,38px);line-height:1.35;max-width:720px}.hero p{max-width:700px;color:#e0edff;font-size:14px}
+.panel{margin-top:18px;padding:clamp(15px,2vw,24px);border:1px solid #e3e9ff;border-radius:23px;box-shadow:0 12px 32px #263d8510;background:#ffffffed}
+.panel h2{color:#172b65}.muted{color:#7783a2}
+.field input{border-color:#e0e7fb;background:#f9faff}.field input:focus{border-color:#3985ef;box-shadow:0 0 0 3px #3985ef1c}
+.primary{background:linear-gradient(100deg,#126fe0,#2256d4);box-shadow:0 8px 18px #1c62d328}
+.role{background:#eaf3ff;color:#155bb5;border:1px solid #d9e9ff}
+.app-nav{background:#f3f5ff;border-color:#e3e8ff;box-shadow:inset 0 1px #fff}
+.app-nav button.active{background:linear-gradient(110deg,#fff,#edf4ff);color:#145dc1;box-shadow:0 5px 13px #204c9c14}
+.tile{position:relative;overflow:hidden;min-height:126px;padding:17px;border:1px solid #e5eaff;border-radius:19px;background:linear-gradient(145deg,#fff,#f7f9ff);box-shadow:0 5px 15px #1b37700a;transition:transform .18s ease,box-shadow .18s ease}
+.tile:after{content:"";position:absolute;width:76px;height:76px;inset-inline-end:-30px;bottom:-38px;border-radius:50%;background:#e8efff;pointer-events:none}
+.tile .ico{display:inline-grid;place-items:center;width:43px;height:43px;border-radius:14px;background:#eaf2ff;color:#145dc1;font-size:22px}
+.tile strong{color:#1a2c62;font-size:13px}.tile small{color:#7481a1}
+.tile:nth-child(4n+2) .ico{background:#e5f8ef}.tile:nth-child(4n+3) .ico{background:#fff1e3}.tile:nth-child(4n+4) .ico{background:#f0eaff}
+.tile.disabled{background:#f6f7fb;box-shadow:none}
+.notifications{border-color:#e8ecfb}.notification{border-color:#edf0fa}.notification.unread{border-inline-start-color:#2379e8}
+.secondary{border-color:#dce5fa;color:#2056a5;background:#fff}.secondary:hover{background:#f4f7ff}
+.chat-frame{border-color:#e0e7fb;box-shadow:0 8px 24px #263d850c}
+.account-card,.account-view .push-controls{border-color:#e3eaff;background:#f8faff}
+.foot{color:#7d89a8}
+@media(min-width:900px){
+ .app{padding-inline:28px}
+ .top{padding-block:12px 20px}
+ .brand{font-size:19px}
+ .hero{min-height:205px;display:flex;flex-direction:column;justify-content:center;padding-inline:42px}
+ #dashboard{display:grid;grid-template-columns:225px minmax(0,1fr);grid-template-areas:"welcome welcome" "nav content" "status status";align-items:start;gap:16px 20px}
+ #dashboard>.welcome{grid-area:welcome;padding:2px 5px 8px}
+ #dashboard>.app-nav{grid-area:nav;position:sticky;top:14px;display:flex;flex-direction:column;gap:7px;padding:9px;border-radius:20px;margin:0}
+ #dashboard>.app-nav button{text-align:start;display:flex;align-items:center;gap:12px;padding:13px 14px;font-size:13px;border-radius:13px}
+ #dashboard>.app-nav .nav-icon{display:inline-block;width:25px;margin:0;text-align:center;font-size:19px}
+ #dashboard>.app-view{grid-area:content;min-width:0}
+ #dashboard>.status{grid-area:status}
+ #dashboard>.school-view .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+ #dashboard>.chat-view{margin:0}
+ #dashboard .chat-frame{height:min(70vh,820px);min-height:620px;border-radius:20px}
+ #dashboard .notifications{margin:0;padding:18px;border:1px solid var(--line);border-radius:18px;background:#fff}
+ #dashboard .account-card,#dashboard .account-view .push-controls{padding:19px;border-radius:18px}
+ #dashboard .account-view .actions{max-width:460px}
+}
+@media(min-width:1250px){
+ .hero{min-height:225px}
+ #dashboard{grid-template-columns:245px minmax(0,1fr);gap:18px 24px}
+ #dashboard>.school-view .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}}
+
+/* Dashboard usability: make the first authenticated screen a useful school hub */
+#dashboard{background:transparent;border:0;box-shadow:none;padding:0;margin-top:18px}
+#dashboard>.welcome{padding:0 4px 2px}
+#dashboard>.welcome h2{font-size:clamp(19px,2vw,25px);font-weight:900;letter-spacing:-.02em;color:#142d70}
+#dashboard>.welcome .muted{margin:4px 0 0}
+#dashboard>.app-nav{backdrop-filter:blur(12px)}
+.app-nav button{transition:background .18s ease,color .18s ease,transform .18s ease}
+.app-nav button:focus-visible,.tile:focus-visible,.install:focus-visible,.secondary:focus-visible,.primary:focus-visible{outline:3px solid #70aaff;outline-offset:3px}
+.tile:not(.disabled):hover{transform:translateY(-3px);box-shadow:0 12px 25px #204c9c18;border-color:#cbdcff}
+.tile.disabled{cursor:not-allowed}
+#school-view>.muted{margin:0 2px 8px}
+#school-view .grid{margin-top:13px;gap:13px}
+#role-notice:empty{display:none}
+#dashboard-status{padding-inline:5px}
+@media(min-width:900px){
+ #dashboard>.school-view .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #dashboard>.school-view .tile{min-height:145px;padding:19px}
+ #dashboard>.school-view .tile strong{font-size:14px}
+ #dashboard>.school-view .tile small{font-size:11px}
+ #dashboard>.chat-view{grid-column:2}
+}
+@media(min-width:1250px){
+ #dashboard>.school-view .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:899px){
+ #dashboard{padding:0}
+ #dashboard>.welcome{padding:0 4px}
+}
+
+
 @media(max-width:420px){.app{padding-inline:10px}.chat-view{margin:0 -7px}.chat-frame{height:72dvh;min-height:540px}.app-nav button{font-size:10px}}
 @media(max-width:360px){.grid{grid-template-columns:1fr}.hero h1{font-size:22px}}
 </style>
 </head>
 <body>
 <main class="app">
-<header class="top"><div class="brand"><span class="logo">⚗</span><span>GO SVT Maroc<small>التطبيق المدرسي الموحد</small></span></div><button id="install" class="install" type="button" hidden>تثبيت التطبيق</button></header>
-<section class="hero"><div class="eyebrow">VIRTUAL SCHOOL · ONE APP</div><h1>مدرستك الافتراضية،<br>في متناول يدك.</h1><p>فضاء واحد للتعلم والتدريس والتواصل المدرسي، بواجهة تتكيف مع صلاحيات حسابك.</p></section>
+<header class="top"><div class="brand"><span class="logo">⚗</span><span>GO SVT Maroc<small data-lang-ar="التطبيق المدرسي الموحد" data-lang-fr="Application scolaire unifiée" data-lang-en="Unified school app">التطبيق المدرسي الموحد</small></span></div><button id="install" class="install" type="button" hidden>تثبيت التطبيق</button></header>
+<section class="hero"><div class="eyebrow" data-lang-ar="مدرستك الرقمية · تطبيق واحد" data-lang-fr="ÉCOLE VIRTUELLE · UNE APPLICATION" data-lang-en="VIRTUAL SCHOOL · ONE APP">مدرستك الرقمية · تطبيق واحد</div><h1 data-lang-ar="مدرستك الافتراضية، في متناول يدك." data-lang-fr="Votre école virtuelle, à portée de main." data-lang-en="Your virtual school, at your fingertips.">مدرستك الافتراضية،<br>في متناول يدك.</h1><p data-lang-ar="فضاء واحد للتعلم والتدريس والتواصل المدرسي، بواجهة تتكيف مع صلاحيات حسابك." data-lang-fr="Un espace unique pour apprendre, enseigner et communiquer, adapté aux autorisations de votre compte." data-lang-en="One place to learn, teach and communicate, with an interface adapted to your account permissions.">فضاء واحد للتعلم والتدريس والتواصل المدرسي، بواجهة تتكيف مع صلاحيات حسابك.</p></section>
 <section id="login" class="panel hidden"><h2>تسجيل الدخول</h2><p class="muted">استعمل حسابك الحالي في GO SVT Maroc.</p><form id="login-form"><label class="field"><span>البريد الإلكتروني</span><input id="email" type="email" autocomplete="username" required></label><label class="field"><span>كلمة المرور</span><input id="password" type="password" autocomplete="current-password" required></label><button class="primary" id="login-button">الدخول إلى التطبيق</button></form><p id="login-status" class="status" role="status"></p></section>
 <section id="dashboard" class="panel hidden">
 <div class="welcome"><div><h2 id="hello">مرحباً بك</h2><p class="muted" id="identity"></p></div><span class="role" id="role-label">الحساب</span></div>
 <nav class="app-nav" aria-label="التنقل الرئيسي">
-<button type="button" class="active" data-view="chats"><span class="nav-icon">💬</span>المحادثات</button>
-<button type="button" data-view="school"><span class="nav-icon">🏫</span>المدرسة</button>
-<button type="button" data-view="notifications"><span class="nav-icon">🔔</span>التنبيهات<span id="notification-badge" class="nav-badge hidden">0</span></button>
-<button type="button" data-view="account"><span class="nav-icon">👤</span>حسابي</button>
+<button type="button" data-view="chats"><span class="nav-icon">💬</span><span data-lang-ar="المحادثات" data-lang-fr="Messages" data-lang-en="Messages">المحادثات</span></button>
+<button type="button" class="active" data-view="school"><span class="nav-icon">🏫</span><span data-lang-ar="المدرسة" data-lang-fr="École" data-lang-en="School">المدرسة</span></button>
+<button type="button" data-view="notifications"><span class="nav-icon">🔔</span><span data-lang-ar="التنبيهات" data-lang-fr="Notifications" data-lang-en="Notifications">التنبيهات</span><span id="notification-badge" class="nav-badge hidden">0</span></button>
+<button type="button" data-view="account"><span class="nav-icon">👤</span><span data-lang-ar="حسابي" data-lang-fr="Mon compte" data-lang-en="My account">حسابي</span></button>
 </nav>
-<section id="chats-view" class="app-view chat-view">
+<section id="chats-view" class="app-view chat-view hidden">
 <div class="chat-caption">مراسلاتك المدرسية في واجهة واحدة. تظهر المحادثات المسموح بها وفق عضويتك في المؤسسة.</div>
 <div class="chat-caption"><a class="secondary" href="/platform-messages.html" data-lang-ar="مراسلة إدارة المنصة" data-lang-fr="Contacter la direction de la plateforme" data-lang-en="Message platform management">مراسلة إدارة المنصة</a></div>
 <iframe id="chat-frame" class="chat-frame" title="المراسلات المدرسية" loading="lazy" referrerpolicy="same-origin"></iframe>
 </section>
-<section id="school-view" class="app-view school-view hidden">
+<section id="school-view" class="app-view school-view">
 <p class="muted">خدمات المدرسة الافتراضية المتاحة حسب صفتك وعضويتك.</p>
 <div id="tiles" class="grid"></div><div id="role-notice"></div>
 </section>
@@ -68,9 +153,10 @@
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),client=window.supabaseClient;
-let installPrompt=null,currentUser=null,notificationChannel=null,platformAnnouncementsAvailable=false,platformContactNotificationsAvailable=false;
-const roles={student:'تلميذ(ة)',teacher:'أستاذ(ة)',parent:'ولي الأمر',guardian:'ولي الأمر',admin:'الإدارة',school_admin:'إدارة المؤسسة'};
-const tile=(icon,title,desc,url,disabled=false)=>'<a class="tile'+(disabled?' disabled':'')+'" '+(disabled?'aria-disabled="true"':'href="'+url+'"')+'><span class="ico">'+icon+'</span><strong>'+title+'</strong><small>'+desc+'</small></a>';
+let installPrompt=null,currentUser=null,currentRoleSet=new Set(),notificationChannel=null,platformAnnouncementsAvailable=false,platformContactNotificationsAvailable=false;
+const roles={student:'تلميذ(ة)',teacher:'أستاذ(ة)',parent:'ولي الأمر',guardian:'ولي الأمر',admin:'الإدارة',schoolAdmin:'إدارة المؤسسة',school_admin:'إدارة المؤسسة'};
+const t3=(ar,fr,en)=>{const lang=window.GOSVTLanguage?.get?.()||'ar';return lang==='fr'?fr:lang==='en'?en:ar;};
+const tile=(icon,title,desc,url,disabled=false)=>'<a class="tile'+(disabled?' disabled':'')+'" '+(disabled?'aria-disabled="true"':'href="'+url+'"')+'><span class="ico">'+icon+'</span><strong>'+esc(title)+'</strong><small>'+esc(desc)+'</small></a>';
 function message(id,value,error=true){$(id).textContent=value||'';$(id).style.color=error?'#a34436':'#28704c';}
 function setActiveView(name){
 const views=['chats','school','notifications','account'];
@@ -100,12 +186,22 @@ link.append(icon,title,desc);grid.append(link);
 }
 function roleTiles(roleSet){
 const out=[];
-if(roleSet.has('student'))out.push(tile('📚','فضاء التلميذ','الدروس والواجبات والنتائج والحصص','/school-student.html'),tile('🧪','مكتبة علوم الحياة والأرض','الدروس والموارد والامتحانات','/#student-space'));
-if(roleSet.has('teacher'))out.push(tile('🧑‍🏫','فضاء الأستاذ','الأقسام والحضور والتقويمات','/teacher-school.html'),tile('👥','مجتمع الأساتذة','الموارد والتبادل المهني','/teacher-community.html'));
-if(roleSet.has('guardian'))out.push(tile('👨‍👩‍👧','فضاء ولي الأمر','متابعة الأبناء والحضور والنتائج المنشورة','/parent-portal.html'));
-if(roleSet.has('admin'))out.push(tile('🏫','إدارة المدرسة','تدبير المؤسسة والأقسام','/school-admin.html'));
-out.push(tile('💬','المراسلات المدرسية','المحادثات المباشرة مع أعضاء المؤسسة','/chat.html'));
-return out.length?out.join(''):tile('🌐','الموقع الرئيسي','الدروس والموارد التعليمية','/');
+if(roleSet.has('student'))out.push(
+ tile('📚',t3('فضاء التلميذ','Espace élève','Student space'),t3('الدروس والواجبات والنتائج والحصص','Cours, devoirs, résultats et séances','Lessons, assignments, results and sessions'),'/school-student.html'),
+ tile('🧪',t3('مكتبة علوم الحياة والأرض','Bibliothèque SVT','Life & Earth Sciences library'),t3('الدروس والموارد والامتحانات','Cours, ressources et examens','Lessons, resources and exams'),'/#student-space')
+);
+if(roleSet.has('teacher'))out.push(
+ tile('🧑‍🏫',t3('فضاء الأستاذ','Espace enseignant','Teacher space'),t3('الأقسام والحضور والتقويمات','Classes, présence et évaluations','Classes, attendance and assessments'),'/teacher-school.html'),
+ tile('👥',t3('مجتمع الأساتذة','Communauté enseignante','Teacher community'),t3('الموارد والتبادل المهني','Ressources et échanges professionnels','Resources and professional exchange'),'/teacher-community.html')
+);
+if(roleSet.has('guardian'))out.push(
+ tile('👨‍👩‍👧',t3('فضاء ولي الأمر','Espace parent','Parent space'),t3('متابعة الأبناء والحضور والنتائج المنشورة','Suivi des enfants, absences et résultats publiés','Children, attendance and published results'),'/parent-portal.html')
+);
+if(roleSet.has('schoolAdmin'))out.push(
+ tile('🏫',t3('إدارة المدرسة','Administration scolaire','School administration'),t3('المؤسسة والأقسام والسنة الدراسية','Établissement, classes et année scolaire','School, classes and academic year'),'/school-admin.html')
+);
+out.push(tile('💬',t3('المراسلات المدرسية','Messagerie scolaire','School messaging'),t3('المحادثات المباشرة مع أعضاء المؤسسة','Échanges directs avec les membres de l’établissement','Direct conversations with school members'),'/chat.html'));
+return out.length?out.join(''):tile('🌐',t3('الموقع الرئيسي','Site principal','Main website'),t3('الدروس والموارد التعليمية','Cours et ressources pédagogiques','Lessons and learning resources'),'/');
 }
 const esc=value=>String(value==null?'':value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 async function loadNotifications(uid){
@@ -170,7 +266,7 @@ notificationChannel=channel.subscribe((state)=>{if(state==='CHANNEL_ERROR'||stat
 async function showSession(user){
 if(notificationChannel&&!user){await client.removeChannel(notificationChannel);notificationChannel=null;}
 currentUser=user||null;
-if(!user){$('login').classList.remove('hidden');$('dashboard').classList.add('hidden');return;}
+if(!user){currentRoleSet=new Set();$('login').classList.remove('hidden');$('dashboard').classList.add('hidden');return;}
 $('login').classList.add('hidden');$('dashboard').classList.remove('hidden');
 $('hello').textContent='مرحباً بك';$('identity').textContent=user.email||'حساب GO SVT Maroc';
 $('tiles').innerHTML='<div class="muted">جارٍ تحديد نوع الحساب...</div>';
@@ -184,11 +280,12 @@ const roleSet=new Set();
 if(membershipRoles.includes('guardian'))roleSet.add('guardian');
 if(membershipRoles.includes('teacher'))roleSet.add('teacher');
 if(membershipRoles.includes('student'))roleSet.add('student');
-if(membershipRoles.some(x=>['school_owner','school_admin','academic_director','coordinator','finance_manager'].includes(x)))roleSet.add('admin');
+if(membershipRoles.some(x=>['school_owner','school_admin','academic_director','coordinator','finance_manager'].includes(x)))roleSet.add('schoolAdmin');
 if(!membershipRoles.length&&!roleSet.has('guardian')&&!roleSet.has('teacher')&&!roleSet.has('student')){
 const profileRole=String(profile?.role||user.user_metadata?.role||'student').toLowerCase();
 roleSet.add(profileRole==='admin'?'admin':profileRole);
 }
+currentRoleSet=new Set(roleSet);
 $('hello').textContent='مرحباً، '+(profile?.display_name||user.user_metadata?.display_name||'بك');
 $('role-label').textContent=[...roleSet].map(x=>roles[x]||x).join(' / ')||'مستخدم';
 $('tiles').innerHTML=roleTiles(roleSet);
@@ -196,11 +293,16 @@ loadPlatformManagementEntry(user);
 $('role-notice').innerHTML='';
 $('account-identity').textContent=user.email||'حساب GO SVT Maroc';
 const chatFrame=$('chat-frame');if(chatFrame.dataset.userId!==user.id){chatFrame.dataset.userId=user.id;chatFrame.src='/chat.html?embedded=1';}
-setActiveView('chats');
+setActiveView('school');
 await loadNotifications(user.id);
 await bindNotificationRealtime(user.id);
 await refreshPushControl();
 }
+document.addEventListener('gosvt:languagechange',()=>{
+ if(!currentUser||!currentRoleSet.size)return;
+ $('tiles').innerHTML=roleTiles(currentRoleSet);
+ loadPlatformManagementEntry(currentUser);
+});
 function base64UrlToUint8Array(value){
 const padding='='.repeat((4-value.length%4)%4),base64=(value+padding).replace(/-/g,'+').replace(/_/g,'/'),raw=atob(base64),output=new Uint8Array(raw.length);
 for(let i=0;i<raw.length;i++)output[i]=raw.charCodeAt(i);
