@@ -108,6 +108,9 @@ $('directory-list').addEventListener('click',async e=>{
   say(tr('تم تحديث حالة العضوية وتسجيل العملية.','Statut mis à jour et action auditée.','Membership status updated and audited.'),false);
  }catch(err){button.disabled=false;say(err.message||tr('تعذر تحديث العضوية.','Impossible de modifier le membre.','Could not update membership.'));}
 });
-$('directory-refresh').addEventListener('click',()=>loadDirectory().catch(e=>{$('directory-status').textContent=e.message;}));\n$('directory-role').addEventListener('change',()=>loadDirectory().catch(e=>{$('directory-status').textContent=e.message;}));\n$('directory-search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();loadDirectory().catch(err=>{$('directory-status').textContent=err.message;});}});\ndocument.addEventListener('gosvt:languagechange',()=>{if(schools.length){renderSchoolOptions();loadOverview().then(loadDirectory).catch(e=>say(e.message));}});
+$('directory-refresh').addEventListener('click',()=>loadDirectory().catch(e=>{$('directory-status').textContent=e.message;}));
+$('directory-role').addEventListener('change',()=>loadDirectory().catch(e=>{$('directory-status').textContent=e.message;}));
+$('directory-search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();loadDirectory().catch(err=>{$('directory-status').textContent=err.message;});}});
+document.addEventListener('gosvt:languagechange',()=>{if(schools.length){renderSchoolOptions();loadOverview().then(loadDirectory).catch(e=>say(e.message));}});
 boot().catch(e=>{hide('loading');show('denied');say(e.message||tr('تعذر تحميل لوحة المؤسسة.','Impossible de charger le tableau de bord.','Could not load the dashboard.'));});
 })();
