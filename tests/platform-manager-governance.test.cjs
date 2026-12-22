@@ -1,0 +1,52 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const migrationPath = path.join(__dirname, '..', 'supabase', 'migrations', '20261222000300_platform_manager_governance.sql');
+const sql = fs.readFileSync(migrationPath, 'utf8');
+
+test('platform managers are separate from the platform owner role', () => {
+  assert.match(sql, /create table if not exists public\.platform_staff_roles/i);
+  assert.match(sql, /p\.role::text = 'admin'/i);
+  assert.doesNotMatch(sql, /update\s+public\.profiles\s+set\s+role/i);
+  assert.doesNotMatch(sql, /create or replace function public\.gosvt_platform_admin/i);
+});
+
+test('only the owner can grant or revoke platform managers', () => {
+  assert.match(sql, /private\.platform_owner\(\)/i);
+  assert.match(sql, /raise exception 'owner_only'/i);
+  assert.match(sql, /p_user_id = \(select auth\.uid\(\)\)/i);
+  assert.match(sql, /revoke all on function public\.gosvt_platform_set_manager\(uuid,text\[\],boolean,text\) from public, anon/i);
+  assert.match(sql, /grant execute on function public\.gosvt_platform_set_manager\(uuid,text\[\],boolean,text\) to authenticated/i);
+});
+
+test('manager records cannot be changed directly by browser roles', () => {
+  assert.match(sql, /alter table public\.platform_staff_roles enable row level security/i);
+  assert.match(sql, /revoke all on public\.platform_staff_roles from public, anon, authenticated/i);
+  assert.match(sql, /intentionally no client-facing policies or grants/i);
+});
+
+test('governance audit is append-only and readable only with audit permission', () => {
+  assert.match(sql, /before update or delete on public\.platform_governance_audit/i);
+  assert.match(sql, /platform_governance_audit_is_append_only/i);
+  assert.match(sql, /gosvt_platform_has_permission\('audit\.read'\)/i);
+  assert.doesNotMatch(sql, /grant\s+(?:insert|update|delete|all)\s+on\s+public\.platform_governance_audit\s+to\s+authenticated/i);
+});
+
+test('conversation content review requires a reason and is audited before messages are returned', () => {
+  assert.match(sql, /gosvt_platform_review_chat/i);
+  assert.match(sql, /private\.platform_has_permission\('chat\.review'\)/i);
+  assert.match(sql, /char_length\(btrim\(p_reason\)\) not between 20 and 1000/i);
+  assert.match(sql, /'chat\.reviewed'/i);
+  assert.match(sql, /from public\.chat_messages m/i);
+  assert.match(sql, /from public\.chat_group_messages m/i);
+  assert.match(sql, /limit v_limit/i);
+});
+
+test('conversation review RPC is not executable by anonymous users', () => {
+  assert.match(sql, /revoke all on function public\.gosvt_platform_review_chat\(text,uuid,text,integer\) from public, anon/i);
+  assert.match(sql, /grant execute on function public\.gosvt_platform_review_chat\(text,uuid,text,integer\) to authenticated/i);
+});
