@@ -326,7 +326,7 @@ returns table (
 )
 language plpgsql volatile security definer
 set search_path = pg_catalog, public, gosvt_governance_private
-as $
+as $$
 begin
   if (select auth.uid()) is null
      or not gosvt_governance_private.platform_has_permission('schools.read') then
@@ -368,7 +368,8 @@ begin
   from public.virtual_schools s
   where s.id = p_school_id;
 end;
-$;
+$$;
+
 revoke all on function public.gosvt_platform_school_detail(uuid) from public, anon;
 grant execute on function public.gosvt_platform_school_detail(uuid) to authenticated;
 
