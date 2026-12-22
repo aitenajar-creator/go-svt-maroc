@@ -50,3 +50,15 @@ test('mobile app shows the platform command centre entry only after a permission
   assert.match(mobile, /platform-management\.html/);
   assert.match(mobile, /language-system\.js/);
 });
+
+test('aggregate platform metrics are permission-gated, trilingual and loaded through the RPC', () => {
+  assert.match(html, /id="pm-overview-card"/);
+  assert.match(html, /value="platform\.overview"/);
+  assert.match(html, /data-lang-ar=.*الإحصائيات الإجمالية/s);
+  assert.match(html, /data-lang-fr=.*statistiques agrégées/s);
+  assert.match(html, /data-lang-en=.*aggregate platform statistics/s);
+  assert.match(js, /gosvt_platform_overview/);
+  assert.match(js, /permissions\.includes\('platform\.overview'\)/);
+  assert.match(js, /tasks\.push\(loadOverview\(\)\)/);
+  assert.match(js, /platform\.overview/);
+});
