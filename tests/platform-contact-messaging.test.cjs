@@ -41,7 +41,8 @@ test('platform private messaging creates isolated threads, supports replies and 
   await db.exec(source('supabase/migrations/20261222000800_platform_direct_messaging.sql'));
   let notificationMigration=source('supabase/migrations/20261222000900_platform_contact_notifications.sql');
   const publicationStart=notificationMigration.indexOf('-- Add only the user\'s own notification event table to the existing publication.');
-  if(publicationStart>=0)notificationMigration=notificationMigration.slice(0,publicationStart);
+  const publicationEnd=notificationMigration.indexOf('\n\ncomment on table public.platform_contact_notifications',publicationStart);
+  if(publicationStart>=0&&publicationEnd>publicationStart)notificationMigration=notificationMigration.slice(0,publicationStart)+notificationMigration.slice(publicationEnd);
   await db.exec(notificationMigration);
   await as(ids.owner);
   await db.query('select public.gosvt_platform_set_manager($1,$2,true,$3)',[ids.manager,['schools.read','communications.send'],'Grant direct communication authority to delegated platform manager']);
