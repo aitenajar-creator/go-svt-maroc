@@ -48,6 +48,16 @@ test('teacher workspace creates homework and reviews and grades submissions',()=
  assert.match(js,/graded_by:state\.user\.id/);
 });
 
+test('teacher homework view includes every active learner and summarizes missing, submitted and graded work',()=>{
+ const js=read('teacher-school.js');
+ assert.match(js,/new Map\(state\.homeworkSubmissions\.map\(x=>\[x\.student_id,x\]\)\)/);
+ assert.match(js,/state\.students\.map\(student=>/);
+ assert.match(js,/لم يسلّم بعد/);
+ assert.match(js,/ts-homework-progress/);
+ assert.match(js,/تم التسليم:/);
+ assert.match(js,/لم يسلّم:/);
+});
+
 test('student portal submits one response and displays feedback and scores',()=>{
  const html=read('school-student.html'),js=read('school-student.js');
  for(const id of ['ss-homework','ss-homework-list'])assert.ok(html.includes('id="'+id+'"'));
