@@ -47,6 +47,15 @@
 <label><span data-lang-ar="المادة" data-lang-fr="Matière" data-lang-en="Subject">المادة</span><select id="assign-subject" required></select></label>
 <label><span data-lang-ar="الساعات الأسبوعية" data-lang-fr="Heures par semaine" data-lang-en="Weekly hours">الساعات الأسبوعية</span><input id="assign-hours" type="number" min="0.5" max="40" step="0.5" value="1" required></label>
 <button class="secondary" type="submit" data-lang-ar="حفظ الإسناد" data-lang-fr="Enregistrer l’affectation" data-lang-en="Save assignment">حفظ الإسناد</button></form>
+<form id="withdraw-student-form" class="operation-form"><h3 data-lang-ar="سحب تلميذ من قسم" data-lang-fr="Retirer un élève d’une classe" data-lang-en="Withdraw student from class">سحب تلميذ من قسم</h3>
+<label><span data-lang-ar="القسم" data-lang-fr="Classe" data-lang-en="Class">القسم</span><select id="withdraw-class" required></select></label>
+<label><span data-lang-ar="التلميذ المسجل" data-lang-fr="Élève inscrit" data-lang-en="Enrolled student">التلميذ المسجل</span><select id="withdraw-student" required></select></label>
+<label><span data-lang-ar="سبب السحب" data-lang-fr="Motif du retrait" data-lang-en="Withdrawal reason">سبب السحب</span><input id="withdraw-reason" minlength="5" maxlength="500" required></label>
+<button class="secondary" type="submit" data-lang-ar="تأكيد السحب" data-lang-fr="Confirmer le retrait" data-lang-en="Confirm withdrawal">تأكيد السحب</button></form>
+<form id="end-assignment-form" class="operation-form"><h3 data-lang-ar="إنهاء إسناد أستاذ" data-lang-fr="Terminer une affectation" data-lang-en="End teacher assignment">إنهاء إسناد أستاذ</h3>
+<label><span data-lang-ar="الإسناد النشط" data-lang-fr="Affectation active" data-lang-en="Active assignment">الإسناد النشط</span><select id="end-assignment" required></select></label>
+<label><span data-lang-ar="سبب الإنهاء" data-lang-fr="Motif de fin" data-lang-en="Reason for ending">سبب الإنهاء</span><input id="end-assignment-reason" minlength="5" maxlength="500" required></label>
+<button class="secondary" type="submit" data-lang-ar="إنهاء الإسناد" data-lang-fr="Terminer l’affectation" data-lang-en="End assignment">إنهاء الإسناد</button></form>
 </div><p id="class-operations-status" class="muted" role="status" aria-live="polite"></p></section>
 <section id="member-directory" class="panel">
 <div class="section-head"><div><h2 data-lang-ar="دليل أعضاء المؤسسة" data-lang-fr="Annuaire de l’établissement" data-lang-en="School member directory">دليل أعضاء المؤسسة</h2><p class="muted" data-lang-ar="استعراض آمن للأساتذة والتلاميذ حسب صلاحيات دورك." data-lang-fr="Consultation sécurisée des enseignants et des élèves selon votre rôle." data-lang-en="Secure teacher and student directory based on your role.">استعراض آمن للأساتذة والتلاميذ حسب صلاحيات دورك.</p></div><span>👥</span></div>
