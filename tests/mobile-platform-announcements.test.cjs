@@ -50,9 +50,9 @@ test('private-message read receipts refresh the app notification badge in realti
  assert.match(html,/event:'\*',schema:'public',table:'platform_contact_notifications'/);
 });
 test('private contact notification read actions use the protected thread RPC, not the general notification table',()=>{
- assert.match(html,/select\\('id,thread_id,title_ar,title_fr,title_en/);
+ assert.match(html,/select\('id,thread_id,title_ar,title_fr,title_en/);
  assert.match(html,/data-read-contact/);
  assert.match(html,/gosvt_platform_contact_mark_read/);
- assert.match(html,/p_thread_id:b\\.dataset\\.readContact/);
+ assert.match(html,/p_thread_id:b\.dataset\.readContact/);
 });
 
