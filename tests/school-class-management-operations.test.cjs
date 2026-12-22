@@ -15,6 +15,8 @@ test('school class management operations are permission checked and audited',()=
  assert.match(sql,/status='current'/i);
  assert.match(sql,/for update/i);
  assert.match(sql,/class_capacity_reached/i);
+ assert.match(sql,/student_already_enrolled_in_another_class/i);
+ assert.match(sql,/for update/i);
  assert.match(sql,/active_school_student_required/i);
  assert.match(sql,/active_school_teacher_required/i);
  assert.match(sql,/meaningful_withdrawal_reason_required/i);
