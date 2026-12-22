@@ -25,3 +25,8 @@ test('platform announcement read receipts use the authenticated RPC and dynamic 
  assert.match(html,/const esc=value=>String\(value==null\?'':value\)\.replace/);
  assert.doesNotMatch(html,/from\('platform_announcement_deliveries'\)\.update/);
 });
+test('mobile notification loading remains compatible before the announcement migration is available',()=>{
+ assert.match(html,/missingAnnouncementRpc/);
+ assert.match(html,/platformAnnouncementsAvailable=!announcementError/);
+ assert.match(html,/if\(platformAnnouncementsAvailable\)channel=channel\.on/);
+});
