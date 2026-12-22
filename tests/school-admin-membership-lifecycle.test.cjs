@@ -28,6 +28,8 @@ test('membership audit log is inaccessible to authenticated clients directly',()
   const sql=read('supabase/migrations/20261222001200_school_admin_membership_lifecycle.sql');
   assert.match(sql,/alter table public\.school_membership_audit_events enable row level security/i);
   assert.match(sql,/revoke all on public\.school_membership_audit_events from public,anon,authenticated/i);
+  assert.match(sql,/before update or delete on public\\.school_membership_audit_events/i);
+  assert.match(sql,/school_membership_audit_is_append_only/);
   assert.match(sql,/actor_user_id uuid not null/);
   assert.match(sql,/target_user_id uuid not null/);
   assert.match(sql,/reason text not null/);
