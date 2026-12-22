@@ -41,3 +41,13 @@ test('manager administration is owner-only and the interface does not grant clie
   assert.match(migration, /if \(select auth\.uid\(\)\) is null or not gosvt_governance_private\.platform_owner\(\)/i);
   assert.match(migration, /revoke all on public\.platform_staff_roles from public, anon, authenticated/i);
 });
+
+test('mobile app shows the platform command centre entry only after a permission RPC authorizes the account', () => {
+  const mobile = fs.readFileSync(path.join(root, 'mobile-app.html'), 'utf8');
+  assert.match(mobile, /async function loadPlatformManagementEntry\(user\)/);
+  assert.match(mobile, /gosvt_platform_my_permissions/);
+  assert.match(mobile, /gosvt_platform_list_managers/);
+  assert.match(mobile, /if\(!allowed\|\|currentUser\?\.id!==user\.id\)return/);
+  assert.match(mobile, /platform-management\.html/);
+  assert.match(mobile, /language-system\.js/);
+});
