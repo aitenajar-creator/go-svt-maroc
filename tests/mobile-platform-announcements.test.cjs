@@ -60,3 +60,29 @@ test('mobile app loads the shared language runtime exactly once before applicati
  assert.equal(html.split('src="/language-system.js').length-1,1);
  assert.ok(html.indexOf('<script src="/language-system.js')<html.indexOf('<script>'));
 });
+
+
+test('authenticated users land on the role-aware school dashboard while messaging remains available as a separate tab',()=>{
+ assert.match(html,/<button type="button" class="active" data-view="school">/);
+ assert.match(html,/<section id="school-view" class="app-view school-view">/);
+ assert.match(html,/<section id="chats-view" class="app-view chat-view hidden">/);
+ assert.match(html,/setActiveView\('school'\)/);
+ assert.match(html,/data-view="chats"/);
+ assert.match(html,/id="chat-frame"/);
+});
+
+test('dashboard visual system provides desktop navigation rail and preserves mobile breakpoints',()=>{
+ assert.match(html,/grid-template-areas:"welcome welcome" "nav content" "status status"/);
+ assert.match(html,/#dashboard>\.app-nav\{grid-area:nav/);
+ assert.match(html,/@media\(min-width:900px\)/);
+ assert.match(html,/@media\(min-width:1250px\)/);
+ assert.match(html,/@media\(max-width:420px\)/);
+ assert.match(html,/@media\(max-width:360px\)/);
+});
+
+test('dashboard controls and shortcut cards expose visible keyboard focus and hover feedback',()=>{
+ assert.match(html,/\.tile:focus-visible/);
+ assert.match(html,/\.app-nav button:focus-visible/);
+ assert.match(html,/\.tile:not\(\.disabled\):hover/);
+ assert.match(html,/@media\(prefers-reduced-motion:reduce\)/);
+});
