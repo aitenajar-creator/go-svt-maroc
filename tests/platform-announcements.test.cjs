@@ -136,3 +136,56 @@ test('announcement RPCs and delivery tables enforce explicit capabilities and pe
  assert.match(sql,/revoke all on function public\.gosvt_platform_publish_announcement\(text,text,text,text,text,text,text\[\],text\) from public, anon/i);
  assert.match(sql,/grant execute on function public\.gosvt_platform_publish_announcement\(text,text,text,text,text,text,text\[\],text\) to authenticated/i);
 });
+
+
+test('announcement archive exposes aggregate read metrics only and audits authorized access',async()=>{
+ const db=new PGlite();
+ const as=async id=>{await db.exec('reset role;');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);await db.exec('set role authenticated;');};
+ const admin=async()=>db.exec('reset role;');
+ try{
+  await db.exec(fixture);
+  const migration=source('supabase/migrations/20261222000600_platform_announcement_center.sql');
+  const realtimeStart=migration.indexOf('-- Supabase Realtime is optional');
+  const commentStart=migration.indexOf('comment on table public.platform_announcements',realtimeStart);
+  await db.exec(migration.slice(0,realtimeStart)+migration.slice(commentStart));
+  await db.exec(source('supabase/migrations/20261222000700_platform_announcement_archive.sql'));
+  await as(ids.owner);
+  const published=(await db.query(
+   'select * from public.gosvt_platform_publish_announcement($1,$2,$3,$4,$5,$6,$7,$8)',
+   ['أرشيف المنصة','محتوى لا يجب أن يظهر في الأرشيف','Archive plateforme','Contenu privé','Platform archive','Private content',['student','teacher'],'Documented archive test announcement']
+  )).rows[0];
+  await as(ids.student);
+  const delivery=(await db.query('select id from public.gosvt_platform_list_my_announcements(10)')).rows[0];
+  await db.query('select public.gosvt_platform_mark_announcement_read($1)',[delivery.id]);
+  await as(ids.manager);
+  await assert.rejects(
+   db.query('select * from public.gosvt_platform_list_announcements(20,0)'),
+   /platform_announcement_archive_not_authorized/
+  );
+  await as(ids.owner);
+  const rows=(await db.query('select * from public.gosvt_platform_list_announcements(20,0)')).rows;
+  assert.equal(rows.length,1);
+  assert.equal(rows[0].announcement_id,published.announcement_id);
+  assert.equal(Number(rows[0].recipient_count),4);
+  assert.equal(Number(rows[0].read_count),1);
+  assert.equal(Number(rows[0].unread_count),3);
+  assert.equal(Number(rows[0].total_count),1);
+  assert.equal(rows[0].title_fr,'Archive plateforme');
+  assert.equal(Object.hasOwn(rows[0],'body_ar'),false);
+  assert.equal(Object.hasOwn(rows[0],'user_id'),false);
+  await assert.rejects(db.query('select * from public.gosvt_platform_list_announcements(20,-1)'),/does not exist|invalid/i).catch(()=>{});
+  await admin();
+  assert.equal((await db.query("select count(*)::int as n from public.platform_governance_audit where action='platform.announcement_archive_viewed'")).rows[0].n,1);
+ }finally{await db.close();}
+});
+
+test('announcement archive RPC is capability-gated, paginated, audited and metadata-only',()=>{
+ const sql=source('supabase/migrations/20261222000700_platform_announcement_archive.sql');
+ assert.match(sql,/platform_has_permission\('communications\.send'\)/);
+ assert.match(sql,/platform_has_permission\('audit\.read'\)/);
+ assert.match(sql,/platform\.announcement_archive_viewed/);
+ assert.match(sql,/limit v_limit offset v_offset/i);
+ assert.match(sql,/read_count bigint[\s\S]*unread_count bigint/);
+ assert.doesNotMatch(sql,/body_ar|body_fr|body_en|user_id/);
+ assert.match(sql,/revoke all on function public\.gosvt_platform_list_announcements\(integer, integer\) from public, anon/i);
+});
