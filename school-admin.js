@@ -157,7 +157,7 @@ async function loadClassOperations(){
   db.from('school_classes').select('id,name,code,status').eq('school_id',selectedSchool).eq('status','active').order('name'),
   db.rpc('gosvt_school_admin_list_members',{p_school_id:selectedSchool,p_role:'student',p_search:null,p_limit:100,p_offset:0}),
   db.rpc('gosvt_school_admin_list_members',{p_school_id:selectedSchool,p_role:'teacher',p_search:null,p_limit:100,p_offset:0}),
-  db.from('tutoring_subjects').select('id,name').order('name'),
+  db.from('tutoring_subjects').select('id,name').eq('is_active',true).order('name'),
   db.from('school_teacher_assignments').select('id,class_id,teacher_id,subject_id,weekly_hours,status').eq('school_id',selectedSchool).in('status',['active','paused'])
  ]);
  for(const r of [years,departments,classes,students,teachers,subjects,assignments])if(r.error)throw r.error;
