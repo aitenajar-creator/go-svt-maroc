@@ -187,6 +187,51 @@ $$;
 revoke all on function public.gosvt_platform_set_manager(uuid,text[],boolean,text) from public, anon;
 grant execute on function public.gosvt_platform_set_manager(uuid,text[],boolean,text) to authenticated;
 
+
+create or replace function public.gosvt_platform_list_managers()
+returns table (
+  user_id uuid,
+  display_name text,
+  permissions text[],
+  is_active boolean,
+  granted_by uuid,
+  granted_at timestamptz,
+  revoked_at timestamptz
+)
+language plpgsql security definer
+set search_path = pg_catalog, public, gosvt_governance_private
+as $
+begin
+  if (select auth.uid()) is null or not gosvt_governance_private.platform_owner() then
+    raise exception 'owner_only' using errcode = '42501';
+  end if;
+  return query
+    select r.user_id, p.display_name, r.permissions, r.is_active,
+           r.granted_by, r.granted_at, r.revoked_at
+    from public.platform_staff_roles r
+    join public.profiles p on p.id = r.user_id
+    order by r.granted_at desc, p.display_name;
+end;
+$;
+revoke all on function public.gosvt_platform_list_managers() from public, anon;
+grant execute on function public.gosvt_platform_list_managers() to authenticated;
+
+create or replace function public.gosvt_platform_my_permissions()
+returns text[]
+language sql stable security definer
+set search_path = pg_catalog, public, gosvt_governance_private
+as $
+  select case
+    when gosvt_governance_private.platform_owner() then array['chat.review','audit.read']::text[]
+    else coalesce((
+      select r.permissions from public.platform_staff_roles r
+      where r.user_id = (select auth.uid()) and r.is_active
+    ), '{}'::text[])
+  end;
+$;
+revoke all on function public.gosvt_platform_my_permissions() from public, anon;
+grant execute on function public.gosvt_platform_my_permissions() to authenticated;
+
 create or replace function public.gosvt_platform_review_chat(
   p_conversation_kind text,
   p_conversation_id uuid,
