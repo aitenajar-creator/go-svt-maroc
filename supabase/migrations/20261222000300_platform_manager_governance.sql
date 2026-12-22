@@ -222,6 +222,7 @@ begin
     raise exception 'chat_review_not_authorized' using errcode = '42501';
   end if;
   if p_conversation_id is null
+     or p_conversation_kind is null
      or p_conversation_kind not in ('direct','group')
      or p_reason is null
      or char_length(btrim(p_reason)) not between 20 and 1000 then
