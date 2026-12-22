@@ -67,6 +67,8 @@ test('school admin interface wires all class operations in three languages',()=>
  assert.match(js,/rows\.filter\(x=>x\.membership_status==='active'\)/);
  assert.match(js,/eq\('class_id',classId\)/);
  assert.match(js,/enrolledIds\.has\(x\.user_id\)/);
+ assert.match(js,/enrolledStudentIds\.has\(x\.user_id\)/);
+ assert.match(js,/in\('class_id',classOpsClasses\.map\(x=>x\.id\)\)/);
  assert.match(js,/if\(\(years\.data\|\|\[\]\)\.length\)\$\('class-year'\)\.value=years\.data\[0\]\.id/);
  assert.match(js,/Confirm withdrawing this student from the class/);
  assert.match(js,/Confirm ending this assignment/);
