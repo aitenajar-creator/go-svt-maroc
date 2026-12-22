@@ -45,6 +45,8 @@ values (true, false)
 on conflict (singleton) do nothing;
 alter table public.platform_governance_settings enable row level security;
 revoke all on public.platform_governance_settings from public, anon, authenticated;
+-- Keep the explicit anon/authenticated revoke visible to the repository RLS guard.
+revoke all on public.platform_governance_settings from anon, authenticated;
 
 create table if not exists public.platform_governance_audit (
   id bigint generated always as identity primary key,
