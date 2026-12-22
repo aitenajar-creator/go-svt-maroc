@@ -13,7 +13,7 @@ This migration introduces a delegated platform-staff model without changing `pro
 
 ## Initial permission keys
 
-The only grantable capabilities in this first increment are `audit.read` and `chat.review`. Additional permissions will be added only alongside their working database operations, tests, and manager UI modules; there are no placeholder grants.
+The grantable capabilities in this increment are `audit.read`, `chat.review`, and `platform.overview`. The overview endpoint returns aggregate counts only (accounts by role, schools, classes, memberships, homework, submissions, assessments, attendance records, and guardian links); it does not return names, emails, message bodies, or individual learner records. Every overview request is recorded in the append-only governance audit. Additional permissions will be added only alongside their working database operations, tests, and manager UI modules; there are no placeholder grants.
 
 ## Interface and language
 
@@ -21,7 +21,7 @@ The command centre uses the same three-language selector and persisted language 
 
 ## Important rollout boundary
 
-This PR adds a responsive command-centre page at `platform-management.html`, connected to the authenticated governance RPCs. The mobile app reveals its entry only after the permission RPC authorizes the signed-in account. The page uses the site's shared Arabic/French/English language system (`language-system.js`), including RTL/LTR direction switching. The page does not grant permissions itself, and existing RLS policies are not widened. The migration has not been applied to production and no manager account has been activated; the page remains unavailable until the reviewed migration is applied. Additional domain permissions and management modules will be delivered only with their own backend enforcement and tests.
+This PR adds a responsive command-centre page at `platform-management.html`, connected to the authenticated governance RPCs. The mobile app reveals its entry only after the permission RPC authorizes the signed-in account. The page uses the site's shared Arabic/French/English language system (`language-system.js`), including RTL/LTR direction switching. The page does not grant permissions itself, and existing RLS policies are not widened. The aggregate overview module is separately permission-gated and uses a server-side security-definer RPC with a fixed aggregate-only response. The migration has not been applied to production and no manager account has been activated; the page remains unavailable until the reviewed migration is applied. Additional domain permissions and management modules will be delivered only with their own backend enforcement and tests.
 
 Conversation review remains disabled by default. A future, separate reviewed migration must enable it only after a clear platform privacy notice has been published to affected users, explaining that authorized safety staff may review conversations for documented safeguarding and platform-governance reasons. Access must remain reasoned and audited; no hidden bulk export is provided.
 
