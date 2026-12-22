@@ -13,9 +13,7 @@ This migration introduces a delegated platform-staff model without changing `pro
 
 ## Initial permission keys
 
-`platform.overview`, `accounts.read`, `accounts.manage`, `content.review`, `content.manage`, `school.support`, `reports.read`, `chat.monitor`, `chat.review`, and `audit.read`.
-
-Only `audit.read` and `chat.review` are wired to database operations in this phase. The other keys are reserved for subsequent modules and must not be exposed in the manager UI until their corresponding database policies/RPCs are implemented and tested.
+The only grantable capabilities in this first increment are `audit.read` and `chat.review`. Additional permissions will be added only alongside their working database operations, tests, and manager UI modules; there are no placeholder grants.
 
 ## Important rollout boundary
 
