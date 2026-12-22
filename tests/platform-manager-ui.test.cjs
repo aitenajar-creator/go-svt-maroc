@@ -80,3 +80,15 @@ test('school directory UI refreshes language-dependent labels and renders server
   assert.match(js, /node\('small', t\('schoolStatus'\)/);
   assert.match(js, /schoolActive:/);
 });
+test('school details use the audited RPC, remain permission-gated and render trilingual aggregate groups', () => {
+  assert.match(html, /id="pm-school-detail"/);
+  assert.match(html, /id="pm-school-detail-back"/);
+  assert.match(js, /gosvt_platform_school_detail/);
+  assert.match(js, /detailButton\.addEventListener/);
+  assert.match(js, /permissions\.includes\('schools\.read'\)/);
+  assert.match(js, /schoolMembersActive:/);
+  assert.match(js, /schoolSubmissionsGraded:/);
+  assert.match(js, /schoolDetailFailed:/);
+  assert.match(js, /node\('small', label \+ ': '/);
+  assert.doesNotMatch(js, /\.from\(['"]school_memberships['"]\)/);
+});
