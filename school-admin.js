@@ -234,6 +234,7 @@ async function submitTeacherAssignment(event){
   const {error}=await db.rpc('gosvt_school_admin_assign_teacher',{p_school_id:selectedSchool,p_class_id:$('assign-class').value,p_teacher_id:$('assign-teacher').value,p_subject_id:$('assign-subject').value,p_weekly_hours:Number($('assign-hours').value)});
   if(error)throw error;
   classOpsSay(tr('تم حفظ إسناد الأستاذ والمادة.','Affectation enregistrée.','Teacher and subject assignment saved.'));
+  await loadClassOperations();
  }catch(err){classOpsSay(err.message||tr('تعذر حفظ الإسناد.','Impossible d’enregistrer l’affectation.','Could not save assignment.'));}
  finally{button.disabled=false;}
 }
