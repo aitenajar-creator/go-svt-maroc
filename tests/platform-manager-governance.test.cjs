@@ -131,3 +131,10 @@ test('school directory RPC is permission-gated, audited, paginated and aggregate
   assert.doesNotMatch(body, /display_name|email|student_id|guardian_id|contact_email/i);
   assert.match(sql, /'schools\.read'/);
 });
+test('schools.read is a real owner-delegable capability in every database allowlist', () => {
+  assert.match(sql, /'schools\.read'/);
+  assert.match(sql, /v_allowed text\[\] := array\[[^\]]*schools\.read[^\]]*\]/i);
+  assert.match(sql, /when gosvt_governance_private\.platform_owner\(\) then array\[[^\]]*schools\.read[^\]]*\]/i);
+  assert.match(sql, /p_permission = any\(array\[[^\]]*schools\.read[^\]]*\]/i);
+  assert.match(sql, /permissions <@ array\[[^\]]*schools\.read[^\]]*\]/i);
+});
