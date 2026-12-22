@@ -14,7 +14,6 @@ returns table (
   recipient_count integer,
   read_count bigint,
   unread_count bigint,
-  created_by uuid,
   created_at timestamptz,
   published_at timestamptz,
   total_count bigint
@@ -50,7 +49,7 @@ begin
            a.recipient_count,
            (count(d.id) filter (where d.read_at is not null))::bigint,
            (count(d.id) filter (where d.read_at is null))::bigint,
-           a.created_by, a.created_at, a.published_at,
+           a.created_at, a.published_at,
            count(*) over()::bigint
     from public.platform_announcements a
     left join public.platform_announcement_deliveries d
