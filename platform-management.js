@@ -187,7 +187,7 @@
           const details = node('div');
           details.append(node('strong', row.school_name || row.school_slug || row.school_id));
           details.append(node('small', row.school_slug || row.school_id));
-          details.append(node('small', t('schoolStatus') + ': ' + (row.school_status === 'active' ? t('schoolActive') : row.school_status || '—')));
+          details.append(node('small', t('schoolStatus') + ': ' + schoolStatusLabel(row.school_status)));
           details.append(node('small', t('schoolCreated') + ': ' + formatDate(row.school_created_at)));
           details.append(node('small', t('schoolClasses') + ': ' + Number(row.classes_count || 0).toLocaleString()));
           details.append(node('small', t('schoolMembers') + ': ' + Number(row.memberships_count || 0).toLocaleString()));
