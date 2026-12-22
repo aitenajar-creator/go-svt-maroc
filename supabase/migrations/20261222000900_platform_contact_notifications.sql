@@ -123,3 +123,36 @@ $$;
 
 comment on table public.platform_contact_notifications is
  'Private per-message notification metadata. RLS exposes only each user’s own rows; message bodies are never included.';
+
+
+-- Keep revoked manager threads readable by their recipient, but stop new replies
+-- when the delegated manager no longer has the communications.send capability.
+create or replace function public.gosvt_platform_contact_reply(
+ p_thread_id uuid,p_body_ar text,p_body_fr text,p_body_en text
+)
+returns uuid
+language plpgsql volatile security definer
+set search_path=pg_catalog,public,gosvt_governance_private
+as $$
+declare v_user uuid:=(select auth.uid()); v_message uuid;
+begin
+ if v_user is null or not exists(
+   select 1 from public.platform_contact_threads t
+   where t.id=p_thread_id and
+     gosvt_governance_private.platform_has_permission('communications.send')
+     and (t.recipient_id=v_user or t.manager_id=v_user)
+ ) then raise exception 'platform_contact_thread_not_found_or_forbidden' using errcode='42501'; end if;
+ if p_body_ar is null or char_length(btrim(p_body_ar)) not between 1 and 5000
+    or p_body_fr is null or char_length(btrim(p_body_fr)) not between 1 and 5000
+    or p_body_en is null or char_length(btrim(p_body_en)) not between 1 and 5000 then
+   raise exception 'platform_contact_content_invalid' using errcode='22023';
+ end if;
+ insert into public.platform_contact_messages(thread_id,sender_id,body_ar,body_fr,body_en)
+ values(p_thread_id,v_user,btrim(p_body_ar),btrim(p_body_fr),btrim(p_body_en))
+ returning id into v_message;
+ update public.platform_contact_threads set updated_at=now() where id=p_thread_id;
+ return v_message;
+end;
+$$;
+revoke all on function public.gosvt_platform_contact_reply(uuid,text,text,text) from public,anon;
+grant execute on function public.gosvt_platform_contact_reply(uuid,text,text,text) to authenticated;
