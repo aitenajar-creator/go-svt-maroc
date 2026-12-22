@@ -57,6 +57,8 @@ begin
  if v_manager_role='school_admin' and v_role not in ('teacher','student','guardian','coordinator') then
   raise exception 'school_admin_cannot_invite_this_role' using errcode='42501';
  end if;
+ update public.school_membership_invitations set status='expired'
+ where school_id=p_school_id and status='pending' and expires_at<=now();
  if exists(select 1 from public.school_membership_invitations i
    where i.school_id=p_school_id and i.email=v_email and i.role=v_role and i.status='pending' and i.expires_at>now()) then
   raise exception 'school_invitation_already_pending' using errcode='23505';
@@ -70,6 +72,27 @@ end;
 $create_school_invite$;
 revoke all on function public.gosvt_school_admin_create_invitation(uuid,text,text) from public,anon;
 grant execute on function public.gosvt_school_admin_create_invitation(uuid,text,text) to authenticated;
+
+
+create or replace function public.gosvt_school_admin_list_invitations(p_school_id uuid)
+returns table(id uuid,email text,role text,status text,created_at timestamptz,expires_at timestamptz)
+language plpgsql security definer set search_path=''
+as $list_school_invites$
+declare v_actor uuid:=auth.uid();
+begin
+ if v_actor is null then raise exception 'authentication_required' using errcode='42501'; end if;
+ if not exists(select 1 from public.school_memberships sm join public.virtual_schools vs on vs.id=sm.school_id
+  where sm.school_id=p_school_id and sm.user_id=v_actor and sm.status='active'
+  and vs.status='active' and sm.role in ('school_owner','school_admin')) then
+  raise exception 'school_invitation_not_authorized' using errcode='42501';
+ end if;
+ return query select i.id,i.email,i.role,i.status,i.created_at,i.expires_at
+ from public.school_membership_invitations i where i.school_id=p_school_id
+ order by i.created_at desc limit 100;
+end;
+$list_school_invites$;
+revoke all on function public.gosvt_school_admin_list_invitations(uuid) from public,anon;
+grant execute on function public.gosvt_school_admin_list_invitations(uuid) to authenticated;
 
 create or replace function public.gosvt_school_admin_revoke_invitation(p_invitation_id uuid)
 returns boolean
