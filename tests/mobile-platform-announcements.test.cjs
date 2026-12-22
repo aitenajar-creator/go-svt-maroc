@@ -123,3 +123,36 @@ test('role-based cards are re-rendered when the shared language selector changes
  assert.match(html,/currentRoleSet=new Set\(roleSet\)/);
  assert.match(html,/if\(!user\)\{currentRoleSet=new Set\(\)/);
 });
+
+
+test('school administration card opens a dedicated institution dashboard instead of the platform-owner admin console',()=>{
+ assert.match(html,/school-admin\.html/);
+ const page=read('school-admin.html'),js=read('school-admin.js'),css=read('school-admin.css');
+ assert.match(page,/id="workspace"/);
+ assert.match(page,/school-admin\.js/);
+ assert.match(page,/language-system\.js/);
+ assert.match(js,/school_memberships/);
+ assert.match(js,/virtual_schools/);
+ assert.match(js,/ADMIN_ROLES=\['school_owner','school_admin','academic_director','coordinator','finance_manager'\]/);
+ assert.match(js,/eq\('user_id',user\.id\)/);
+ assert.match(js,/eq\('status','active'\)/);
+ assert.match(js,/\.in\('role',ADMIN_ROLES\)/);
+ assert.match(js,/\.in\('id',ids\)/);
+ assert.doesNotMatch(js,/from\('profiles'\).*role.*admin/);
+ assert.match(css,/@media\(max-width:700px\)/);
+ new Function(js);
+});
+
+test('institution dashboard is read-only and scopes every metric and list to the selected school',()=>{
+ const js=read('school-admin.js'),page=read('school-admin.html');
+ for(const table of ['school_memberships','school_classes','school_academic_years','school_departments'])assert.ok(js.includes("count('"+table+"'")||js.includes("from('"+table+"')"),table);
+ assert.match(js,/eq\('school_id',school\.id\)/);
+ assert.match(js,/head:true/);
+ assert.doesNotMatch(js,/\.insert\(/);
+ assert.doesNotMatch(js,/\.update\(/);
+ assert.doesNotMatch(js,/\.delete\(/);
+ assert.match(page,/مرحلة العرض الأولي/);
+ assert.match(page,/data-lang-ar=/);
+ assert.match(page,/data-lang-fr=/);
+ assert.match(page,/data-lang-en=/);
+});
