@@ -76,6 +76,7 @@
               <label><input type="checkbox" name="pm-permission" value="platform.overview"><span data-lang-ar="عرض الإحصائيات الإجمالية للمنصة" data-lang-fr="Consulter les statistiques agrégées de la plateforme" data-lang-en="View aggregate platform statistics">عرض الإحصائيات الإجمالية للمنصة</span></label>
               <label><input type="checkbox" name="pm-permission" value="schools.read"><span data-lang-ar="الاطلاع على المؤسسات المدرسية وإحصاءاتها" data-lang-fr="Consulter les établissements et leurs statistiques" data-lang-en="View schools and their statistics">الاطلاع على المؤسسات المدرسية وإحصاءاتها</span></label>
               <label><input type="checkbox" name="pm-permission" value="schools.manage"><span data-lang-ar="تفعيل المؤسسات وتعليقها مع سبب موثق (تستلزم صلاحية الاطلاع)" data-lang-fr="Activer ou suspendre les établissements avec motif documenté (lecture requise)" data-lang-en="Activate or suspend institutions with a documented reason (read access required)">تفعيل المؤسسات وتعليقها مع سبب موثق (تستلزم صلاحية الاطلاع)</span></label>
+              <label><input type="checkbox" name="pm-permission" value="communications.send"><span data-lang-ar="إرسال إعلانات رسمية إلى فئات التلاميذ والأساتذة وأولياء الأمور والإدارة" data-lang-fr="Envoyer des annonces officielles aux élèves, enseignants, parents et responsables" data-lang-en="Send official announcements to students, teachers, guardians and school management">إرسال إعلانات رسمية إلى فئات التلاميذ والأساتذة وأولياء الأمور والإدارة</span></label>
             </div>
             <div class="pm-field"><label for="pm-grant-reason" data-lang-ar="سبب التفويض (10 أحرف على الأقل)" data-lang-fr="Motif de délégation (10 caractères minimum)" data-lang-en="Reason for delegation (at least 10 characters)">سبب التفويض (10 أحرف على الأقل)</label><textarea id="pm-grant-reason" required minlength="10" maxlength="1000"></textarea></div>
             <div class="pm-actions"><button class="pm-btn" type="submit" data-lang-ar="حفظ التفويض" data-lang-fr="Enregistrer la délégation" data-lang-en="Save delegation">حفظ التفويض</button></div>
@@ -106,6 +107,32 @@
           </div>
           <div id="pm-school-detail-content" class="pm-list"><div class="pm-empty">—</div></div>
           <p id="pm-school-detail-status" class="pm-status" role="status"></p>
+        </section>
+        <section id="pm-communications-card" class="pm-card pm-hidden">
+          <h2 data-lang-ar="مركز التواصل والإعلانات الرسمية" data-lang-fr="Centre de communication et annonces officielles" data-lang-en="Communications and official announcements">مركز التواصل والإعلانات الرسمية</h2>
+          <p class="pm-sub" data-lang-ar="أرسل إعلاناً موحداً بثلاث لغات إلى الفئات المختارة. لا يعرض المركز قوائم المستفيدين أو بياناتهم الشخصية، ويسجل عدد المستلمين وسبب النشر في سجل التدقيق." data-lang-fr="Diffusez une annonce en trois langues aux catégories choisies. Aucune liste nominative n’est exposée ; le nombre de destinataires et le motif sont consignés dans l’audit." data-lang-en="Send a trilingual announcement to selected audiences. Recipient lists and personal details are never exposed; recipient totals and the reason are recorded in the audit log.">أرسل إعلاناً موحداً بثلاث لغات إلى الفئات المختارة. لا يعرض المركز قوائم المستفيدين أو بياناتهم الشخصية، ويسجل عدد المستلمين وسبب النشر في سجل التدقيق.</p>
+          <form id="pm-announcement-form">
+            <div class="pm-fields">
+              <div class="pm-field"><label for="pm-announcement-title-ar" data-lang-ar="العنوان بالعربية" data-lang-fr="Titre en arabe" data-lang-en="Arabic title">العنوان بالعربية</label><input id="pm-announcement-title-ar" required minlength="3" maxlength="180"></div>
+              <div class="pm-field"><label for="pm-announcement-title-fr" data-lang-ar="العنوان بالفرنسية" data-lang-fr="Titre en français" data-lang-en="French title">العنوان بالفرنسية</label><input id="pm-announcement-title-fr" required minlength="3" maxlength="180"></div>
+              <div class="pm-field"><label for="pm-announcement-title-en" data-lang-ar="العنوان بالإنجليزية" data-lang-fr="Titre en anglais" data-lang-en="English title">العنوان بالإنجليزية</label><input id="pm-announcement-title-en" required minlength="3" maxlength="180"></div>
+              <div class="pm-field"><label for="pm-announcement-body-ar" data-lang-ar="نص الإعلان بالعربية" data-lang-fr="Message en arabe" data-lang-en="Arabic message">نص الإعلان بالعربية</label><textarea id="pm-announcement-body-ar" required minlength="1" maxlength="5000"></textarea></div>
+              <div class="pm-field"><label for="pm-announcement-body-fr" data-lang-ar="نص الإعلان بالفرنسية" data-lang-fr="Message en français" data-lang-en="French message">نص الإعلان بالفرنسية</label><textarea id="pm-announcement-body-fr" required minlength="1" maxlength="5000"></textarea></div>
+              <div class="pm-field"><label for="pm-announcement-body-en" data-lang-ar="نص الإعلان بالإنجليزية" data-lang-fr="Message en anglais" data-lang-en="English message">نص الإعلان بالإنجليزية</label><textarea id="pm-announcement-body-en" required minlength="1" maxlength="5000"></textarea></div>
+            </div>
+            <div class="pm-field">
+              <label data-lang-ar="الفئات المستهدفة" data-lang-fr="Publics destinataires" data-lang-en="Target audiences">الفئات المستهدفة</label>
+              <div class="pm-permissions">
+                <label><input type="checkbox" name="pm-audience" value="student"><span data-lang-ar="التلاميذ" data-lang-fr="Élèves" data-lang-en="Students">التلاميذ</span></label>
+                <label><input type="checkbox" name="pm-audience" value="teacher"><span data-lang-ar="الأساتذة" data-lang-fr="Enseignants" data-lang-en="Teachers">الأساتذة</span></label>
+                <label><input type="checkbox" name="pm-audience" value="guardian"><span data-lang-ar="أولياء الأمور" data-lang-fr="Parents" data-lang-en="Guardians">أولياء الأمور</span></label>
+                <label><input type="checkbox" name="pm-audience" value="school_management"><span data-lang-ar="إدارة المؤسسات" data-lang-fr="Directions des établissements" data-lang-en="School management">إدارة المؤسسات</span></label>
+              </div>
+            </div>
+            <div class="pm-field"><label for="pm-announcement-reason" data-lang-ar="سبب النشر والتوثيق (20 حرفاً على الأقل)" data-lang-fr="Motif de publication (20 caractères minimum)" data-lang-en="Publication reason (at least 20 characters)">سبب النشر والتوثيق (20 حرفاً على الأقل)</label><textarea id="pm-announcement-reason" required minlength="20" maxlength="1000"></textarea></div>
+            <div class="pm-actions"><button class="pm-btn" type="submit" data-lang-ar="نشر الإعلان وإرسال التنبيهات" data-lang-fr="Publier l’annonce et envoyer les notifications" data-lang-en="Publish announcement and send notifications">نشر الإعلان وإرسال التنبيهات</button></div>
+            <p id="pm-announcement-status" class="pm-status" role="status"></p>
+          </form>
         </section>
         <section id="pm-overview-card" class="pm-card pm-hidden">
           <h2 data-lang-ar="مؤشرات المنصة الإجمالية" data-lang-fr="Indicateurs globaux de la plateforme" data-lang-en="Platform-wide aggregate indicators">مؤشرات المنصة الإجمالية</h2>
