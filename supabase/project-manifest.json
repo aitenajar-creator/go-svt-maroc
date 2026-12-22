@@ -82,7 +82,8 @@
         "20261209000600_school_class_resource_https_links.sql",
         "20261211000100_meeting_notifications.sql",
         "20261220000100_secure_class_chat_groups.sql",
-        "20261222000300_platform_manager_governance.sql"
+        "20261222000300_platform_manager_governance.sql",
+        "20261222000400_enforce_school_lifecycle_access.sql"
       ]
     },
     "teacher-community": {
