@@ -1,0 +1,43 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.join(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'platform-management.html'), 'utf8');
+const js = fs.readFileSync(path.join(root, 'platform-management.js'), 'utf8');
+const migration = fs.readFileSync(path.join(root, 'supabase/migrations/20261222000300_platform_manager_governance.sql'), 'utf8');
+
+test('platform command centre uses the site-wide Arabic, French and English language system', () => {
+  assert.match(html, /language-system\.js/);
+  assert.match(html, /value="ar"/);
+  assert.match(html, /value="fr"/);
+  assert.match(html, /value="en"/);
+  assert.match(html, /data-lang-ar=/);
+  assert.match(html, /data-lang-fr=/);
+  assert.match(html, /data-lang-en=/);
+  assert.match(html, /<html lang="ar" dir="rtl">/);
+});
+
+test('command centre uses authenticated permission RPCs instead of profile role mutation', () => {
+  assert.match(js, /gosvt_platform_my_permissions/);
+  assert.match(js, /gosvt_platform_list_managers/);
+  assert.match(js, /gosvt_platform_set_manager/);
+  assert.match(js, /gosvt_platform_review_chat/);
+  assert.doesNotMatch(js, /\.from\(['"]chat_messages['"]\)/);
+  assert.doesNotMatch(js, /\.from\(['"]chat_group_messages['"]\)/);
+});
+
+test('manager actions require explicit permissions and conversation review reason', () => {
+  assert.match(js, /permissions\.includes\('chat\.review'\)/);
+  assert.match(js, /permissions\.includes\('audit\.read'\)/);
+  assert.match(js, /reason\.length < 20/);
+  assert.match(js, /p_reason: reason/);
+  assert.match(migration, /char_length\(btrim\(p_reason\)\) not between 20 and 1000/i);
+});
+
+test('manager administration is owner-only and the interface does not grant client table access', () => {
+  assert.match(js, /gosvt_platform_list_managers/);
+  assert.match(migration, /if \(select auth\.uid\(\)\) is null or not gosvt_governance_private\.platform_owner\(\)/i);
+  assert.match(migration, /revoke all on public\.platform_staff_roles from public, anon, authenticated/i);
+});
