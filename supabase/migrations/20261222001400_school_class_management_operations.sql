@@ -47,6 +47,13 @@ begin
  if char_length(v_name) not between 2 and 100 or char_length(v_code) not between 2 and 40 then
   raise exception 'invalid_class_name_or_code' using errcode='22023';
  end if;
+ if p_study_level is null or upper(btrim(p_study_level)) not in ('TC','1BAC','2BAC') then
+  raise exception 'invalid_study_level' using errcode='22023';
+ end if;
+ if p_study_track is not null and upper(btrim(p_study_track)) not in
+   ('TCS','TCL','1BACSE','1BACSM','1BACL','2BACSVT','2BACSP','2BACSM') then
+  raise exception 'invalid_study_track' using errcode='22023';
+ end if;
  if p_capacity is null or p_capacity not between 1 and 500 then
   raise exception 'invalid_class_capacity' using errcode='22023';
  end if;
@@ -130,6 +137,11 @@ begin
    and vs.status='active' and sm.role in ('school_owner','school_admin','academic_director','coordinator')) then
   raise exception 'school_class_management_not_authorized' using errcode='42501';
  end if;
+ if not exists(
+  select 1 from public.school_classes c
+  join public.school_academic_years ay on ay.id=c.academic_year_id and ay.school_id=c.school_id
+  where c.id=p_class_id and c.school_id=p_school_id and c.status='active' and ay.status='current'
+ ) then raise exception 'active_current_year_class_required' using errcode='23503'; end if;
  update public.school_class_members set status='withdrawn'
  where school_id=p_school_id and class_id=p_class_id and student_id=p_student_id and status='active';
  if not found then raise exception 'active_class_enrollment_not_found' using errcode='P0002'; end if;
@@ -154,8 +166,12 @@ begin
    and vs.status='active' and sm.role in ('school_owner','school_admin','academic_director','coordinator')) then
   raise exception 'school_class_management_not_authorized' using errcode='42501';
  end if;
- if p_weekly_hours is null or p_weekly_hours<=0 or p_weekly_hours>40 then
+ if p_weekly_hours is null or p_weekly_hours<0.5 or p_weekly_hours>40
+   or p_weekly_hours*2<>trunc(p_weekly_hours*2) then
   raise exception 'invalid_weekly_hours' using errcode='22023';
+ end if;
+ if not exists(select 1 from public.tutoring_subjects ts where ts.id=p_subject_id and ts.is_active=true) then
+  raise exception 'active_subject_required' using errcode='23503';
  end if;
  if not exists(select 1 from public.school_classes c join public.school_academic_years ay on ay.id=c.academic_year_id and ay.school_id=c.school_id
    where c.id=p_class_id and c.school_id=p_school_id and c.status='active' and ay.status='current') then
