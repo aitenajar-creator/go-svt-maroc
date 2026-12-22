@@ -156,3 +156,11 @@ test('institution dashboard is read-only and scopes every metric and list to the
  assert.match(page,/data-lang-fr=/);
  assert.match(page,/data-lang-en=/);
 });
+
+
+test('platform administrator identity is not conflated with an institution membership role',()=>{
+ assert.match(html,/roleSet\.add\('schoolAdmin'\)/);
+ assert.match(html,/if\(roleSet\.has\('schoolAdmin'\)\)out\.push/);
+ assert.match(html,/schoolAdmin:'إدارة المؤسسة'/);
+ assert.match(html,/profileRole==='admin'\?'admin':profileRole/);
+});
