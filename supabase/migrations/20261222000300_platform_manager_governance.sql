@@ -313,7 +313,7 @@ grant execute on function public.gosvt_platform_list_schools(text,integer,intege
 -- Per-school administrative detail: aggregate-only, read-only and audited.
 create or replace function public.gosvt_platform_school_detail(p_school_id uuid)
 returns table (
-  school_id uuid, school_name text, school_slug text, school_description text,
+  school_id uuid, school_name text, school_slug text,
   school_timezone text, school_status text, school_created_at timestamptz,
   classes_total bigint, classes_active bigint, classes_paused bigint, classes_archived bigint,
   memberships_total bigint, memberships_active bigint, memberships_invited bigint,
@@ -345,7 +345,7 @@ begin
   );
 
   return query
-  select s.id, s.name, s.slug, s.description, s.timezone, s.status, s.created_at,
+  select s.id, s.name, s.slug, s.timezone, s.status, s.created_at,
     (select count(*) from public.school_classes c where c.school_id = s.id),
     (select count(*) from public.school_classes c where c.school_id = s.id and c.status = 'active'),
     (select count(*) from public.school_classes c where c.school_id = s.id and c.status = 'paused'),
