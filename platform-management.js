@@ -21,7 +21,7 @@
       direct:'فردية', group:'جماعية', unnamed:'غير محدد', readOnly:'قراءة فقط',
       revoke:'سحب الصلاحية', revokedTag:'مسحوب', auditTitle:'سجل التدقيق',
       noPermission:'لا توجد صلاحية لهذا القسم.', managerUpdated:'تم تحديث صلاحيات المدير.',
-      permissionAudit:'قراءة سجل التدقيق', permissionChat:'مراجعة المحادثات', permissionOverview:'عرض الإحصائيات الإجمالية', overviewFailed:'تعذر تحميل الإحصائيات الإجمالية.', permissionSchools:'الاطلاع على المؤسسات المدرسية', schoolsLoad:'تعذر تحميل المؤسسات المدرسية.', noSchools:'لا توجد مؤسسات مطابقة.', schoolSearch:'اسم المؤسسة أو رمزها', schoolPage:'صفحة', schoolOf:'من', schoolStatus:'الحالة', schoolCreated:'تاريخ الإنشاء', schoolClasses:'الأقسام', schoolMembers:'الانخراطات', schoolHomework:'الواجبات', schoolActive:'نشطة', revokePrompt:'سبب سحب التفويض:', reviewDisabled:'مراجعة محتوى المحادثات غير مفعلة بعد نشر سياسة الخصوصية.'
+      permissionAudit:'قراءة سجل التدقيق', permissionChat:'مراجعة المحادثات', permissionOverview:'عرض الإحصائيات الإجمالية', overviewFailed:'تعذر تحميل الإحصائيات الإجمالية.', permissionSchools:'الاطلاع على المؤسسات المدرسية', schoolsLoad:'تعذر تحميل المؤسسات المدرسية.', noSchools:'لا توجد مؤسسات مطابقة.', schoolSearch:'اسم المؤسسة أو رمزها', schoolPage:'صفحة', schoolOf:'من', schoolStatus:'الحالة', schoolCreated:'تاريخ الإنشاء', schoolClasses:'الأقسام', schoolMembers:'الانخراطات', schoolHomework:'الواجبات', schoolActive:'نشطة', schoolDetails:'التفاصيل', schoolDescription:'نبذة', schoolTimezone:'المنطقة الزمنية', schoolClassesActive:'الأقسام النشطة', schoolClassesPaused:'الأقسام المتوقفة مؤقتاً', schoolClassesArchived:'الأقسام المؤرشفة', schoolMembersActive:'انخراطات نشطة', schoolMembersInvited:'دعوات معلقة', schoolMembersSuspended:'انخراطات موقوفة', schoolMembersLeft:'منسحبون', schoolStudents:'التلاميذ', schoolTeachers:'الأساتذة', schoolGuardians:'أولياء الأمور', schoolHomeworkPublished:'واجبات منشورة', schoolSubmissions:'التسليمات', schoolSubmissionsGraded:'تسليمات مصححة', schoolAssessments:'التقويمات', schoolAssessmentsPublished:'تقويمات منشورة', schoolAttendance:'سجلات الحضور', schoolDetailFailed:'تعذر تحميل تفاصيل المؤسسة.', schoolStatusDraft:'مسودة', schoolStatusSuspended:'موقوفة', schoolStatusArchived:'مؤرشفة', revokePrompt:'سبب سحب التفويض:', reviewDisabled:'مراجعة محتوى المحادثات غير مفعلة بعد نشر سياسة الخصوصية.'
     },
     fr: {
       loading:'Chargement du centre de pilotage…', noSession:'Aucune session de connexion trouvée.',
@@ -40,7 +40,7 @@
       direct:'Individuelle', group:'Groupe', unnamed:'Non défini', readOnly:'Lecture seule',
       revoke:'Révoquer', revokedTag:'Révoqué', auditTitle:'Journal d’audit',
       noPermission:'Aucune autorisation pour cette section.', managerUpdated:'Autorisations mises à jour.',
-      permissionAudit:'Consulter le journal d’audit', permissionChat:'Examiner les conversations', permissionOverview:'Consulter les statistiques agrégées', overviewFailed:'Impossible de charger les statistiques agrégées.', permissionSchools:'Consulter les établissements scolaires', schoolsLoad:'Impossible de charger les établissements.', noSchools:'Aucun établissement correspondant.', schoolSearch:'Nom ou code de l’établissement', schoolPage:'Page', schoolOf:'sur', schoolStatus:'Statut', schoolCreated:'Créé le', schoolClasses:'Classes', schoolMembers:'Adhésions', schoolHomework:'Devoirs', schoolActive:'Active', revokePrompt:'Motif de révocation :', reviewDisabled:'L’examen des conversations n’est pas encore activé après publication de la politique de confidentialité.'
+      permissionAudit:'Consulter le journal d’audit', permissionChat:'Examiner les conversations', permissionOverview:'Consulter les statistiques agrégées', overviewFailed:'Impossible de charger les statistiques agrégées.', permissionSchools:'Consulter les établissements scolaires', schoolsLoad:'Impossible de charger les établissements.', noSchools:'Aucun établissement correspondant.', schoolSearch:'Nom ou code de l’établissement', schoolPage:'Page', schoolOf:'sur', schoolStatus:'Statut', schoolCreated:'Créé le', schoolClasses:'Classes', schoolMembers:'Adhésions', schoolHomework:'Devoirs', schoolActive:'Active', schoolDetails:'Détails', schoolDescription:'Description', schoolTimezone:'Fuseau horaire', schoolClassesActive:'Classes actives', schoolClassesPaused:'Classes en pause', schoolClassesArchived:'Classes archivées', schoolMembersActive:'Adhésions actives', schoolMembersInvited:'Invitations en attente', schoolMembersSuspended:'Adhésions suspendues', schoolMembersLeft:'Départs', schoolStudents:'Élèves', schoolTeachers:'Enseignants', schoolGuardians:'Parents', schoolHomeworkPublished:'Devoirs publiés', schoolSubmissions:'Remises', schoolSubmissionsGraded:'Remises corrigées', schoolAssessments:'Évaluations', schoolAssessmentsPublished:'Évaluations publiées', schoolAttendance:'Présences', schoolDetailFailed:'Impossible de charger les détails de l’établissement.', schoolStatusDraft:'Brouillon', schoolStatusSuspended:'Suspendu', schoolStatusArchived:'Archivé', revokePrompt:'Motif de révocation :', reviewDisabled:'L’examen des conversations n’est pas encore activé après publication de la politique de confidentialité.'
     },
     en: {
       loading:'Loading command centre…', noSession:'No signed-in session was found.',
@@ -59,7 +59,7 @@
       direct:'Direct', group:'Group', unnamed:'Unknown', readOnly:'Read only',
       revoke:'Revoke access', revokedTag:'Revoked', auditTitle:'Audit log',
       noPermission:'No permission for this section.', managerUpdated:'Manager permissions updated.',
-      permissionAudit:'Read audit log', permissionChat:'Review conversations', permissionOverview:'View aggregate statistics', overviewFailed:'Could not load aggregate statistics.', permissionSchools:'View school institutions', schoolsLoad:'Could not load school institutions.', noSchools:'No matching institutions.', schoolSearch:'Institution name or code', schoolPage:'Page', schoolOf:'of', schoolStatus:'Status', schoolCreated:'Created', schoolClasses:'Classes', schoolMembers:'Memberships', schoolHomework:'Homework', schoolActive:'Active', revokePrompt:'Reason for revocation:', reviewDisabled:'Conversation review is not enabled yet; the privacy notice rollout is still pending.'
+      permissionAudit:'Read audit log', permissionChat:'Review conversations', permissionOverview:'View aggregate statistics', overviewFailed:'Could not load aggregate statistics.', permissionSchools:'View school institutions', schoolsLoad:'Could not load school institutions.', noSchools:'No matching institutions.', schoolSearch:'Institution name or code', schoolPage:'Page', schoolOf:'of', schoolStatus:'Status', schoolCreated:'Created', schoolClasses:'Classes', schoolMembers:'Memberships', schoolHomework:'Homework', schoolActive:'Active', schoolDetails:'Details', schoolDescription:'Description', schoolTimezone:'Time zone', schoolClassesActive:'Active classes', schoolClassesPaused:'Paused classes', schoolClassesArchived:'Archived classes', schoolMembersActive:'Active memberships', schoolMembersInvited:'Pending invitations', schoolMembersSuspended:'Suspended memberships', schoolMembersLeft:'Departures', schoolStudents:'Students', schoolTeachers:'Teachers', schoolGuardians:'Guardians', schoolHomeworkPublished:'Published homework', schoolSubmissions:'Submissions', schoolSubmissionsGraded:'Graded submissions', schoolAssessments:'Assessments', schoolAssessmentsPublished:'Published assessments', schoolAttendance:'Attendance records', schoolDetailFailed:'Could not load institution details.', schoolStatusDraft:'Draft', schoolStatusSuspended:'Suspended', schoolStatusArchived:'Archived', revokePrompt:'Reason for revocation:', reviewDisabled:'Conversation review is not enabled yet; the privacy notice rollout is still pending.'
     }
   };
   let lang = 'ar';
@@ -69,6 +69,7 @@
   let busy = false;
   let schoolOffset = 0;
   let schoolTotal = 0;
+  let selectedSchoolId = null;
   const schoolPageSize = 50;
 
   function language() {
@@ -192,6 +193,12 @@
           details.append(node('small', t('schoolMembers') + ': ' + Number(row.memberships_count || 0).toLocaleString()));
           details.append(node('small', t('schoolHomework') + ': ' + Number(row.homework_count || 0).toLocaleString()));
           item.append(details);
+          const actions = node('div', null, 'pm-actions');
+          const detailButton = node('button', t('schoolDetails'), 'pm-btn secondary');
+          detailButton.type = 'button';
+          detailButton.addEventListener('click', () => loadSchoolDetails(row.school_id));
+          actions.append(detailButton);
+          item.append(actions);
           target.append(item);
         });
       }
@@ -207,6 +214,82 @@
       $('pm-schools-page').textContent = '—';
       $('pm-schools-prev').disabled = true;
       $('pm-schools-next').disabled = true;
+    }
+  }
+
+
+  function addDetailGroup(target, title, pairs) {
+    const group = node('section', null, 'pm-item');
+    const content = node('div');
+    content.append(node('strong', title));
+    pairs.forEach(([label, value]) => {
+      content.append(node('small', label + ': ' + (Number.isFinite(Number(value)) ? Number(value).toLocaleString() : value || '—')));
+    });
+    group.append(content);
+    target.append(group);
+  }
+
+  function schoolStatusLabel(status) {
+    return ({
+      active: t('schoolActive'), draft: t('schoolStatusDraft'),
+      suspended: t('schoolStatusSuspended'), archived: t('schoolStatusArchived')
+    })[status] || status || '—';
+  }
+
+  async function loadSchoolDetails(id) {
+    selectedSchoolId = id;
+    const card = $('pm-school-detail');
+    const target = $('pm-school-detail-content');
+    card.classList.remove('pm-hidden');
+    target.replaceChildren(node('div', t('loading'), 'pm-empty'));
+    setStatus('pm-school-detail-status', '', '');
+    try {
+      const rows = await rpc('gosvt_platform_school_detail', { p_school_id: id });
+      const data = Array.isArray(rows) ? rows[0] : rows;
+      if (!data) throw new Error('school_not_found');
+      const locale = language() === 'ar' ? 'ar-MA' : language() === 'fr' ? 'fr-FR' : 'en-GB';
+      const number = value => new Intl.NumberFormat(locale).format(Number(value || 0));
+      const heading = node('div', null, 'pm-item');
+      const intro = node('div');
+      intro.append(node('strong', data.school_name || data.school_slug));
+      intro.append(node('small', data.school_slug || data.school_id));
+      intro.append(node('small', t('schoolStatus') + ': ' + schoolStatusLabel(data.school_status)));
+      intro.append(node('small', t('schoolCreated') + ': ' + formatDate(data.school_created_at)));
+      intro.append(node('small', t('schoolTimezone') + ': ' + (data.school_timezone || '—')));
+      if (data.school_description) intro.append(node('small', t('schoolDescription') + ': ' + data.school_description));
+      heading.append(intro);
+      target.replaceChildren(heading);
+      addDetailGroup(target, t('schoolClasses'), [
+        [t('schoolClasses'), number(data.classes_total)],
+        [t('schoolClassesActive'), number(data.classes_active)],
+        [t('schoolClassesPaused'), number(data.classes_paused)],
+        [t('schoolClassesArchived'), number(data.classes_archived)]
+      ]);
+      addDetailGroup(target, t('schoolMembers'), [
+        [t('schoolMembers'), number(data.memberships_total)],
+        [t('schoolMembersActive'), number(data.memberships_active)],
+        [t('schoolMembersInvited'), number(data.memberships_invited)],
+        [t('schoolMembersSuspended'), number(data.memberships_suspended)],
+        [t('schoolMembersLeft'), number(data.memberships_left)],
+        [t('schoolStudents'), number(data.students_total)],
+        [t('schoolTeachers'), number(data.teachers_total)],
+        [t('schoolGuardians'), number(data.guardians_total)]
+      ]);
+      addDetailGroup(target, t('schoolHomework'), [
+        [t('schoolHomework'), number(data.homework_total)],
+        [t('schoolHomeworkPublished'), number(data.homework_published)],
+        [t('schoolSubmissions'), number(data.submissions_total)],
+        [t('schoolSubmissionsGraded'), number(data.submissions_graded)]
+      ]);
+      addDetailGroup(target, t('schoolAssessments'), [
+        [t('schoolAssessments'), number(data.assessments_total)],
+        [t('schoolAssessmentsPublished'), number(data.assessments_published)],
+        [t('schoolAttendance'), number(data.attendance_total)]
+      ]);
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (error) {
+      emptyState(target, t('schoolDetailFailed'));
+      setStatus('pm-school-detail-status', friendlyError(error, t('schoolDetailFailed')), 'error');
     }
   }
 
@@ -368,6 +451,7 @@
       $('pm-audit-card').classList.toggle('pm-hidden', !(isOwner || permissions.includes('audit.read')));
       $('pm-overview-card').classList.toggle('pm-hidden', !(isOwner || permissions.includes('platform.overview')));
       $('pm-schools-card').classList.toggle('pm-hidden', !(isOwner || permissions.includes('schools.read')));
+      $('pm-school-detail').classList.add('pm-hidden');
       const nameResult = await client.from('profiles').select('display_name').eq('id', sessionUser.id).maybeSingle();
       $('pm-identity-name').textContent = nameResult.data?.display_name || sessionUser.email || sessionUser.id;
       const tasks = [];
@@ -394,6 +478,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     $('pm-grant-form').addEventListener('submit', saveManager);
     $('pm-chat-form').addEventListener('submit', reviewConversation);
+    $('pm-school-detail-back').addEventListener('click', () => { selectedSchoolId = null; $('pm-school-detail').classList.add('pm-hidden'); });
     $('pm-schools-search-form').addEventListener('submit', event => {
       event.preventDefault();
       loadSchools(0);
@@ -409,6 +494,7 @@
         if (isOwner || permissions.includes('audit.read')) loadAudit();
         if (isOwner || permissions.includes('platform.overview')) loadOverview();
         if (isOwner || permissions.includes('schools.read')) loadSchools(schoolOffset);
+        if (selectedSchoolId && (isOwner || permissions.includes('schools.read'))) loadSchoolDetails(selectedSchoolId);
       }
     });
     if (client?.auth?.onAuthStateChange) {
