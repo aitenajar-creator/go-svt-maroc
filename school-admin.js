@@ -137,7 +137,8 @@ async function revokeInvitation(id,button){
  }catch(err){button.disabled=false;$('invitation-result').textContent=err.message;}
 }
 
-const CLASS_MANAGER_ROLES=['school_owner','school_admin','academic_director'];\nlet classOpsStudents=[],classOpsClasses=[],classOpsTeachers=[],classOpsSubjects=[];
+const CLASS_MANAGER_ROLES=['school_owner','school_admin','academic_director'];
+let classOpsStudents=[],classOpsClasses=[],classOpsTeachers=[],classOpsSubjects=[];
 function classOpsSay(message){$('class-operations-status').textContent=message||'';}
 function fillSelect(id,rows,labeler,emptyLabel){
  const el=$(id);el.innerHTML='';
@@ -156,16 +157,26 @@ async function loadClassOperations(){
   db.from('school_classes').select('id,name,code,status').eq('school_id',selectedSchool).eq('status','active').order('name'),
   db.rpc('gosvt_school_admin_list_members',{p_school_id:selectedSchool,p_role:'student',p_search:null,p_limit:100,p_offset:0}),
   db.rpc('gosvt_school_admin_list_members',{p_school_id:selectedSchool,p_role:'teacher',p_search:null,p_limit:100,p_offset:0}),
-  db.from('tutoring_subjects').select('id,name').order('name')
+  db.from('tutoring_subjects').select('id,name').order('name'),
+  db.from('school_teacher_assignments').select('id,class_id,teacher_id,subject_id,weekly_hours,status').eq('school_id',selectedSchool).in('status',['active','paused'])
  ]);
- for(const r of [years,departments,classes,students,teachers,subjects,assignments])if(r.error)throw r.error;\n classOpsStudents=students.data||[];classOpsClasses=classes.data||[];classOpsTeachers=teachers.data||[];classOpsSubjects=subjects.data||[];
+ for(const r of [years,departments,classes,students,teachers,subjects,assignments])if(r.error)throw r.error;
+ classOpsStudents=students.data||[];classOpsClasses=classes.data||[];classOpsTeachers=teachers.data||[];classOpsSubjects=subjects.data||[];
  fillSelect('class-year',years.data||[],x=>x.name,tr('لا توجد سنة حالية','Aucune année en cours','No current academic year'));
  fillSelect('class-department',departments.data||[],x=>x.name,tr('دون قسم تنظيمي','No department','No department'));
  fillSelect('enroll-class',classes.data||[],x=>x.name+' ('+x.code+')',tr('اختر القسم','Choisir une classe','Select class'));
- fillSelect('assign-class',classes.data||[],x=>x.name+' ('+x.code+')',tr('اختر القسم','Choisir une classe','Select class'));\n fillSelect('withdraw-class',classes.data||[],x=>x.name+' ('+x.code+')',tr('اختر القسم','Choisir une classe','Select class'));
+ fillSelect('assign-class',classes.data||[],x=>x.name+' ('+x.code+')',tr('اختر القسم','Choisir une classe','Select class'));
+ fillSelect('withdraw-class',classes.data||[],x=>x.name+' ('+x.code+')',tr('اختر القسم','Choisir une classe','Select class'));
+ fillSelect('withdraw-class',classes.data||[],x=>x.name+' ('+x.code+')',tr('اختر القسم','Choisir une classe','Select class'));
  fillSelect('enroll-student',students.data||[],x=>x.display_name+' · '+x.membership_status,tr('اختر التلميذ','Choisir un élève','Select student'));
  fillSelect('assign-teacher',teachers.data||[],x=>x.display_name+' · '+x.membership_status,tr('اختر الأستاذ','Choisir un enseignant','Select teacher'));
- fillSelect('assign-subject',subjects.data||[],x=>x.name,tr('اختر المادة','Choisir une matière','Select subject'));\n refreshWithdrawStudents();\n const classMap=new Map(classOpsClasses.map(x=>[x.id,x.name]));const teacherMap=new Map(classOpsTeachers.map(x=>[x.user_id,x.display_name]));const subjectMap=new Map(classOpsSubjects.map(x=>[x.id,x.name]));\n fillSelect('end-assignment',assignments.data||[],x=>(classMap.get(x.class_id)||tr('قسم','Classe','Class'))+' · '+(teacherMap.get(x.teacher_id)||tr('أستاذ','Enseignant','Teacher'))+' · '+(subjectMap.get(x.subject_id)||x.subject_id.slice(0,8)),tr('اختر الإسناد','Choisir une affectation','Select assignment'));
+ fillSelect('assign-subject',subjects.data||[],x=>x.name,tr('اختر المادة','Choisir une matière','Select subject'));
+ refreshWithdrawStudents();
+ const classMap=new Map(classOpsClasses.map(x=>[x.id,x.name]));const teacherMap=new Map(classOpsTeachers.map(x=>[x.user_id,x.display_name]));const subjectMap=new Map(classOpsSubjects.map(x=>[x.id,x.name]));
+ fillSelect('end-assignment',assignments.data||[],x=>(classMap.get(x.class_id)||tr('قسم','Classe','Class'))+' · '+(teacherMap.get(x.teacher_id)||tr('أستاذ','Enseignant','Teacher'))+' · '+(subjectMap.get(x.subject_id)||x.subject_id.slice(0,8)),tr('اختر الإسناد','Choisir une affectation','Select assignment'));
+ refreshWithdrawStudents();
+ const classMap=new Map(classOpsClasses.map(x=>[x.id,x.name]));const teacherMap=new Map(classOpsTeachers.map(x=>[x.user_id,x.display_name]));const subjectMap=new Map(classOpsSubjects.map(x=>[x.id,x.name]));
+ fillSelect('end-assignment',assignments.data||[],x=>(classMap.get(x.class_id)||tr('قسم','Classe','Class'))+' · '+(teacherMap.get(x.teacher_id)||tr('أستاذ','Enseignant','Teacher'))+' · '+(subjectMap.get(x.subject_id)||x.subject_id.slice(0,8)),tr('اختر الإسناد','Choisir une affectation','Select assignment'));
  const ready=(years.data||[]).length>0;
  $('create-class-form').querySelector('button[type=submit]').disabled=!ready;
  if(!ready)classOpsSay(tr('يجب تحديد سنة دراسية حالية أولاً.','Définissez d’abord une année scolaire actuelle.','Set a current academic year first.'));
@@ -228,7 +239,8 @@ async function submitTeacherAssignment(event){
  }catch(err){classOpsSay(err.message||tr('تعذر حفظ الإسناد.','Impossible d’enregistrer l’affectation.','Could not save assignment.'));}
  finally{button.disabled=false;}
 }
-\nasync function boot(){
+
+async function boot(){
  if(!db)throw new Error(tr('تعذر الاتصال بخدمة قاعدة البيانات.','Connexion à la base de données impossible.','Could not connect to the database service.'));
  const {data,error}=await db.auth.getSession();if(error)throw error;user=data.session?.user||null;
  if(!user){hide('loading');show('denied');return;}
@@ -242,7 +254,13 @@ $('school-select').addEventListener('change',async e=>{selectedSchool=e.target.v
 $('refresh').addEventListener('click',async()=>{const b=$('refresh');b.disabled=true;try{say('');await loadOverview();await loadDirectory();await loadInvitations();await loadClassOperations();say(tr('تم تحديث البيانات.','Données actualisées.','Data refreshed.'),false);}catch(err){say(err.message);}finally{b.disabled=false;}});
 $('signout').addEventListener('click',async()=>{if(!db)return;const {error}=await db.auth.signOut();if(error)say(error.message);else location.replace('/mobile-app.html');});
 
-$('invitation-form').addEventListener('submit',createInvitation);\n$('create-class-form').addEventListener('submit',submitCreateClass);\n$('enroll-student-form').addEventListener('submit',submitEnrollment);\n$('assign-teacher-form').addEventListener('submit',submitTeacherAssignment);\n$('withdraw-student-form').addEventListener('submit',submitWithdrawal);\n$('end-assignment-form').addEventListener('submit',submitEndAssignment);\n$('withdraw-class').addEventListener('change',refreshWithdrawStudents);
+$('invitation-form').addEventListener('submit',createInvitation);
+$('create-class-form').addEventListener('submit',submitCreateClass);
+$('enroll-student-form').addEventListener('submit',submitEnrollment);
+$('assign-teacher-form').addEventListener('submit',submitTeacherAssignment);
+$('withdraw-student-form').addEventListener('submit',submitWithdrawal);
+$('end-assignment-form').addEventListener('submit',submitEndAssignment);
+$('withdraw-class').addEventListener('change',refreshWithdrawStudents);
 $('invitation-list').addEventListener('click',e=>{const button=e.target.closest('[data-invitation-revoke]');if(button)revokeInvitation(button.dataset.invitationRevoke,button);});
 $('directory-list').addEventListener('click',async e=>{
  const button=e.target.closest('[data-member-action]');
