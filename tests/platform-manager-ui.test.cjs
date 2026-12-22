@@ -92,3 +92,10 @@ test('school details use the audited RPC, remain permission-gated and render tri
   assert.match(js, /node\('small', label \+ ': '/);
   assert.doesNotMatch(js, /\.from\(['"]school_memberships['"]\)/);
 });
+test('institution detail dynamic labels are provided in all three languages', () => {
+  for (const key of ['schoolDetails','schoolDetailFailed','schoolClassesPaused','schoolMembersInvited','schoolSubmissionsGraded','schoolAttendance']) {
+    assert.equal((js.match(new RegExp(key + ':', 'g')) || []).length, 3, key + ' must exist in ar/fr/en');
+  }
+  assert.match(html, /id="pm-school-detail" class="pm-card pm-hidden"/);
+  assert.match(js, /schoolStatusLabel\(row\.school_status\)/);
+});
