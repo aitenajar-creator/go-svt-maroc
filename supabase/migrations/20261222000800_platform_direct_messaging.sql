@@ -42,6 +42,8 @@ alter table public.platform_contact_threads enable row level security;
 alter table public.platform_contact_messages enable row level security;
 revoke all on public.platform_contact_threads from public,anon,authenticated;
 revoke all on public.platform_contact_messages from public,anon,authenticated;
+revoke all on public.platform_contact_threads from anon, authenticated;
+revoke all on public.platform_contact_messages from anon, authenticated;
 
 create or replace function public.gosvt_platform_contact_send_to_roles(
   p_subject_ar text,p_subject_fr text,p_subject_en text,
