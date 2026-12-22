@@ -127,3 +127,12 @@ test('contact notification migration limits rows to their owner and avoids expos
  assert.match(sql,/message bodies are never included/i);
  assert.match(sql,/platform_contact_notifications n set read_at=now\(\)/i);
 });
+
+test('opening a private thread clears its unread counter immediately and ignores stale responses after switching threads',()=>{
+ const html=source('platform-messages.html');
+ assert.match(html,/async function loadMessages\(\)\{if\(!activeId\)return;const threadId=activeId;/);
+ assert.match(html,/p_thread_id:threadId,p_limit:100/);
+ assert.match(html,/if\(activeId!==threadId\)return/);
+ assert.match(html,/const \{error:readError\}=await db\.rpc\('gosvt_platform_contact_mark_read',\{p_thread_id:threadId\}\);if\(readError\)throw readError/);
+ assert.match(html,/threads=threads\.map\(t=>t\.thread_id===threadId\?\{\.\.\.t,unread_count:0\}:t\);showThreadList\(\)/);
+});
