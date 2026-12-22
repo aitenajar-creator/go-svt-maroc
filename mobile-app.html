@@ -114,7 +114,7 @@ box.innerHTML='<p class="muted">جارٍ تحميل التنبيهات...</p>';
 const [notificationResult,announcementResult,contactResult]=await Promise.all([
 client.from('user_notifications').select('id,notification_type,title,message,action_url,created_at,read_at').eq('user_id',uid).order('created_at',{ascending:false}).limit(15),
 client.rpc('gosvt_platform_list_my_announcements',{p_limit:15}),
-client.from('platform_contact_notifications').select('id,title_ar,title_fr,title_en,message_ar,message_fr,message_en,action_url,created_at,read_at').eq('user_id',uid).order('created_at',{ascending:false}).limit(15)
+client.from('platform_contact_notifications').select('id,thread_id,title_ar,title_fr,title_en,message_ar,message_fr,message_en,action_url,created_at,read_at').eq('user_id',uid).order('created_at',{ascending:false}).limit(15)
 ]);
 if(notificationResult.error)throw notificationResult.error;
 const data=notificationResult.data||[];
@@ -137,7 +137,7 @@ action_url:null,created_at:n.created_at,read_at:n.read_at,
 announcement_delivery_id:n.delivery_id
 }));
 const contactRows=platformContactNotificationsAvailable?(contactResult.data||[]).map(n=>({
-id:n.id,notification_type:'platform_contact_message',
+id:n.id,thread_id:n.thread_id,notification_type:'platform_contact_message',
 title:n['title_'+lang]||n.title_ar||'',
 message:n['message_'+lang]||n.message_ar||'',
 action_url:n.action_url,created_at:n.created_at,read_at:n.read_at
@@ -152,6 +152,8 @@ const safeUrl=typeof n.action_url==='string'&&(n.action_url.startsWith('/')||n.a
 const title=esc(n.title||'تنبيه مدرسي'),body=esc(n.message||''),date=esc(new Date(n.created_at).toLocaleString(locale,{dateStyle:'medium',timeStyle:'short'}));
 const readButton=!n.read_at?(n.notification_type==='platform_announcement'
 ?'<p><button class="secondary" type="button" data-read-announcement="'+esc(n.announcement_delivery_id)+'">'+readLabel+'</button></p>'
+:n.notification_type==='platform_contact_message'
+?'<p><button class="secondary" type="button" data-read-contact="'+esc(n.thread_id)+'">'+readLabel+'</button></p>'
 :'<p><button class="secondary" type="button" data-read-notification="'+esc(n.id)+'">'+readLabel+'</button></p>'):'';
 return '<article class="notification '+(!n.read_at?'unread':'')+'"><strong>'+title+'</strong><p>'+body+'</p><small>'+date+'</small>'+(safeUrl?'<p><a href="'+esc(safeUrl)+'">'+esc(window.GOSVTLanguage?.t?.('فتح التفاصيل')||'فتح التفاصيل')+'</a></p>':'')+readButton+'</article>';
 }).join('');
@@ -275,8 +277,11 @@ document.querySelector('.app-nav').addEventListener('click',e=>{const b=e.target
 $('refresh').addEventListener('click',()=>currentUser&&showSession(currentUser).catch(e=>message('dashboard-status',e.message)));
 $('refresh-notifications').addEventListener('click',()=>currentUser&&loadNotifications(currentUser.id).catch(e=>message('dashboard-status',e.message)));
 $('notification-list').addEventListener('click',async e=>{
-const b=e.target.closest('[data-read-notification],[data-read-announcement]');if(!b||!currentUser)return;b.disabled=true;
-if(b.dataset.readAnnouncement){
+const b=e.target.closest('[data-read-notification],[data-read-announcement],[data-read-contact]');if(!b||!currentUser)return;b.disabled=true;
+if(b.dataset.readContact){
+const {error}=await client.rpc('gosvt_platform_contact_mark_read',{p_thread_id:b.dataset.readContact});
+if(error){message('dashboard-status',error.message);b.disabled=false;return;}
+}else if(b.dataset.readAnnouncement){
 const {error}=await client.rpc('gosvt_platform_mark_announcement_read',{p_delivery_id:b.dataset.readAnnouncement});
 if(error){message('dashboard-status',error.message);b.disabled=false;return;}
 }else{
