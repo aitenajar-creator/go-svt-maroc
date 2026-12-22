@@ -81,6 +81,7 @@ test('platform school lifecycle RPC enforces permissions, safe transitions, prim
   await assert.rejects(db.query('select * from public.gosvt_platform_set_school_status($1,$2,$3)',[ids.otherSchool,'suspended','Reader has no lifecycle permission']),/platform_school_manage_not_authorized/);
   await as(ids.owner);
   await db.query('select * from public.gosvt_platform_set_school_status($1,$2,$3)',[ids.mainSchool,'suspended','Platform owner authorized primary institution suspension']);
+  await admin();
   assert.equal((await db.query('select status from public.virtual_schools where id=$1',[ids.mainSchool])).rows[0].status,'suspended');
  }finally{await db.close();}
 });
