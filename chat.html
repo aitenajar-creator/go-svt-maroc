@@ -18,9 +18,50 @@
 .embedded .thread-head{padding:11px 13px}
 @media(max-width:680px){.embedded .layout{height:74dvh;min-height:550px}.embedded .panel.list-panel{max-height:34%;min-height:115px}.embedded .thread-panel{min-height:62%}}
 
+
+/* WhatsApp-inspired conversation experience */
+.layout{grid-template-columns:340px minmax(0,1fr);gap:0;border:1px solid #dce7df;border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 12px 38px #183c2b12}
+.panel{border:0;border-radius:0}
+.list-panel{border-inline-start:1px solid #edf1ed}
+.head{background:#f7faf7}
+.thread-head{background:#f7faf7;min-height:68px;gap:10px}
+.thread-person{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.thread-person>div:last-child{min-width:0}
+.thread-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;background:#dcecdf;color:#246343;font-size:14px;font-weight:900}
+.thread-head strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thread-tools{display:flex;align-items:center;gap:7px}
+.back-to-chats{display:none;border:0;background:transparent;color:#286344;font:800 20px Cairo;padding:4px 7px;cursor:pointer}
+.messages{background-color:#efe9df;background-image:radial-gradient(#d9d1c4 0.55px,transparent 0.55px);background-size:13px 13px}
+.bubble{box-shadow:0 1px 1px #203b2b0b;border-radius:13px 13px 4px 13px}
+.bubble.mine{border-radius:13px 13px 13px 4px;background:#d9f5d2;border-color:#c9eac2}
+.composer{align-items:flex-end;background:#f7faf7}
+.composer textarea{background:#fff;border-radius:20px;padding:11px 15px;min-height:44px}
+.send{min-width:48px;width:48px;height:44px;border-radius:50%;padding:0;font-size:0}
+.send:before{content:"➤";font-size:19px;display:inline-block;transform:rotate(180deg)}
+#attach{width:42px;height:42px;border-radius:50%;font-size:20px;padding:0}
+.conv{min-height:70px}
+@media(max-width:680px){
+ .app{padding:0;max-width:none;min-height:100dvh}
+ .top{height:58px;padding:0 13px;background:#174b38;color:#fff}
+ .brand small{color:#d5e5d9}
+ .top .btn{border-color:#dce7de}
+ .layout{display:flex;flex-direction:column;height:calc(100dvh - 58px);min-height:0;border:0;border-radius:0}
+ .panel{min-height:0}
+ .panel.list-panel{display:flex;flex:1;max-height:none;height:100%;min-height:0}
+ .thread-panel{display:none;flex:1;height:100%;min-height:0}
+ .layout.mobile-thread-open .list-panel{display:none}
+ .layout.mobile-thread-open .thread-panel{display:flex}
+ .back-to-chats{display:inline-flex}
+ .thread-head{padding:9px 10px}
+ .messages{padding:12px 10px}
+ .composer{padding:9px}
+ .conv{min-height:68px}
+ .embedded .layout{height:74dvh;min-height:550px}
+ .embedded .layout.mobile-thread-open{height:74dvh;min-height:550px}
+}
 </style></head><body><main class="app"><header class="top"><div class="brand">GO SVT Maroc<small>المراسلات المدرسية الآمنة</small></div><a class="btn" href="/mobile-app.html">العودة إلى التطبيق</a></header>
 <section id="login" class="login hidden"><h2 style="font-size:16px;margin:0">تسجيل الدخول</h2><form id="login-form"><label class="field"><span>البريد الإلكتروني</span><input id="email" type="email" required></label><label class="field"><span>كلمة المرور</span><input id="password" type="password" required></label><button class="primary">دخول</button></form><p id="login-status" class="status"></p></section>
-<section id="messaging" class="layout hidden"><aside class="panel list-panel"><div class="head"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong>المحادثات</strong><div style="display:flex;gap:6px"><button id="new-chat" class="btn" type="button">محادثة جديدة</button><button id="group-list" class="btn" type="button">مجموعات الأقسام</button></div></div><p>محادثاتك المدرسية المباشرة</p></div><div class="search-wrap"><input id="conversation-search" type="search" placeholder="ابحث في المحادثات..." autocomplete="off"></div><div id="conversation-list" class="list"><div class="empty">جارٍ تحميل المحادثات...</div></div></aside><section class="panel thread-panel"><div class="thread-head"><div><strong id="thread-title">اختر محادثة</strong><small id="thread-subtitle">الرسائل محمية بصلاحيات المؤسسة</small></div><span id="live-state" class="btn">غير متصل</span></div><div id="messages" class="messages"><div class="empty">اختر محادثة من القائمة لعرض الرسائل.</div></div><div class="composer"><input id="attachment" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" hidden><button id="attach" class="btn" type="button" disabled>＋</button><textarea id="message-body" maxlength="5000" placeholder="اكتب رسالة مدرسية..." disabled></textarea><button id="send" class="send" disabled>إرسال</button></div><p id="status" class="status"></p></section></section>
+<section id="messaging" class="layout hidden"><aside class="panel list-panel"><div class="head"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong>المحادثات</strong><div style="display:flex;gap:6px"><button id="new-chat" class="btn" type="button">محادثة جديدة</button><button id="group-list" class="btn" type="button">مجموعات الأقسام</button></div></div><p>محادثاتك المدرسية المباشرة</p></div><div class="search-wrap"><input id="conversation-search" type="search" placeholder="ابحث في المحادثات..." autocomplete="off"></div><div id="conversation-list" class="list"><div class="empty">جارٍ تحميل المحادثات...</div></div></aside><section class="panel thread-panel"><div class="thread-head"><button id="back-to-chats" class="back-to-chats" type="button" aria-label="العودة إلى المحادثات">‹</button><div class="thread-person"><div id="thread-avatar" class="thread-avatar">💬</div><div><strong id="thread-title">اختر محادثة</strong><small id="thread-subtitle">الرسائل محمية بصلاحيات المؤسسة</small></div></div><div class="thread-tools"><span id="live-state" class="btn">غير متصل</span></div></div><div id="messages" class="messages"><div class="empty">اختر محادثة من القائمة لعرض الرسائل.</div></div><div class="composer"><input id="attachment" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" hidden><button id="attach" class="btn" type="button" disabled>＋</button><textarea id="message-body" maxlength="5000" placeholder="اكتب رسالة مدرسية..." disabled></textarea><button id="send" class="send" disabled>إرسال</button></div><p id="status" class="status"></p></section></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/supabase-config.js?v=20261125-review1"></script>
 <script>
@@ -30,6 +71,7 @@ const status=s=>$('status').textContent=s||'';
 function peerId(c){return c.participant_one===user.id?c.participant_two:c.participant_one;}
 function label(c){return c.peer_name||('عضو مدرسي · '+peerId(c).slice(0,8));}
 function initials(value){const parts=String(value||'عضو').trim().split(/\s+/).filter(Boolean);return (parts.slice(0,2).map(x=>x[0]).join('')||'؟').slice(0,2);}
+function showMobileThread(open){$('messaging').classList.toggle('mobile-thread-open',!!open);}
 function renderList(){
 const el=$('conversation-list');
 const direct=conversations.filter(c=>(label(c)+' '+(c.last_message||'')).toLowerCase().includes(searchTerm));
@@ -148,7 +190,7 @@ if(sentIds.length){const {data:reads,error:readError}=await db.from('chat_messag
 await renderMessages(rows,readIds);
 }
 async function stopChannel(){if(channel&&db){await db.removeChannel(channel);channel=null;}}
-async function openConversation(id){const c=conversations.find(x=>x.id===id);if(!c)return;active=c;activeGroup=null;renderList();$('thread-title').textContent=label(c);$('thread-subtitle').textContent='محادثة مباشرة · رسائل محفوظة';$('message-body').disabled=false;$('send').disabled=false;$('attach').disabled=false;await loadMessages();await loadConversations();await stopChannel();await db.realtime.setAuth();channel=db.channel('chat:'+c.id,{config:{private:true}}).on('broadcast',{event:'chat_message'},async payload=>{if(payload?.payload?.message?.conversation_id===active?.id)await loadMessages();await loadConversations();}).subscribe(s=>{$('live-state').textContent=s==='SUBSCRIBED'?'متصل الآن':'جارٍ الاتصال';});}
+async function openConversation(id){const c=conversations.find(x=>x.id===id);if(!c)return;active=c;activeGroup=null;renderList();$('thread-title').textContent=label(c);$('thread-avatar').textContent=initials(label(c));$('thread-subtitle').textContent='محادثة مباشرة';showMobileThread(true);$('message-body').disabled=false;$('send').disabled=false;$('attach').disabled=false;await loadMessages();await loadConversations();await stopChannel();await db.realtime.setAuth();channel=db.channel('chat:'+c.id,{config:{private:true}}).on('broadcast',{event:'chat_message'},async payload=>{if(payload?.payload?.message?.conversation_id===active?.id)await loadMessages();await loadConversations();}).subscribe(s=>{$('live-state').textContent=s==='SUBSCRIBED'?'متصل الآن':'جارٍ الاتصال';});}
 async function loadGroupMessages(){
  if(!activeGroup)return;
  const {data,error}=await db.from('chat_group_messages').select('id,group_id,sender_id,body,created_at,attachment_path,attachment_name,attachment_mime,attachment_size').eq('group_id',activeGroup.id).order('created_at',{ascending:true}).limit(250);
@@ -164,7 +206,7 @@ async function loadGroupMessages(){
 }
 async function openGroup(id){
  const g=groups.find(x=>x.id===id);if(!g)return;active=null;activeGroup=g;renderList();
- $('thread-title').textContent=g.name;$('thread-subtitle').textContent='مجموعة القسم · الأعضاء الحاليون بالقسم فقط';
+ $('thread-title').textContent=g.name;$('thread-avatar').textContent='👥';$('thread-subtitle').textContent='مجموعة القسم · الأعضاء الحاليون بالقسم فقط';showMobileThread(true);
  $('message-body').disabled=false;$('send').disabled=false;$('attach').disabled=false;$('attachment').value='';
  await loadGroupMessages();await stopChannel();await db.realtime.setAuth();
  channel=db.channel('school-group:'+g.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_group_messages',filter:'group_id=eq.'+g.id},async payload=>{if(payload?.new?.group_id===activeGroup?.id)await loadGroupMessages();await loadGroups(false);}).subscribe(s=>{$('live-state').textContent=s==='SUBSCRIBED'?'متصل الآن':'جارٍ الاتصال';});
@@ -191,6 +233,7 @@ async function sendMessage(){if(!active&&!activeGroup)return;const body=$('messa
 }let meta={};if(file){const allowed=['image/jpeg','image/png','image/webp','application/pdf'];if(!allowed.includes(file.type))throw new Error('يسمح فقط بصور JPG وPNG وWEBP وملفات PDF.');if(file.size<1||file.size>10485760)throw new Error('الحد الأقصى لحجم المرفق 10 ميغابايت.');const clean=(file.name||'attachment').replace(/[^a-zA-Z0-9._-]/g,'_').slice(0,100)||'attachment';const ext=file.type==='image/jpeg'?'jpg':file.type==='image/png'?'png':file.type==='image/webp'?'webp':'pdf';uploadedPath=active.id+'/'+user.id+'/'+crypto.randomUUID()+'.'+ext;const up=await db.storage.from('chat-attachments').upload(uploadedPath,file,{contentType:file.type,upsert:false});if(up.error)throw up.error;meta={attachment_path:uploadedPath,attachment_name:clean,attachment_mime:file.type,attachment_size:file.size};}const result=await db.from('chat_messages').insert({conversation_id:active.id,sender_id:user.id,body,...meta}).select('id,conversation_id,sender_id,body,created_at,attachment_path,attachment_name,attachment_mime,attachment_size').single();if(result.error)throw result.error;$('message-body').value='';$('attachment').value='';await loadMessages();if(channel){const sent=await channel.send({type:'broadcast',event:'chat_message',payload:{message:result.data}});if(sent!=='ok')status('حُفظت الرسالة، لكن تعذر تحديث الطرف الآخر لحظياً.');}await loadConversations();}catch(e){if(uploadedPath)await db.storage.from('chat-attachments').remove([uploadedPath]);status(e.message||'تعذر إرسال الرسالة.');}finally{button.disabled=false;$('attach').disabled=false;}}
 async function session(u){user=u||null;if(!u){$('login').classList.remove('hidden');$('messaging').classList.add('hidden');return;}$('login').classList.add('hidden');$('messaging').classList.remove('hidden');await loadConversations();await loadGroups(false);const params=new URLSearchParams(location.search),other=params.get('with'),school=params.get('school');if(other&&school&&other!==user.id){const one=[user.id,other].sort()[0],two=[user.id,other].sort()[1];const found=conversations.find(c=>c.school_id===school&&c.participant_one===one&&c.participant_two===two);if(found)await openConversation(found.id);else{const {data,error}=await db.from('chat_conversations').insert({school_id:school,participant_one:one,participant_two:two,created_by:user.id}).select('id').single();if(error)throw error;await loadConversations();await openConversation(data.id);}}}
 $('login-form').addEventListener('submit',async e=>{e.preventDefault();const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('login-status').textContent=error.message;return;}try{await session(data.user);}catch(err){$('login-status').textContent=err.message;}});
+$('back-to-chats').addEventListener('click',()=>showMobileThread(false));
 $('new-chat').addEventListener('click',()=>loadContacts().catch(e=>status(e.message)));
 $('group-list').addEventListener('click',()=>loadGroups(true).then(()=>status(groups.length?'تم تحميل مجموعات الأقسام المتاحة.':'لا توجد مجموعات متاحة لهذا الحساب بعد.')).catch(e=>status(e.message)));
 $('conversation-search').addEventListener('input',e=>{searchTerm=String(e.target.value||'').trim().toLowerCase();renderList();});
