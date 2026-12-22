@@ -53,7 +53,22 @@ test('school invitations are role-scoped, single-use, email-bound and audited',a
    grant select,insert,update,delete on all tables in schema public to authenticated;
    grant execute on all functions in schema auth to authenticated;
   `);
-  await db.exec(source('supabase/migrations/20261222001300_school_membership_invitations.sql'));
+  // PGlite does not bundle pgcrypto. Supply deterministic test-only shims;
+  // production migration continues to use Supabase's real pgcrypto extension.
+  await db.exec(`
+   create schema extensions;
+   create or replace function extensions.gen_random_bytes(p_size integer)
+   returns bytea language sql volatile as $
+    select decode(substr(replace(gen_random_uuid()::text,'-','')||replace(gen_random_uuid()::text,'-',''),1,p_size*2),'hex')
+   $;
+   create or replace function extensions.digest(p_value text,p_algorithm text)
+   returns bytea language sql immutable as $
+    select decode(md5(p_value)||md5(p_algorithm||':'||p_value),'hex')
+   $;
+  `);
+  const migration=source('supabase/migrations/20261222001300_school_membership_invitations.sql')
+   .replace(/create extension if not exists pgcrypto with schema extensions;/i,'');
+  await db.exec(migration);
   await as(ids.admin,'admin@example.org');
   const created=await db.query(
    "select public.gosvt_school_admin_create_invitation($1,$2,$3) as invitation",
