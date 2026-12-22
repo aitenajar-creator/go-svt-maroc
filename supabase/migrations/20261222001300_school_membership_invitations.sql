@@ -1,3 +1,5 @@
+create extension if not exists pgcrypto;
+
 -- Secure, email-bound school invitations. New users register normally, then accept.
 create table if not exists public.school_membership_invitations (
  id uuid primary key default gen_random_uuid(),
