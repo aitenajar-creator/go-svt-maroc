@@ -14,14 +14,6 @@ create table if not exists public.platform_staff_roles (
   revoked_at timestamptz,
   constraint platform_staff_roles_permissions_valid check (
     permissions <@ array[
-      'platform.overview',
-      'accounts.read',
-      'accounts.manage',
-      'content.review',
-      'content.manage',
-      'school.support',
-      'reports.read',
-      'chat.monitor',
       'chat.review',
       'audit.read'
     ]::text[]
@@ -92,8 +84,7 @@ set search_path = pg_catalog, public, gosvt_governance_private
 as $$
   select coalesce(
     p_permission = any(array[
-      'platform.overview','accounts.read','accounts.manage','content.review',
-      'content.manage','school.support','reports.read','chat.monitor','chat.review','audit.read'
+      'chat.review','audit.read'
     ]::text[])
     and gosvt_governance_private.platform_has_permission(p_permission),
     false
