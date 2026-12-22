@@ -21,7 +21,7 @@
       direct:'فردية', group:'جماعية', unnamed:'غير محدد', readOnly:'قراءة فقط',
       revoke:'سحب الصلاحية', revokedTag:'مسحوب', auditTitle:'سجل التدقيق',
       noPermission:'لا توجد صلاحية لهذا القسم.', managerUpdated:'تم تحديث صلاحيات المدير.',
-      permissionAudit:'قراءة سجل التدقيق', permissionChat:'مراجعة المحادثات'
+      permissionAudit:'قراءة سجل التدقيق', permissionChat:'مراجعة المحادثات', revokePrompt:'سبب سحب التفويض:', reviewDisabled:'مراجعة محتوى المحادثات غير مفعلة بعد نشر سياسة الخصوصية.'
     },
     fr: {
       loading:'Chargement du centre de pilotage…', noSession:'Aucune session de connexion trouvée.',
@@ -40,7 +40,7 @@
       direct:'Individuelle', group:'Groupe', unnamed:'Non défini', readOnly:'Lecture seule',
       revoke:'Révoquer', revokedTag:'Révoqué', auditTitle:'Journal d’audit',
       noPermission:'Aucune autorisation pour cette section.', managerUpdated:'Autorisations mises à jour.',
-      permissionAudit:'Consulter le journal d’audit', permissionChat:'Examiner les conversations'
+      permissionAudit:'Consulter le journal d’audit', permissionChat:'Examiner les conversations', revokePrompt:'Motif de révocation :', reviewDisabled:'L’examen des conversations n’est pas encore activé après publication de la politique de confidentialité.'
     },
     en: {
       loading:'Loading command centre…', noSession:'No signed-in session was found.',
@@ -59,7 +59,7 @@
       direct:'Direct', group:'Group', unnamed:'Unknown', readOnly:'Read only',
       revoke:'Revoke access', revokedTag:'Revoked', auditTitle:'Audit log',
       noPermission:'No permission for this section.', managerUpdated:'Manager permissions updated.',
-      permissionAudit:'Read audit log', permissionChat:'Review conversations'
+      permissionAudit:'Read audit log', permissionChat:'Review conversations', revokePrompt:'Reason for revocation:', reviewDisabled:'Conversation review is not enabled yet; the privacy notice rollout is still pending.'
     }
   };
   let lang = 'ar';
@@ -73,7 +73,7 @@
     return Object.prototype.hasOwnProperty.call(tr, current) ? current : lang;
   }
   function t(key) { return (tr[language()] || tr.ar)[key] || tr.ar[key] || key; }
-  function setStatus(id, text, kind) {
+  function friendlyError(error, fallback) {\n    const code = String(error?.message || error || '');\n    const known = {\n      chat_review_policy_not_enabled: t('reviewDisabled'),\n      chat_review_not_authorized: t('denied'),\n      conversation_review_reason_required: t('reasonRequired'),\n      administrative_reason_required: t('reasonRequired'),\n      owner_only: t('denied'),\n      invalid_manager_target: t('grantFailed'),\n      invalid_manager_permissions: t('choosePermission'),\n      conversation_not_found: t('reviewFailed')\n    };\n    return known[code] || (code.length < 120 ? code : fallback);\n  }\n\n  function setStatus(id, text, kind) {
     const node = $(id);
     if (!node) return;
     node.textContent = text || '';
@@ -146,7 +146,7 @@
 
   async function revokeManager(userId) {
     if (busy) return;
-    const reason = window.prompt(language() === 'ar' ? 'سبب سحب التفويض:' : language() === 'fr' ? 'Motif de révocation :' : 'Reason for revocation:');
+    const reason = window.prompt(t('revokePrompt'));
     if (!reason || reason.trim().length < 10) {
       setStatus('pm-grant-status', t('reasonRequired'), 'error');
       return;
@@ -160,7 +160,7 @@
       await loadManagers();
       await loadAudit();
     } catch (error) {
-      setStatus('pm-grant-status', error.message || t('grantFailed'), 'error');
+      setStatus('pm-grant-status', friendlyError(error, t('grantFailed')), 'error');
     } finally { setBusy(false); }
   }
 
@@ -203,7 +203,7 @@
       renderMessages(Array.isArray(rows) ? rows : []);
       await loadAudit();
     } catch (error) {
-      setStatus('pm-chat-status', error.message || t('reviewFailed'), 'error');
+      setStatus('pm-chat-status', friendlyError(error, t('reviewFailed')), 'error');
     } finally { setBusy(false); }
   }
 
@@ -281,7 +281,7 @@
       await Promise.allSettled(tasks);
     } catch (error) {
       show('pm-denied');
-      setStatus('pm-global-status', error.message || t('loadError'), 'error');
+      setStatus('pm-global-status', friendlyError(error, t('loadError')), 'error');
     } finally { setBusy(false); }
   }
 
