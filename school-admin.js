@@ -49,10 +49,10 @@ const statusLabel=status=>({active:tr('نشط','Actif','Active'),invited:tr('م�
 async function loadDirectory(){
  const school=schools.find(x=>x.id===selectedSchool);
  const allowed=school&&DIRECTORY_ROLES.includes(school.membershipRole);
- hide('directory-denied');hide('directory-controls');
+ hide('directory-denied');hide('directory-controls');hide('directory-pagination');
  $('directory-list').innerHTML='';
  if(!allowed){show('directory-denied');$('directory-status').textContent='';return;}
- show('directory-controls');
+ show('directory-controls');show('directory-pagination');
  $('directory-status').textContent=tr('جارٍ تحميل دليل الأعضاء...','Chargement de l’annuaire...','Loading member directory...');
  const {data,error}=await db.rpc('gosvt_school_admin_list_members',{
   p_school_id:selectedSchool,
