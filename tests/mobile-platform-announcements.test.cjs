@@ -2,7 +2,8 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
-const html=fs.readFileSync(path.join(__dirname,'..','mobile-app.html'),'utf8');
+const read=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');
+const html=read('mobile-app.html');
 
 test('mobile app loads the shared trilingual language system before its own application script',()=>{
  const languageIndex=html.indexOf('<script src="/language-system.js');
@@ -110,10 +111,10 @@ test('role-based service cards use the selected application language and escape 
  assert.match(html,/esc\(desc\)/);
 });
 
-test('school administration is not linked to a nonexistent page while its workspace is unfinished',()=>{
- assert.doesNotMatch(html,/href="\/school-admin\.html"/);
- assert.match(html,/واجهة التدبير المدرسي قيد الاستكمال/);
- assert.match(html,/School management workspace is being completed/);
+test('school administration links to the dedicated institution workspace',()=>{
+ assert.match(html,/school-admin\.html/);
+ assert.doesNotMatch(html,/واجهة التدبير المدرسي قيد الاستكمال/);
+ assert.match(html,/إدارة المؤسسة/);
 });
 
 
