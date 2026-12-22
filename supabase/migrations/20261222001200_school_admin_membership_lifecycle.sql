@@ -15,9 +15,8 @@ create table if not exists public.school_membership_audit_events (
 );
 create index if not exists school_membership_audit_school_created_idx
   on public.school_membership_audit_events(school_id,created_at desc);
--- Prevent direct client-side role/status edits. All membership writes must pass audited RPCs.
-revoke insert,update,delete on public.school_memberships from authenticated;
-grant select on public.school_memberships to authenticated;
+-- Preserve existing RLS-governed membership write paths used by the school registry.
+-- New status changes from this dashboard use the audited RPC below.
 
 alter table public.school_membership_audit_events enable row level security;
 revoke all on public.school_membership_audit_events from public,anon,authenticated;
@@ -26,11 +25,11 @@ create or replace function private.gosvt_prevent_school_membership_audit_mutatio
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $audit_guard$
 begin
   raise exception 'school_membership_audit_is_append_only' using errcode='42501';
 end;
-$;
+$audit_guard$;
 revoke all on function private.gosvt_prevent_school_membership_audit_mutation() from public,anon,authenticated,service_role;
 drop trigger if exists school_membership_audit_no_mutation on public.school_membership_audit_events;
 create trigger school_membership_audit_no_mutation
