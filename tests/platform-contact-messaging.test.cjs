@@ -47,6 +47,8 @@ test('platform private messaging creates isolated threads, supports replies and 
   await as(ids.owner);
   await db.query('select public.gosvt_platform_set_manager($1,$2,true,$3)',[ids.manager,['schools.read','communications.send'],'Grant direct communication authority to delegated platform manager']);
   await as(ids.manager);
+  // Prepare the oversized fixture with the privileged test connection, not as an authenticated school member.
+  await admin();
   // An oversized audience must be rejected before any thread or message writes.
   await db.query(`
    insert into public.profiles(id,role,display_name)
