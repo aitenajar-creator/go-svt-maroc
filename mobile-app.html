@@ -154,7 +154,7 @@ body{background:radial-gradient(ellipse at 88% 2%,#dce6ff 0,transparent 34%),lin
 (()=>{'use strict';
 const $=id=>document.getElementById(id),client=window.supabaseClient;
 let installPrompt=null,currentUser=null,currentRoleSet=new Set(),notificationChannel=null,platformAnnouncementsAvailable=false,platformContactNotificationsAvailable=false;
-const roles={student:'تلميذ(ة)',teacher:'أستاذ(ة)',parent:'ولي الأمر',guardian:'ولي الأمر',admin:'الإدارة',school_admin:'إدارة المؤسسة'};
+const roles={student:'تلميذ(ة)',teacher:'أستاذ(ة)',parent:'ولي الأمر',guardian:'ولي الأمر',admin:'الإدارة',schoolAdmin:'إدارة المؤسسة',school_admin:'إدارة المؤسسة'};
 const t3=(ar,fr,en)=>{const lang=window.GOSVTLanguage?.get?.()||'ar';return lang==='fr'?fr:lang==='en'?en:ar;};
 const tile=(icon,title,desc,url,disabled=false)=>'<a class="tile'+(disabled?' disabled':'')+'" '+(disabled?'aria-disabled="true"':'href="'+url+'"')+'><span class="ico">'+icon+'</span><strong>'+esc(title)+'</strong><small>'+esc(desc)+'</small></a>';
 function message(id,value,error=true){$(id).textContent=value||'';$(id).style.color=error?'#a34436':'#28704c';}
