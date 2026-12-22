@@ -86,6 +86,8 @@ begin
   and vs.status='active' and sm.role in ('school_owner','school_admin')) then
   raise exception 'school_invitation_not_authorized' using errcode='42501';
  end if;
+ update public.school_membership_invitations i set status='expired'
+ where i.school_id=p_school_id and i.status='pending' and i.expires_at<=now();
  return query select i.id,i.email,i.role,i.status,i.created_at,i.expires_at
  from public.school_membership_invitations i where i.school_id=p_school_id
  order by i.created_at desc limit 100;
@@ -130,7 +132,9 @@ declare
 begin
  if v_actor is null then raise exception 'authentication_required' using errcode='42501'; end if;
  if p_token is null or p_token !~ '^[0-9a-f]{64}$' then raise exception 'invalid_invitation_token' using errcode='22023'; end if;
- if v_email='' then raise exception 'verified_email_required' using errcode='42501'; end if;
+ if v_email='' or coalesce((auth.jwt()->>'email_verified')::boolean,false)=false then
+  raise exception 'verified_email_required' using errcode='42501';
+ end if;
  select * into v_inv from public.school_membership_invitations
  where token_hash=encode(digest(p_token,'sha256'),'hex') for update;
  if not found then raise exception 'invitation_not_found' using errcode='P0002'; end if;
@@ -160,6 +164,56 @@ end;
 $accept_school_invite$;
 revoke all on function public.gosvt_school_accept_invitation(text) from public,anon;
 grant execute on function public.gosvt_school_accept_invitation(text) to authenticated;
+
+
+create table if not exists public.school_membership_invitation_events(
+ id uuid primary key default gen_random_uuid(),
+ invitation_id uuid not null,
+ school_id uuid not null,
+ actor_user_id uuid references public.profiles(id),
+ event_type text not null check(event_type in ('created','accepted','revoked','expired')),
+ email text not null,
+ role text not null,
+ created_at timestamptz not null default now()
+);
+create index if not exists school_membership_invitation_events_school_idx
+ on public.school_membership_invitation_events(school_id,created_at desc);
+alter table public.school_membership_invitation_events enable row level security;
+revoke all on public.school_membership_invitation_events from public,anon,authenticated;
+grant all on public.school_membership_invitation_events to service_role;
+
+create or replace function private.gosvt_log_school_invitation_event()
+returns trigger language plpgsql security definer set search_path=''
+as $school_invite_event$
+declare v_event text; v_actor uuid;
+begin
+ if tg_op='INSERT' then v_event:='created';v_actor:=new.invited_by;
+ elsif old.status is distinct from new.status then
+  v_event:=new.status;
+  v_actor:=case when new.status='accepted' then new.accepted_by else auth.uid() end;
+ else return new;
+ end if;
+ insert into public.school_membership_invitation_events(invitation_id,school_id,actor_user_id,event_type,email,role)
+ values(new.id,new.school_id,v_actor,v_event,new.email,new.role);
+ return new;
+end;
+$school_invite_event$;
+revoke all on function private.gosvt_log_school_invitation_event() from public,anon,authenticated;
+drop trigger if exists school_membership_invitation_event_log on public.school_membership_invitations;
+create trigger school_membership_invitation_event_log
+after insert or update on public.school_membership_invitations
+for each row execute function private.gosvt_log_school_invitation_event();
+
+create or replace function private.gosvt_prevent_school_invitation_event_mutation()
+returns trigger language plpgsql set search_path=''
+as $school_invite_audit$
+begin raise exception 'school_membership_invitation_events_are_append_only' using errcode='42501'; end;
+$school_invite_audit$;
+revoke all on function private.gosvt_prevent_school_invitation_event_mutation() from public,anon,authenticated;
+drop trigger if exists school_membership_invitation_events_append_only on public.school_membership_invitation_events;
+create trigger school_membership_invitation_events_append_only
+before update or delete on public.school_membership_invitation_events
+for each row execute function private.gosvt_prevent_school_invitation_event_mutation();
 
 comment on table public.school_membership_invitations is
  'Email-bound, single-use school invitations. Token hashes only; all access via audited security-definer RPCs.';
