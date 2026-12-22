@@ -137,7 +137,7 @@ async function revokeInvitation(id,button){
  }catch(err){button.disabled=false;$('invitation-result').textContent=err.message;}
 }
 
-const CLASS_MANAGER_ROLES=['school_owner','school_admin','academic_director','coordinator'];
+const CLASS_MANAGER_ROLES=['school_owner','school_admin','academic_director'];
 function classOpsSay(message){$('class-operations-status').textContent=message||'';}
 function fillSelect(id,rows,labeler,emptyLabel){
  const el=$(id);el.innerHTML='';
@@ -248,6 +248,6 @@ $('directory-role').addEventListener('change',()=>{directoryOffset=0;loadDirecto
 $('directory-search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();directoryOffset=0;loadDirectory().catch(err=>{$('directory-status').textContent=err.message;});}});
 $('directory-prev').addEventListener('click',()=>{directoryOffset=Math.max(0,directoryOffset-100);loadDirectory().catch(e=>say(e.message));});
 $('directory-next').addEventListener('click',()=>{directoryOffset+=100;loadDirectory().catch(e=>say(e.message));});
-document.addEventListener('gosvt:languagechange',()=>{if(schools.length){renderSchoolOptions();loadOverview().then(loadDirectory).then(loadInvitations).catch(e=>say(e.message));}});
+document.addEventListener('gosvt:languagechange',()=>{if(schools.length){renderSchoolOptions();loadOverview().then(loadDirectory).then(loadInvitations).then(loadClassOperations).catch(e=>say(e.message));}});
 boot().catch(e=>{hide('loading');show('denied');say(e.message||tr('تعذر تحميل لوحة المؤسسة.','Impossible de charger le tableau de bord.','Could not load the dashboard.'));});
 })();
