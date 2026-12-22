@@ -30,6 +30,11 @@ test('school class management operations are permission checked and audited',()=
  assert.match(sql,/active_current_year_class_required/i);
  assert.match(sql,/meaningful_assignment_end_reason_required/i);
  assert.match(sql,/school_class_management_events_are_append_only/i);
+ assert.match(sql,/drop policy if exists school_classes_manage/i);
+ assert.match(sql,/drop policy if exists school_class_members_manage/i);
+ assert.match(sql,/drop policy if exists school_teacher_assignments_manage/i);
+ assert.match(sql,/revoke all on public\.school_classes,public\.school_class_members,public\.school_teacher_assignments\s+from public,anon,authenticated/i);
+ assert.match(sql,/grant select on public\.school_classes,public\.school_class_members,public\.school_teacher_assignments\s+to authenticated/i);
  assert.match(sql,/revoke all on public\.school_class_management_events from public,anon,authenticated/i);
  assert.match(sql,/grant execute on function public\.gosvt_school_admin_create_class/i);
  assert.match(sql,/grant execute on function public\.gosvt_school_admin_enroll_student/i);
@@ -168,8 +173,22 @@ test('school class operations enforce tenant, role, capacity and audit rules in 
    insert into public.tutoring_subjects(id,name,is_active) values('${ids.subject}','SVT',true);
    grant usage on schema public,auth,private to authenticated;
    grant execute on all functions in schema auth to authenticated;
+   grant select,insert,update,delete on public.school_classes,public.school_class_members,public.school_teacher_assignments to authenticated;
   `);
   await db.exec(source('supabase/migrations/20261222001400_school_class_management_operations.sql'));
+  await as(ids.owner);
+  await assert.rejects(
+   db.query("insert into public.school_classes(school_id,academic_year_id,name,code,study_level,capacity) values($1,$2,'Direct write','DIRECT','TC',30)",[ids.school,ids.year]),
+   /permission denied/
+  );
+  await assert.rejects(
+   db.query("insert into public.school_class_members(school_id,class_id,student_id) values($1,$2,$3)",[ids.school,'50000000-0000-0000-0000-000000000001',ids.student1]),
+   /permission denied/
+  );
+  await assert.rejects(
+   db.query("insert into public.school_teacher_assignments(school_id,class_id,teacher_id,subject_id) values($1,$2,$3,$4)",[ids.school,'50000000-0000-0000-0000-000000000001',ids.teacher,ids.subject]),
+   /permission denied/
+  );
   await as(ids.coordinator);
   await assert.rejects(
    db.query("select public.gosvt_school_admin_create_class($1,$2,$3,$4,$5,$6,$7,$8)",
