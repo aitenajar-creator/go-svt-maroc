@@ -62,3 +62,15 @@ test('aggregate platform metrics are permission-gated, trilingual and loaded thr
   assert.match(js, /tasks\.push\(loadOverview\(\)\)/);
   assert.match(js, /platform\.overview/);
 });
+test('school directory is trilingual, capability-gated and uses only the audited RPC', () => {
+  assert.match(html, /id="pm-schools-card"/);
+  assert.match(html, /value="schools\.read"/);
+  assert.match(html, /data-lang-ar=.*المؤسسات المدرسية/s);
+  assert.match(html, /data-lang-fr=.*établissements scolaires/s);
+  assert.match(html, /data-lang-en=.*school institutions/s);
+  assert.match(js, /gosvt_platform_list_schools/);
+  assert.match(js, /permissions\.includes\('schools\.read'\)/);
+  assert.match(js, /pm-schools-search-form/);
+  assert.match(js, /pm-schools-next/);
+  assert.doesNotMatch(js, /\.from\(['"]virtual_schools['"]\)/);
+});
