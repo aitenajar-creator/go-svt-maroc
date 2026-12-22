@@ -59,3 +59,11 @@ test('owner can list delegated managers and signed-in users can read only their 
   assert.match(sql, /revoke all on function public\.gosvt_platform_list_managers\(\) from public, anon/i);
   assert.match(sql, /grant execute on function public\.gosvt_platform_list_managers\(\) to authenticated/i);
 });
+
+test('conversation review remains disabled until an approved privacy notice rollout', () => {
+  assert.match(sql, /chat_review_enabled boolean not null default false/i);
+  assert.match(sql, /chat_review_notice_version text/i);
+  assert.match(sql, /chat_review_policy_not_enabled/i);
+  assert.match(sql, /s\.chat_review_enabled/i);
+  assert.match(sql, /nullif\(btrim\(s\.chat_review_notice_version\), ''\) is not null/i);
+});
