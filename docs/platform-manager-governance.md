@@ -28,3 +28,8 @@ Conversation review remains disabled by default. A future, separate reviewed mig
 ## Migration creation note
 
 The repository is being edited through the remote GitHub connector in this session; a local checkout and Supabase CLI are not available here. The migration is therefore committed as a proposed migration file and must be generated/validated with the project's Supabase CLI workflow in the local repository before any production application.
+
+
+## School lifecycle access gate
+
+The `20261222000400_enforce_school_lifecycle_access.sql` migration updates the shared school-membership authorization helper used by the virtual-school RLS policies and workflows. Students, teachers, guardians, and finance managers require an active school as well as an active membership. The school owner, school administrator, academic director, and coordinator retain access to manage or recover a draft, suspended, or archived institution. A user's unrelated second role cannot bypass a role-specific check. The change does not edit school records or membership rows and does not grant platform-manager capabilities.
