@@ -104,3 +104,11 @@ test('aggregate platform overview is permission-gated, audited and excludes pers
   assert.doesNotMatch(sql.slice(sql.indexOf('create or replace function public.gosvt_platform_overview'), sql.indexOf('create or replace function public.gosvt_platform_review_chat')), /display_name|email|message_body|student_id/i);
   assert.match(sql, /'platform\.overview'/);
 });
+test('audited overview RPC is volatile and its SQL body has balanced dollar quoting', () => {
+  const start = sql.indexOf('create or replace function public.gosvt_platform_overview()');
+  const end = sql.indexOf('create or replace function public.gosvt_platform_review_chat', start);
+  const body = sql.slice(start, end);
+  assert.match(body, /language plpgsql\\s+volatile\\s+security definer/i);
+  assert.match(body, /as \\$\\$/);
+  assert.match(body, /end;\\s+\\$\\$;/);
+});
