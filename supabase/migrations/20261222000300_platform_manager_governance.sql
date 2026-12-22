@@ -34,11 +34,12 @@ create table if not exists public.platform_staff_roles (
 
 alter table public.platform_staff_roles enable row level security;
 revoke all on public.platform_staff_roles from public, anon, authenticated;
+revoke all on public.platform_staff_roles from anon, authenticated;
 -- Intentionally no client-facing policies or grants. All writes go through the owner-only RPC.
 
 create table if not exists public.platform_governance_audit (
   id bigint generated always as identity primary key,
-  actor_id uuid references public.profiles(id) on delete set null,
+  actor_id uuid,
   action text not null check (char_length(action) between 3 and 100),
   target_type text not null check (char_length(target_type) between 2 and 80),
   target_id text,
