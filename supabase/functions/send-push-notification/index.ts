@@ -25,17 +25,13 @@ Deno.serve(async (req: Request) => {
 
   const expectedSecret = Deno.env.get("GOSVT_PUSH_WEBHOOK_SECRET") || "";
   const suppliedSecret = req.headers.get("x-gosvt-push-secret") || "";
-  if (!expectedSecret || suppliedSecret.length !== expectedSecret.length ||
-      !crypto.subtle.timingSafeEqual) {
-    // Constant-time comparison is implemented below without exposing the expected value.
-    if (!expectedSecret || suppliedSecret !== expectedSecret) return reply({ error: "Unauthorized" }, 401);
-  } else {
-    const a = new TextEncoder().encode(expectedSecret);
-    const b = new TextEncoder().encode(suppliedSecret);
-    let diff = a.length ^ b.length;
-    for (let i = 0; i < Math.min(a.length, b.length); i++) diff |= a[i] ^ b[i];
-    if (diff !== 0) return reply({ error: "Unauthorized" }, 401);
+  const expectedBytes = new TextEncoder().encode(expectedSecret);
+  const suppliedBytes = new TextEncoder().encode(suppliedSecret);
+  let secretDiff = expectedBytes.length ^ suppliedBytes.length;
+  for (let i = 0; i < Math.max(expectedBytes.length, suppliedBytes.length); i++) {
+    secretDiff |= (expectedBytes[i] || 0) ^ (suppliedBytes[i] || 0);
   }
+  if (!expectedSecret || secretDiff !== 0) return reply({ error: "Unauthorized" }, 401);
 
   const publicKey = Deno.env.get("VAPID_PUBLIC_KEY") || "";
   const privateKey = Deno.env.get("VAPID_PRIVATE_KEY") || "";
