@@ -128,7 +128,7 @@ test('school directory RPC is permission-gated, audited, paginated and aggregate
   assert.match(body, /language plpgsql volatile security definer/i);
   assert.match(body, /revoke all on function public\.gosvt_platform_list_schools\(text,integer,integer\) from public, anon/i);
   assert.match(body, /grant execute on function public\.gosvt_platform_list_schools\(text,integer,integer\) to authenticated/i);
-  const functionBody = body.slice(0, body.indexOf('\\nend;\\n$;'));
+  const functionBody = body.slice(0, body.indexOf('revoke all on function'));
   assert.doesNotMatch(functionBody, /display_name|email|student_id|guardian_id|contact_email/i);
   assert.match(sql, /'schools\.read'/);
 });
