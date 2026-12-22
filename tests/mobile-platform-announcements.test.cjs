@@ -86,3 +86,15 @@ test('dashboard controls and shortcut cards expose visible keyboard focus and ho
  assert.match(html,/\.tile:not\(\.disabled\):hover/);
  assert.match(html,/@media\(prefers-reduced-motion:reduce\)/);
 });
+
+
+test('dashboard shell and primary navigation expose Arabic, French and English labels',()=>{
+ for(const label of ['المحادثات','المدرسة','التنبيهات','حسابي']){
+  assert.ok(html.includes('data-lang-ar="'+label+'"'));
+ }
+ assert.match(html,/data-lang-fr="Messages"/);
+ assert.match(html,/data-lang-en="School"/);
+ assert.match(html,/data-lang-fr="Notifications"/);
+ assert.match(html,/data-lang-en="My account"/);
+ assert.match(html,/data-lang-fr="Votre école virtuelle, à portée de main\."/);
+});
