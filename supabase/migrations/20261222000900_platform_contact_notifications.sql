@@ -139,9 +139,19 @@ begin
  if v_user is null or not exists(
    select 1 from public.platform_contact_threads t
    where t.id=p_thread_id and (
-     t.recipient_id=v_user or (
-       t.manager_id=v_user
-       and gosvt_governance_private.platform_has_permission('communications.send')
+     (t.manager_id=v_user and gosvt_governance_private.platform_has_permission('communications.send'))
+     or (
+       t.recipient_id=v_user and (
+         exists(
+           select 1 from public.platform_staff_roles r
+           where r.user_id=t.manager_id and r.is_active
+             and 'communications.send'=any(r.permissions)
+         )
+         or exists(
+           select 1 from public.profiles p
+           where p.id=t.manager_id and p.role::text='admin'
+         )
+       )
      )
    )
  ) then raise exception 'platform_contact_thread_not_found_or_forbidden' using errcode='42501'; end if;
