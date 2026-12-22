@@ -1,4 +1,4 @@
-# CI lane for school class-management security and regression validation
+# CI lane for the latest class-management authorization and UI safeguards
 name: Validate site assets
 
 on:
