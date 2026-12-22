@@ -76,9 +76,9 @@ test('conversation review remains disabled until an approved privacy notice roll
 test('conversation review columns match the direct and class-group chat schemas', () => {
   const groupMigrationPath = path.join(__dirname, '..', 'supabase', 'migrations', '20261220000100_secure_class_chat_groups.sql');
   const groupSql = fs.readFileSync(groupMigrationPath, 'utf8');
-  assert.match(groupSql, /create table if not exists public\\.chat_group_messages\\s*\\([\\s\\S]*?group_id uuid[\\s\\S]*?sender_id uuid[\\s\\S]*?body text[\\s\\S]*?created_at timestamptz/i);
-  assert.match(sql, /from public\\.chat_messages m[\\s\\S]*?m\\.conversation_id[\\s\\S]*?m\\.sender_id[\\s\\S]*?m\\.body[\\s\\S]*?m\\.created_at/i);
-  assert.match(sql, /from public\\.chat_group_messages m[\\s\\S]*?m\\.group_id[\\s\\S]*?m\\.sender_id[\\s\\S]*?m\\.body[\\s\\S]*?m\\.created_at/i);
+  assert.match(groupSql, /create table if not exists public\.chat_group_messages\s*\([\s\S]*?group_id uuid[\s\S]*?sender_id uuid[\s\S]*?body text[\s\S]*?created_at timestamptz/i);
+  assert.match(sql, /from public\.chat_messages m[\s\S]*?m\.conversation_id[\s\S]*?m\.sender_id[\s\S]*?m\.body[\s\S]*?m\.created_at/i);
+  assert.match(sql, /from public\.chat_group_messages m[\s\S]*?m\.group_id[\s\S]*?m\.sender_id[\s\S]*?m\.body[\s\S]*?m\.created_at/i);
 });
 
 test('platform governance migration is ordered after its class-group chat prerequisite', () => {
