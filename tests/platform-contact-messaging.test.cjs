@@ -20,7 +20,7 @@ const fixture=[
  'create table public.profiles(id uuid primary key,role text not null,display_name text);',
  "create table public.platform_staff_roles(user_id uuid primary key references public.profiles(id),permissions text[] not null default '{}',is_active boolean not null default true,granted_by uuid not null references public.profiles(id),granted_at timestamptz not null default now(),revoked_at timestamptz,constraint platform_staff_roles_permissions_valid check(permissions <@ array['chat.review','audit.read','platform.overview','schools.read']::text[] and array_position(permissions,null) is null),constraint platform_staff_roles_revocation_consistent check((is_active and revoked_at is null) or (not is_active and revoked_at is not null)));",
  'create table public.platform_governance_audit(id bigint generated always as identity primary key,actor_id uuid,action text not null,target_type text not null,target_id text,reason text,metadata jsonb not null default \'{}\'::jsonb,created_at timestamptz not null default now());',
- "create table public.virtual_schools(id uuid primary key,slug text not null,status text not null check(status in ('draft','active','suspended','archived')));",
+ "create table public.virtual_schools(id uuid primary key,slug text not null,name text not null default 'School',status text not null check(status in ('draft','active','suspended','archived')));",
  "create table public.school_memberships(id uuid primary key default gen_random_uuid(),school_id uuid not null references public.virtual_schools(id),user_id uuid not null references public.profiles(id),role text not null,status text not null default 'active');",
  "create function gosvt_governance_private.platform_owner() returns boolean language sql stable security definer set search_path=pg_catalog,public as $$ select exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='admin') $$;",
  "create function gosvt_governance_private.platform_has_permission(p_permission text) returns boolean language sql stable security definer set search_path=pg_catalog,public,gosvt_governance_private as $$ select gosvt_governance_private.platform_owner() or exists(select 1 from public.platform_staff_roles r where r.user_id=auth.uid() and r.is_active and p_permission=any(r.permissions)) $$;",
@@ -35,6 +35,7 @@ test('platform private messaging creates isolated threads, supports replies and 
  const db=new PGlite();const as=async id=>{await db.exec('reset role;');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);await db.exec('set role authenticated;');};const admin=async()=>db.exec('reset role;');
  try{
   await db.exec(fixture);
+  await db.exec("update public.virtual_schools set name=case slug when 'school-a' then 'School A' when 'school-b' then 'School B' when 'school-suspended' then 'Suspended School' else name end");
   let base=source('supabase/migrations/20261222000600_platform_announcement_center.sql');
   const a=base.indexOf('-- Supabase Realtime is optional'),b=base.indexOf('comment on table public.platform_announcements',a);
   base=base.slice(0,a)+base.slice(b);await db.exec(base);
