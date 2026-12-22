@@ -227,7 +227,7 @@ test('school class operations enforce tenant, role, capacity and audit rules in 
   await db.exec('reset role;');
   const events=(await db.query('select event_type from public.school_class_management_events')).rows.map(x=>x.event_type).sort();
   assert.deepEqual(events,['class_created','class_created','student_enrolled','student_enrolled','student_withdrawn','teacher_assigned','teacher_assignment_ended'].sort());
-  const member=(await db.query('select class_id,status from public.school_class_members where student_id=$1',[ids.student1])).rows[0];
+  const member=(await db.query("select class_id,status from public.school_class_members where student_id=$1 and status='active'",[ids.student1])).rows[0];
   assert.equal(member.class_id,second);assert.equal(member.status,'active');
   const state=(await db.query('select status,weekly_hours from public.school_teacher_assignments where id=$1',[assignment])).rows[0];
   assert.equal(state.status,'ended');assert.equal(Number(state.weekly_hours),2.5);
