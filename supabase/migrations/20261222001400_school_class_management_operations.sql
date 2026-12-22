@@ -14,6 +14,7 @@ create index if not exists school_class_management_events_school_idx
  on public.school_class_management_events(school_id,created_at desc);
 alter table public.school_class_management_events enable row level security;
 revoke all on public.school_class_management_events from public,anon,authenticated;
+revoke all on public.school_class_management_events from anon, authenticated;
 grant all on public.school_class_management_events to service_role;
 
 create or replace function private.gosvt_prevent_class_management_event_mutation()
