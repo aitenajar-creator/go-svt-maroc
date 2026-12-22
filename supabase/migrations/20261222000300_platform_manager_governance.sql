@@ -269,7 +269,7 @@ returns table (
 )
 language plpgsql volatile security definer
 set search_path = pg_catalog, public, gosvt_governance_private
-as $
+as $$
 declare
   v_search text := nullif(btrim(p_search), '');
   v_limit integer := least(greatest(coalesce(p_limit, 50), 1), 100);
@@ -307,8 +307,7 @@ begin
     order by s.created_at desc, s.name asc
     limit v_limit offset v_offset;
 end;
-$;
-revoke all on function public.gosvt_platform_list_schools(text,integer,integer) from public, anon;
+$$;revoke all on function public.gosvt_platform_list_schools(text,integer,integer) from public, anon;
 grant execute on function public.gosvt_platform_list_schools(text,integer,integer) to authenticated;
 
 -- Aggregate-only platform overview. No names, emails, message bodies, or learner records
