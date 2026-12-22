@@ -74,7 +74,7 @@ create or replace function public.gosvt_school_admin_enroll_student(
 ) returns boolean
 language plpgsql security definer set search_path=''
 as $$
-declare v_actor uuid:=auth.uid(); v_capacity integer; v_status text; v_count integer;
+declare v_actor uuid:=auth.uid(); v_capacity integer; v_status text; v_count integer; v_year uuid;
 begin
  if v_actor is null then raise exception 'authentication_required' using errcode='42501'; end if;
  if not exists(select 1 from public.school_memberships sm join public.virtual_schools vs on vs.id=sm.school_id
@@ -82,13 +82,18 @@ begin
    and vs.status='active' and sm.role in ('school_owner','school_admin','academic_director','coordinator')) then
   raise exception 'school_class_management_not_authorized' using errcode='42501';
  end if;
- if not exists(select 1 from public.school_memberships sm where sm.school_id=p_school_id
-   and sm.user_id=p_student_id and sm.role='student' and sm.status='active') then
-  raise exception 'active_school_student_required' using errcode='23503';
- end if;
- select capacity,status into v_capacity,v_status from public.school_classes
+ perform 1 from public.school_memberships sm where sm.school_id=p_school_id
+   and sm.user_id=p_student_id and sm.role='student' and sm.status='active' for update;
+ if not found then raise exception 'active_school_student_required' using errcode='23503'; end if;
+ select capacity,status,academic_year_id into v_capacity,v_status,v_year from public.school_classes
  where id=p_class_id and school_id=p_school_id for update;
  if not found or v_status<>'active' then raise exception 'active_school_class_required' using errcode='23503'; end if;
+ if exists(select 1 from public.school_class_members scm
+   join public.school_classes c on c.id=scm.class_id and c.school_id=scm.school_id
+   where scm.school_id=p_school_id and scm.student_id=p_student_id
+   and scm.status='active' and c.academic_year_id=v_year and scm.class_id<>p_class_id) then
+  raise exception 'student_already_enrolled_in_another_class' using errcode='23505';
+ end if;
  select count(*) into v_count from public.school_class_members
  where class_id=p_class_id and school_id=p_school_id and status='active';
  if exists(select 1 from public.school_class_members where class_id=p_class_id and student_id=p_student_id and status='active') then
