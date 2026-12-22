@@ -113,3 +113,18 @@ test('school lifecycle controls are delegated separately and require confirmatio
   assert.match(js, /schoolConfirmSuspend:/);
   assert.match(js, /schoolStatusSuccessActivate:/);
 });
+test('communications center is permission-gated and publishes fully translated announcements to selected role groups', () => {
+  assert.match(html, /id="pm-communications-card" class="pm-card pm-hidden"/);
+  assert.match(html, /value="communications\.send"/);
+  for (const lang of ['ar','fr','en']) {
+    assert.match(html, new RegExp('pm-announcement-title-' + lang));
+    assert.match(html, new RegExp('pm-announcement-body-' + lang));
+  }
+  assert.match(html, /value="school_management"/);
+  assert.match(js, /permissions\.includes\('communications\.send'\)/);
+  assert.match(js, /gosvt_platform_publish_announcement/);
+  assert.match(js, /school_owner','school_admin','academic_director','coordinator','finance_manager/);
+  assert.match(js, /window\.confirm\(t\('announcementConfirm'\)\)/);
+  assert.match(js, /announcementSuccess\.replace\('\{count\}'/);
+  assert.match(js, /announcementUnauthorized:/);
+});
