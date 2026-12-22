@@ -59,6 +59,7 @@ create index if not exists platform_announcement_deliveries_user_idx
 alter table public.platform_announcements enable row level security;
 alter table public.platform_announcement_deliveries enable row level security;
 revoke all on public.platform_announcements from public, anon, authenticated;
+revoke all on public.platform_announcements from anon, authenticated;
 revoke all on public.platform_announcement_deliveries from public, anon, authenticated;
 grant select on public.platform_announcement_deliveries to authenticated;
 
