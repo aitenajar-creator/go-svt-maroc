@@ -47,5 +47,5 @@ test('mobile notification loading degrades safely before the contact-notificatio
 });
 
 test('private-message read receipts refresh the app notification badge in realtime',()=>{
- assert.match(html,/event:'\\*',schema:'public',table:'platform_contact_notifications'/);
+ assert.match(html,/event:'\*',schema:'public',table:'platform_contact_notifications'/);
 });
