@@ -139,3 +139,23 @@ test('schools.read is a real owner-delegable capability in every database allowl
   assert.match(sql, /p_permission = any\(array\[[^\]]*schools\.read[^\]]*\]/i);
   assert.match(sql, /permissions <@ array\[[^\]]*schools\.read[^\]]*\]/i);
 });
+test('school detail RPC is permission-gated, audited and aggregate-only', () => {
+  const start = sql.indexOf('create or replace function public.gosvt_platform_school_detail(');
+  const end = sql.indexOf('revoke all on function public.gosvt_platform_school_detail', start);
+  const body = sql.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.match(body, /platform_has_permission\('schools\.read'\)/i);
+  assert.match(body, /'platform\.school_detail_viewed'/i);
+  assert.match(body, /platform_audit_append[\s\S]*?return query/i);
+  assert.match(body, /from public\.virtual_schools s/i);
+  assert.match(body, /from public\.school_classes c/i);
+  assert.match(body, /from public\.school_memberships m/i);
+  assert.match(body, /from public\.school_homework_submissions sub/i);
+  assert.match(body, /from public\.school_assessments a/i);
+  assert.match(body, /from public\.school_attendance_records ar/i);
+  assert.match(body, /language plpgsql volatile security definer/i);
+  assert.match(body, /as \$\$[\s\S]*end;\s*\$\$;/i);
+  assert.doesNotMatch(body, /contact_email|display_name|student_id|guardian_id|response|feedback|score/i);
+  assert.match(sql, /revoke all on function public\.gosvt_platform_school_detail\(uuid\) from public, anon/i);
+  assert.match(sql, /grant execute on function public\.gosvt_platform_school_detail\(uuid\) to authenticated/i);
+});
