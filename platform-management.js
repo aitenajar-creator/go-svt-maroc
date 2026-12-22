@@ -21,7 +21,7 @@
       direct:'فردية', group:'جماعية', unnamed:'غير محدد', readOnly:'قراءة فقط',
       revoke:'سحب الصلاحية', revokedTag:'مسحوب', auditTitle:'سجل التدقيق',
       noPermission:'لا توجد صلاحية لهذا القسم.', managerUpdated:'تم تحديث صلاحيات المدير.',
-      permissionAudit:'قراءة سجل التدقيق', permissionChat:'مراجعة المحادثات', revokePrompt:'سبب سحب التفويض:', reviewDisabled:'مراجعة محتوى المحادثات غير مفعلة بعد نشر سياسة الخصوصية.'
+      permissionAudit:'قراءة سجل التدقيق', permissionChat:'مراجعة المحادثات', permissionOverview:'عرض الإحصائيات الإجمالية', overviewFailed:'تعذر تحميل الإحصائيات الإجمالية.', revokePrompt:'سبب سحب التفويض:', reviewDisabled:'مراجعة محتوى المحادثات غير مفعلة بعد نشر سياسة الخصوصية.'
     },
     fr: {
       loading:'Chargement du centre de pilotage…', noSession:'Aucune session de connexion trouvée.',
@@ -40,7 +40,7 @@
       direct:'Individuelle', group:'Groupe', unnamed:'Non défini', readOnly:'Lecture seule',
       revoke:'Révoquer', revokedTag:'Révoqué', auditTitle:'Journal d’audit',
       noPermission:'Aucune autorisation pour cette section.', managerUpdated:'Autorisations mises à jour.',
-      permissionAudit:'Consulter le journal d’audit', permissionChat:'Examiner les conversations', revokePrompt:'Motif de révocation :', reviewDisabled:'L’examen des conversations n’est pas encore activé après publication de la politique de confidentialité.'
+      permissionAudit:'Consulter le journal d’audit', permissionChat:'Examiner les conversations', permissionOverview:'Consulter les statistiques agrégées', overviewFailed:'Impossible de charger les statistiques agrégées.', revokePrompt:'Motif de révocation :', reviewDisabled:'L’examen des conversations n’est pas encore activé après publication de la politique de confidentialité.'
     },
     en: {
       loading:'Loading command centre…', noSession:'No signed-in session was found.',
@@ -59,7 +59,7 @@
       direct:'Direct', group:'Group', unnamed:'Unknown', readOnly:'Read only',
       revoke:'Revoke access', revokedTag:'Revoked', auditTitle:'Audit log',
       noPermission:'No permission for this section.', managerUpdated:'Manager permissions updated.',
-      permissionAudit:'Read audit log', permissionChat:'Review conversations', revokePrompt:'Reason for revocation:', reviewDisabled:'Conversation review is not enabled yet; the privacy notice rollout is still pending.'
+      permissionAudit:'Read audit log', permissionChat:'Review conversations', permissionOverview:'View aggregate statistics', overviewFailed:'Could not load aggregate statistics.', revokePrompt:'Reason for revocation:', reviewDisabled:'Conversation review is not enabled yet; the privacy notice rollout is still pending.'
     }
   };
   let lang = 'ar';
@@ -113,7 +113,7 @@
   }
   function permissionNames(list) {
     return (Array.isArray(list) ? list : []).map(value => value === 'audit.read' ? t('permissionAudit') :
-      value === 'chat.review' ? t('permissionChat') : value).join(' · ') || '—';
+      value === 'chat.review' ? t('permissionChat') : value === 'platform.overview' ? t('permissionOverview') : value).join(' · ') || '—';
   }
   function show(section) {
     ['pm-login','pm-denied','pm-app'].forEach(id => $(id).classList.toggle('pm-hidden', id !== section));
@@ -129,6 +129,35 @@
     const result = await client.rpc(name, args || {});
     if (result.error) throw result.error;
     return result.data;
+  }
+
+  async function loadOverview() {
+    const target = $('pm-overview-status');
+    setStatus('pm-overview-status', '', '');
+    try {
+      const data = await rpc('gosvt_platform_overview');
+      const locale = language() === 'ar' ? 'ar-MA' : language() === 'fr' ? 'fr-FR' : 'en-GB';
+      const metrics = {
+        'pm-stat-profiles': data.profiles_total,
+        'pm-stat-students': data.students_total,
+        'pm-stat-teachers': data.teachers_total,
+        'pm-stat-schools': data.schools_total,
+        'pm-stat-classes': data.classes_total,
+        'pm-stat-memberships': data.memberships_total,
+        'pm-stat-homework': data.homework_total,
+        'pm-stat-published': data.homework_published,
+        'pm-stat-submissions': data.submissions_total,
+        'pm-stat-assessments': data.assessments_total,
+        'pm-stat-attendance': data.attendance_records_total,
+        'pm-stat-guardians': data.guardian_links_total
+      };
+      Object.entries(metrics).forEach(([id, value]) => {
+        $(id).textContent = Number.isFinite(Number(value))
+          ? new Intl.NumberFormat(locale).format(Number(value)) : '—';
+      });
+    } catch (error) {
+      setStatus('pm-overview-status', friendlyError(error, t('overviewFailed')), 'error');
+    }
   }
 
   async function loadManagers() {
@@ -287,11 +316,13 @@
       $('pm-managers-card').classList.toggle('pm-hidden', !isOwner);
       $('pm-chat-card').classList.toggle('pm-hidden', !(isOwner || permissions.includes('chat.review')));
       $('pm-audit-card').classList.toggle('pm-hidden', !(isOwner || permissions.includes('audit.read')));
+      $('pm-overview-card').classList.toggle('pm-hidden', !(isOwner || permissions.includes('platform.overview')));
       const nameResult = await client.from('profiles').select('display_name').eq('id', sessionUser.id).maybeSingle();
       $('pm-identity-name').textContent = nameResult.data?.display_name || sessionUser.email || sessionUser.id;
       const tasks = [];
       if (isOwner) tasks.push(loadManagers());
       if (isOwner || permissions.includes('audit.read')) tasks.push(loadAudit());
+      if (isOwner || permissions.includes('platform.overview')) tasks.push(loadOverview());
       if (!(isOwner || permissions.includes('chat.review'))) $('pm-chat-card').classList.add('pm-hidden');
       await Promise.allSettled(tasks);
     } catch (error) {
