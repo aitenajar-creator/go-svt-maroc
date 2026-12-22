@@ -112,3 +112,23 @@ test('returned-work resubmission policy delegates audit-field immutability to th
  assert.match(sql,/new\.graded_by is distinct from old\.graded_by/);
  assert.match(sql,/new\.graded_at is distinct from old\.graded_at/);
 });
+
+test('homework publication and review create private in-app notifications for learners and verified guardians',()=>{
+ const sql=read('supabase/migrations/20261222000100_school_homework_notifications.sql');
+ assert.match(sql,/'homework_published','homework_graded','homework_returned'/);
+ assert.match(sql,/school_homework_notify_published/);
+ assert.match(sql,/school_homework_submission_notify_reviewed/);
+ assert.match(sql,/scm\.status = 'active'/);
+ assert.match(sql,/g\.status = 'active'/);
+ assert.match(sql,/g\.verified_at is not null/);
+ assert.match(sql,/sm\.role = 'guardian'/);
+ assert.match(sql,/sm\.status = 'active'/);
+ assert.match(sql,/on conflict \(user_id, notification_type, entity_id\) do update/);
+ assert.match(sql,/revoke all on function private\.gosvt_notify_homework_published\(\)[\s\S]*from public, anon, authenticated/);
+ assert.match(sql,/revoke all on function private\.gosvt_notify_homework_reviewed\(\)[\s\S]*from public, anon, authenticated/);
+ assert.match(sql,/v_notification_type := 'homework_graded'/);
+ assert.match(sql,/v_notification_type := 'homework_returned'/);
+ assert.doesNotMatch(sql,/new\.response/);
+ assert.ok(JSON.parse(read('supabase/project-manifest.json')).projects.main.migrations.includes('20261222000100_school_homework_notifications.sql'));
+});
+
