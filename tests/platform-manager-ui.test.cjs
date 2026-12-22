@@ -146,3 +146,30 @@ test('announcement archive is permission-gated, paginated, multilingual and aggr
   assert.doesNotMatch(js,/\.from\(['"]platform_announcement_deliveries['"]\)/);
   assert.doesNotMatch(js,/\.from\(['"]platform_announcements['"]\)/);
 });
+
+
+test('private manager messaging is linked from the permission-gated communications centre', () => {
+  const page = fs.readFileSync(path.join(root, 'platform-messages.html'), 'utf8');
+  assert.match(html, /href="\/platform-messages\.html"/);
+  assert.match(page, /language-system\.js/);
+  assert.match(page, /data-lang-ar=/);
+  assert.match(page, /data-lang-fr=/);
+  assert.match(page, /data-lang-en=/);
+  assert.match(page, /gosvt_platform_contact_send_to_roles/);
+  assert.match(page, /gosvt_platform_contact_list_threads/);
+  assert.match(page, /gosvt_platform_contact_list_messages/);
+  assert.match(page, /gosvt_platform_contact_mark_read/);
+  assert.match(page, /gosvt_platform_contact_reply/);
+  assert.match(page, /setInterval\(\(\)=>/);
+  assert.match(page, /separate thread|محادثة منفصلة|conversation distinct/i);
+});
+
+test('private messaging SQL isolates recipients and restricts every data operation to RPCs', () => {
+  const sql = fs.readFileSync(path.join(root, 'supabase/migrations/20261222000800_platform_direct_messaging.sql'), 'utf8');
+  assert.match(sql, /unique \(manager_id, recipient_id\)/i);
+  assert.match(sql, /recipient_id=v_user/);
+  assert.match(sql, /manager_id=v_user and gosvt_governance_private\.platform_has_permission\('communications\.send'\)/);
+  assert.match(sql, /revoke all on public\.platform_contact_threads from public,anon,authenticated/i);
+  assert.match(sql, /revoke all on public\.platform_contact_messages from public,anon,authenticated/i);
+  assert.match(sql, /platform\.contact_campaign_sent/);
+});
