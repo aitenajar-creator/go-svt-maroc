@@ -231,7 +231,7 @@ begin
     join public.profiles p on p.id = r.user_id
     order by r.granted_at desc, p.display_name;
 end;
-$;
+$$;
 revoke all on function public.gosvt_platform_list_managers() from public, anon;
 grant execute on function public.gosvt_platform_list_managers() to authenticated;
 
@@ -247,7 +247,7 @@ as $
       where r.user_id = (select auth.uid()) and r.is_active
     ), '{}'::text[])
   end;
-$;
+$$;
 revoke all on function public.gosvt_platform_my_permissions() from public, anon;
 grant execute on function public.gosvt_platform_my_permissions() to authenticated;
 
