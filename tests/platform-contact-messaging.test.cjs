@@ -54,7 +54,9 @@ test('platform private messaging creates isolated threads, supports replies and 
   assert.equal(sent.threads_updated,5);
   const managerThreads=(await db.query('select * from public.gosvt_platform_contact_list_threads(50,0)')).rows;
   assert.equal(managerThreads.length,5);
+  await admin();
   assert.equal((await db.query('select count(*)::int n from public.platform_contact_notifications')).rows[0].n,5,'one private notification is created per recipient message');
+  await as(ids.manager);
   assert(managerThreads.every(x=>x.last_body_en==='English message'));
   const studentThread=managerThreads.find(x=>x.counterpart_id===ids.student);
   assert(studentThread);
@@ -73,7 +75,9 @@ test('platform private messaging creates isolated threads, supports replies and 
   await assert.rejects(db.query('select * from public.gosvt_platform_contact_list_messages($1,100)',[managerThreads.find(x=>x.counterpart_id===ids.teacherA).thread_id]),/platform_contact_thread_not_found_or_forbidden/);
   await assert.rejects(db.query('select * from public.platform_contact_threads'),/permission denied/);
   await db.query('select public.gosvt_platform_contact_reply($1,$2,$3,$4)',[mine[0].thread_id,'رد عربي','Réponse','Reply']);
+  await admin();
   assert.equal((await db.query('select count(*)::int n from public.platform_contact_notifications')).rows[0].n,6,'recipient reply creates a private manager notification');
+  await as(ids.student);
   await as(ids.manager);
   const afterReply=(await db.query('select * from public.gosvt_platform_contact_list_threads(50,0)')).rows.find(x=>x.counterpart_id===ids.student);
   assert.equal(Number(afterReply.unread_count),1);
