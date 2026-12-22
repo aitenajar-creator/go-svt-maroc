@@ -108,7 +108,7 @@ test('audited overview RPC is volatile and its SQL body has balanced dollar quot
   const start = sql.indexOf('create or replace function public.gosvt_platform_overview()');
   const end = sql.indexOf('create or replace function public.gosvt_platform_review_chat', start);
   const body = sql.slice(start, end);
-  assert.match(body, /language plpgsql\\s+volatile\\s+security definer/i);
-  assert.match(body, /as \\$\\$/);
-  assert.match(body, /end;\\s+\\$\\$;/);
+  assert.match(body, /language plpgsql\s+volatile\s+security definer/i);
+  assert.match(body, /as \$\$/);
+  assert.match(body, /end;\s+\$\$;/);
 });
