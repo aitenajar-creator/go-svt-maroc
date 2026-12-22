@@ -1,10 +1,10 @@
-# CI lane for the latest class-management authorization and UI safeguards
+# CI lane for school dashboard and PGlite integration fixes
 name: Validate site assets
 
 on:
   workflow_call:
   push:
-    branches: [main, feature/mobile-app-professional-dashboard, feature/school-class-management]
+    branches: [main, feature/mobile-app-professional-dashboard]
   pull_request:
     branches: [main]
   workflow_dispatch:
