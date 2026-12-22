@@ -182,3 +182,11 @@ test('signed-in mobile app provides a direct path to private platform management
   assert.match(mobile, /data-lang-fr="Contacter la direction de la plateforme"/);
   assert.match(mobile, /data-lang-en="Message platform management"/);
 });
+
+
+test('platform messaging opens only a thread already returned by the authenticated inbox RPC',()=>{
+ const page=fs.readFileSync(path.join(root,'platform-messages.html'),'utf8');
+ assert.match(page,/new URLSearchParams\(window\.location\.search\)\.get\('thread'\)/);
+ assert.match(page,/threads\.some\(t=>t\.thread_id===requestedThread\)/);
+ assert.match(page,/gosvt_platform_contact_list_messages/);
+});
