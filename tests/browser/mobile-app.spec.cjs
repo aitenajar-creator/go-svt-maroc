@@ -1,0 +1,65 @@
+const {test,expect}=require('@playwright/test');
+const fs=require('node:fs');
+const path=require('node:path');
+const installFixture=require('./auth-fixture.cjs');
+const root=path.resolve(__dirname,'../..');
+
+async function prepare(page, memberships) {
+  await page.route('**/*',async route=>{
+    const url=new URL(route.request().url());
+    if(url.origin!=='http://127.0.0.1:8765'){
+      if(url.hostname==='cdn.jsdelivr.net'&&url.pathname.includes('supabase-js'))return route.fulfill({contentType:'application/javascript',body:''});
+      return route.abort();
+    }
+    if(url.pathname==='/supabase-config.js')return route.fulfill({contentType:'application/javascript',body:fs.readFileSync(path.join(root,'supabase-config.js'),'utf8')});
+    return route.continue();
+  });
+  await page.addInitScript({content:'('+installFixture.toString()+')('+JSON.stringify({memberships})+');'});
+}
+
+test('virtual school app opens role-aware school services and all four app sections on mobile',async({page})=>{
+  await prepare(page,[
+    {role:'student',status:'active'},
+    {role:'teacher',status:'active'},
+    {role:'guardian',status:'active'},
+    {role:'coordinator',status:'active'},
+    {role:'finance_manager',status:'active'}
+  ]);
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/mobile-app.html');
+  await page.locator('#email').fill('student@example.invalid');
+  await page.locator('#password').fill('fixture-password');
+  await page.locator('#login-button').click();
+  await expect(page.locator('#dashboard')).toBeVisible();
+  await expect(page.locator('#chat-frame')).toHaveAttribute('src','/chat.html?embedded=1');
+
+  await page.locator('[data-view="school"]').click();
+  const tiles=page.locator('#tiles');
+  await expect(tiles.getByText('فضاء التلميذ')).toBeVisible();
+  await expect(tiles.getByText('فضاء الأستاذ')).toBeVisible();
+  await expect(tiles.getByText('فضاء ولي الأمر')).toBeVisible();
+  await expect(tiles.getByText('إدارة المدرسة')).toBeVisible();
+  await expect(tiles.getByText('المراسلات المدرسية')).toBeVisible();
+
+  await page.locator('[data-view="notifications"]').click();
+  await expect(page.locator('#notifications-view')).toBeVisible();
+  await expect(page.locator('#notification-list')).toContainText('لا توجد تنبيهات جديدة');
+
+  await page.locator('[data-view="account"]').click();
+  await expect(page.locator('#account-view')).toBeVisible();
+  await expect(page.locator('#logout')).toBeVisible();
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+});
+
+test('virtual school app keeps unrelated finance membership out of student and teacher role tiles',async({page})=>{
+  await prepare(page,[{role:'finance_manager',status:'active'}]);
+  await page.goto('/mobile-app.html');
+  await page.locator('#email').fill('student@example.invalid');
+  await page.locator('#password').fill('fixture-password');
+  await page.locator('#login-button').click();
+  await page.locator('[data-view="school"]').click();
+  await expect(page.locator('#tiles')).toContainText('إدارة المدرسة');
+  await expect(page.locator('#tiles')).not.toContainText('فضاء التلميذ');
+  await expect(page.locator('#tiles')).not.toContainText('فضاء الأستاذ');
+  await expect(page.locator('#tiles')).not.toContainText('فضاء ولي الأمر');
+});
