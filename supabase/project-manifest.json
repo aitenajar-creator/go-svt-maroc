@@ -88,7 +88,8 @@
         "20261222000600_platform_announcement_center.sql",
         "20261222000700_platform_announcement_archive.sql",
         "20261222000800_platform_direct_messaging.sql",
-        "20261222000900_platform_contact_notifications.sql"
+        "20261222000900_platform_contact_notifications.sql",
+        "20261222001000_platform_school_scoped_messaging.sql"
       ]
     },
     "teacher-community": {
