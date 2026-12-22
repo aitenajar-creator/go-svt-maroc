@@ -42,19 +42,46 @@ async function loadOverview(){
  $('structure-content').innerHTML=departments.data.length?departments.data.map(d=>'<div class="list-item"><strong>'+esc(d.name)+'</strong><small>'+esc(d.slug)+'</small></div>').join(''):'<span class="muted">'+tr('لم تُسجل بنيات تربوية بعد.','Aucune structure pédagogique enregistrée.','No academic structures registered yet.')+'</span>';
  $('classes-list').innerHTML=classRows.data.length?classRows.data.map(c=>'<div class="list-item"><div><strong>'+esc(c.name)+'</strong><small>'+esc(c.code)+' · '+esc(c.study_level)+(c.study_track?' · '+esc(c.study_track):'')+'</small></div><small>'+esc(c.status)+'</small></div>').join(''):'<p class="muted">'+tr('لا توجد أقسام مسجلة بعد.','Aucune classe enregistrée.','No classes registered yet.')+'</p>';
 }
-async function boot(){
+
+const DIRECTORY_ROLES=['school_owner','school_admin','academic_director','coordinator'];
+const roleLabel=role=>({student:tr('تلميذ','Élève','Student'),teacher:tr('أستاذ','Enseignant','Teacher')})[role]||role;
+const statusLabel=status=>({active:tr('نشط','Actif','Active'),invited:tr('مدعو','Invité','Invited'),suspended:tr('موقوف','Suspendu','Suspended')})[status]||status;
+async function loadDirectory(){
+ const school=schools.find(x=>x.id===selectedSchool);
+ const allowed=school&&DIRECTORY_ROLES.includes(school.membershipRole);
+ hide('directory-denied');hide('directory-controls');
+ $('directory-list').innerHTML='';
+ if(!allowed){show('directory-denied');$('directory-status').textContent='';return;}
+ show('directory-controls');
+ $('directory-status').textContent=tr('جارٍ تحميل دليل الأعضاء...','Chargement de l’annuaire...','Loading member directory...');
+ const {data,error}=await db.rpc('gosvt_school_admin_list_members',{
+  p_school_id:selectedSchool,
+  p_role:$('directory-role').value||'all',
+  p_search:$('directory-search').value.trim()||null,
+  p_limit:100,
+  p_offset:0
+ });
+ if(error)throw error;
+ const rows=Array.isArray(data)?data:[];
+ $('directory-list').innerHTML=rows.map(row=>{
+  const classes=Array.isArray(row.class_names)?row.class_names.filter(Boolean):[];
+  return '<article class="directory-person"><div class="directory-avatar">'+(row.member_role==='teacher'?'🧑‍🏫':'🎓')+'</div><div class="directory-person-main"><strong>'+esc(row.display_name)+'</strong><div class="directory-meta"><span>'+esc(roleLabel(row.member_role))+'</span><span>'+esc(statusLabel(row.membership_status))+'</span></div><small>'+esc(classes.length?classes.join('، '):tr('لا يوجد قسم مرتبط','Aucune classe associée','No linked class'))+'</small></div></article>';
+ }).join('');
+ $('directory-status').textContent=rows.length?tr('عدد النتائج المعروضة: ','Résultats affichés : ','Results shown: ')+rows.length+(rows.length===100?tr(' — اعرض بحثاً أدق لمزيد من التحديد.',' — affinez la recherche pour préciser.',' — refine your search for more specific results.'):''):tr('لا توجد نتائج مطابقة.','Aucun résultat correspondant.','No matching results.');
+}
+\nasync function boot(){
  if(!db)throw new Error(tr('تعذر الاتصال بخدمة قاعدة البيانات.','Connexion à la base de données impossible.','Could not connect to the database service.'));
  const {data,error}=await db.auth.getSession();if(error)throw error;user=data.session?.user||null;
  if(!user){hide('loading');show('denied');return;}
  $('admin-user').textContent=user.email||tr('حساب المؤسسة','Compte établissement','School account');
  schools=await loadMemberships();
  if(!schools.length){hide('loading');show('denied');return;}
- selectedSchool=schools[0].id;renderSchoolOptions();hide('loading');show('workspace');await loadOverview();
+ selectedSchool=schools[0].id;renderSchoolOptions();hide('loading');show('workspace');await loadOverview();await loadDirectory();
  db.auth.onAuthStateChange((_event,session)=>{if(!session?.user){location.replace('/mobile-app.html');}});
 }
-$('school-select').addEventListener('change',async e=>{selectedSchool=e.target.value;try{say('');await loadOverview();}catch(err){say(err.message);}});
-$('refresh').addEventListener('click',async()=>{const b=$('refresh');b.disabled=true;try{say('');await loadOverview();say(tr('تم تحديث البيانات.','Données actualisées.','Data refreshed.'),false);}catch(err){say(err.message);}finally{b.disabled=false;}});
+$('school-select').addEventListener('change',async e=>{selectedSchool=e.target.value;try{say('');await loadOverview();await loadDirectory();}catch(err){say(err.message);}});
+$('refresh').addEventListener('click',async()=>{const b=$('refresh');b.disabled=true;try{say('');await loadOverview();await loadDirectory();say(tr('تم تحديث البيانات.','Données actualisées.','Data refreshed.'),false);}catch(err){say(err.message);}finally{b.disabled=false;}});
 $('signout').addEventListener('click',async()=>{if(!db)return;const {error}=await db.auth.signOut();if(error)say(error.message);else location.replace('/mobile-app.html');});
-document.addEventListener('gosvt:languagechange',()=>{if(schools.length){renderSchoolOptions();loadOverview().catch(e=>say(e.message));}});
+$('directory-refresh').addEventListener('click',()=>loadDirectory().catch(e=>{$('directory-status').textContent=e.message;}));\n$('directory-role').addEventListener('change',()=>loadDirectory().catch(e=>{$('directory-status').textContent=e.message;}));\n$('directory-search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();loadDirectory().catch(err=>{$('directory-status').textContent=err.message;});}});\ndocument.addEventListener('gosvt:languagechange',()=>{if(schools.length){renderSchoolOptions();loadOverview().then(loadDirectory).catch(e=>say(e.message));}});
 boot().catch(e=>{hide('loading');show('denied');say(e.message||tr('تعذر تحميل لوحة المؤسسة.','Impossible de charger le tableau de bord.','Could not load the dashboard.'));});
 })();
