@@ -342,10 +342,10 @@
         p_status: nextStatus,
         p_reason: reason.trim()
       });
-      setStatus('pm-school-detail-status', nextStatus === 'suspended' ? t('schoolStatusSuccessSuspend') : t('schoolStatusSuccessActivate'), 'success');
       await loadSchoolDetails(data.school_id);
       await loadSchools(schoolOffset);
       if (isOwner || permissions.includes('audit.read')) await loadAudit();
+      setStatus('pm-school-detail-status', nextStatus === 'suspended' ? t('schoolStatusSuccessSuspend') : t('schoolStatusSuccessActivate'), 'success');
     } catch (error) {
       setStatus('pm-school-detail-status', friendlyError(error, t('schoolStatusFailed')), 'error');
       button.disabled = false;
@@ -418,7 +418,7 @@
       await loadManagers();
       await loadAudit();
     } catch (error) {
-      setStatus('pm-grant-status', error.message || t('grantFailed'), 'error');
+      setStatus('pm-grant-status', friendlyError(error, t('grantFailed')), 'error');
     } finally { setBusy(false); }
   }
 
