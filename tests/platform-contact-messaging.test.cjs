@@ -228,7 +228,7 @@ test('institution-scoped messaging isolates each school and preserves global thr
   const recipientThreads=(await db.query('select * from public.gosvt_platform_contact_list_threads_v2(50,0)')).rows;
   assert.equal(recipientThreads.length,3,'recipient sees only their own global and school-specific threads');
   assert.deepEqual(recipientThreads.map(x=>x.school_id).sort(),[null,ids.schoolA,ids.schoolB].sort());
-  await assert.rejects(db.query('select * from public.gosvt_platform_contact_list_threads_v2(50,0)'),/permission denied/);
+  await assert.rejects(db.query('select * from public.platform_contact_threads'),/permission denied/);
   await db.exec('reset role;');
   assert.equal((await db.query('select count(*)::int n from public.platform_contact_notifications')).rows[0].n,4,'each scoped or global message creates one private notification');
  }finally{await db.close();}
