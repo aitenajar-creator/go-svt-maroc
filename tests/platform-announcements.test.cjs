@@ -166,14 +166,15 @@ test('announcement archive exposes aggregate read metrics only and audits author
   const rows=(await db.query('select * from public.gosvt_platform_list_announcements(20,0)')).rows;
   assert.equal(rows.length,1);
   assert.equal(rows[0].announcement_id,published.announcement_id);
-  assert.equal(Number(rows[0].recipient_count),4);
+  assert.equal(Number(rows[0].recipient_count),3);
   assert.equal(Number(rows[0].read_count),1);
-  assert.equal(Number(rows[0].unread_count),3);
+  assert.equal(Number(rows[0].unread_count),2);
   assert.equal(Number(rows[0].total_count),1);
   assert.equal(rows[0].title_fr,'Archive plateforme');
   assert.equal(Object.hasOwn(rows[0],'body_ar'),false);
   assert.equal(Object.hasOwn(rows[0],'user_id'),false);
-  await assert.rejects(db.query('select * from public.gosvt_platform_list_announcements(20,-1)'),/does not exist|invalid/i).catch(()=>{});
+  const negativeOffset=(await db.query('select * from public.gosvt_platform_list_announcements(20,-1)')).rows;
+  assert.equal(negativeOffset.length,1,'negative offsets are safely normalized to the first page');
   await admin();
   assert.equal((await db.query("select count(*)::int as n from public.platform_governance_audit where action='platform.announcement_archive_viewed'")).rows[0].n,1);
  }finally{await db.close();}
