@@ -179,7 +179,7 @@ begin
   if not exists (select 1 from public.profiles p where p.id = p_user_id and p.role::text <> 'admin') then
     raise exception 'manager_target_not_found_or_owner' using errcode = '22023';
   end if;
-  if p_is_active is null or v_permissions <@ v_allowed
+  if p_is_active is null or not (v_permissions <@ v_allowed)
      or array_position(v_permissions, null) is not null
      or cardinality(v_permissions) <> cardinality(array(select distinct unnest(v_permissions))) then
     raise exception 'invalid_manager_permissions' using errcode = '22023';
