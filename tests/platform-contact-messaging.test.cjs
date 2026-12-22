@@ -169,3 +169,114 @@ test('opening a private thread clears its unread counter immediately and ignores
  assert.match(html,/const \{error:readError\}=await db\.rpc\('gosvt_platform_contact_mark_read',\{p_thread_id:threadId\}\);if\(readError\)throw readError/);
  assert.match(html,/threads=threads\.map\(t=>t\.thread_id===threadId\?\{\.\.\.t,unread_count:0\}:t\);showThreadList\(\)/);
 });
+
+
+test('institution-scoped messaging isolates each school and preserves global threads',async()=>{
+ const db=new PGlite();
+ const as=async id=>{await db.exec('reset role;');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);await db.exec('set role authenticated;');};
+ const admin=async()=>db.exec('reset role;');
+ try{
+  await db.exec(fixture);
+  let base=source('supabase/migrations/20261222000600_platform_announcement_center.sql');
+  const a=base.indexOf('-- Supabase Realtime is optional'),b=base.indexOf('comment on table public.platform_announcements',a);
+  base=base.slice(0,a)+base.slice(b);await db.exec(base);
+  await db.exec(source('supabase/migrations/20261222000800_platform_direct_messaging.sql'));
+  let notification=source('supabase/migrations/20261222000900_platform_contact_notifications.sql');
+  const ps=notification.indexOf("-- Add only the user's own notification event table to the existing publication.");
+  const pe=notification.indexOf('\n\ncomment on table public.platform_contact_notifications',ps);
+  if(ps>=0&&pe>ps)notification=notification.slice(0,ps)+notification.slice(pe);
+  await db.exec(notification);
+  await db.exec(source('supabase/migrations/20261222001000_platform_school_scoped_messaging.sql'));
+  await as(ids.owner);
+  await db.query('select public.gosvt_platform_set_manager($1,$2,true,$3)',[
+   ids.manager,['schools.read','communications.send'],'Grant scoped institution messaging'
+  ]);
+  await as(ids.manager);
+  const send=async(school,roles=['student'])=>db.query(
+   'select * from public.gosvt_platform_contact_send_to_school($1,$2,$3,$4,$5,$6,$7,$8,$9)',
+   [school,'مراسلة المؤسسة','Message établissement','Institution message','رسالة عربية','Message français','English message',roles,'Institution-specific official communication']
+  );
+  const global=await db.query(
+   'select * from public.gosvt_platform_contact_send_to_roles($1,$2,$3,$4,$5,$6,$7,$8)',
+   ['مراسلة عامة','Message général','Global message','عام','Général','Global',['student'],'Platform-wide official communication']
+  );
+  assert.equal(global.rows[0].recipient_count,1);
+  const globalRow=(await db.query('select id,school_id from public.platform_contact_threads where manager_id=$1 and recipient_id=$2',[ids.manager,ids.student])).rows[0];
+  assert.equal(globalRow.school_id,null,'legacy/global scope remains NULL');
+  const a=await send(ids.schoolA);
+  const b=await send(ids.schoolB);
+  assert.equal(a.rows[0].recipient_count,1);
+  assert.equal(b.rows[0].recipient_count,1);
+  const scoped=(await db.query('select id,school_id from public.platform_contact_threads where manager_id=$1 and recipient_id=$2 and school_id is not null order by school_id',[ids.manager,ids.student])).rows;
+  assert.equal(scoped.length,2,'one recipient has separate threads for the two institutions');
+  assert.notEqual(scoped[0].id,scoped[1].id);
+  assert.deepEqual(scoped.map(x=>x.school_id).sort(),[ids.schoolA,ids.schoolB].sort());
+  const onlyA=await send(ids.schoolA,['teacher']);
+  assert.equal(onlyA.rows[0].recipient_count,1,'only the teacher who is an active member of school A is selected');
+  assert.equal((await db.query('select count(*)::int n from public.platform_contact_threads where manager_id=$1 and recipient_id=$2 and school_id=$3',[ids.manager,ids.teacherB,ids.schoolA])).rows[0].n,0,'a member of school B is never included in school A messaging');
+  await assert.rejects(send(ids.suspendedSchool),/platform_contact_school_not_active/);
+  const choices=(await db.query('select * from public.gosvt_platform_contact_list_active_schools(null,100,0)')).rows;
+  assert.equal(choices.length,2,'only active schools are selectable');
+  assert(choices.every(x=>[ids.schoolA,ids.schoolB].includes(x.school_id)));
+  const managerThreads=(await db.query('select * from public.gosvt_platform_contact_list_threads_v2(50,0)')).rows;
+  assert.equal(managerThreads.filter(x=>x.counterpart_id===ids.student).length,3,'global and school A/B threads remain distinguishable');
+  assert(managerThreads.some(x=>x.thread_id===globalRow.id&&x.school_id===null));
+  assert(managerThreads.some(x=>x.school_id===ids.schoolA&&x.school_name==='School A' ));
+  assert(managerThreads.some(x=>x.school_id===ids.schoolB&&x.school_name==='School B' ));
+  await as(ids.student);
+  const recipientThreads=(await db.query('select * from public.gosvt_platform_contact_list_threads_v2(50,0)')).rows;
+  assert.equal(recipientThreads.length,3,'recipient sees only their own global and school-specific threads');
+  assert.deepEqual(recipientThreads.map(x=>x.school_id).sort(),[null,ids.schoolA,ids.schoolB].sort());
+  await assert.rejects(db.query('select * from public.gosvt_platform_contact_list_threads_v2(50,0)'),/permission denied/);
+  await db.exec('reset role;');
+  assert.equal((await db.query('select count(*)::int n from public.platform_contact_notifications')).rows[0].n,4,'each scoped or global message creates one private notification');
+ }finally{await db.close();}
+});
+
+test('institution-scoped messaging rejects oversized audiences before any thread or message writes',async()=>{
+ const db=new PGlite();
+ const as=async id=>{await db.exec('reset role;');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);await db.exec('set role authenticated;');};
+ const admin=async()=>db.exec('reset role;');
+ try{
+  await db.exec(fixture);
+  let base=source('supabase/migrations/20261222000600_platform_announcement_center.sql');
+  const a=base.indexOf('-- Supabase Realtime is optional'),b=base.indexOf('comment on table public.platform_announcements',a);
+  base=base.slice(0,a)+base.slice(b);await db.exec(base);
+  await db.exec(source('supabase/migrations/20261222000800_platform_direct_messaging.sql'));
+  let notification=source('supabase/migrations/20261222000900_platform_contact_notifications.sql');
+  const ps=notification.indexOf("-- Add only the user's own notification event table to the existing publication.");
+  const pe=notification.indexOf('\n\ncomment on table public.platform_contact_notifications',ps);
+  if(ps>=0&&pe>ps)notification=notification.slice(0,ps)+notification.slice(pe);
+  await db.exec(notification);
+  await db.exec(source('supabase/migrations/20261222001000_platform_school_scoped_messaging.sql'));
+  await as(ids.owner);
+  await db.query('select public.gosvt_platform_set_manager($1,$2,true,$3)',[
+   ids.manager,['schools.read','communications.send'],'Grant scoped institution messaging'
+  ]);
+  await admin();
+  await db.query(`
+   insert into public.profiles(id,role,display_name)
+   select ('20000000-0000-0000-0000-'||lpad(n::text,12,'0'))::uuid,'student','Bulk institution member '||n
+   from generate_series(1,5001) n
+  `);
+  await db.query(`
+   insert into auth.users(id)
+   select id from public.profiles where id::text like '20000000-0000-0000-0000-%'
+  `);
+  await db.query(`
+   insert into public.school_memberships(school_id,user_id,role,status)
+   select $1,id,'student','active' from public.profiles
+   where id::text like '20000000-0000-0000-0000-%'
+  `,[ids.schoolA]);
+  const beforeThreads=(await db.query('select count(*)::int n from public.platform_contact_threads')).rows[0].n;
+  const beforeMessages=(await db.query('select count(*)::int n from public.platform_contact_messages')).rows[0].n;
+  await as(ids.manager);
+  await assert.rejects(db.query(
+   'select * from public.gosvt_platform_contact_send_to_school($1,$2,$3,$4,$5,$6,$7,$8,$9)',
+   [ids.schoolA,'مراسلة المؤسسة','Message établissement','Institution message','رسالة','Message','Message',['student'],'Reject oversized school audience before writes']
+  ),/platform_contact_audience_too_large/);
+  await admin();
+  assert.equal((await db.query('select count(*)::int n from public.platform_contact_threads')).rows[0].n,beforeThreads);
+  assert.equal((await db.query('select count(*)::int n from public.platform_contact_messages')).rows[0].n,beforeMessages);
+ }finally{await db.close();}
+});
