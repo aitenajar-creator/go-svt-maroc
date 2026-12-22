@@ -73,6 +73,7 @@
               <label><input type="checkbox" name="pm-permission" value="audit.read"><span data-lang-ar="قراءة سجل التدقيق" data-lang-fr="Consulter le journal d’audit" data-lang-en="Read the audit log">قراءة سجل التدقيق</span></label>
               <label><input type="checkbox" name="pm-permission" value="chat.review"><span data-lang-ar="مراجعة محتوى محادثة بسبب موثق" data-lang-fr="Examiner une conversation avec motif documenté" data-lang-en="Review a conversation with a documented reason">مراجعة محتوى محادثة بسبب موثق</span></label>
               <label><input type="checkbox" name="pm-permission" value="platform.overview"><span data-lang-ar="عرض الإحصائيات الإجمالية للمنصة" data-lang-fr="Consulter les statistiques agrégées de la plateforme" data-lang-en="View aggregate platform statistics">عرض الإحصائيات الإجمالية للمنصة</span></label>
+              <label><input type="checkbox" name="pm-permission" value="schools.read"><span data-lang-ar="الاطلاع على المؤسسات المدرسية وإحصاءاتها" data-lang-fr="Consulter les établissements et leurs statistiques" data-lang-en="View schools and their statistics">الاطلاع على المؤسسات المدرسية وإحصاءاتها</span></label>
             </div>
             <div class="pm-field"><label for="pm-grant-reason" data-lang-ar="سبب التفويض (10 أحرف على الأقل)" data-lang-fr="Motif de délégation (10 caractères minimum)" data-lang-en="Reason for delegation (at least 10 characters)">سبب التفويض (10 أحرف على الأقل)</label><textarea id="pm-grant-reason" required minlength="10" maxlength="1000"></textarea></div>
             <div class="pm-actions"><button class="pm-btn" type="submit" data-lang-ar="حفظ التفويض" data-lang-fr="Enregistrer la délégation" data-lang-en="Save delegation">حفظ التفويض</button></div>
@@ -80,6 +81,21 @@
           </form>
           <h3 data-lang-ar="المديرون الحاليون" data-lang-fr="Responsables actuels" data-lang-en="Current managers">المديرون الحاليون</h3>
           <div id="pm-managers-list" class="pm-list"><div class="pm-empty">—</div></div>
+        </section>
+        <section id="pm-schools-card" class="pm-card pm-hidden">
+          <h2 data-lang-ar="المؤسسات المدرسية" data-lang-fr="Établissements scolaires" data-lang-en="School institutions">المؤسسات المدرسية</h2>
+          <p class="pm-sub" data-lang-ar="دليل قراءة فقط يعرض بيانات المؤسسة العامة وإحصاءات الأقسام والانخراطات والواجبات، دون كشف بيانات الأفراد. كل عملية بحث واطلاع تسجل في سجل التدقيق." data-lang-fr="Annuaire en lecture seule : informations générales et totaux des classes, adhésions et devoirs, sans données personnelles. Chaque consultation est auditée." data-lang-en="Read-only directory showing basic institution details and aggregate class, membership and homework counts, without personal records. Searches and views are audited.">دليل قراءة فقط يعرض بيانات المؤسسة العامة وإحصاءات الأقسام والانخراطات والواجبات، دون كشف بيانات الأفراد. كل عملية بحث واطلاع تسجل في سجل التدقيق.</p>
+          <form id="pm-schools-search-form" class="pm-actions">
+            <input id="pm-schools-search" type="search" maxlength="100" autocomplete="off" placeholder="ابحث باسم المؤسسة أو رمزها" aria-label="بحث عن مؤسسة">
+            <button class="pm-btn" type="submit" data-lang-ar="بحث" data-lang-fr="Rechercher" data-lang-en="Search">بحث</button>
+          </form>
+          <div id="pm-schools-list" class="pm-list"><div class="pm-empty">—</div></div>
+          <div class="pm-actions">
+            <button id="pm-schools-prev" class="pm-btn secondary" type="button" disabled data-lang-ar="السابق" data-lang-fr="Précédent" data-lang-en="Previous">السابق</button>
+            <span id="pm-schools-page" class="pm-sub" aria-live="polite">—</span>
+            <button id="pm-schools-next" class="pm-btn secondary" type="button" disabled data-lang-ar="التالي" data-lang-fr="Suivant" data-lang-en="Next">التالي</button>
+          </div>
+          <p id="pm-schools-status" class="pm-status" role="status"></p>
         </section>
         <section id="pm-overview-card" class="pm-card pm-hidden">
           <h2 data-lang-ar="مؤشرات المنصة الإجمالية" data-lang-fr="Indicateurs globaux de la plateforme" data-lang-en="Platform-wide aggregate indicators">مؤشرات المنصة الإجمالية</h2>
@@ -126,6 +142,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js?v=20261222-platform-manager"></script>
   <script src="/language-system.js?v=20261210-english-dictionary-v14" defer></script>
-  <script src="platform-management.js?v=20261222-overview-v1" defer></script>
+  <script src="platform-management.js?v=20261222-schools-v1" defer></script>
 </body>
 </html>
