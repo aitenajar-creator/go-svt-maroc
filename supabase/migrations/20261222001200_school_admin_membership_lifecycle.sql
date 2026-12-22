@@ -22,6 +22,21 @@ grant select on public.school_memberships to authenticated;
 alter table public.school_membership_audit_events enable row level security;
 revoke all on public.school_membership_audit_events from public,anon,authenticated;
 grant all on public.school_membership_audit_events to service_role;
+create or replace function private.gosvt_prevent_school_membership_audit_mutation()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+begin
+  raise exception 'school_membership_audit_is_append_only' using errcode='42501';
+end;
+$;
+revoke all on function private.gosvt_prevent_school_membership_audit_mutation() from public,anon,authenticated,service_role;
+drop trigger if exists school_membership_audit_no_mutation on public.school_membership_audit_events;
+create trigger school_membership_audit_no_mutation
+before update or delete on public.school_membership_audit_events
+for each row execute function private.gosvt_prevent_school_membership_audit_mutation();
+
 
 create or replace function public.gosvt_school_admin_set_member_status(
   p_school_id uuid,
