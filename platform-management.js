@@ -21,7 +21,7 @@
       direct:'فردية', group:'جماعية', unnamed:'غير محدد', readOnly:'قراءة فقط',
       revoke:'سحب الصلاحية', revokedTag:'مسحوب', auditTitle:'سجل التدقيق',
       noPermission:'لا توجد صلاحية لهذا القسم.', managerUpdated:'تم تحديث صلاحيات المدير.',
-      permissionAudit:'قراءة سجل التدقيق', permissionChat:'مراجعة المحادثات', permissionOverview:'عرض الإحصائيات الإجمالية', overviewFailed:'تعذر تحميل الإحصائيات الإجمالية.', revokePrompt:'سبب سحب التفويض:', reviewDisabled:'مراجعة محتوى المحادثات غير مفعلة بعد نشر سياسة الخصوصية.'
+      permissionAudit:'قراءة سجل التدقيق', permissionChat:'مراجعة المحادثات', permissionOverview:'عرض الإحصائيات الإجمالية', overviewFailed:'تعذر تحميل الإحصائيات الإجمالية.', permissionSchools:'الاطلاع على المؤسسات المدرسية', schoolsLoad:'تعذر تحميل المؤسسات المدرسية.', noSchools:'لا توجد مؤسسات مطابقة.', schoolSearch:'اسم المؤسسة أو رمزها', schoolPage:'صفحة', schoolOf:'من', schoolStatus:'الحالة', schoolCreated:'تاريخ الإنشاء', schoolClasses:'الأقسام', schoolMembers:'الانخراطات', schoolHomework:'الواجبات', revokePrompt:'سبب سحب التفويض:', reviewDisabled:'مراجعة محتوى المحادثات غير مفعلة بعد نشر سياسة الخصوصية.'
     },
     fr: {
       loading:'Chargement du centre de pilotage…', noSession:'Aucune session de connexion trouvée.',
@@ -40,7 +40,7 @@
       direct:'Individuelle', group:'Groupe', unnamed:'Non défini', readOnly:'Lecture seule',
       revoke:'Révoquer', revokedTag:'Révoqué', auditTitle:'Journal d’audit',
       noPermission:'Aucune autorisation pour cette section.', managerUpdated:'Autorisations mises à jour.',
-      permissionAudit:'Consulter le journal d’audit', permissionChat:'Examiner les conversations', permissionOverview:'Consulter les statistiques agrégées', overviewFailed:'Impossible de charger les statistiques agrégées.', revokePrompt:'Motif de révocation :', reviewDisabled:'L’examen des conversations n’est pas encore activé après publication de la politique de confidentialité.'
+      permissionAudit:'Consulter le journal d’audit', permissionChat:'Examiner les conversations', permissionOverview:'Consulter les statistiques agrégées', overviewFailed:'Impossible de charger les statistiques agrégées.', permissionSchools:'Consulter les établissements scolaires', schoolsLoad:'Impossible de charger les établissements.', noSchools:'Aucun établissement correspondant.', schoolSearch:'Nom ou code de l’établissement', schoolPage:'Page', schoolOf:'sur', schoolStatus:'Statut', schoolCreated:'Créé le', schoolClasses:'Classes', schoolMembers:'Adhésions', schoolHomework:'Devoirs', revokePrompt:'Motif de révocation :', reviewDisabled:'L’examen des conversations n’est pas encore activé après publication de la politique de confidentialité.'
     },
     en: {
       loading:'Loading command centre…', noSession:'No signed-in session was found.',
@@ -59,7 +59,7 @@
       direct:'Direct', group:'Group', unnamed:'Unknown', readOnly:'Read only',
       revoke:'Revoke access', revokedTag:'Revoked', auditTitle:'Audit log',
       noPermission:'No permission for this section.', managerUpdated:'Manager permissions updated.',
-      permissionAudit:'Read audit log', permissionChat:'Review conversations', permissionOverview:'View aggregate statistics', overviewFailed:'Could not load aggregate statistics.', revokePrompt:'Reason for revocation:', reviewDisabled:'Conversation review is not enabled yet; the privacy notice rollout is still pending.'
+      permissionAudit:'Read audit log', permissionChat:'Review conversations', permissionOverview:'View aggregate statistics', overviewFailed:'Could not load aggregate statistics.', permissionSchools:'View school institutions', schoolsLoad:'Could not load school institutions.', noSchools:'No matching institutions.', schoolSearch:'Institution name or code', schoolPage:'Page', schoolOf:'of', schoolStatus:'Status', schoolCreated:'Created', schoolClasses:'Classes', schoolMembers:'Memberships', schoolHomework:'Homework', revokePrompt:'Reason for revocation:', reviewDisabled:'Conversation review is not enabled yet; the privacy notice rollout is still pending.'
     }
   };
   let lang = 'ar';
@@ -67,6 +67,9 @@
   let permissions = [];
   let isOwner = false;
   let busy = false;
+  let schoolOffset = 0;
+  let schoolTotal = 0;
+  const schoolPageSize = 50;
 
   function language() {
     const current = window.GOSVTLanguage && window.GOSVTLanguage.get();
@@ -113,7 +116,7 @@
   }
   function permissionNames(list) {
     return (Array.isArray(list) ? list : []).map(value => value === 'audit.read' ? t('permissionAudit') :
-      value === 'chat.review' ? t('permissionChat') : value === 'platform.overview' ? t('permissionOverview') : value).join(' · ') || '—';
+      value === 'chat.review' ? t('permissionChat') : value === 'platform.overview' ? t('permissionOverview') : value === 'schools.read' ? t('permissionSchools') : value).join(' · ') || '—';
   }
   function show(section) {
     ['pm-login','pm-denied','pm-app'].forEach(id => $(id).classList.toggle('pm-hidden', id !== section));
@@ -157,6 +160,51 @@
       });
     } catch (error) {
       setStatus('pm-overview-status', friendlyError(error, t('overviewFailed')), 'error');
+    }
+  }
+
+  async function loadSchools(offset = 0) {
+    const target = $('pm-schools-list');
+    schoolOffset = Math.max(0, Number(offset) || 0);
+    target.replaceChildren(node('div', t('loading'), 'pm-empty'));
+    setStatus('pm-schools-status', '', '');
+    try {
+      const rows = await rpc('gosvt_platform_list_schools', {
+        p_search: $('pm-schools-search').value.trim() || null,
+        p_limit: schoolPageSize,
+        p_offset: schoolOffset
+      });
+      if (!Array.isArray(rows) || !rows.length) {
+        schoolTotal = 0;
+        emptyState(target, t('noSchools'));
+      } else {
+        schoolTotal = Number(rows[0].total_count) || 0;
+        rows.forEach(row => {
+          const item = node('article', null, 'pm-item');
+          const details = node('div');
+          details.append(node('strong', row.school_name || row.school_slug || row.school_id));
+          details.append(node('small', row.school_slug || row.school_id));
+          details.append(node('small', t('schoolStatus') + ': ' + (row.school_status || '—')));
+          details.append(node('small', t('schoolCreated') + ': ' + formatDate(row.school_created_at)));
+          details.append(node('small', t('schoolClasses') + ': ' + Number(row.classes_count || 0).toLocaleString()));
+          details.append(node('small', t('schoolMembers') + ': ' + Number(row.memberships_count || 0).toLocaleString()));
+          details.append(node('small', t('schoolHomework') + ': ' + Number(row.homework_count || 0).toLocaleString()));
+          item.append(details);
+          target.append(item);
+        });
+      }
+      const currentPage = schoolTotal ? Math.floor(schoolOffset / schoolPageSize) + 1 : 0;
+      const totalPages = Math.ceil(schoolTotal / schoolPageSize);
+      $('pm-schools-page').textContent = currentPage + ' / ' + totalPages;
+      $('pm-schools-prev').disabled = schoolOffset <= 0;
+      $('pm-schools-next').disabled = schoolOffset + schoolPageSize >= schoolTotal;
+    } catch (error) {
+      schoolTotal = 0;
+      emptyState(target, t('schoolsLoad'));
+      setStatus('pm-schools-status', friendlyError(error, t('schoolsLoad')), 'error');
+      $('pm-schools-page').textContent = '—';
+      $('pm-schools-prev').disabled = true;
+      $('pm-schools-next').disabled = true;
     }
   }
 
@@ -317,12 +365,14 @@
       $('pm-chat-card').classList.toggle('pm-hidden', !(isOwner || permissions.includes('chat.review')));
       $('pm-audit-card').classList.toggle('pm-hidden', !(isOwner || permissions.includes('audit.read')));
       $('pm-overview-card').classList.toggle('pm-hidden', !(isOwner || permissions.includes('platform.overview')));
+      $('pm-schools-card').classList.toggle('pm-hidden', !(isOwner || permissions.includes('schools.read')));
       const nameResult = await client.from('profiles').select('display_name').eq('id', sessionUser.id).maybeSingle();
       $('pm-identity-name').textContent = nameResult.data?.display_name || sessionUser.email || sessionUser.id;
       const tasks = [];
       if (isOwner) tasks.push(loadManagers());
       if (isOwner || permissions.includes('audit.read')) tasks.push(loadAudit());
       if (isOwner || permissions.includes('platform.overview')) tasks.push(loadOverview());
+      if (isOwner || permissions.includes('schools.read')) tasks.push(loadSchools(0));
       if (!(isOwner || permissions.includes('chat.review'))) $('pm-chat-card').classList.add('pm-hidden');
       await Promise.allSettled(tasks);
     } catch (error) {
@@ -342,6 +392,12 @@
   document.addEventListener('DOMContentLoaded', () => {
     $('pm-grant-form').addEventListener('submit', saveManager);
     $('pm-chat-form').addEventListener('submit', reviewConversation);
+    $('pm-schools-search-form').addEventListener('submit', event => {
+      event.preventDefault();
+      loadSchools(0);
+    });
+    $('pm-schools-prev').addEventListener('click', () => loadSchools(Math.max(0, schoolOffset - schoolPageSize)));
+    $('pm-schools-next').addEventListener('click', () => loadSchools(schoolOffset + schoolPageSize));
     $('pm-refresh').addEventListener('click', refresh);
     document.addEventListener('gosvt:languagechange', event => {
       lang = event.detail?.language || lang;
@@ -350,6 +406,7 @@
         loadManagers();
         loadAudit();
         if (isOwner || permissions.includes('platform.overview')) loadOverview();
+        if (isOwner || permissions.includes('schools.read')) loadSchools(schoolOffset);
       }
     });
     if (client?.auth?.onAuthStateChange) {
