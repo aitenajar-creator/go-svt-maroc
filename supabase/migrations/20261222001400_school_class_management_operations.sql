@@ -74,7 +74,7 @@ create or replace function public.gosvt_school_admin_enroll_student(
 ) returns boolean
 language plpgsql security definer set search_path=''
 as $$
-declare v_actor uuid:=auth.uid(); v_capacity integer; v_status text; v_count integer; v_year uuid;
+declare v_actor uuid:=auth.uid(); v_capacity integer; v_status text; v_count integer; v_year uuid; v_year_status text;
 begin
  if v_actor is null then raise exception 'authentication_required' using errcode='42501'; end if;
  if not exists(select 1 from public.school_memberships sm join public.virtual_schools vs on vs.id=sm.school_id
@@ -85,9 +85,10 @@ begin
  perform 1 from public.school_memberships sm where sm.school_id=p_school_id
    and sm.user_id=p_student_id and sm.role='student' and sm.status='active' for update;
  if not found then raise exception 'active_school_student_required' using errcode='23503'; end if;
- select capacity,status,academic_year_id into v_capacity,v_status,v_year from public.school_classes
- where id=p_class_id and school_id=p_school_id for update;
- if not found or v_status<>'active' then raise exception 'active_school_class_required' using errcode='23503'; end if;
+ select c.capacity,c.status,c.academic_year_id,ay.status into v_capacity,v_status,v_year,v_year_status
+ from public.school_classes c join public.school_academic_years ay on ay.id=c.academic_year_id and ay.school_id=c.school_id
+ where c.id=p_class_id and c.school_id=p_school_id for update of c;
+ if not found or v_status<>'active' or v_year_status<>'current' then raise exception 'active_current_year_class_required' using errcode='23503'; end if;
  if exists(select 1 from public.school_class_members scm
    join public.school_classes c on c.id=scm.class_id and c.school_id=scm.school_id
    where scm.school_id=p_school_id and scm.student_id=p_student_id
@@ -156,8 +157,9 @@ begin
  if p_weekly_hours is null or p_weekly_hours<=0 or p_weekly_hours>40 then
   raise exception 'invalid_weekly_hours' using errcode='22023';
  end if;
- if not exists(select 1 from public.school_classes c where c.id=p_class_id and c.school_id=p_school_id and c.status='active') then
-  raise exception 'active_school_class_required' using errcode='23503';
+ if not exists(select 1 from public.school_classes c join public.school_academic_years ay on ay.id=c.academic_year_id and ay.school_id=c.school_id
+   where c.id=p_class_id and c.school_id=p_school_id and c.status='active' and ay.status='current') then
+  raise exception 'active_current_year_class_required' using errcode='23503';
  end if;
  if not exists(select 1 from public.school_memberships sm where sm.school_id=p_school_id
    and sm.user_id=p_teacher_id and sm.role='teacher' and sm.status='active') then
