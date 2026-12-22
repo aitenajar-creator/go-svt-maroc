@@ -198,7 +198,7 @@ if(roleSet.has('guardian'))out.push(
  tile('👨‍👩‍👧',t3('فضاء ولي الأمر','Espace parent','Parent space'),t3('متابعة الأبناء والحضور والنتائج المنشورة','Suivi des enfants, absences et résultats publiés','Children, attendance and published results'),'/parent-portal.html')
 );
 if(roleSet.has('admin'))out.push(
- tile('🏫',t3('إدارة المدرسة','Administration scolaire','School administration'),t3('تدبير المؤسسة والأقسام','Gestion de l’établissement et des classes','Manage the school and classes'),'/school-admin.html')
+ tile('🏫',t3('إدارة المدرسة','Administration scolaire','School administration'),t3('واجهة التدبير المدرسي قيد الاستكمال','Espace de gestion scolaire en cours de réalisation','School management workspace is being completed'),'#',true)
 );
 out.push(tile('💬',t3('المراسلات المدرسية','Messagerie scolaire','School messaging'),t3('المحادثات المباشرة مع أعضاء المؤسسة','Échanges directs avec les membres de l’établissement','Direct conversations with school members'),'/chat.html'));
 return out.length?out.join(''):tile('🌐',t3('الموقع الرئيسي','Site principal','Main website'),t3('الدروس والموارد التعليمية','Cours et ressources pédagogiques','Lessons and learning resources'),'/');
