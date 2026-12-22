@@ -173,3 +173,12 @@ test('private messaging SQL isolates recipients and restricts every data operati
   assert.match(sql, /revoke all on public\.platform_contact_messages from public,anon,authenticated/i);
   assert.match(sql, /platform\.contact_campaign_sent/);
 });
+
+
+test('signed-in mobile app provides a direct path to private platform management messaging', () => {
+  const mobile = fs.readFileSync(path.join(root, 'mobile-app.html'), 'utf8');
+  assert.match(mobile, /href="\/platform-messages\.html"/);
+  assert.match(mobile, /data-lang-ar="مراسلة إدارة المنصة"/);
+  assert.match(mobile, /data-lang-fr="Contacter la direction de la plateforme"/);
+  assert.match(mobile, /data-lang-en="Message platform management"/);
+});
