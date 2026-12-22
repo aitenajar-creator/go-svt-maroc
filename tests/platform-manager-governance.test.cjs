@@ -112,3 +112,22 @@ test('audited overview RPC is volatile and its SQL body has balanced dollar quot
   assert.match(body, /as \$\$/);
   assert.match(body, /end;\s+\$\$;/);
 });
+test('school directory RPC is permission-gated, audited, paginated and aggregate-only', () => {
+  const start = sql.indexOf('create or replace function public.gosvt_platform_list_schools(');
+  const end = sql.indexOf('create or replace function public.gosvt_platform_overview()', start);
+  const body = sql.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.match(body, /platform_has_permission\('schools\.read'\)/i);
+  assert.match(body, /'platform\.schools_directory_viewed'/i);
+  assert.match(body, /least\(greatest\(coalesce\(p_limit, 50\), 1\), 100\)/i);
+  assert.match(body, /limit v_limit offset v_offset/i);
+  assert.match(body, /from public\.virtual_schools s/i);
+  assert.match(body, /from public\.school_classes sc/i);
+  assert.match(body, /from public\.school_memberships sm/i);
+  assert.match(body, /from public\.school_homework sh/i);
+  assert.match(body, /language plpgsql volatile security definer/i);
+  assert.match(body, /revoke all on function public\.gosvt_platform_list_schools\(text,integer,integer\) from public, anon/i);
+  assert.match(body, /grant execute on function public\.gosvt_platform_list_schools\(text,integer,integer\) to authenticated/i);
+  assert.doesNotMatch(body, /display_name|email|student_id|guardian_id|contact_email/i);
+  assert.match(sql, /'schools\.read'/);
+});
