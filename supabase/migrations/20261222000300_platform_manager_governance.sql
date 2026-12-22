@@ -267,7 +267,7 @@ returns table (
   school_created_at timestamptz, classes_count bigint, memberships_count bigint,
   homework_count bigint, total_count bigint
 )
-language plpgsql stable security definer
+language plpgsql volatile security definer
 set search_path = pg_catalog, public, gosvt_governance_private
 as $
 declare
