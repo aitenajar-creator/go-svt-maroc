@@ -20,6 +20,7 @@ create index if not exists school_membership_audit_school_created_idx
 
 alter table public.school_membership_audit_events enable row level security;
 revoke all on public.school_membership_audit_events from public,anon,authenticated;
+revoke all on public.school_membership_audit_events from anon, authenticated;
 grant all on public.school_membership_audit_events to service_role;
 create or replace function private.gosvt_prevent_school_membership_audit_mutation()
 returns trigger
