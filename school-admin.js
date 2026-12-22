@@ -74,7 +74,8 @@ async function loadDirectory(){
  }).join('');
  $('directory-status').textContent=rows.length?tr('عدد النتائج المعروضة: ','Résultats affichés : ','Results shown: ')+rows.length+(rows.length===100?tr(' — اعرض بحثاً أدق لمزيد من التحديد.',' — affinez la recherche pour préciser.',' — refine your search for more specific results.'):''):tr('لا توجد نتائج مطابقة.','Aucun résultat correspondant.','No matching results.');
 }
-\nasync function boot(){
+
+async function boot(){
  if(!db)throw new Error(tr('تعذر الاتصال بخدمة قاعدة البيانات.','Connexion à la base de données impossible.','Could not connect to the database service.'));
  const {data,error}=await db.auth.getSession();if(error)throw error;user=data.session?.user||null;
  if(!user){hide('loading');show('denied');return;}
