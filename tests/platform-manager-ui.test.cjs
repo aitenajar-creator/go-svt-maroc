@@ -99,3 +99,17 @@ test('institution detail dynamic labels are provided in all three languages', ()
   assert.match(html, /id="pm-school-detail" class="pm-card pm-hidden"/);
   assert.match(js, /schoolStatusLabel\(row\.school_status\)/);
 });
+test('school lifecycle controls are delegated separately and require confirmation, reason and the audited RPC', () => {
+  assert.match(html, /value="schools\\.manage"/);
+  assert.match(html, /data-lang-ar=.*تعليقها مع سبب موثق/s);
+  assert.match(html, /data-lang-fr=.*suspendre les établissements avec motif documenté/is);
+  assert.match(html, /data-lang-en=.*Activate or suspend institutions with a documented reason/is);
+  assert.match(js, /permissions\\.includes\\('schools\\.manage'\\)/);
+  assert.match(js, /window\\.confirm\\(confirmation\\)/);
+  assert.match(js, /window\\.prompt\\(t\\('schoolStatusReason'\\)\\)/);
+  assert.match(js, /reason\\.trim\\(\\)\\.length < 20/);
+  assert.match(js, /gosvt_platform_set_school_status/);
+  assert.match(js, /canReadSchools\\(\\)/);
+  assert.match(js, /schoolConfirmSuspend:/);
+  assert.match(js, /schoolStatusSuccessActivate:/);
+});
