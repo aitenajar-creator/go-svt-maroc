@@ -1,3 +1,4 @@
+# CI lane for school dashboard and PGlite integration fixes
 name: Validate site assets
 
 on:
