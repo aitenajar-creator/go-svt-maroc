@@ -84,6 +84,24 @@ begin
     raise exception 'administrative_reason_required' using errcode='22023';
   end if;
 
+  -- Enforce the audience ceiling before creating or updating any thread/message rows.
+  -- Count distinct people across active memberships so multi-school members count once.
+  select count(*)::integer into v_recipients
+  from (
+    select sm.user_id
+    from public.school_memberships sm
+    join public.virtual_schools vs on vs.id=sm.school_id and vs.status='active'
+    where sm.status='active' and sm.role=any(v_roles) and sm.user_id<>v_user
+    group by sm.user_id
+  ) eligible_recipients;
+
+  if v_recipients=0 then
+    raise exception 'platform_contact_no_recipients' using errcode='22023';
+  end if;
+  if v_recipients>5000 then
+    raise exception 'platform_contact_audience_too_large' using errcode='22023';
+  end if;
+
   with recipients as (
     select sm.user_id,
            array_agg(distinct sm.role order by sm.role) as roles
@@ -114,13 +132,6 @@ begin
   )
   select (select count(*) from threads)::integer,(select count(*) from messages)::integer
     into v_recipients,v_threads;
-
-  if v_recipients=0 then
-    raise exception 'platform_contact_no_recipients' using errcode='22023';
-  end if;
-  if v_recipients>5000 then
-    raise exception 'platform_contact_audience_too_large' using errcode='22023';
-  end if;
 
   perform gosvt_governance_private.platform_audit_append(
     'platform.contact_campaign_sent','platform_contact_campaign',null,btrim(p_reason),
