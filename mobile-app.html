@@ -78,6 +78,36 @@ body{background:radial-gradient(ellipse at 88% 2%,#dce6ff 0,transparent 34%),lin
 }
 @media(prefers-reduced-motion:reduce){.tile{transition:none}}
 
+/* Dashboard usability: make the first authenticated screen a useful school hub */
+#dashboard{background:transparent;border:0;box-shadow:none;padding:0;margin-top:18px}
+#dashboard>.welcome{padding:0 4px 2px}
+#dashboard>.welcome h2{font-size:clamp(19px,2vw,25px);font-weight:900;letter-spacing:-.02em;color:#142d70}
+#dashboard>.welcome .muted{margin:4px 0 0}
+#dashboard>.app-nav{backdrop-filter:blur(12px)}
+.app-nav button{transition:background .18s ease,color .18s ease,transform .18s ease}
+.app-nav button:focus-visible,.tile:focus-visible,.install:focus-visible,.secondary:focus-visible,.primary:focus-visible{outline:3px solid #70aaff;outline-offset:3px}
+.tile:not(.disabled):hover{transform:translateY(-3px);box-shadow:0 12px 25px #204c9c18;border-color:#cbdcff}
+.tile.disabled{cursor:not-allowed}
+#school-view>.muted{margin:0 2px 8px}
+#school-view .grid{margin-top:13px;gap:13px}
+#role-notice:empty{display:none}
+#dashboard-status{padding-inline:5px}
+@media(min-width:900px){
+ #dashboard>.school-view .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #dashboard>.school-view .tile{min-height:145px;padding:19px}
+ #dashboard>.school-view .tile strong{font-size:14px}
+ #dashboard>.school-view .tile small{font-size:11px}
+ #dashboard>.chat-view{grid-column:2}
+}
+@media(min-width:1250px){
+ #dashboard>.school-view .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:899px){
+ #dashboard{padding:0}
+ #dashboard>.welcome{padding:0 4px}
+}
+
+
 @media(max-width:420px){.app{padding-inline:10px}.chat-view{margin:0 -7px}.chat-frame{height:72dvh;min-height:540px}.app-nav button{font-size:10px}}
 @media(max-width:360px){.grid{grid-template-columns:1fr}.hero h1{font-size:22px}}
 </style>
@@ -90,17 +120,17 @@ body{background:radial-gradient(ellipse at 88% 2%,#dce6ff 0,transparent 34%),lin
 <section id="dashboard" class="panel hidden">
 <div class="welcome"><div><h2 id="hello">مرحباً بك</h2><p class="muted" id="identity"></p></div><span class="role" id="role-label">الحساب</span></div>
 <nav class="app-nav" aria-label="التنقل الرئيسي">
-<button type="button" class="active" data-view="chats"><span class="nav-icon">💬</span>المحادثات</button>
-<button type="button" data-view="school"><span class="nav-icon">🏫</span>المدرسة</button>
+<button type="button" data-view="chats"><span class="nav-icon">💬</span>المحادثات</button>
+<button type="button" class="active" data-view="school"><span class="nav-icon">🏫</span>المدرسة</button>
 <button type="button" data-view="notifications"><span class="nav-icon">🔔</span>التنبيهات<span id="notification-badge" class="nav-badge hidden">0</span></button>
 <button type="button" data-view="account"><span class="nav-icon">👤</span>حسابي</button>
 </nav>
-<section id="chats-view" class="app-view chat-view">
+<section id="chats-view" class="app-view chat-view hidden">
 <div class="chat-caption">مراسلاتك المدرسية في واجهة واحدة. تظهر المحادثات المسموح بها وفق عضويتك في المؤسسة.</div>
 <div class="chat-caption"><a class="secondary" href="/platform-messages.html" data-lang-ar="مراسلة إدارة المنصة" data-lang-fr="Contacter la direction de la plateforme" data-lang-en="Message platform management">مراسلة إدارة المنصة</a></div>
 <iframe id="chat-frame" class="chat-frame" title="المراسلات المدرسية" loading="lazy" referrerpolicy="same-origin"></iframe>
 </section>
-<section id="school-view" class="app-view school-view hidden">
+<section id="school-view" class="app-view school-view">
 <p class="muted">خدمات المدرسة الافتراضية المتاحة حسب صفتك وعضويتك.</p>
 <div id="tiles" class="grid"></div><div id="role-notice"></div>
 </section>
@@ -251,7 +281,7 @@ loadPlatformManagementEntry(user);
 $('role-notice').innerHTML='';
 $('account-identity').textContent=user.email||'حساب GO SVT Maroc';
 const chatFrame=$('chat-frame');if(chatFrame.dataset.userId!==user.id){chatFrame.dataset.userId=user.id;chatFrame.src='/chat.html?embedded=1';}
-setActiveView('chats');
+setActiveView('school');
 await loadNotifications(user.id);
 await bindNotificationRealtime(user.id);
 await refreshPushControl();
