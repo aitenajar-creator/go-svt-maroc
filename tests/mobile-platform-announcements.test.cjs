@@ -34,7 +34,7 @@ test('mobile notification loading remains compatible before the announcement mig
 
 test('mobile notifications surface private platform messages with a protected thread link and live updates',()=>{
  assert.match(html,/from\('platform_contact_notifications'\)\.select\(/);
- assert.match(html,/filter\('user_id',uid\)/);
+ assert.match(html,/\.eq\('user_id',uid\)/);
  assert.match(html,/platformContactNotificationsAvailable=!contactError/);
  assert.match(html,/\['title_'\+lang\]/);
  assert.match(html,/\['message_'\+lang\]/);
