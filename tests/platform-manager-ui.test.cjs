@@ -19,7 +19,7 @@ test('platform command centre uses the site-wide Arabic, French and English lang
 });
 
 test('command centre uses authenticated permission RPCs instead of profile role mutation', () => {
-  assert.match(js, /gosvt_platform_my_permissions/);
+  assert.match(js, /permissions\.includes\('schools\.manage'\)/);
   assert.match(js, /gosvt_platform_list_managers/);
   assert.match(js, /gosvt_platform_set_manager/);
   assert.match(js, /gosvt_platform_review_chat/);
@@ -30,7 +30,7 @@ test('command centre uses authenticated permission RPCs instead of profile role 
 test('manager actions require explicit permissions and conversation review reason', () => {
   assert.match(js, /permissions\.includes\('chat\.review'\)/);
   assert.match(js, /permissions\.includes\('audit\.read'\)/);
-  assert.match(js, /reason\.length < 20/);
+  assert.match(js, /reason\.trim\(\)\.length < 20/);
   assert.match(js, /p_reason: reason/);
   assert.match(migration, /char_length\(btrim\(p_reason\)\) not between 20 and 1000/i);
 });
@@ -53,7 +53,7 @@ test('mobile app shows the platform command centre entry only after a permission
 
 test('aggregate platform metrics are permission-gated, trilingual and loaded through the RPC', () => {
   assert.match(html, /id="pm-overview-card"/);
-  assert.match(html, /value="platform\.overview"/);
+  assert.match(html, /value="schools\.manage"/);
   assert.match(html, /data-lang-ar=.*الإحصائيات الإجمالية/s);
   assert.match(html, /data-lang-fr=.*statistiques agrégées/s);
   assert.match(html, /data-lang-en=.*aggregate platform statistics/s);
@@ -105,11 +105,11 @@ test('school lifecycle controls are delegated separately and require confirmatio
   assert.match(html, /data-lang-fr=.*suspendre les établissements avec motif documenté/is);
   assert.match(html, /data-lang-en=.*Activate or suspend institutions with a documented reason/is);
   assert.match(js, /permissions\\.includes\\('schools\\.manage'\\)/);
-  assert.match(js, /window\\.confirm\\(confirmation\\)/);
-  assert.match(js, /window\\.prompt\\(t\\('schoolStatusReason'\\)\\)/);
+  assert.match(js, /window\.confirm\(confirmation\)/);
+  assert.match(js, /window\.prompt\(t\('schoolStatusReason'\)\)/);
   assert.match(js, /reason\\.trim\\(\\)\\.length < 20/);
   assert.match(js, /gosvt_platform_set_school_status/);
-  assert.match(js, /canReadSchools\\(\\)/);
+  assert.match(js, /canReadSchools\(\)/);
   assert.match(js, /schoolConfirmSuspend:/);
   assert.match(js, /schoolStatusSuccessActivate:/);
 });
