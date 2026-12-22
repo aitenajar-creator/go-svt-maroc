@@ -57,6 +57,8 @@ test('school admin interface wires all class operations in three languages',()=>
  assert.match(html,/data-lang-ar=/);
  assert.match(html,/data-lang-fr=/);
  assert.match(html,/data-lang-en=/);
+ assert.match(html,/id="class-operations-forms" class="class-forms hidden"/);
+ assert.match(html,/school-admin\.js\?v=20261222-class-ops-v2/);
  assert.match(js,/school_academic_years/);
  assert.match(js,/tutoring_subjects/);
  assert.match(js,/async function loadAllClassMembers/);
