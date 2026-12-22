@@ -21,6 +21,7 @@ test('membership lifecycle RPC enforces school and role boundaries',()=>{
   assert.doesNotMatch(sql,/\b(delete from public\.school_memberships|drop table public\.school_memberships)\b/i);
 });
 
+  // Direct table writes must be revoked; reads remain available to authenticated school members.
 test('membership audit log is inaccessible to authenticated clients directly',()=>{
   const sql=read('supabase/migrations/20261222001200_school_admin_membership_lifecycle.sql');
   assert.match(sql,/alter table public\.school_membership_audit_events enable row level security/i);
