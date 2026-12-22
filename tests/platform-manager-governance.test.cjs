@@ -91,3 +91,16 @@ test('platform governance migration is ordered after its class-group chat prereq
   assert.notEqual(governance, -1, 'platform governance migration must be registered');
   assert.ok(prerequisite < governance, 'platform governance must run after class-group chat');
 });
+
+test('aggregate platform overview is permission-gated, audited and excludes personal records', () => {
+  assert.match(sql, /create or replace function public\.gosvt_platform_overview\(\)/i);
+  assert.match(sql, /platform_has_permission\('platform\.overview'\)/i);
+  assert.match(sql, /'platform\.overview_viewed'/i);
+  assert.match(sql, /profiles_total/);
+  assert.match(sql, /homework_published/);
+  assert.match(sql, /guardian_links_total/);
+  assert.match(sql, /revoke all on function public\.gosvt_platform_overview\(\) from public, anon/i);
+  assert.match(sql, /grant execute on function public\.gosvt_platform_overview\(\) to authenticated/i);
+  assert.doesNotMatch(sql.slice(sql.indexOf('create or replace function public.gosvt_platform_overview'), sql.indexOf('create or replace function public.gosvt_platform_review_chat')), /display_name|email|message_body|student_id/i);
+  assert.match(sql, /'platform\.overview'/);
+});
