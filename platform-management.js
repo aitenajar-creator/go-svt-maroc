@@ -256,7 +256,6 @@
       intro.append(node('small', t('schoolStatus') + ': ' + schoolStatusLabel(data.school_status)));
       intro.append(node('small', t('schoolCreated') + ': ' + formatDate(data.school_created_at)));
       intro.append(node('small', t('schoolTimezone') + ': ' + (data.school_timezone || '—')));
-      if (data.school_description) intro.append(node('small', t('schoolDescription') + ': ' + data.school_description));
       heading.append(intro);
       target.replaceChildren(heading);
       addDetailGroup(target, t('schoolClasses'), [
