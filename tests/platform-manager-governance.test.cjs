@@ -162,3 +162,10 @@ test('school detail RPC is permission-gated, audited and aggregate-only', () => 
   assert.match(sql, /revoke all on function public\.gosvt_platform_school_detail\(uuid\) from public, anon/i);
   assert.match(sql, /grant execute on function public\.gosvt_platform_school_detail\(uuid\) to authenticated/i);
 });
+test('governance migration uses balanced standard dollar-quoted function bodies', () => {
+  const opens = (sql.match(/\bas \$\$/g) || []).length;
+  const closes = (sql.match(/\$\$;/g) || []).length;
+  assert.ok(opens > 0);
+  assert.equal(opens, closes);
+  assert.doesNotMatch(sql, /\bas \$(?:\\r?\\n)|\\r?\\n\$;/);
+});
