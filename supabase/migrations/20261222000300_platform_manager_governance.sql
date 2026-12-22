@@ -258,7 +258,7 @@ grant execute on function public.gosvt_platform_my_permissions() to authenticate
 create or replace function public.gosvt_platform_overview()
 returns jsonb
 language plpgsql
-stable
+volatile
 security definer
 set search_path = pg_catalog, public, gosvt_governance_private
 as $
