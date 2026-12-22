@@ -405,8 +405,8 @@
       lang = event.detail?.language || lang;
       if (sessionUser) {
         $('pm-role').textContent = isOwner ? t('owner') : t('manager');
-        loadManagers();
-        loadAudit();
+        if (isOwner) loadManagers();
+        if (isOwner || permissions.includes('audit.read')) loadAudit();
         if (isOwner || permissions.includes('platform.overview')) loadOverview();
         if (isOwner || permissions.includes('schools.read')) loadSchools(schoolOffset);
       }
