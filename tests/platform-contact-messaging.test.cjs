@@ -39,6 +39,10 @@ test('platform private messaging creates isolated threads, supports replies and 
   const a=base.indexOf('-- Supabase Realtime is optional'),b=base.indexOf('comment on table public.platform_announcements',a);
   base=base.slice(0,a)+base.slice(b);await db.exec(base);
   await db.exec(source('supabase/migrations/20261222000800_platform_direct_messaging.sql'));
+  let notificationMigration=source('supabase/migrations/20261222000900_platform_contact_notifications.sql');
+  const publicationStart=notificationMigration.indexOf('-- Add only the user\'s own notification event table to the existing publication.');
+  if(publicationStart>=0)notificationMigration=notificationMigration.slice(0,publicationStart);
+  await db.exec(notificationMigration);
   await as(ids.owner);
   await db.query('select public.gosvt_platform_set_manager($1,$2,true,$3)',[ids.manager,['schools.read','communications.send'],'Grant direct communication authority to delegated platform manager']);
   await as(ids.manager);
@@ -50,6 +54,7 @@ test('platform private messaging creates isolated threads, supports replies and 
   assert.equal(sent.threads_updated,5);
   const managerThreads=(await db.query('select * from public.gosvt_platform_contact_list_threads(50,0)')).rows;
   assert.equal(managerThreads.length,5);
+  assert.equal((await db.query('select count(*)::int n from public.platform_contact_notifications')).rows[0].n,5,'one private notification is created per recipient message');
   assert(managerThreads.every(x=>x.last_body_en==='English message'));
   const studentThread=managerThreads.find(x=>x.counterpart_id===ids.student);
   assert(studentThread);
@@ -58,12 +63,17 @@ test('platform private messaging creates isolated threads, supports replies and 
   assert.equal(mine.length,1);
   assert.equal(mine[0].counterpart_id,ids.manager);
   assert.equal(mine[0].subject_fr,'Contact administratif');
+  const ownNotifications=(await db.query('select * from public.platform_contact_notifications')).rows;
+  assert.equal(ownNotifications.length,1,'recipient can see only their own message notification');
+  assert.equal(ownNotifications[0].action_url,'/platform-messages.html?thread='+mine[0].thread_id);
+  assert.match(ownNotifications[0].message_en,/Open the messaging centre/);
   const messages=(await db.query('select * from public.gosvt_platform_contact_list_messages($1,100)',[mine[0].thread_id])).rows;
   assert.equal(messages.length,1);
   assert.equal(messages[0].body_ar,'رسالة عربية');
   await assert.rejects(db.query('select * from public.gosvt_platform_contact_list_messages($1,100)',[managerThreads.find(x=>x.counterpart_id===ids.teacherA).thread_id]),/platform_contact_thread_not_found_or_forbidden/);
   await assert.rejects(db.query('select * from public.platform_contact_threads'),/permission denied/);
   await db.query('select public.gosvt_platform_contact_reply($1,$2,$3,$4)',[mine[0].thread_id,'رد عربي','Réponse','Reply']);
+  assert.equal((await db.query('select count(*)::int n from public.platform_contact_notifications')).rows[0].n,6,'recipient reply creates a private manager notification');
   await as(ids.manager);
   const afterReply=(await db.query('select * from public.gosvt_platform_contact_list_threads(50,0)')).rows.find(x=>x.counterpart_id===ids.student);
   assert.equal(Number(afterReply.unread_count),1);
@@ -72,6 +82,8 @@ test('platform private messaging creates isolated threads, supports replies and 
   assert.equal((await db.query('select public.gosvt_platform_contact_mark_read($1) as n',[afterReply.thread_id])).rows[0].n,1);
   const read=(await db.query('select * from public.gosvt_platform_contact_list_threads(50,0)')).rows.find(x=>x.counterpart_id===ids.student);
   assert.equal(Number(read.unread_count),0);
+  const cleared=(await db.query('select read_at from public.platform_contact_notifications where user_id=$1',[ids.manager])).rows;
+  assert(cleared.length===1&&cleared[0].read_at,'opening and marking the thread read clears its notification event');
   await admin();
   assert.equal((await db.query("select count(*)::int n from public.platform_governance_audit where action='platform.contact_campaign_sent'")).rows[0].n,1);
   const meta=(await db.query("select metadata from public.platform_governance_audit where action='platform.contact_campaign_sent'")).rows[0].metadata;
@@ -95,4 +107,17 @@ test('platform direct messaging migration has no direct client table grants and 
  assert.match(sql,/limit v_limit/i);
  assert.match(sql,/platform\.contact_campaign_sent/);
  for(const fn of ['send_to_roles','list_threads','list_messages','mark_read','reply'])assert.match(sql,new RegExp('revoke all on function public\\.gosvt_platform_contact_'+fn+'\\('));
+});
+
+
+test('contact notification migration limits rows to their owner and avoids exposing message bodies',()=>{
+ const sql=source('supabase/migrations/20261222000900_platform_contact_notifications.sql');
+ assert.match(sql,/alter table public\.platform_contact_notifications enable row level security/i);
+ assert.match(sql,/using\s*\(user_id=\(select auth\.uid\(\)\)\)/i);
+ assert.match(sql,/revoke all on public\.platform_contact_notifications from public,anon,authenticated/i);
+ assert.match(sql,/grant select on public\.platform_contact_notifications to authenticated/i);
+ assert.match(sql,/after insert on public\.platform_contact_messages/i);
+ assert.match(sql,/unique references public\.platform_contact_messages\(id\)/i);
+ assert.match(sql,/message bodies are never included/i);
+ assert.match(sql,/platform_contact_notifications n set read_at=now\(\)/i);
 });
