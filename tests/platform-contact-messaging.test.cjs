@@ -98,6 +98,7 @@ test('platform private messaging creates isolated threads, supports replies and 
   assert.equal((await db.query('select * from public.gosvt_platform_contact_list_threads(50,0)')).rows.length,0,'revoked manager cannot access manager-side threads');
   await as(ids.student);
   assert.equal((await db.query('select * from public.gosvt_platform_contact_list_messages($1,100)',[mine[0].thread_id])).rows.length,2,'recipient retains access to their own thread after manager revocation');
+  await assert.rejects(db.query('select public.gosvt_platform_contact_reply($1,$2,$3,$4)',[mine[0].thread_id,'رسالة','Message','Message']),/platform_contact_thread_not_found_or_forbidden/,'revoked manager threads remain readable but cannot accept orphaned replies');
  }finally{await db.close();}
 });
 test('platform direct messaging migration has no direct client table grants and caps all RPCs',()=>{
