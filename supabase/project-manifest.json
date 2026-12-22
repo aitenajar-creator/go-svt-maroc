@@ -85,7 +85,8 @@
         "20261222000300_platform_manager_governance.sql",
         "20261222000400_enforce_school_lifecycle_access.sql",
         "20261222000500_platform_school_lifecycle_management.sql",
-        "20261222000600_platform_announcement_center.sql"
+        "20261222000600_platform_announcement_center.sql",
+        "20261222000700_platform_announcement_archive.sql"
       ]
     },
     "teacher-community": {
