@@ -59,7 +59,7 @@ begin
   raise exception 'department_school_mismatch' using errcode='23503';
  end if;
  insert into public.school_classes(school_id,academic_year_id,department_id,name,code,study_level,study_track,capacity)
- values(p_school_id,p_academic_year_id,v_name,v_code,upper(btrim(coalesce(p_study_level,''))),nullif(upper(btrim(coalesce(p_study_track,''))),''),p_capacity,p_department_id)
+ values(p_school_id,p_academic_year_id,p_department_id,v_name,v_code,upper(btrim(coalesce(p_study_level,''))),nullif(upper(btrim(coalesce(p_study_track,''))),''),p_capacity)
  returning id into v_id;
  insert into public.school_class_management_events(school_id,actor_user_id,event_type,class_id,details)
  values(p_school_id,v_actor,'class_created',v_id,jsonb_build_object('name',v_name,'code',v_code,'capacity',p_capacity));
