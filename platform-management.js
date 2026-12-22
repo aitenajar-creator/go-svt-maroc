@@ -73,7 +73,22 @@
     return Object.prototype.hasOwnProperty.call(tr, current) ? current : lang;
   }
   function t(key) { return (tr[language()] || tr.ar)[key] || tr.ar[key] || key; }
-  function friendlyError(error, fallback) {\n    const code = String(error?.message || error || '');\n    const known = {\n      chat_review_policy_not_enabled: t('reviewDisabled'),\n      chat_review_not_authorized: t('denied'),\n      conversation_review_reason_required: t('reasonRequired'),\n      administrative_reason_required: t('reasonRequired'),\n      owner_only: t('denied'),\n      invalid_manager_target: t('grantFailed'),\n      invalid_manager_permissions: t('choosePermission'),\n      conversation_not_found: t('reviewFailed')\n    };\n    return known[code] || (code.length < 120 ? code : fallback);\n  }\n\n  function setStatus(id, text, kind) {
+  function friendlyError(error, fallback) {
+    const code = String(error?.message || error || '');
+    const known = {
+      chat_review_policy_not_enabled: t('reviewDisabled'),
+      chat_review_not_authorized: t('denied'),
+      conversation_review_reason_required: t('reasonRequired'),
+      administrative_reason_required: t('reasonRequired'),
+      owner_only: t('denied'),
+      invalid_manager_target: t('grantFailed'),
+      invalid_manager_permissions: t('choosePermission'),
+      conversation_not_found: t('reviewFailed')
+    };
+    return known[code] || (code.length < 120 ? code : fallback);
+  }
+
+  function setStatus(id, text, kind) {
     const node = $(id);
     if (!node) return;
     node.textContent = text || '';
