@@ -1,4 +1,15 @@
 -- Secure school class operations: server-side validation and append-only audit.
+-- Direct client mutations are closed; all class/roster/assignment writes must use audited RPCs.
+drop policy if exists school_classes_manage on public.school_classes;
+drop policy if exists school_class_members_manage on public.school_class_members;
+drop policy if exists school_teacher_assignments_manage on public.school_teacher_assignments;
+revoke all on public.school_classes,public.school_class_members,public.school_teacher_assignments
+ from public,anon,authenticated;
+grant select on public.school_classes,public.school_class_members,public.school_teacher_assignments
+ to authenticated;
+grant all on public.school_classes,public.school_class_members,public.school_teacher_assignments
+ to service_role;
+
 create table if not exists public.school_class_management_events (
  id uuid primary key default gen_random_uuid(),
  school_id uuid not null references public.virtual_schools(id) on delete cascade,
