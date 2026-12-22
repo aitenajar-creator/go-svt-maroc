@@ -20,7 +20,12 @@ test('school class management operations are permission checked and audited',()=
  assert.match(sql,/for update/i);
  assert.match(sql,/active_school_student_required/i);
  assert.match(sql,/active_school_teacher_required/i);
+ assert.match(sql,/invalid_study_level/i);
+ assert.match(sql,/invalid_study_track/i);
+ assert.match(sql,/active_subject_required/i);
+ assert.match(sql,/p_weekly_hours\*2<>trunc\(p_weekly_hours\*2\)/i);
  assert.match(sql,/meaningful_withdrawal_reason_required/i);
+ assert.match(sql,/active_current_year_class_required/i);
  assert.match(sql,/meaningful_assignment_end_reason_required/i);
  assert.match(sql,/school_class_management_events_are_append_only/i);
  assert.match(sql,/revoke all on public\.school_class_management_events from public,anon,authenticated/i);
