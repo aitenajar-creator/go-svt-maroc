@@ -266,7 +266,7 @@ notificationChannel=channel.subscribe((state)=>{if(state==='CHANNEL_ERROR'||stat
 async function showSession(user){
 if(notificationChannel&&!user){await client.removeChannel(notificationChannel);notificationChannel=null;}
 currentUser=user||null;
-if(!user){$('login').classList.remove('hidden');$('dashboard').classList.add('hidden');return;}
+if(!user){currentRoleSet=new Set();$('login').classList.remove('hidden');$('dashboard').classList.add('hidden');return;}
 $('login').classList.add('hidden');$('dashboard').classList.remove('hidden');
 $('hello').textContent='مرحباً بك';$('identity').textContent=user.email||'حساب GO SVT Maroc';
 $('tiles').innerHTML='<div class="muted">جارٍ تحديد نوع الحساب...</div>';
