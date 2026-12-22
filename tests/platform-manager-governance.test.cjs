@@ -50,3 +50,12 @@ test('conversation review RPC is not executable by anonymous users', () => {
   assert.match(sql, /revoke all on function public\.gosvt_platform_review_chat\(text,uuid,text,integer\) from public, anon/i);
   assert.match(sql, /grant execute on function public\.gosvt_platform_review_chat\(text,uuid,text,integer\) to authenticated/i);
 });
+
+test('owner can list delegated managers and signed-in users can read only their own permission context', () => {
+  assert.match(sql, /create or replace function public\.gosvt_platform_list_managers\(\)/i);
+  assert.match(sql, /not gosvt_governance_private\.platform_owner\(\)/i);
+  assert.match(sql, /create or replace function public\.gosvt_platform_my_permissions\(\)/i);
+  assert.match(sql, /r\.user_id = \(select auth\.uid\(\)\) and r\.is_active/i);
+  assert.match(sql, /revoke all on function public\.gosvt_platform_list_managers\(\) from public, anon/i);
+  assert.match(sql, /grant execute on function public\.gosvt_platform_list_managers\(\) to authenticated/i);
+});
