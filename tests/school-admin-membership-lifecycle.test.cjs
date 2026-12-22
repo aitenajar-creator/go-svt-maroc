@@ -43,6 +43,7 @@ test('school admin UI calls the audited RPC only after confirmation',()=>{
   assert.match(js,/cleanReason.length<5\|\|cleanReason.length>500/);
   assert.match(js,/p_reason:/);
   assert.match(js,/data-member-action/);
+  assert.match(js,/\['active','suspended'\]\.includes\(row\.membership_status\)/);
   assert.doesNotMatch(js,/from\(['"]school_memberships['"]\)\.update/);
 });
 
