@@ -307,8 +307,7 @@ begin
     order by s.created_at desc, s.name asc
     limit v_limit offset v_offset;
 end;
-$;
-revoke all on function public.gosvt_platform_list_schools(text,integer,integer) from public, anon;
+$$;revoke all on function public.gosvt_platform_list_schools(text,integer,integer) from public, anon;
 grant execute on function public.gosvt_platform_list_schools(text,integer,integer) to authenticated;
 
 -- Aggregate-only platform overview. No names, emails, message bodies, or learner records
