@@ -281,3 +281,25 @@ test('institution-scoped messaging rejects oversized audiences before any thread
   assert.equal((await db.query('select count(*)::int n from public.platform_contact_messages')).rows[0].n,beforeMessages);
  }finally{await db.close();}
 });
+
+
+test('institution-scoped messaging migration keeps legacy RPCs and gates every new endpoint',()=>{
+ const sql=source('supabase/migrations/20261222001000_platform_school_scoped_messaging.sql');
+ assert.match(sql,/add column if not exists school_id uuid references public\.virtual_schools\(id\)/i);
+ assert.match(sql,/where school_id is null/i);
+ assert.match(sql,/where school_id is not null/i);
+ assert.match(sql,/on conflict\(manager_id,recipient_id\) where school_id is null do update/i);
+ assert.match(sql,/platform_contact_audience_too_large/);
+ assert.ok(sql.indexOf('if v_recipients>5000')<sql.indexOf('with recipients as'),'school audience ceiling must precede fan-out writes');
+ assert.match(sql,/gosvt_platform_contact_list_active_schools/);
+ assert.match(sql,/gosvt_platform_contact_send_to_school/);
+ assert.match(sql,/gosvt_platform_contact_list_threads_v2/);
+ assert.match(sql,/revoke all on function public\.gosvt_platform_contact_list_active_schools\(text,integer,integer\) from public,anon/i);
+ assert.match(sql,/revoke all on function public\.gosvt_platform_contact_send_to_school\(uuid,text,text,text,text,text,text,text\[\],text\) from public,anon/i);
+ assert.match(sql,/revoke all on function public\.gosvt_platform_contact_list_threads_v2\(integer,integer\) from public,anon/i);
+ const html=source('platform-messages.html');
+ assert.match(html,/id="school-scope"/);
+ assert.match(html,/gosvt_platform_contact_list_active_schools/);
+ assert.match(html,/gosvt_platform_contact_list_threads_v2/);
+ assert.match(html,/gosvt_platform_contact_send_to_school/);
+});
