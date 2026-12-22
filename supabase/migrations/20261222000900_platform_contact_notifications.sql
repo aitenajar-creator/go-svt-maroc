@@ -138,9 +138,12 @@ declare v_user uuid:=(select auth.uid()); v_message uuid;
 begin
  if v_user is null or not exists(
    select 1 from public.platform_contact_threads t
-   where t.id=p_thread_id and
-     gosvt_governance_private.platform_has_permission('communications.send')
-     and (t.recipient_id=v_user or t.manager_id=v_user)
+   where t.id=p_thread_id and (
+     t.recipient_id=v_user or (
+       t.manager_id=v_user
+       and gosvt_governance_private.platform_has_permission('communications.send')
+     )
+   )
  ) then raise exception 'platform_contact_thread_not_found_or_forbidden' using errcode='42501'; end if;
  if p_body_ar is null or char_length(btrim(p_body_ar)) not between 1 and 5000
     or p_body_fr is null or char_length(btrim(p_body_fr)) not between 1 and 5000
