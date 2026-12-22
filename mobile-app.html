@@ -197,7 +197,7 @@ if(roleSet.has('teacher'))out.push(
 if(roleSet.has('guardian'))out.push(
  tile('👨‍👩‍👧',t3('فضاء ولي الأمر','Espace parent','Parent space'),t3('متابعة الأبناء والحضور والنتائج المنشورة','Suivi des enfants, absences et résultats publiés','Children, attendance and published results'),'/parent-portal.html')
 );
-if(roleSet.has('admin'))out.push(
+if(roleSet.has('schoolAdmin'))out.push(
  tile('🏫',t3('إدارة المدرسة','Administration scolaire','School administration'),t3('المؤسسة والأقسام والسنة الدراسية','Établissement, classes et année scolaire','School, classes and academic year'),'/school-admin.html')
 );
 out.push(tile('💬',t3('المراسلات المدرسية','Messagerie scolaire','School messaging'),t3('المحادثات المباشرة مع أعضاء المؤسسة','Échanges directs avec les membres de l’établissement','Direct conversations with school members'),'/chat.html'));
@@ -280,7 +280,7 @@ const roleSet=new Set();
 if(membershipRoles.includes('guardian'))roleSet.add('guardian');
 if(membershipRoles.includes('teacher'))roleSet.add('teacher');
 if(membershipRoles.includes('student'))roleSet.add('student');
-if(membershipRoles.some(x=>['school_owner','school_admin','academic_director','coordinator','finance_manager'].includes(x)))roleSet.add('admin');
+if(membershipRoles.some(x=>['school_owner','school_admin','academic_director','coordinator','finance_manager'].includes(x)))roleSet.add('schoolAdmin');
 if(!membershipRoles.length&&!roleSet.has('guardian')&&!roleSet.has('teacher')&&!roleSet.has('student')){
 const profileRole=String(profile?.role||user.user_metadata?.role||'student').toLowerCase();
 roleSet.add(profileRole==='admin'?'admin':profileRole);
