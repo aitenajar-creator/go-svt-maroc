@@ -1,0 +1,263 @@
+-- Platform manager governance foundation.
+-- Platform owner remains profiles.role = 'admin'. School roles are unchanged.
+-- Managers receive explicit capabilities; they never inherit gosvt_platform_admin().
+
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+
+create table if not exists public.platform_staff_roles (
+  user_id uuid primary key references public.profiles(id) on delete restrict,
+  permissions text[] not null default '{}',
+  is_active boolean not null default true,
+  granted_by uuid not null references public.profiles(id) on delete restrict,
+  granted_at timestamptz not null default now(),
+  revoked_at timestamptz,
+  constraint platform_staff_roles_permissions_valid check (
+    permissions <@ array[
+      'platform.overview',
+      'accounts.read',
+      'accounts.manage',
+      'content.review',
+      'content.manage',
+      'school.support',
+      'reports.read',
+      'chat.monitor',
+      'chat.review',
+      'audit.read'
+    ]::text[]
+    and array_position(permissions, null) is null
+  ),
+  constraint platform_staff_roles_revocation_consistent check (
+    (is_active and revoked_at is null) or (not is_active and revoked_at is not null)
+  )
+);
+
+alter table public.platform_staff_roles enable row level security;
+revoke all on public.platform_staff_roles from public, anon, authenticated;
+-- Intentionally no client-facing policies or grants. All writes go through the owner-only RPC.
+
+create table if not exists public.platform_governance_audit (
+  id bigint generated always as identity primary key,
+  actor_id uuid references public.profiles(id) on delete set null,
+  action text not null check (char_length(action) between 3 and 100),
+  target_type text not null check (char_length(target_type) between 2 and 80),
+  target_id text,
+  reason text,
+  metadata jsonb not null default '{}'::jsonb
+    check (jsonb_typeof(metadata) = 'object' and octet_length(metadata::text) <= 8000),
+  created_at timestamptz not null default now()
+);
+create index if not exists platform_governance_audit_created_idx
+  on public.platform_governance_audit(created_at desc);
+create index if not exists platform_governance_audit_actor_idx
+  on public.platform_governance_audit(actor_id, created_at desc);
+
+alter table public.platform_governance_audit enable row level security;
+revoke all on public.platform_governance_audit from public, anon, authenticated;
+grant select on public.platform_governance_audit to authenticated;
+
+create or replace function private.platform_owner()
+returns boolean
+language sql stable security definer
+set search_path = pg_catalog, public
+as $$
+  select exists (
+    select 1 from public.profiles p
+    where p.id = (select auth.uid()) and p.role::text = 'admin'
+  );
+$$;
+revoke all on function private.platform_owner() from public, anon, authenticated;
+
+create or replace function private.platform_has_permission(p_permission text)
+returns boolean
+language sql stable security definer
+set search_path = pg_catalog, public
+as $$
+  select private.platform_owner()
+    or exists (
+      select 1
+      from public.platform_staff_roles r
+      where r.user_id = (select auth.uid())
+        and r.is_active
+        and p_permission = any(r.permissions)
+    );
+$$;
+revoke all on function private.platform_has_permission(text) from public, anon, authenticated;
+
+create or replace function public.gosvt_platform_has_permission(p_permission text)
+returns boolean
+language sql stable security definer
+set search_path = pg_catalog, public, private
+as $$
+  select coalesce(
+    p_permission = any(array[
+      'platform.overview','accounts.read','accounts.manage','content.review',
+      'content.manage','school.support','reports.read','chat.monitor','chat.review','audit.read'
+    ]::text[])
+    and private.platform_has_permission(p_permission),
+    false
+  );
+$$;
+revoke all on function public.gosvt_platform_has_permission(text) from public, anon;
+grant execute on function public.gosvt_platform_has_permission(text) to authenticated;
+
+create or replace function private.platform_audit_append(
+  p_action text,
+  p_target_type text,
+  p_target_id text,
+  p_reason text,
+  p_metadata jsonb default '{}'::jsonb
+)
+returns bigint
+language plpgsql security definer
+set search_path = pg_catalog, public
+as $$
+declare v_id bigint;
+begin
+  insert into public.platform_governance_audit(actor_id, action, target_type, target_id, reason, metadata)
+  values ((select auth.uid()), p_action, p_target_type, p_target_id, p_reason, coalesce(p_metadata, '{}'::jsonb))
+  returning id into v_id;
+  return v_id;
+end;
+$$;
+revoke all on function private.platform_audit_append(text,text,text,text,jsonb) from public, anon, authenticated;
+
+create or replace function private.platform_audit_immutable()
+returns trigger
+language plpgsql
+set search_path = pg_catalog
+as $$
+begin
+  raise exception 'platform_governance_audit_is_append_only' using errcode = '42501';
+end;
+$$;
+revoke all on function private.platform_audit_immutable() from public, anon, authenticated;
+
+drop trigger if exists platform_governance_audit_no_mutation on public.platform_governance_audit;
+create trigger platform_governance_audit_no_mutation
+before update or delete on public.platform_governance_audit
+for each row execute function private.platform_audit_immutable();
+
+create policy platform_governance_audit_read
+on public.platform_governance_audit
+for select to authenticated
+using ((select public.gosvt_platform_has_permission('audit.read')));
+
+create or replace function public.gosvt_platform_set_manager(
+  p_user_id uuid,
+  p_permissions text[],
+  p_is_active boolean,
+  p_reason text
+)
+returns void
+language plpgsql security definer
+set search_path = pg_catalog, public, private
+as $$
+declare
+  v_allowed text[] := array[
+    'platform.overview','accounts.read','accounts.manage','content.review',
+    'content.manage','school.support','reports.read','chat.monitor','chat.review','audit.read'
+  ]::text[];
+  v_permissions text[] := coalesce(p_permissions, '{}'::text[]);
+begin
+  if (select auth.uid()) is null or not private.platform_owner() then
+    raise exception 'owner_only' using errcode = '42501';
+  end if;
+  if p_user_id is null or p_user_id = (select auth.uid()) then
+    raise exception 'invalid_manager_target' using errcode = '22023';
+  end if;
+  if not exists (select 1 from public.profiles p where p.id = p_user_id and p.role::text <> 'admin') then
+    raise exception 'manager_target_not_found_or_owner' using errcode = '22023';
+  end if;
+  if p_is_active is null or v_permissions <@ v_allowed
+     or array_position(v_permissions, null) is not null
+     or cardinality(v_permissions) <> cardinality(array(select distinct unnest(v_permissions))) then
+    raise exception 'invalid_manager_permissions' using errcode = '22023';
+  end if;
+  if p_reason is null or char_length(btrim(p_reason)) not between 10 and 1000 then
+    raise exception 'administrative_reason_required' using errcode = '22023';
+  end if;
+
+  insert into public.platform_staff_roles(user_id, permissions, is_active, granted_by, granted_at, revoked_at)
+  values (p_user_id, v_permissions, p_is_active, (select auth.uid()), now(),
+          case when p_is_active then null else now() end)
+  on conflict (user_id) do update
+    set permissions = excluded.permissions,
+        is_active = excluded.is_active,
+        granted_by = excluded.granted_by,
+        granted_at = now(),
+        revoked_at = case when excluded.is_active then null else now() end;
+
+  perform private.platform_audit_append(
+    case when p_is_active then 'platform_manager.granted_or_updated' else 'platform_manager.revoked' end,
+    'profile', p_user_id::text, btrim(p_reason),
+    jsonb_build_object('permissions', v_permissions, 'active', p_is_active)
+  );
+end;
+$$;
+revoke all on function public.gosvt_platform_set_manager(uuid,text[],boolean,text) from public, anon;
+grant execute on function public.gosvt_platform_set_manager(uuid,text[],boolean,text) to authenticated;
+
+create or replace function public.gosvt_platform_review_chat(
+  p_conversation_kind text,
+  p_conversation_id uuid,
+  p_reason text,
+  p_limit integer default 100
+)
+returns table (
+  conversation_kind text,
+  conversation_id uuid,
+  message_id uuid,
+  sender_id uuid,
+  message_body text,
+  message_created_at timestamptz
+)
+language plpgsql security definer
+set search_path = pg_catalog, public, private
+as $$
+declare
+  v_limit integer := least(greatest(coalesce(p_limit, 100), 1), 200);
+begin
+  if (select auth.uid()) is null or not private.platform_has_permission('chat.review') then
+    raise exception 'chat_review_not_authorized' using errcode = '42501';
+  end if;
+  if p_conversation_id is null
+     or p_conversation_kind not in ('direct','group')
+     or p_reason is null
+     or char_length(btrim(p_reason)) not between 20 and 1000 then
+    raise exception 'conversation_review_reason_required' using errcode = '22023';
+  end if;
+
+  if p_conversation_kind = 'direct' then
+    if not exists (select 1 from public.chat_conversations c where c.id = p_conversation_id) then
+      raise exception 'conversation_not_found' using errcode = 'P0002';
+    end if;
+    perform private.platform_audit_append(
+      'chat.reviewed', 'direct_conversation', p_conversation_id::text, btrim(p_reason),
+      jsonb_build_object('limit', v_limit)
+    );
+    return query
+      select 'direct'::text, m.conversation_id, m.id, m.sender_id, m.body, m.created_at
+      from public.chat_messages m
+      where m.conversation_id = p_conversation_id
+      order by m.created_at desc
+      limit v_limit;
+  else
+    if not exists (select 1 from public.chat_group_conversations c where c.id = p_conversation_id) then
+      raise exception 'conversation_not_found' using errcode = 'P0002';
+    end if;
+    perform private.platform_audit_append(
+      'chat.reviewed', 'group_conversation', p_conversation_id::text, btrim(p_reason),
+      jsonb_build_object('limit', v_limit)
+    );
+    return query
+      select 'group'::text, m.group_id, m.id, m.sender_id, m.body, m.created_at
+      from public.chat_group_messages m
+      where m.group_id = p_conversation_id
+      order by m.created_at desc
+      limit v_limit;
+  end if;
+end;
+$$;
+revoke all on function public.gosvt_platform_review_chat(text,uuid,text,integer) from public, anon;
+grant execute on function public.gosvt_platform_review_chat(text,uuid,text,integer) to authenticated;
