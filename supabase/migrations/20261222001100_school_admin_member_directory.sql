@@ -103,7 +103,7 @@ begin
     m.role::text, m.status::text, m.joined_at, m.class_names
   from scoped_members m
   join public.profiles p on p.id=m.user_id
-  where v_search is null or p.display_name ilike '%' || replace(replace(replace(v_search, '\\', '\\\\'), '%', '\\%'), '_', '\\_') || '%'
+  where v_search is null or position(lower(v_search) in lower(coalesce(p.display_name,''))) > 0
   order by m.role, p.display_name, m.joined_at desc
   limit v_limit offset v_offset;
 end;
