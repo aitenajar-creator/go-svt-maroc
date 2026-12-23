@@ -59,7 +59,6 @@
 </section>
 <section id="chats-view" class="app-view chat-view">
 <div class="chat-caption">مراسلاتك المدرسية في واجهة واحدة. تظهر المحادثات المسموح بها وفق عضويتك في المؤسسة.</div>
-<div class="chat-caption"><a class="secondary" href="/platform-messages.html" data-lang-ar="مراسلة إدارة المنصة" data-lang-fr="Contacter la direction de la plateforme" data-lang-en="Message platform management">مراسلة إدارة المنصة</a></div>
 <p id="chat-frame-status" class="chat-frame-status" role="status" aria-live="polite">جارٍ تجهيز مساحة المحادثات...</p><iframe id="chat-frame" class="chat-frame" title="المراسلات المدرسية" loading="lazy" referrerpolicy="same-origin"></iframe><a id="chat-frame-link" class="chat-frame-link" href="/chat.html?v=20261223-10" target="_blank" rel="noopener">فتح المحادثات في صفحة مستقلة</a>
 </section>
 <section id="school-view" class="app-view school-view hidden">
@@ -85,7 +84,7 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),client=window.supabaseClient;
 let installPrompt=null,currentUser=null,notificationChannel=null,chatLoadTimer=null,sessionLoadGeneration=0,latestNotifications=[];
-const roles={student:'تلميذ(ة)',teacher:'أستاذ(ة)',parent:'ولي الأمر',guardian:'ولي الأمر',admin:'الإدارة',school_admin:'إدارة المؤسسة'};
+const roles={student:'تلميذ(ة)',teacher:'أستاذ(ة)',parent:'ولي الأمر',guardian:'ولي الأمر',admin:'الإدارة',school_admin:'إدارة المؤسسة',finance_manager:'المسؤول المالي'};
 const tile=(icon,title,desc,url,disabled=false)=>'<a class="tile'+(disabled?' disabled':'')+'" '+(disabled?'aria-disabled="true"':'href="'+url+'"')+'><span class="ico">'+icon+'</span><strong>'+title+'</strong><small>'+desc+'</small></a>';
 function esc(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));}
 function message(id,value,error=true){$(id).textContent=value||'';$(id).style.color=error?'#a34436':'#28704c';}
@@ -157,7 +156,8 @@ const out=[];
 if(roleSet.has('student'))out.push(tile('📚','فضاء التلميذ','الدروس والواجبات والنتائج والحصص','/school-student.html'),tile('🧪','مكتبة علوم الحياة والأرض','الدروس والموارد والامتحانات','/#student-space'));
 if(roleSet.has('teacher'))out.push(tile('🧑‍🏫','فضاء الأستاذ','الأقسام والحضور والتقويمات','/teacher-school.html'),tile('👥','مجتمع الأساتذة','الموارد والتبادل المهني','/teacher-community.html'));
 if(roleSet.has('guardian'))out.push(tile('👨‍👩‍👧','فضاء ولي الأمر','متابعة الأبناء والجدول والحضور والنتائج والواجبات المنشورة','/school-guardian.html'));
-if(roleSet.has('admin'))out.push(tile('🏫','إدارة المؤسسة','تدبير المؤسسة والأقسام والتسجيلات والموارد والعلاقات المدرسية','/school-direction.html'));
+if(roleSet.has('admin'))out.push(tile('🏫','إدارة المؤسسة','تدبير المؤسسة والأقسام والتسجيلات والموارد والعلاقات المدرسية','/school-direction.html'),tile('🧭','إدارة الأقسام والتسجيلات','تدبير الأعضاء والدعوات والأقسام والتكليفات','/school-admin.html'));
+if(roleSet.has('finance_manager'))out.push(tile('📊','الإدارة المالية والمدرسية','متابعة الخدمات والصلاحيات المخصصة للمسؤول المالي','/school-admin.html'));
 out.push(tile('💬','المراسلات المدرسية','المحادثات المباشرة مع أعضاء المؤسسة','/chat.html?v=20261223-10'));
 return out.length?out.join(''):tile('🌐','الموقع الرئيسي','الدروس والموارد التعليمية','/');
 }
@@ -216,6 +216,7 @@ const roleSet=new Set();
 if(membershipRoles.includes('guardian'))roleSet.add('guardian');
 if(membershipRoles.includes('teacher'))roleSet.add('teacher');
 if(membershipRoles.includes('student'))roleSet.add('student');
+if(membershipRoles.includes('finance_manager'))roleSet.add('finance_manager');
 if(membershipRoles.some(x=>['school_owner','school_admin','academic_director','coordinator'].includes(x)))roleSet.add('admin');
 if(!membershipRoles.length&&!roleSet.has('guardian')&&!roleSet.has('teacher')&&!roleSet.has('student')){
 const profileRole=String(profile?.role||user.user_metadata?.role||'student').toLowerCase();

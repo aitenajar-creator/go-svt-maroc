@@ -89,6 +89,7 @@ test('school class operations enforce tenant, role, capacity and audit rules in 
   student1:'00000000-0000-0000-0000-000000000004',
   student2:'00000000-0000-0000-0000-000000000005',
   school:'10000000-0000-0000-0000-000000000001',
+  platformAdmin:'00000000-0000-0000-0000-000000000006',
   year:'20000000-0000-0000-0000-000000000001',
   department:'30000000-0000-0000-0000-000000000001',
   subject:'40000000-0000-0000-0000-000000000001'
@@ -108,6 +109,9 @@ test('school class operations enforce tenant, role, capacity and audit rules in 
    create or replace function auth.uid() returns uuid language sql stable as
     $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
    create table public.profiles(id uuid primary key,display_name text);
+   alter table public.profiles add column role text not null default 'user';
+   create or replace function public.gosvt_platform_admin() returns boolean language sql stable as $ select exists(select 1 from public.profiles where id=auth.uid() and role='admin') $;
+   create or replace function public.gosvt_platform_has_permission(p_permission text) returns boolean language sql stable as $ select false $;
    create table public.virtual_schools(id uuid primary key,name text,status text not null);
    create table public.school_memberships(
     id uuid primary key default gen_random_uuid(),
@@ -157,9 +161,9 @@ test('school class operations enforce tenant, role, capacity and audit rules in 
     foreign key(class_id,school_id) references public.school_classes(id,school_id),
     foreign key(school_id,teacher_id) references public.school_memberships(school_id,user_id)
    );
-   insert into public.profiles values
-    ('${ids.owner}','Owner'),('${ids.coordinator}','Coordinator'),('${ids.teacher}','Teacher'),
-    ('${ids.student1}','Student One'),('${ids.student2}','Student Two');
+   insert into public.profiles(id,display_name,role) values
+    ('${ids.owner}','Owner','user'),('${ids.coordinator}','Coordinator','user'),('${ids.teacher}','Teacher','user'),
+    ('${ids.student1}','Student One','user'),('${ids.student2}','Student Two','user'),('${ids.platformAdmin}','Platform Admin','admin');
    insert into public.virtual_schools values('${ids.school}','Test School','active');
    insert into public.school_memberships(school_id,user_id,role,status) values
     ('${ids.school}','${ids.owner}','school_owner','active'),
@@ -243,9 +247,13 @@ test('school class operations enforce tenant, role, capacity and audit rules in 
    'select public.gosvt_school_admin_end_teacher_assignment($1,$2,$3)',
    [ids.school,assignment,'Teacher reassigned']
   );
+  await db.query('select public.gosvt_school_admin_enroll_students($1,$2,$3::uuid[])',[ids.school,second,[ids.student2]]);
+  await as(ids.platformAdmin);
+  const platformClass=(await db.query("select public.gosvt_school_admin_create_class($1,$2,'Platform class','PLATFORM','TC','TCS',30,null) as id",[ids.school,ids.year])).rows[0].id;
+  await db.query('select public.gosvt_school_admin_archive_class($1,$2,$3)',[ids.school,platformClass,'Platform test class archived']);
   await db.exec('reset role;');
   const events=(await db.query('select event_type from public.school_class_management_events')).rows.map(x=>x.event_type).sort();
-  assert.deepEqual(events,['class_created','class_created','student_enrolled','student_enrolled','student_withdrawn','teacher_assigned','teacher_assignment_ended'].sort());
+  assert.deepEqual(events,['class_created','class_created','class_created','student_enrolled','student_enrolled','student_enrolled','student_withdrawn','teacher_assigned','teacher_assignment_ended','class_archived'].sort());
   const member=(await db.query("select class_id,status from public.school_class_members where student_id=$1 and status='active'",[ids.student1])).rows[0];
   assert.equal(member.class_id,second);assert.equal(member.status,'active');
   const state=(await db.query('select status,weekly_hours from public.school_teacher_assignments where id=$1',[assignment])).rows[0];

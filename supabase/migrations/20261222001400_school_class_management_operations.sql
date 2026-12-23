@@ -51,9 +51,13 @@ as $$
 declare v_actor uuid:=auth.uid(); v_id uuid; v_name text:=btrim(coalesce(p_name,'')); v_code text:=upper(btrim(coalesce(p_code,'')));
 begin
  if v_actor is null then raise exception 'authentication_required' using errcode='42501'; end if;
- if not exists(select 1 from public.school_memberships sm join public.virtual_schools vs on vs.id=sm.school_id
-   where sm.school_id=p_school_id and sm.user_id=v_actor and sm.status='active'
-   and vs.status='active' and sm.role in ('school_owner','school_admin','academic_director')) then
+ if not (
+   public.gosvt_platform_admin()
+   or public.gosvt_platform_has_permission('schools.manage')
+   or exists(select 1 from public.school_memberships sm join public.virtual_schools vs on vs.id=sm.school_id
+     where sm.school_id=p_school_id and sm.user_id=v_actor and sm.status='active'
+     and vs.status='active' and sm.role in ('school_owner','school_admin','academic_director'))
+ ) then
   raise exception 'school_class_management_not_authorized' using errcode='42501';
  end if;
  if char_length(v_name) not between 2 and 100 or char_length(v_code) not between 2 and 40 then
@@ -99,9 +103,13 @@ as $$
 declare v_actor uuid:=auth.uid(); v_capacity integer; v_status text; v_count integer; v_year uuid; v_year_status text;
 begin
  if v_actor is null then raise exception 'authentication_required' using errcode='42501'; end if;
- if not exists(select 1 from public.school_memberships sm join public.virtual_schools vs on vs.id=sm.school_id
-   where sm.school_id=p_school_id and sm.user_id=v_actor and sm.status='active'
-   and vs.status='active' and sm.role in ('school_owner','school_admin','academic_director')) then
+ if not (
+   public.gosvt_platform_admin()
+   or public.gosvt_platform_has_permission('schools.manage')
+   or exists(select 1 from public.school_memberships sm join public.virtual_schools vs on vs.id=sm.school_id
+     where sm.school_id=p_school_id and sm.user_id=v_actor and sm.status='active'
+     and vs.status='active' and sm.role in ('school_owner','school_admin','academic_director'))
+ ) then
   raise exception 'school_class_management_not_authorized' using errcode='42501';
  end if;
  perform 1 from public.school_memberships sm where sm.school_id=p_school_id
@@ -147,9 +155,13 @@ begin
  if char_length(btrim(coalesce(p_reason,''))) not between 5 and 500 then
   raise exception 'meaningful_withdrawal_reason_required' using errcode='22023';
  end if;
- if not exists(select 1 from public.school_memberships sm join public.virtual_schools vs on vs.id=sm.school_id
-   where sm.school_id=p_school_id and sm.user_id=v_actor and sm.status='active'
-   and vs.status='active' and sm.role in ('school_owner','school_admin','academic_director')) then
+ if not (
+   public.gosvt_platform_admin()
+   or public.gosvt_platform_has_permission('schools.manage')
+   or exists(select 1 from public.school_memberships sm join public.virtual_schools vs on vs.id=sm.school_id
+     where sm.school_id=p_school_id and sm.user_id=v_actor and sm.status='active'
+     and vs.status='active' and sm.role in ('school_owner','school_admin','academic_director'))
+ ) then
   raise exception 'school_class_management_not_authorized' using errcode='42501';
  end if;
  if not exists(
@@ -176,9 +188,13 @@ as $$
 declare v_actor uuid:=auth.uid(); v_id uuid;
 begin
  if v_actor is null then raise exception 'authentication_required' using errcode='42501'; end if;
- if not exists(select 1 from public.school_memberships sm join public.virtual_schools vs on vs.id=sm.school_id
-   where sm.school_id=p_school_id and sm.user_id=v_actor and sm.status='active'
-   and vs.status='active' and sm.role in ('school_owner','school_admin','academic_director')) then
+ if not (
+   public.gosvt_platform_admin()
+   or public.gosvt_platform_has_permission('schools.manage')
+   or exists(select 1 from public.school_memberships sm join public.virtual_schools vs on vs.id=sm.school_id
+     where sm.school_id=p_school_id and sm.user_id=v_actor and sm.status='active'
+     and vs.status='active' and sm.role in ('school_owner','school_admin','academic_director'))
+ ) then
   raise exception 'school_class_management_not_authorized' using errcode='42501';
  end if;
  if p_weekly_hours is null or p_weekly_hours<0.5 or p_weekly_hours>40
@@ -220,9 +236,13 @@ begin
  if char_length(btrim(coalesce(p_reason,''))) not between 5 and 500 then
   raise exception 'meaningful_assignment_end_reason_required' using errcode='22023';
  end if;
- if not exists(select 1 from public.school_memberships sm join public.virtual_schools vs on vs.id=sm.school_id
-   where sm.school_id=p_school_id and sm.user_id=v_actor and sm.status='active'
-   and vs.status='active' and sm.role in ('school_owner','school_admin','academic_director')) then
+ if not (
+   public.gosvt_platform_admin()
+   or public.gosvt_platform_has_permission('schools.manage')
+   or exists(select 1 from public.school_memberships sm join public.virtual_schools vs on vs.id=sm.school_id
+     where sm.school_id=p_school_id and sm.user_id=v_actor and sm.status='active'
+     and vs.status='active' and sm.role in ('school_owner','school_admin','academic_director'))
+ ) then
   raise exception 'school_class_management_not_authorized' using errcode='42501';
  end if;
  update public.school_teacher_assignments set status='ended'
