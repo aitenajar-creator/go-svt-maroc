@@ -11,7 +11,8 @@ alter table public.platform_staff_roles
       'audit.read',
       'platform.overview',
       'schools.read',
-      'schools.manage'
+      'schools.manage',
+      'communications.send'
     ]::text[]
     and array_position(permissions, null) is null
     and (
@@ -27,7 +28,7 @@ set search_path = pg_catalog, public, gosvt_governance_private
 as $$
   select coalesce(
     p_permission = any(array[
-      'chat.review','audit.read','platform.overview','schools.read','schools.manage'
+      'chat.review','audit.read','platform.overview','schools.read','schools.manage','communications.send'
     ]::text[])
     and gosvt_governance_private.platform_has_permission(p_permission),
     false
@@ -48,7 +49,7 @@ set search_path = pg_catalog, public, gosvt_governance_private
 as $$
 declare
   v_allowed text[] := array[
-    'chat.review','audit.read','platform.overview','schools.read','schools.manage'
+    'chat.review','audit.read','platform.overview','schools.read','schools.manage','communications.send'
   ]::text[];
   v_permissions text[] := coalesce(p_permissions, '{}'::text[]);
 begin
@@ -101,7 +102,7 @@ set search_path = pg_catalog, public, gosvt_governance_private
 as $$
   select case
     when gosvt_governance_private.platform_owner()
-      then array['chat.review','audit.read','platform.overview','schools.read','schools.manage']::text[]
+      then array['chat.review','audit.read','platform.overview','schools.read','schools.manage','communications.send']::text[]
     else coalesce((
       select r.permissions from public.platform_staff_roles r
       where r.user_id = (select auth.uid()) and r.is_active
