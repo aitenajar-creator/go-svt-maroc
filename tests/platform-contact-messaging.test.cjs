@@ -229,8 +229,8 @@ test('institution-scoped messaging isolates each school and preserves global thr
   const managerThreads=(await db.query('select * from public.gosvt_platform_contact_list_threads_v2(50,0)')).rows;
   assert.equal(managerThreads.filter(x=>x.counterpart_id===ids.student).length,3,'global and school A/B threads remain distinguishable');
   assert(managerThreads.some(x=>x.thread_id===globalRow.id&&x.school_id===null));
-  assert(managerThreads.some(x=>x.school_id===ids.schoolA&&x.school_name==='School A' ));
-  assert(managerThreads.some(x=>x.school_id===ids.schoolB&&x.school_name==='School B' ));
+  assert(managerThreads.some(x=>x.school_id===ids.schoolA&&x.school_name==='School A'),JSON.stringify(managerThreads.map(x=>({school_id:x.school_id,school_name:x.school_name}))));
+  assert(managerThreads.some(x=>x.school_id===ids.schoolB&&x.school_name==='School B'),JSON.stringify(managerThreads.map(x=>({school_id:x.school_id,school_name:x.school_name}))));
   await as(ids.student);
   const recipientThreads=(await db.query('select * from public.gosvt_platform_contact_list_threads_v2(50,0)')).rows;
   assert.equal(recipientThreads.length,3,'recipient sees only their own global and school-specific threads');
