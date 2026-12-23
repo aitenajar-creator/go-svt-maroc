@@ -57,7 +57,7 @@ test('role cards follow the selected site language and refresh when it changes',
  assert.match(html,/const t3=\(ar,fr,en\)=>/);
  assert.match(html,/document\.addEventListener\('gosvt:languagechange'/);
  assert.match(html,/roleTiles\(currentRoleSet\)/);
- assert.match(html,/currentUser=null;currentRoleSet=new Set\(\)/);
+ assert.match(html,/currentUser=null;currentProfile=null;currentRoleSet=new Set\(\)/);
 });
 
 test('school administration page and script preserve institution-scoped authorization and avoid direct table mutations',()=>{
