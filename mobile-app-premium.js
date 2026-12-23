@@ -11,12 +11,23 @@ en:{
 'خدمات المدرسة الافتراضية المتاحة حسب صفتك وعضويتك.':'Services available according to your role and school membership.','تنبيهات المدرسة':'School notifications','تحديث':'Refresh','جارٍ تحميل التنبيهات...':'Loading notifications...','لا توجد تنبيهات جديدة.':'No new notifications.','حساب GO SVT Maroc':'GO SVT Maroc account','حسابك المدرسي مرتبط بخدمات المؤسسة.':'Your school account is connected to your institution services.','إشعارات هذا الجهاز':'Device notifications','يمكنك تفعيل الإشعارات لتصلك التنبيهات حتى عندما لا يكون التطبيق مفتوحاً.':'Enable notifications to receive alerts while the app is closed.','تفعيل إشعارات هذا الجهاز':'Enable notifications','تحديث الحساب':'Refresh account','تسجيل الخروج':'Sign out','فضاء التلميذ':'Student space','الدروس والواجبات والنتائج والحصص':'Lessons, assignments, results and classes','مكتبة علوم الحياة والأرض':'Life and Earth Sciences library','الدروس والموارد والامتحانات':'Lessons, resources and exams','فضاء الأستاذ':'Teacher space','الأقسام والحضور والتقويمات':'Classes, attendance and assessments','مجتمع الأساتذة':'Teacher community','الموارد والتبادل المهني':'Resources and professional exchange','فضاء ولي الأمر':'Parent space','متابعة الأبناء والحضور والنتائج المنشورة':'Children, attendance and published results','إدارة المدرسة':'School administration','تدبير المؤسسة والأقسام':'Manage school and classes','المراسلات المدرسية':'School messaging','المحادثات المباشرة مع أعضاء المؤسسة':'Direct conversations with school members','الموقع الرئيسي':'Main website','الدروس والموارد التعليمية':'Lessons and learning resources','تلميذ(ة)':'Student','أستاذ(ة)':'Teacher','ولي الأمر':'Parent','الإدارة':'Administration','إدارة المؤسسة':'School management','جارٍ التحقق...':'Signing in...','تعذر تحميل التطبيق.':'Unable to load the platform.'
 }};
 let language='ar';
+const originals=new WeakMap(),attributeOriginals=new WeakMap();
 const translateText=root=>{
-if(language==='ar')return;
 const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
 const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
-for(const node of nodes){const original=node.nodeValue.trim();if(!original)continue;const translated=dict[language]?.[original];if(translated)node.nodeValue=node.nodeValue.replace(original,translated);}
-root.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el=>['placeholder','aria-label','title'].forEach(attr=>{const v=el.getAttribute(attr);if(dict[language]?.[v])el.setAttribute(attr,dict[language][v]);}));
+for(const node of nodes){
+ if(!originals.has(node))originals.set(node,node.nodeValue);
+ const source=originals.get(node),trimmed=source.trim();
+ if(!trimmed)continue;
+ const translated=language==='ar'?source:(dict[language]?.[trimmed]!==undefined?source.replace(trimmed,dict[language][trimmed]):source);
+ node.nodeValue=translated;
+}
+root.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el=>['placeholder','aria-label','title'].forEach(attr=>{
+ const key=attr,store=attributeOriginals.get(el)||{};
+ if(!(key in store))store[key]=el.getAttribute(key);
+ attributeOriginals.set(el,store);
+ const source=store[key];if(source!==null)el.setAttribute(key,language==='ar'?source:(dict[language]?.[source]||source));
+}));
 };
 function applyLanguage(value){
 language=value;document.documentElement.lang=value;document.documentElement.dir=value==='ar'?'rtl':'ltr';
@@ -35,7 +46,7 @@ const nav=side.querySelector('nav');
 nav.addEventListener('click',e=>{const b=e.target.closest('[data-premium-view]');if(!b)return;document.querySelector('.app-nav [data-view="'+b.dataset.premiumView+'"]')?.click();nav.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));});
 document.querySelector('.app-nav')?.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;nav.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x.dataset.premiumView===b.dataset.view));});
 document.getElementById('workspace-language').addEventListener('change',e=>applyLanguage(e.target.value));
-document.getElementById('workspace-search').addEventListener('input',e=>{const q=e.target.value.trim().toLocaleLowerCase();document.querySelectorAll('#tiles .tile').forEach(tile=>tile.hidden=!!q&&!tile.textContent.toLocaleLowerCase().includes(q));});
+document.getElementById('workspace-search').addEventListener('input',e=>{const q=e.target.value.trim().toLocaleLowerCase();document.querySelectorAll('#tiles .tile').forEach(tile=>tile.hidden=!!q&&!tile.textContent.toLocaleLowerCase().includes(q));if(q){document.querySelector('.app-nav [data-view="school"]')?.click();}});
 const observer=new MutationObserver(records=>{if(language==='ar')return;for(const r of records){if(r.type==='childList')r.addedNodes.forEach(n=>{if(n.nodeType===Node.ELEMENT_NODE)translateText(n);else if(n.nodeType===Node.TEXT_NODE){const t=n.nodeValue.trim(),v=dict[language]?.[t];if(v)n.nodeValue=n.nodeValue.replace(t,v);}});}});
 observer.observe(document.body,{subtree:true,childList:true,characterData:false});
 const initial=localStorage.getItem('gosvt-app-language');if(['ar','fr','en'].includes(initial)){document.getElementById('workspace-language').value=initial;applyLanguage(initial);}
