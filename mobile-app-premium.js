@@ -36,8 +36,8 @@ nav.addEventListener('click',e=>{const b=e.target.closest('[data-premium-view]')
 document.querySelector('.app-nav')?.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;nav.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x.dataset.premiumView===b.dataset.premiumView));});
 document.getElementById('workspace-language').addEventListener('change',e=>applyLanguage(e.target.value));
 document.getElementById('workspace-search').addEventListener('input',e=>{const q=e.target.value.trim().toLocaleLowerCase();document.querySelectorAll('#tiles .tile').forEach(tile=>tile.hidden=!!q&&!tile.textContent.toLocaleLowerCase().includes(q));});
-const observer=new MutationObserver(records=>{if(language==='ar')return;for(const r of records){if(r.type==='childList')r.addedNodes.forEach(n=>{if(n.nodeType===Node.ELEMENT_NODE)translateText(n);else if(n.nodeType===Node.TEXT_NODE){const t=n.nodeValue.trim(),v=dict[language]?.[t];if(v)n.nodeValue=n.nodeValue.replace(t,v);}});else if(r.type==='characterData'){const t=r.target.nodeValue.trim(),v=dict[language]?.[t];if(v)r.target.nodeValue=r.target.nodeValue.replace(t,v);}}});
-observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+const observer=new MutationObserver(records=>{if(language==='ar')return;for(const r of records){if(r.type==='childList')r.addedNodes.forEach(n=>{if(n.nodeType===Node.ELEMENT_NODE)translateText(n);else if(n.nodeType===Node.TEXT_NODE){const t=n.nodeValue.trim(),v=dict[language]?.[t];if(v)n.nodeValue=n.nodeValue.replace(t,v);}});}});
+observer.observe(document.body,{subtree:true,childList:true,characterData:false});
 const initial=localStorage.getItem('gosvt-app-language');if(['ar','fr','en'].includes(initial)){document.getElementById('workspace-language').value=initial;applyLanguage(initial);}
 document.getElementById('workspace-language').addEventListener('change',e=>localStorage.setItem('gosvt-app-language',e.target.value));
 }
