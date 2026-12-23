@@ -16,7 +16,7 @@
 .nav-badge{position:absolute;top:3px;right:calc(50% - 25px);min-width:17px;height:17px;padding:0 4px;border-radius:20px;background:#c64d43;color:#fff;font:700 9px/17px Cairo}
 .app-view{min-width:0}.chat-view{margin:0 -10px}
 .chat-caption{padding:4px 12px 10px;color:#74867b;font-size:11px;line-height:1.7}
-.chat-frame{display:block;width:100%;height:min(76dvh,780px);min-height:570px;border:1px solid #e2ebe3;border-radius:16px;background:#edf3ee}
+.chat-frame{display:block;width:100%;height:min(76dvh,780px);min-height:570px;border:1px solid #e2ebe3;border-radius:16px;background:#edf3ee}.chat-frame-status{padding:10px 12px;margin:8px 0;border-radius:12px;background:#f4f8f4;color:#536b5b;font-size:11px;line-height:1.8}.chat-frame-link{display:inline-flex;margin:0 12px 12px;padding:9px 13px;border:1px solid #cfe0d2;border-radius:11px;background:#fff;color:#1d6748;text-decoration:none;font-size:12px;font-weight:800}
 .school-view,.notifications-view,.account-view{padding-top:4px}
 .account-card{padding:14px;border:1px solid #e4ece5;border-radius:15px;background:#f8fbf8;margin:10px 0}
 .account-card strong{font-size:13px}.account-card p{margin:4px 0 0;color:#74867b;font-size:11px;line-height:1.7}
@@ -43,7 +43,7 @@
 </nav>
 <section id="chats-view" class="app-view chat-view">
 <div class="chat-caption">مراسلاتك المدرسية في واجهة واحدة. تظهر المحادثات المسموح بها وفق عضويتك في المؤسسة.</div>
-<iframe id="chat-frame" class="chat-frame" title="المراسلات المدرسية" loading="lazy" referrerpolicy="same-origin"></iframe>
+<p id="chat-frame-status" class="chat-frame-status" role="status" aria-live="polite">جارٍ تجهيز مساحة المحادثات...</p><iframe id="chat-frame" class="chat-frame" title="المراسلات المدرسية" loading="lazy" referrerpolicy="same-origin"></iframe><a id="chat-frame-link" class="chat-frame-link" href="/chat.html?v=20261223-8" target="_blank" rel="noopener">فتح المحادثات في صفحة مستقلة</a>
 </section>
 <section id="school-view" class="app-view school-view hidden">
 <p class="muted">خدمات المدرسة الافتراضية المتاحة حسب صفتك وعضويتك.</p>
@@ -67,19 +67,37 @@
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),client=window.supabaseClient;
-let installPrompt=null,currentUser=null,notificationChannel=null;
+let installPrompt=null,currentUser=null,notificationChannel=null,chatLoadTimer=null;
 const roles={student:'تلميذ(ة)',teacher:'أستاذ(ة)',parent:'ولي الأمر',guardian:'ولي الأمر',admin:'الإدارة',school_admin:'إدارة المؤسسة'};
 const tile=(icon,title,desc,url,disabled=false)=>'<a class="tile'+(disabled?' disabled':'')+'" '+(disabled?'aria-disabled="true"':'href="'+url+'"')+'><span class="ico">'+icon+'</span><strong>'+title+'</strong><small>'+desc+'</small></a>';
 function message(id,value,error=true){$(id).textContent=value||'';$(id).style.color=error?'#a34436':'#28704c';}
+function setChatFrameStatus(value,isError=false){
+const status=$('chat-frame-status');if(!status)return;
+status.textContent=value;status.style.background=isError?'#fff4e9':'#f4f8f4';status.style.color=isError?'#8b4a20':'#536b5b';
+}
 function ensureChatFrameLoaded(user=currentUser){
 if(!user)return;
 const frame=$('chat-frame');
 if(!frame)return;
-const src='/chat.html?embedded=1&v=20261223-7';
+const src='/chat.html?embedded=1&v=20261223-8';
 if(frame.dataset.userId!==user.id||!frame.getAttribute('src')){
 frame.dataset.userId=user.id;
+setChatFrameStatus('جارٍ تحميل المحادثات...');
+if(chatLoadTimer)clearTimeout(chatLoadTimer);
 frame.src=src;
+chatLoadTimer=setTimeout(()=>setChatFrameStatus('استغرق تحميل نافذة المحادثات وقتاً أطول من المعتاد. يمكنك فتحها مباشرة في صفحة مستقلة.',true),15000);
 }
+}
+const chatFrame=$('chat-frame');
+if(chatFrame){
+chatFrame.addEventListener('load',()=>{
+if(chatLoadTimer)clearTimeout(chatLoadTimer);
+setChatFrameStatus('إذا لم تظهر المحادثات داخل هذه النافذة، استخدم زر «فتح المحادثات في صفحة مستقلة» أسفلها.');
+});
+chatFrame.addEventListener('error',()=>{
+if(chatLoadTimer)clearTimeout(chatLoadTimer);
+setChatFrameStatus('تعذر تحميل نافذة المحادثات. افتحها في صفحة مستقلة عبر الزر أدناه.',true);
+});
 }
 function setActiveView(name){
 const views=['chats','school','notifications','account'];
@@ -100,7 +118,7 @@ if(roleSet.has('student'))out.push(tile('📚','فضاء التلميذ','الد
 if(roleSet.has('teacher'))out.push(tile('🧑‍🏫','فضاء الأستاذ','الأقسام والحضور والتقويمات','/teacher-school.html'),tile('👥','مجتمع الأساتذة','الموارد والتبادل المهني','/teacher-community.html'));
 if(roleSet.has('guardian'))out.push(tile('👨‍👩‍👧','فضاء ولي الأمر','متابعة الأبناء والجدول والحضور والنتائج والواجبات المنشورة','/school-guardian.html'));
 if(roleSet.has('admin'))out.push(tile('🏫','إدارة المدرسة','لوحة التدبير الخاصة بالمؤسسة غير متاحة بعد؛ لن نوجّهك إلى صفحة غير موجودة.','',true));
-out.push(tile('💬','المراسلات المدرسية','المحادثات المباشرة مع أعضاء المؤسسة','/chat.html?v=20261223-6'));
+out.push(tile('💬','المراسلات المدرسية','المحادثات المباشرة مع أعضاء المؤسسة','/chat.html?v=20261223-8'));
 return out.length?out.join(''):tile('🌐','الموقع الرئيسي','الدروس والموارد التعليمية','/');
 }
 async function loadNotifications(uid){
