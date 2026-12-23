@@ -137,7 +137,7 @@ test('school class operations enforce tenant, role, capacity and audit rules in 
     id uuid primary key default gen_random_uuid(),school_id uuid not null,
     academic_year_id uuid not null,department_id uuid,
     name text not null,code text not null,study_level text not null,study_track text,
-    capacity integer not null,status text not null default 'active',
+    capacity integer not null,status text not null default 'active',updated_at timestamptz not null default now(),
     unique(id,school_id),unique(school_id,academic_year_id,code),
     foreign key(academic_year_id,school_id) references public.school_academic_years(id,school_id),
     foreign key(department_id,school_id) references public.school_departments(id,school_id),
