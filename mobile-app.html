@@ -120,6 +120,7 @@ function setActiveView(name){
 const views=['home','school','chats','notifications','account'];
 for(const key of views){const pane=$(key+'-view');if(pane)pane.classList.toggle('hidden',key!==name);}
 document.querySelectorAll('.app-nav [data-view]').forEach(button=>button.classList.toggle('active',button.dataset.view===name));
+document.querySelectorAll('#premium-sidebar [data-premium-view]').forEach(button=>button.classList.toggle('active',button.dataset.premiumView===name));
 if(name==='chats')ensureChatFrameLoaded();
 if(name==='home')updateOverview(latestNotifications);
 }
