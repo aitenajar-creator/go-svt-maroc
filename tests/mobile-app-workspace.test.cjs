@@ -16,6 +16,7 @@ test('unified school app starts in the role-aware home dashboard with the premiu
   assert.match(html,/id="overview-role"/);
   assert.match(html,/setActiveView\('home'\)/);
   assert.match(html,/function updateOverview\(notifications=latestNotifications\)/);
+  assert.match(html,/#premium-sidebar \\[data-premium-view\\]/);
   assert.match(html,/latestNotifications=data\|\|\[\]/);
   assert.match(html,/function esc\(value\)/);
   assert.match(html,/latestNotifications=\[\];\s*setNotificationBadge\(0\);/);
