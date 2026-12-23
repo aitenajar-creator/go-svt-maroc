@@ -178,6 +178,7 @@ test('institution-scoped messaging isolates each school and preserves global thr
  const admin=async()=>db.exec('reset role;');
  try{
   await db.exec(fixture);
+  await db.exec("update public.virtual_schools set name=case slug when 'school-a' then 'School A' when 'school-b' then 'School B' when 'school-suspended' then 'Suspended School' else name end");
   let base=source('supabase/migrations/20261223000400_platform_announcement_center.sql');
   const a=base.indexOf('-- Supabase Realtime is optional'),b=base.indexOf('comment on table public.platform_announcements',a);
   base=base.slice(0,a)+base.slice(b);await db.exec(base);
