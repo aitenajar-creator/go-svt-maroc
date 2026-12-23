@@ -26,6 +26,7 @@
 @media(max-width:420px){.app{padding-inline:10px}.chat-view{margin:0 -7px}.chat-frame{height:72dvh;min-height:540px}.app-nav button{font-size:10px}}
 @media(max-width:360px){.grid{grid-template-columns:1fr}.hero h1{font-size:22px}}
 </style>
+<link rel="stylesheet" href="/mobile-app-premium.css?v=20261223-2">
 </head>
 <body>
 <main class="app">
@@ -141,7 +142,7 @@ const chatFrame=$('chat-frame');if(chatFrame.dataset.userId!==user.id){chatFrame
 setActiveView('chats');
 await loadNotifications(user.id);
 await bindNotificationRealtime(user.id);
-await refreshPushControl();
+refreshPushControl().catch(error=>pushStatus('تعذر فحص إعدادات الإشعارات: '+error.message,true));
 }
 function base64UrlToUint8Array(value){
 const padding='='.repeat((4-value.length%4)%4),base64=(value+padding).replace(/-/g,'+').replace(/_/g,'/'),raw=atob(base64),output=new Uint8Array(raw.length);
@@ -225,4 +226,5 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serv
 boot().catch(e=>{$('login').classList.remove('hidden');$('dashboard').classList.add('hidden');message('login-status',e.message||'تعذر تحميل التطبيق.');});
 })();
 </script>
+<script src="/mobile-app-premium.js?v=20261223-2"></script>
 </body></html>
