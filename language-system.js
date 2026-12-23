@@ -5468,11 +5468,14 @@
       }
       if (val == null && lang === 'ar') val = arabicSource;
       if (val != null) {
-        if (el.children.length === 0) el.textContent = val;
-        else {
+        if (el.children.length === 0) {
+          if (el.textContent !== val) el.textContent = val;
+        } else {
           var directText = Array.prototype.filter.call(el.childNodes, function (node) { return node.nodeType === 3; });
-          if (directText.length) { directText[0].nodeValue = val; directText.slice(1).forEach(function (node) { node.nodeValue = ''; }); }
-          else el.insertBefore(document.createTextNode(val), el.firstChild);
+          if (directText.length) {
+            if (directText[0].nodeValue !== val) directText[0].nodeValue = val;
+            directText.slice(1).forEach(function (node) { if (node.nodeValue !== '') node.nodeValue = ''; });
+          } else el.insertBefore(document.createTextNode(val), el.firstChild);
         }
       }
     }
@@ -5496,8 +5499,8 @@
           el.setAttribute('data-gosvt-original-' + name, original);
         }
         var translatedValue = translate(original, lang);
-        el.setAttribute(name, translatedValue);
-        el.setAttribute('data-gosvt-last-' + name, translatedValue);
+        if (currentValue !== translatedValue) el.setAttribute(name, translatedValue);
+        if (lastApplied !== translatedValue) el.setAttribute('data-gosvt-last-' + name, translatedValue);
       }
     });
     if (el.tagName === 'OPTION') {
