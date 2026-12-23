@@ -143,12 +143,13 @@ if(quick){
  if(!tiles.length)quick.innerHTML='<p class="muted">لا توجد خدمات مرتبطة بهذا الحساب حالياً.</p>';
  else quick.replaceChildren(...tiles.slice(0,4).map(tile=>{const copy=tile.cloneNode(true);copy.classList.add('home-quick-tile');return copy;}));
 }
+const lang=window.GOSVTLanguage?.get?.()||'ar',locale=lang==='fr'?'fr-FR':lang==='en'?'en-GB':'ar-MA';
 const unreadCount=(notifications||[]).filter(item=>!item.read_at).length;
 const unread=$('overview-unread');if(unread)unread.textContent=String(unreadCount);
 if(recent){
  const items=(notifications||[]).slice(0,3);
  recent.innerHTML=items.length?items.map(item=>{
- const title=esc(item.title||'تنبيه مدرسي'),body=esc(item.message||''),date=esc(new Date(item.created_at).toLocaleString('ar-MA',{dateStyle:'medium',timeStyle:'short'}));
+ const title=esc(item.title||'تنبيه مدرسي'),body=esc(item.message||''),date=esc(new Date(item.created_at).toLocaleString(locale,{dateStyle:'medium',timeStyle:'short'}));
  return '<article class="home-notice"><span class="home-notice-dot '+(!item.read_at?'unread':'')+'"></span><div><strong>'+title+'</strong><p>'+body+'</p><small>'+date+'</small></div></article>';
  }).join(''):'<p class="muted">لا توجد مستجدات حالياً. ستظهر هنا التنبيهات الجديدة.</p>';
 }
@@ -319,7 +320,7 @@ await bindNotificationRealtime(user.id,requestId);
 if(requestId!==sessionLoadGeneration||currentUser?.id!==user.id)return;
 refreshPushControl().catch(error=>pushStatus('تعذر فحص إعدادات الإشعارات: '+error.message,true));
 }
-document.addEventListener('gosvt:languagechange',()=>{if(!currentUser||!currentRoleSet.size)return;$('tiles').innerHTML=roleTiles(currentRoleSet,currentCanAccessFinance);loadPlatformManagementEntry(currentUser);updateOverview(latestNotifications);});
+document.addEventListener('gosvt:languagechange',()=>{if(!currentUser||!currentRoleSet.size)return;$('tiles').innerHTML=roleTiles(currentRoleSet,currentCanAccessFinance);loadPlatformManagementEntry(currentUser);loadNotifications(currentUser.id).catch(error=>message('dashboard-status',error.message));});
 function base64UrlToUint8Array(value){
 const padding='='.repeat((4-value.length%4)%4),base64=(value+padding).replace(/-/g,'+').replace(/_/g,'/'),raw=atob(base64),output=new Uint8Array(raw.length);
 for(let i=0;i<raw.length;i++)output[i]=raw.charCodeAt(i);
