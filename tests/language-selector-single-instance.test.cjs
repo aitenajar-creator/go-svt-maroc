@@ -30,6 +30,8 @@ test('language system retranslates dynamic placeholders and accessible labels af
   assert.match(js,/attributes: true, attributeFilter: \['placeholder','title','aria-label'/);
   assert.match(js,/data-gosvt-last-' \+ name/);
   assert.match(js,/currentValue !== lastApplied/);
+  assert.match(js,/if \(currentValue !== translatedValue\) el\.setAttribute\(name, translatedValue\)/);
+  assert.match(js,/if \(el\.textContent !== val\) el\.textContent = val/);
 });
 
 test('mobile school app retains one header language control',()=>{
