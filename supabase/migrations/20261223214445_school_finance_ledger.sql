@@ -44,6 +44,9 @@ alter table public.school_financial_entries enable row level security;
 alter table public.school_financial_audit_events enable row level security;
 revoke all on public.school_financial_entries,public.school_financial_audit_events from public,anon,authenticated;
 grant all on public.school_financial_entries,public.school_financial_audit_events to service_role;
+-- Explicit client-role revokes are kept separate for the repository RLS audit guard.
+revoke all on public.school_financial_entries from anon, authenticated;
+revoke all on public.school_financial_audit_events from anon, authenticated;
 
 create or replace function private.gosvt_prevent_school_financial_audit_mutation()
 returns trigger language plpgsql set search_path=''
@@ -131,10 +134,10 @@ as $$
 declare v_actor uuid:=auth.uid(); v_role text; v_entry public.school_financial_entries%rowtype;
 begin
   if v_actor is null then raise exception 'authentication_required' using errcode='42501'; end if;
-  if p_school_id is null or p_type not in ('income','expense')
+  if p_school_id is null or p_type is null or p_type not in ('income','expense')
     or nullif(btrim(coalesce(p_category,'')),'') is null or char_length(btrim(p_category))>60
     or p_amount is null or p_amount<=0 or p_amount>999999999999.99
-    or p_payment_method not in ('cash','bank_transfer','card','cheque','other')
+    or p_payment_method is null or p_payment_method not in ('cash','bank_transfer','card','cheque','other')
     or p_entry_date is null or char_length(coalesce(p_description,''))>500
     or char_length(coalesce(p_reference,''))>100 then
     raise exception 'invalid_financial_entry' using errcode='22023';
