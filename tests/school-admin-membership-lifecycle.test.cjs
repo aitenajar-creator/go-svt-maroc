@@ -6,7 +6,7 @@ const root=path.resolve(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 
 test('membership lifecycle RPC enforces school and role boundaries',()=>{
-  const sql=read('supabase/migrations/20261223200900_school_admin_membership_lifecycle.sql');
+  const sql=read('supabase/migrations/20261223214427_school_admin_membership_lifecycle.sql');
   assert.match(sql,/security definer/i);
   assert.match(sql,/set search_path = ''/i);
   assert.match(sql,/vs\.status='active'/);
@@ -23,7 +23,7 @@ test('membership lifecycle RPC enforces school and role boundaries',()=>{
 
   // Direct table writes must be revoked; reads remain available to authenticated school members.
 test('membership audit log is inaccessible to authenticated clients directly',()=>{
-  const sql=read('supabase/migrations/20261223200900_school_admin_membership_lifecycle.sql');
+  const sql=read('supabase/migrations/20261223214427_school_admin_membership_lifecycle.sql');
   assert.match(sql,/alter table public\.school_membership_audit_events enable row level security/i);
   assert.match(sql,/revoke all on public\.school_membership_audit_events from public,anon,authenticated/i);
   assert.match(sql,/before update or delete on public.*school_membership_audit_events/i);
@@ -54,5 +54,5 @@ test('school admin UI calls the audited RPC only after confirmation',()=>{
 
 test('membership lifecycle migration is registered in the main manifest',()=>{
   const manifest=JSON.parse(read('supabase/project-manifest.json'));
-  assert(manifest.projects.main.migrations.includes('20261223200900_school_admin_membership_lifecycle.sql'));
+  assert(manifest.projects.main.migrations.includes('20261223214427_school_admin_membership_lifecycle.sql'));
 });
