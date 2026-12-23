@@ -158,12 +158,14 @@ test('school finance workspace uses audited RPCs, hides itself from unrelated ro
  assert.match(page,/id="finance-workspace"/);
  assert.match(page,/id="entry-form"/);
  assert.match(page,/id="export-csv"/);
- assert.match(app,/roleSet\.has\('schoolAdmin'\)\|\|roleSet\.has\('financeManager'\)/);
+ assert.match(app,/canManageFinance\|\|roleSet\.has\('financeManager'\)/);
+ assert.match(app,/membershipRoles\.some\(x=>\['school_owner','school_admin'\]\.includes\(x\)\)/);
  assert.match(app,/school-finance\.html/);
  assert.match(script,/gosvt_school_finance_summary/);
  assert.match(script,/gosvt_school_finance_list_entries/);
  assert.match(script,/gosvt_school_finance_create_entry/);
  assert.match(script,/gosvt_school_finance_void_entry/);
+ assert.match(script,/async function exportCsv\(\)[\s\S]*?p_limit:100,p_offset:page\*100[\s\S]*?while\(rows\.length===100\)/,'CSV export must fetch every filtered page');
  assert.doesNotMatch(script,/from\(['"]school_financial_(entries|audit_events)['"]\)/);
  assert.match(script,/\['school_owner','school_admin'\]\.includes\(role\)/);
 });
