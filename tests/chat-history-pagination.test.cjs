@@ -13,7 +13,7 @@ test('direct and class chats load the newest page first instead of the oldest re
 test('older history uses the oldest visible timestamp, deduplicates records and preserves scroll position',()=>{
  const html=source('chat.html');
  assert.match(html,/async function loadOlderMessages\(\)/);
- assert.match(html,/\.lt\('created_at',oldest\.created_at\)/);
+ assert.match(html,/\.or\('created_at\.lt\.'\+oldest\.created_at\+',and\(created_at\.eq\.'\+oldest\.created_at\+',id\.lt\.'\+oldest\.id\+'\)'\)/);\n assert.match(html,/\.order\('created_at',\{ascending:false\}\)\.order\('id',\{ascending:false\}\)/);
  assert.match(html,/const unique=\[\.\.\.new Map\(combined\.map\(m=>\[m\.id,m\]\)\)\.values\(\)\]/);
  assert.match(html,/renderMessages\(unique,mergedReadIds,token,true\)/);
  assert.match(html,/if\(preserveScroll\)el\.scrollTop=el\.scrollHeight-oldHeight\+oldTop/);
@@ -22,7 +22,7 @@ test('older history uses the oldest visible timestamp, deduplicates records and 
 
 test('history pagination resets on thread changes and supports direct and group read receipts',()=>{
  const html=source('chat.html');
- assert.match(html,/hasOlderMessages=false;loadingOlderMessages=false;messageSearch=''/);
+ assert.match(html,/hasOlderMessages=false;loadingOlderMessages=false;currentReadIds=new Set\(\);messageSearch=''/);
  assert.match(html,/activeGroup\?'chat_group_message_reads':'chat_message_reads'/);
  assert.match(html,/\.upsert\(incoming,\{onConflict:'message_id,user_id',ignoreDuplicates:true\}\)/);
  assert.match(html,/loadOlderMessages\(\)/);
