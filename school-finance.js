@@ -80,13 +80,7 @@ async function createEntry(event){
  try{
   setBusy(true);$('save-entry').textContent=tr('جارٍ الحفظ...','Enregistrement...','Saving...');
   const {error}=await db.rpc('gosvt_school_finance_create_entry',args);if(error)throw error;
-  $('entry-form').reset();document.addEventListener('gosvt:languagechange',()=>{
- renderSchools();
- renderSummary();
- renderEntries();
- if(schools.length)$('list-status').textContent=tr('تم عرض '+entries.length+' عملية','Opérations affichées : '+entries.length,'Showing '+entries.length+' entries');
-});
-$('entry-date').value=localDate();
+  $('entry-form').reset();$('entry-date').value=localDate();
   say(tr('تم تسجيل العملية بنجاح.','Opération enregistrée.','Transaction recorded successfully.'),true);
   await refresh();
  }catch(error){say(error.message||tr('تعذر تسجيل العملية.','Impossible d’enregistrer l’opération.','Could not save the transaction.'));}
@@ -135,6 +129,12 @@ async function boot(){
   schoolId=schools[0].id;renderSchools();$('finance-workspace').classList.remove('hidden');await refresh();
  }catch(error){say(error.message||tr('تعذر التحقق من صلاحيات المؤسسة.','Impossible de vérifier les autorisations.','Could not verify school permissions.'));}
 }
+document.addEventListener('gosvt:languagechange',()=>{
+ renderSchools();
+ renderSummary();
+ renderEntries();
+ if(schools.length)$('list-status').textContent=tr('تم عرض '+entries.length+' عملية','Opérations affichées : '+entries.length,'Showing '+entries.length+' entries');
+});
 $('entry-date').value=localDate();
 $('entry-form').addEventListener('submit',createEntry);
 $('apply-filters').addEventListener('click',()=>refresh());
