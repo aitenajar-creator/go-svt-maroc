@@ -6,14 +6,20 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('unified app routes school administrators to the protected virtual-school control panel', () => {
+test('unified app routes school administrators to a standalone, role-scoped direction workspace', () => {
   const app = read('mobile-app.html');
-  const admin = read('admin.html');
+  const page = read('school-direction.html');
+  const auth = read('school-direction.js');
   const adminLogic = read('admin-virtual-school.js');
+  const platformAdmin = read('admin.js');
 
-  assert.match(app, /roleSet\.has\('admin'\).*?tile\('🏫','إدارة المؤسسة'.*?'\/admin\.html#virtual-school-admin-panel'/s);
-  assert.match(admin, /id="virtual-school-admin-panel"/);
-  assert.match(admin, /admin-virtual-school\.js/);
+  assert.match(app, /roleSet\\.has\\('admin'\\).*?tile\\('🏫','إدارة المؤسسة'.*?'\\/school-direction\\.html'/s);
+  assert.match(page, /id="virtual-school-admin-panel"/);
+  assert.match(page, /school-direction\\.js/);
+  assert.match(auth, /school_memberships/);
+  assert.match(auth, /school_owner.*school_admin.*academic_director.*coordinator/);
   assert.match(adminLogic, /gosvt:admin-session/);
-  assert.doesNotMatch(app, /لوحة التدبير الخاصة بالمؤسسة غير متاحة بعد/);
+  assert.match(adminLogic, /school_memberships/);
+  assert.match(platformAdmin, /data\\.role !== 'admin'/);
+  assert.doesNotMatch(app, /finance_manager.*roleSet\\.add\\('admin'\\)/);
 });
