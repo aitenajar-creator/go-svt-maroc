@@ -1,0 +1,31 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {source}=require('./helpers.cjs');
+
+test('language system keeps the existing header control instead of injecting a second yellow control',()=>{
+  const js=source('language-system.js');
+  assert.match(js,/var existingButton = document\.querySelector\('\.lang-switcher'\)/);
+  assert.match(js,/existingButton\.addEventListener\('click', function \(\) \{ setLanguage\(nextLanguage\(current\)\); \}\)/);
+  assert.doesNotMatch(js,/legacyButton\.remove\(\)/);
+  assert.doesNotMatch(js,/background:#ffc107|background:#ffb300/);
+  assert.match(js,/background:#174b38;color:#fff/);
+});
+
+test('language preference changes synchronize same-origin embedded pages',()=>{
+  const js=source('language-system.js');
+  assert.match(js,/window\.addEventListener\('storage', function \(event\)/);
+  assert.match(js,/event\.key === STORAGE_KEY \|\| event\.key === 'gosvt-lang'/);
+});
+
+test('language dictionary includes the school messaging interface in French and English',()=>{
+  const js=source('language-system.js');
+  for(const phrase of ['المحادثات','محادثة جديدة','مجموعات الأقسام','اكتب رسالة مدرسية...','إرسال','غير متصل','متصل الآن']){
+    assert.ok(js.includes("'"+phrase+"'"),'missing translation source: '+phrase);
+  }
+});
+
+test('mobile school app retains one header language control',()=>{
+  const html=source('mobile-app.html');
+  assert.match(html,/class="install lang-switcher"/);
+  assert.match(html,/language-system\.js\?v=20261224-unified-language-v1/);
+});
