@@ -103,7 +103,7 @@ begin
   if v_actor is null then raise exception 'authentication_required' using errcode='42501'; end if;
   if p_school_id is null or (p_from is not null and p_to is not null and p_from>p_to)
      or (p_type is not null and p_type not in ('income','expense'))
-     or p_limit not between 1 and 100 or p_offset<0 then
+     or p_limit is null or p_limit not between 1 and 100 or p_offset is null or p_offset<0 then
     raise exception 'invalid_finance_filter' using errcode='22023';
   end if;
   if not exists (
