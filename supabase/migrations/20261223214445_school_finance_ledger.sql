@@ -1,7 +1,7 @@
 -- School finance ledger: append-only entries with audited voiding and RPC-only access.
 create table if not exists public.school_financial_entries (
   id uuid primary key default gen_random_uuid(),
-  school_id uuid not null references public.virtual_schools(id) on delete cascade,
+  school_id uuid not null references public.virtual_schools(id) on delete restrict,
   entry_type text not null check (entry_type in ('income','expense')),
   category text not null check (char_length(btrim(category)) between 2 and 60),
   amount numeric(14,2) not null check (amount > 0 and amount <= 999999999999.99),
