@@ -17,7 +17,9 @@ create table if not exists public.platform_staff_roles (
       'chat.review',
       'audit.read',
       'platform.overview',
-      'schools.read'
+      'schools.read',
+      'schools.manage',
+      'communications.send'
     ]::text[]
     and array_position(permissions, null) is null
   ),
@@ -105,7 +107,7 @@ set search_path = pg_catalog, public, gosvt_governance_private
 as $$
   select coalesce(
     p_permission = any(array[
-      'chat.review','audit.read','platform.overview','schools.read'
+      'chat.review','audit.read','platform.overview','schools.read','schools.manage','communications.send'
     ]::text[])
     and gosvt_governance_private.platform_has_permission(p_permission),
     false
@@ -167,7 +169,7 @@ language plpgsql security definer
 set search_path = pg_catalog, public, gosvt_governance_private
 as $$
 declare
-  v_allowed text[] := array['chat.review','audit.read','platform.overview','schools.read']::text[];
+  v_allowed text[] := array['chat.review','audit.read','platform.overview','schools.read','schools.manage','communications.send']::text[];
   v_permissions text[] := coalesce(p_permissions, '{}'::text[]);
 begin
   if (select auth.uid()) is null or not gosvt_governance_private.platform_owner() then
@@ -180,6 +182,7 @@ begin
     raise exception 'manager_target_not_found_or_owner' using errcode = '22023';
   end if;
   if p_is_active is null or not (v_permissions <@ v_allowed)
+     or ('schools.manage' = any(v_permissions) and not ('schools.read' = any(v_permissions)))
      or array_position(v_permissions, null) is not null
      or cardinality(v_permissions) <> cardinality(array(select distinct unnest(v_permissions))) then
     raise exception 'invalid_manager_permissions' using errcode = '22023';
