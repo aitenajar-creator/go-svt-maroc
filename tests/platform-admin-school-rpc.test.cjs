@@ -11,13 +11,13 @@ test('platform school manager uses audited RPCs instead of direct writes to rest
 });
 
 test('restricted class operations permit platform owner or delegated schools.manage capability',()=>{
- const sql=source('supabase/migrations/20261223201100_school_class_management_operations.sql');
+ const sql=source('supabase/migrations/20261223214437_school_class_management_operations.sql');
  assert.equal((sql.match(/public\.gosvt_platform_admin\(\)/g)||[]).length,5);
  assert.equal((sql.match(/gosvt_platform_has_permission\('schools\.manage'\)/g)||[]).length,5);
 });
 
 test('class batch enrollment is atomic and archival refuses active class members or teachers',()=>{
- const sql=source('supabase/migrations/20261223201200_school_class_management_batch_archive.sql');
+ const sql=source('supabase/migrations/20261223214439_school_class_management_batch_archive.sql');
  assert.match(sql,/gosvt_school_admin_enroll_students/);
  assert.match(sql,/perform public\.gosvt_school_admin_enroll_student/);
  assert.match(sql,/class_has_active_members_or_assignments/);
