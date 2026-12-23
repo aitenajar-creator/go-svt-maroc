@@ -140,10 +140,13 @@ test('finance migration keeps ledger tables inaccessible directly and exposes on
   const grants=await db.query(`
    select has_table_privilege('authenticated','public.school_financial_entries','SELECT') as entry_read,
           has_table_privilege('authenticated','public.school_financial_entries','INSERT') as entry_insert,
+          has_table_privilege('authenticated','public.school_financial_entries','UPDATE') as entry_update,
+          has_table_privilege('authenticated','public.school_financial_entries','DELETE') as entry_delete,
           has_table_privilege('authenticated','public.school_financial_audit_events','SELECT') as audit_read,
-          has_function_privilege('authenticated','public.gosvt_school_finance_summary(uuid,date,date)','EXECUTE') as summary_exec
+          has_function_privilege('authenticated','public.gosvt_school_finance_summary(uuid,date,date)','EXECUTE') as summary_exec,
+          has_function_privilege('anon','public.gosvt_school_finance_summary(uuid,date,date)','EXECUTE') as anon_summary_exec
   `);
-  assert.deepEqual(grants.rows[0],{entry_read:false,entry_insert:false,audit_read:false,summary_exec:true});
+  assert.deepEqual(grants.rows[0],{entry_read:false,entry_insert:false,entry_update:false,entry_delete:false,audit_read:false,summary_exec:true,anon_summary_exec:false});
  }finally{await db.close();}
 });
 
