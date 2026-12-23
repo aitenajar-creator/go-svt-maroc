@@ -28,7 +28,7 @@ create index if not exists school_financial_entries_school_type_date_idx
 
 create table if not exists public.school_financial_audit_events (
   id uuid primary key default gen_random_uuid(),
-  school_id uuid not null references public.virtual_schools(id) on delete cascade,
+  school_id uuid not null references public.virtual_schools(id) on delete restrict,
   entry_id uuid not null references public.school_financial_entries(id) on delete restrict,
   actor_user_id uuid not null references public.profiles(id) on delete restrict,
   action text not null check (action in ('created','voided')),
