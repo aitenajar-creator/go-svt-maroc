@@ -51,7 +51,7 @@ test('virtual school app opens the role-aware home dashboard and all five app se
   await expect(schoolAdminTile).toHaveAttribute('href','/school-direction.html');
   await expect(schoolAdminTile).not.toHaveAttribute('aria-disabled','true');
   await expect(tiles.getByText('المراسلات المدرسية')).toBeVisible();
-  await expect(tiles.locator('a.tile').filter({hasText:'المراسلات المدرسية'})).toHaveAttribute('href','/chat.html?v=20261224-chat-composer-i18n-v1');
+  await expect(tiles.locator('a.tile').filter({hasText:'المراسلات المدرسية'})).toHaveAttribute('href','/chat.html?v=20261223-10');
 
   await page.locator('[data-view="notifications"]').click();
   await expect(page.locator('#notifications-view')).toBeVisible();
