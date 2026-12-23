@@ -92,7 +92,7 @@ async function voidEntry(id){
  catch(error){say(error.message||tr('تعذر إلغاء القيد.','Impossible d’annuler cette écriture.','Could not void this entry.'));}
  finally{setBusy(false);}
 }
-function csvCell(value){let s=String(value??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
+function csvCell(value){let s=String(value??'');if(/^[\s\uFEFF]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
 async function exportCsv(){
  if(!schoolId||busy)return;
  const token=requestVersion,button=$('export-csv');
