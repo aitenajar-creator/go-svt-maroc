@@ -67,7 +67,7 @@
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),client=window.supabaseClient;
-let installPrompt=null,currentUser=null,notificationChannel=null,chatLoadTimer=null;
+let installPrompt=null,currentUser=null,notificationChannel=null,chatLoadTimer=null,sessionLoadGeneration=0;
 const roles={student:'تلميذ(ة)',teacher:'أستاذ(ة)',parent:'ولي الأمر',guardian:'ولي الأمر',admin:'الإدارة',school_admin:'إدارة المؤسسة'};
 const tile=(icon,title,desc,url,disabled=false)=>'<a class="tile'+(disabled?' disabled':'')+'" '+(disabled?'aria-disabled="true"':'href="'+url+'"')+'><span class="ico">'+icon+'</span><strong>'+title+'</strong><small>'+desc+'</small></a>';
 function message(id,value,error=true){$(id).textContent=value||'';$(id).style.color=error?'#a34436':'#28704c';}
@@ -142,10 +142,21 @@ notificationChannel=client.channel('user-notifications:'+uid)
 .subscribe((state)=>{if(state==='CHANNEL_ERROR'||state==='TIMED_OUT')message('dashboard-status','تعذر الاتصال الفوري بالتنبيهات؛ يمكنك تحديثها يدوياً.');});
 }
 async function showSession(user){
-if(notificationChannel&&!user){await client.removeChannel(notificationChannel);notificationChannel=null;}
-currentUser=user||null;
-document.body.classList.toggle('is-authenticated',!!user);
-if(!user){$('login').classList.remove('hidden');$('dashboard').classList.add('hidden');const search=$('workspace-search');if(search)search.value='';document.querySelectorAll('#tiles .tile').forEach(tile=>tile.hidden=false);return;}
+const requestId=++sessionLoadGeneration;
+if(!user){
+if(notificationChannel){await client.removeChannel(notificationChannel);notificationChannel=null;}
+if(chatLoadTimer){clearTimeout(chatLoadTimer);chatLoadTimer=null;}
+const frame=$('chat-frame');if(frame){frame.removeAttribute('src');frame.dataset.userId='';}
+currentUser=null;
+document.body.classList.remove('is-authenticated');
+$('login').classList.remove('hidden');$('dashboard').classList.add('hidden');
+const search=$('workspace-search');if(search)search.value='';
+document.querySelectorAll('#tiles .tile').forEach(tile=>tile.hidden=false);
+$('tiles').innerHTML='';$('role-notice').innerHTML='';
+return;
+}
+currentUser=user;
+document.body.classList.add('is-authenticated');
 $('login').classList.add('hidden');$('dashboard').classList.remove('hidden');
 $('hello').textContent='مرحباً بك';$('identity').textContent=user.email||'حساب GO SVT Maroc';
 $('tiles').innerHTML='<div class="muted">جارٍ تحديد نوع الحساب...</div>';
@@ -153,6 +164,7 @@ const [{data:profile,error},{data:memberships,error:membershipError}]=await Prom
 client.from('profiles').select('display_name,role').eq('id',user.id).maybeSingle(),
 client.from('school_memberships').select('role,status').eq('user_id',user.id).eq('status','active')
 ]);
+if(requestId!==sessionLoadGeneration||currentUser?.id!==user.id)return;
 if(error)throw error;if(membershipError)throw membershipError;
 const membershipRoles=(memberships||[]).map(x=>String(x.role||'').toLowerCase());
 const roleSet=new Set();
@@ -166,13 +178,16 @@ roleSet.add(profileRole==='admin'?'admin':profileRole);
 }
 $('hello').textContent='مرحباً، '+(profile?.display_name||user.user_metadata?.display_name||'بك');
 $('role-label').textContent=[...roleSet].map(x=>roles[x]||x).join(' / ')||'مستخدم';
+if(requestId!==sessionLoadGeneration||currentUser?.id!==user.id)return;
 $('tiles').innerHTML=roleTiles(roleSet);
 $('role-notice').innerHTML='';
 $('account-identity').textContent=user.email||'حساب GO SVT Maroc';
 const userChip=document.querySelector('#premium-toolbar .tool-user');if(userChip){userChip.textContent=profile?.display_name||user.email||'حسابي';userChip.title=user.email||'';userChip.setAttribute('aria-label','الحساب: '+(user.email||''));}
 setActiveView('school');
 await loadNotifications(user.id);
+if(requestId!==sessionLoadGeneration||currentUser?.id!==user.id)return;
 await bindNotificationRealtime(user.id);
+if(requestId!==sessionLoadGeneration||currentUser?.id!==user.id)return;
 refreshPushControl().catch(error=>pushStatus('تعذر فحص إعدادات الإشعارات: '+error.message,true));
 }
 function base64UrlToUint8Array(value){
