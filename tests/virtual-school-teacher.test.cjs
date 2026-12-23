@@ -33,6 +33,9 @@ test('teacher workspace data access is scoped to the authenticated teacher assig
   assert.match(js, /recorded_by:state\.user\.id/);
   assert.match(js, /entered_by:state\.user\.id/);
   assert.match(js, /is_published:!item\.is_published/);
+  assert.match(js, /eq\('homework_id',id\)\.eq\('school_id',item\.school_id\)\.eq\('class_id',item\.class_id\)/);
+  assert.match(js, /eq\('assessment_id',id\)\.eq\('school_id',assessment\.school_id\)\.eq\('class_id',assessment\.class_id\)/);
+  assert.match(js, /eq\('id',box\.dataset\.homeworkSubmission\)\.eq\('school_id',item\.school_id\)\.eq\('class_id',item\.class_id\)/);
 });
 
 test('school academic record migration enforces roster integrity, teacher membership and score ceilings', () => {
