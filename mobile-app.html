@@ -30,7 +30,7 @@
 </head>
 <body>
 <main class="app">
-<header class="top"><div class="brand"><span class="logo">⚗</span><span>GO SVT Maroc<small>التطبيق المدرسي الموحد</small></span></div><button id="install" class="install" type="button" hidden>تثبيت التطبيق</button></header>
+<header class="top"><div class="brand"><span class="logo">⚗</span><span>GO SVT Maroc<small>التطبيق المدرسي الموحد</small></span></div><button class="install lang-switcher" type="button"><span id="lang-btn-text">Français</span></button><button id="install" class="install" type="button" hidden>تثبيت التطبيق</button></header>
 <section class="hero"><div class="eyebrow">VIRTUAL SCHOOL · ONE APP</div><h1>مدرستك الافتراضية،<br>في متناول يدك.</h1><p>فضاء واحد للتعلم والتدريس والتواصل المدرسي، بواجهة تتكيف مع صلاحيات حسابك.</p></section>
 <section id="login" class="panel hidden"><h2>تسجيل الدخول</h2><p class="muted">استعمل حسابك الحالي في GO SVT Maroc.</p><form id="login-form"><label class="field"><span>البريد الإلكتروني</span><input id="email" type="email" autocomplete="username" required></label><label class="field"><span>كلمة المرور</span><input id="password" type="password" autocomplete="current-password" required></label><button class="primary" id="login-button">الدخول إلى التطبيق</button></form><p id="login-status" class="status" role="status"></p></section>
 <section id="dashboard" class="panel hidden">
@@ -60,7 +60,7 @@
 <section id="chats-view" class="app-view chat-view">
 <div class="chat-caption">مراسلاتك المدرسية في واجهة واحدة. تظهر المحادثات المسموح بها وفق عضويتك في المؤسسة.</div>
 <div class="chat-caption"><a class="secondary" href="/platform-messages.html" data-lang-ar="مراسلة إدارة المنصة" data-lang-fr="Contacter la direction de la plateforme" data-lang-en="Message platform management">مراسلة إدارة المنصة</a></div>
-<p id="chat-frame-status" class="chat-frame-status" role="status" aria-live="polite">جارٍ تجهيز مساحة المحادثات...</p><iframe id="chat-frame" class="chat-frame" title="المراسلات المدرسية" loading="lazy" referrerpolicy="same-origin"></iframe><a id="chat-frame-link" class="chat-frame-link" href="/chat.html?v=20261223-10" target="_blank" rel="noopener">فتح المحادثات في صفحة مستقلة</a>
+<p id="chat-frame-status" class="chat-frame-status" role="status" aria-live="polite">جارٍ تجهيز مساحة المحادثات...</p><iframe id="chat-frame" class="chat-frame" title="المراسلات المدرسية" loading="lazy" referrerpolicy="same-origin"></iframe><a id="chat-frame-link" class="chat-frame-link" href="/chat.html?v=20261224-chat-composer-i18n-v1" target="_blank" rel="noopener">فتح المحادثات في صفحة مستقلة</a>
 </section>
 <section id="school-view" class="app-view school-view hidden">
 <p class="muted">خدمات المدرسة الافتراضية المتاحة حسب صفتك وعضويتك.</p>
@@ -98,7 +98,7 @@ function ensureChatFrameLoaded(user=currentUser){
 if(!user)return;
 const frame=$('chat-frame');
 if(!frame)return;
-const src='/chat.html?embedded=1&v=20261223-10';
+const src='/chat.html?embedded=1&v=20261224-chat-composer-i18n-v1';
 if(frame.dataset.userId!==user.id||!frame.getAttribute('src')){
 frame.dataset.userId=user.id;
 setChatFrameStatus('جارٍ تحميل المحادثات...');
