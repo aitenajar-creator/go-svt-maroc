@@ -135,7 +135,7 @@ declare v_actor uuid:=auth.uid(); v_role text; v_entry public.school_financial_e
 begin
   if v_actor is null then raise exception 'authentication_required' using errcode='42501'; end if;
   if p_school_id is null or p_type is null or p_type not in ('income','expense')
-    or nullif(btrim(coalesce(p_category,'')),'') is null or char_length(btrim(p_category))>60
+    or char_length(btrim(coalesce(p_category,''))) not between 2 and 60
     or p_amount is null or p_amount<=0 or p_amount>999999999999.99
     or p_payment_method is null or p_payment_method not in ('cash','bank_transfer','card','cheque','other')
     or p_entry_date is null or char_length(coalesce(p_description,''))>500
