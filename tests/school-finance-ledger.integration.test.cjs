@@ -165,6 +165,8 @@ test('school finance workspace uses audited RPCs, hides itself from unrelated ro
  assert.match(app,/roleTiles\(currentRoleSet,currentCanAccessFinance\)/);
  assert.match(app,/const canAccessFinance=membershipRoles\.some\(x=>\['school_owner','school_admin','finance_manager'\]\.includes\(x\)\)/);
  assert.match(app,/school-finance\.html/);
+ assert.match(script,/function renderSummary\(\)[\s\S]*?money\(summaryData\?\.income\)[\s\S]*?renderSummary\(\)/,'summary values must be re-rendered from cached data when the language changes');
+ assert.match(script,/document\.addEventListener\(['"]gosvt:languagechange['"][\s\S]*?renderSchools\(\)[\s\S]*?renderSummary\(\)[\s\S]*?renderEntries\(\)/,'dynamic finance content must follow the site-wide language switch');
  assert.match(script,/gosvt_school_finance_summary/);
  assert.match(script,/gosvt_school_finance_list_entries/);
  assert.match(script,/gosvt_school_finance_create_entry/);
