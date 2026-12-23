@@ -40,7 +40,7 @@ test('platform school lifecycle RPC enforces permissions, safe transitions, prim
  const admin=async()=>db.exec('reset role;');
  try{
   await db.exec(fixture);
-  await db.exec(source('supabase/migrations/20261223200200_platform_school_lifecycle_management.sql'));
+  await db.exec(source('supabase/migrations/20261223214411_platform_school_lifecycle_management.sql'));
   await as(ids.manager);
   assert.equal((await db.query("select public.gosvt_platform_has_permission('schools.manage') as ok")).rows[0].ok,false);
   await assert.rejects(db.query('select * from public.gosvt_platform_set_school_status($1,$2,$3)',[ids.otherSchool,'suspended','A documented reason to suspend this institution']),/platform_school_manage_not_authorized/);
@@ -87,7 +87,7 @@ test('platform school lifecycle RPC enforces permissions, safe transitions, prim
 });
 
 test('school lifecycle controls are capability-gated and expose only reversible operational transitions',()=>{
- const sql=source('supabase/migrations/20261223200200_platform_school_lifecycle_management.sql');
+ const sql=source('supabase/migrations/20261223214411_platform_school_lifecycle_management.sql');
  assert.match(sql,/schools\.manage/);
  assert.match(sql,/not \(v_permissions <@ v_allowed\)/);
  assert.match(sql,/schools\.manage' = any\(permissions\)[\s\S]*schools\.read' = any\(permissions\)/);
