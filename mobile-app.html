@@ -80,11 +80,12 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/supabase-config.js?v=20261125-review1"></script>
+<script src="/language-system.js"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),client=window.supabaseClient;
 let installPrompt=null,currentUser=null,currentRoleSet=new Set(),notificationChannel=null,chatLoadTimer=null,sessionLoadGeneration=0,latestNotifications=[],platformAnnouncementsAvailable=false,platformContactNotificationsAvailable=false;
-const roles={student:'تلميذ(ة)',teacher:'أستاذ(ة)',parent:'ولي الأمر',guardian:'ولي الأمر',admin:'الإدارة',school_admin:'إدارة المؤسسة',finance_manager:'المسؤول المالي'};
+const roles={student:'تلميذ(ة)',teacher:'أستاذ(ة)',parent:'ولي الأمر',guardian:'ولي الأمر',admin:'الإدارة',school_admin:'إدارة المؤسسة',schoolAdmin:'إدارة المؤسسة',finance_manager:'المسؤول المالي'};
 const tile=(icon,title,desc,url,disabled=false)=>'<a class="tile'+(disabled?' disabled':'')+'" '+(disabled?'aria-disabled="true"':'href="'+url+'"')+'><span class="ico">'+icon+'</span><strong>'+esc(title)+'</strong><small>'+esc(desc)+'</small></a>';
 function esc(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));}
 function message(id,value,error=true){$(id).textContent=value||'';$(id).style.color=error?'#a34436':'#28704c';}
@@ -175,15 +176,24 @@ async function loadPlatformManagementEntry(user){
  const grid=$('tiles');if(!grid||!user)return;
  try{
   const result=await client.rpc('gosvt_platform_my_permissions');
-  let allowed=!result.error&&Array.isArray(result.data)&&result.data.length>0;
-  if(!allowed){const owner=await client.rpc('gosvt_platform_list_managers');allowed=!owner.error;}
+  const permissions=!result.error&&Array.isArray(result.data)?result.data:[];
+  let ownerAccess=false,allowed=permissions.length>0;
+  if(!allowed){const owner=await client.rpc('gosvt_platform_list_managers');ownerAccess=!owner.error;allowed=ownerAccess;}
   if(!allowed||currentUser?.id!==user.id)return;
-  if(document.getElementById('platform-management-entry'))return;
-  const link=document.createElement('a');link.id='platform-management-entry';link.className='tile';link.href='/platform-management.html';
-  const icon=document.createElement('span');icon.className='ico';icon.textContent='🛡️';
-  const title=document.createElement('strong');title.textContent='مركز قيادة المنصة';
-  const desc=document.createElement('small');desc.textContent='إدارة مفوضة وإشراف موثق';
-  link.append(icon,title,desc);grid.append(link);
+  if(!document.getElementById('platform-management-entry')){
+   const link=document.createElement('a');link.id='platform-management-entry';link.className='tile';link.href='/platform-management.html';
+   const icon=document.createElement('span');icon.className='ico';icon.textContent='🛡️';
+   const title=document.createElement('strong');title.textContent=t3('مركز قيادة المنصة','Centre de pilotage de la plateforme','Platform command centre');
+   const desc=document.createElement('small');desc.textContent=t3('إدارة مفوضة وإشراف موثق','Gestion déléguée et supervision auditée','Delegated management and audited oversight');
+   link.append(icon,title,desc);grid.append(link);
+  }
+  if((ownerAccess||permissions.includes('communications.send'))&&!document.getElementById('platform-messages-entry')){
+   const link=document.createElement('a');link.id='platform-messages-entry';link.className='tile';link.href='/platform-messages.html';
+   const icon=document.createElement('span');icon.className='ico';icon.textContent='✉️';
+   const title=document.createElement('strong');title.textContent=t3('مراسلات إدارة المنصة','Messagerie de la direction','Platform management messages');
+   const desc=document.createElement('small');desc.textContent=t3('تواصل خاص وآمن مع أعضاء المنصة','Échanges privés et sécurisés avec les membres','Private, secure communication with platform members');
+   link.append(icon,title,desc);grid.append(link);
+  }
  }catch(error){console.warn('[GO SVT] platform management entry unavailable:',error);}
 }
 async function loadNotifications(uid,requestId=sessionLoadGeneration){
