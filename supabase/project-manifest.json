@@ -95,7 +95,8 @@
         "20261223214435_school_membership_invitations.sql",
         "20261223214437_school_class_management_operations.sql",
         "20261223214439_school_class_management_batch_archive.sql",
-        "20261223214441_platform_school_class_management_workspace.sql"
+        "20261223214441_platform_school_class_management_workspace.sql",
+        "20261223214445_school_finance_ledger.sql"
       ]
     },
     "teacher-community": {

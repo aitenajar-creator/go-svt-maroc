@@ -23,7 +23,7 @@ test('profile-only school roles resolve to the same workspace as school membersh
     assert.match(mappingBlock[1], new RegExp(source + ":'" + target + "'"));
   }
   assert.match(html, /roleSet\.has\('schoolAdmin'\)/);
-  assert.match(html, /roleSet\.has\('financeManager'\)/);
+  assert.match(html, /membershipRoles\.some\(x=>\['school_owner','school_admin','finance_manager'\]\.includes\(x\)\)/);
   assert.match(html, /roleSet\.add\(normalizedProfileRole==='admin'\?'admin':normalizedProfileRole\)/);
 });
 
@@ -32,8 +32,13 @@ test('mobile app labels normalized school and finance roles exactly once', () =>
   assert.equal((html.match(/financeManager:'المسؤول المالي'/g) || []).length, 1);
 });
 
-test('finance manager tile describes only the currently available school overview', () => {
-  assert.ok(html.includes("if(roleSet.has('financeManager'))out.push(tile('📊',t3('لوحة المؤسسة','Tableau de bord de l’établissement','School overview')"));
-  assert.match(html, /ملخص المؤسسة والسنة الدراسية والبنية التربوية/);
+test('only owners, school administrators and finance managers route to the finance workspace', () => {
+  assert.match(html, /function roleTiles\(roleSet,canAccessFinance=false\)/);
+  assert.match(html, /if\(canAccessFinance\)/);
+  assert.match(html, /currentCanAccessFinance=canAccessFinance/);
+  assert.match(html, /roleTiles\(currentRoleSet,currentCanAccessFinance\)/);
+  assert.match(html, /const canAccessFinance=membershipRoles\.some\(x=>\['school_owner','school_admin','finance_manager'\]\.includes\(x\)\)/);
+  assert.match(html, /تسجيل المداخيل والمصاريف وتتبع الرصيد وسجل العمليات/);
+  assert.match(html, /\/school-finance\.html/);
   assert.doesNotMatch(html, /الإدارة المالية والمدرسية|Finance and school management/);
 });

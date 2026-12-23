@@ -85,7 +85,7 @@
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),client=window.supabaseClient;
-let installPrompt=null,currentUser=null,currentProfile=null,currentRoleSet=new Set(),notificationChannel=null,chatLoadTimer=null,sessionLoadGeneration=0,latestNotifications=[],platformAnnouncementsAvailable=false,platformContactNotificationsAvailable=false;
+let installPrompt=null,currentUser=null,currentProfile=null,currentRoleSet=new Set(),currentCanAccessFinance=false,notificationChannel=null,chatLoadTimer=null,sessionLoadGeneration=0,latestNotifications=[],platformAnnouncementsAvailable=false,platformContactNotificationsAvailable=false;
 const roles={student:'تلميذ(ة)',teacher:'أستاذ(ة)',parent:'ولي الأمر',guardian:'ولي الأمر',admin:'الإدارة',school_admin:'إدارة المؤسسة',schoolAdmin:'إدارة المؤسسة',financeManager:'المسؤول المالي'};
 const tile=(icon,title,desc,url,disabled=false)=>'<a class="tile'+(disabled?' disabled':'')+'" '+(disabled?'aria-disabled="true"':'href="'+url+'"')+'><span class="ico">'+icon+'</span><strong>'+esc(title)+'</strong><small>'+esc(desc)+'</small></a>';
 function esc(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));}
@@ -154,7 +154,7 @@ if(recent){
 }
 }
 const t3=(ar,fr,en)=>{const lang=window.GOSVTLanguage?.get?.()||'ar';return lang==='fr'?fr:lang==='en'?en:ar;};
-function roleTiles(roleSet){
+function roleTiles(roleSet,canAccessFinance=false){
  const out=[];
  if(roleSet.has('student'))out.push(
   tile('📚',t3('فضاء التلميذ','Espace élève','Student space'),t3('الدروس والواجبات والنتائج والحصص','Cours, devoirs, résultats et séances','Lessons, assignments, results and sessions'),'/school-student.html'),
@@ -169,7 +169,7 @@ function roleTiles(roleSet){
   tile('🏫',t3('إدارة المؤسسة','Administration scolaire','School administration'),t3('المؤسسة والأقسام والخدمات المدرسية','Établissement, classes et services scolaires','School, classes and school services'),'/school-direction.html'),
   tile('🧭',t3('إدارة الأقسام والتسجيلات','Gestion des classes et inscriptions','Classes and enrollment management'),t3('الأعضاء والدعوات والتسجيلات والتكليفات','Membres, invitations, inscriptions et affectations','Members, invitations, enrollment and assignments'),'/school-admin.html')
  );
- if(roleSet.has('financeManager'))out.push(tile('📊',t3('لوحة المؤسسة','Tableau de bord de l’établissement','School overview'),t3('ملخص المؤسسة والسنة الدراسية والبنية التربوية','Synthèse de l’établissement, de l’année scolaire et de la structure pédagogique','School, academic-year and academic-structure overview'),'/school-admin.html'));
+ if(canAccessFinance)out.push(tile('📊',t3('الإدارة المالية','Gestion financière','Finance management'),t3('تسجيل المداخيل والمصاريف وتتبع الرصيد وسجل العمليات','Enregistrer les recettes et dépenses, suivre le solde et le journal','Record income and expenses, track balances and review the ledger'),'/school-finance.html'));
  out.push(tile('💬',t3('المراسلات المدرسية','Messagerie scolaire','School messaging'),t3('المحادثات المباشرة مع أعضاء المؤسسة','Échanges directs avec les membres de l’établissement','Direct conversations with school members'),'/chat.html?v=20261223-10'));
  return out.length?out.join(''):tile('🌐',t3('الموقع الرئيسي','Site principal','Main website'),t3('الدروس والموارد التعليمية','Cours et ressources pédagogiques','Lessons and learning resources'),'/');
 }
@@ -264,7 +264,7 @@ if(!user){
 if(notificationChannel){await client.removeChannel(notificationChannel);notificationChannel=null;}
 if(chatLoadTimer){clearTimeout(chatLoadTimer);chatLoadTimer=null;}
 const frame=$('chat-frame');if(frame){frame.removeAttribute('src');frame.dataset.userId='';}
-currentUser=null;currentProfile=null;currentRoleSet=new Set();platformAnnouncementsAvailable=false;platformContactNotificationsAvailable=false;
+currentUser=null;currentProfile=null;currentRoleSet=new Set();currentCanAccessFinance=false;platformAnnouncementsAvailable=false;platformContactNotificationsAvailable=false;
 document.body.classList.remove('is-authenticated');
 $('login').classList.remove('hidden');$('dashboard').classList.add('hidden');
 const search=$('workspace-search');if(search)search.value='';
@@ -287,6 +287,7 @@ if(requestId!==sessionLoadGeneration||currentUser?.id!==user.id)return;
 if(error)throw error;if(membershipError)throw membershipError;
 const membershipRoles=(memberships||[]).map(x=>String(x.role||'').toLowerCase());
 const roleSet=new Set();
+ const canAccessFinance=membershipRoles.some(x=>['school_owner','school_admin','finance_manager'].includes(x));
 if(membershipRoles.includes('guardian'))roleSet.add('guardian');
 if(membershipRoles.includes('teacher'))roleSet.add('teacher');
 if(membershipRoles.includes('student'))roleSet.add('student');
@@ -302,7 +303,8 @@ currentProfile=profile||null;
 $('role-label').textContent=[...roleSet].map(x=>roles[x]||x).join(' / ')||'مستخدم';
 if(requestId!==sessionLoadGeneration||currentUser?.id!==user.id)return;
 currentRoleSet=new Set(roleSet);
-$('tiles').innerHTML=roleTiles(roleSet);
+currentCanAccessFinance=canAccessFinance;
+$('tiles').innerHTML=roleTiles(roleSet,canAccessFinance);
 loadPlatformManagementEntry(user);
 $('role-notice').innerHTML='';
 updateOverview([]);
@@ -317,7 +319,7 @@ await bindNotificationRealtime(user.id,requestId);
 if(requestId!==sessionLoadGeneration||currentUser?.id!==user.id)return;
 refreshPushControl().catch(error=>pushStatus('تعذر فحص إعدادات الإشعارات: '+error.message,true));
 }
-document.addEventListener('gosvt:languagechange',()=>{if(!currentUser||!currentRoleSet.size)return;$('tiles').innerHTML=roleTiles(currentRoleSet);loadPlatformManagementEntry(currentUser);updateOverview(latestNotifications);});
+document.addEventListener('gosvt:languagechange',()=>{if(!currentUser||!currentRoleSet.size)return;$('tiles').innerHTML=roleTiles(currentRoleSet,currentCanAccessFinance);loadPlatformManagementEntry(currentUser);updateOverview(latestNotifications);});
 function base64UrlToUint8Array(value){
 const padding='='.repeat((4-value.length%4)%4),base64=(value+padding).replace(/-/g,'+').replace(/_/g,'/'),raw=atob(base64),output=new Uint8Array(raw.length);
 for(let i=0;i<raw.length;i++)output[i]=raw.charCodeAt(i);
