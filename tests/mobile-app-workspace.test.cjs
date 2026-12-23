@@ -6,14 +6,16 @@ test('unified school app starts in the school workspace with the premium forest 
   const html=source('mobile-app.html');
   const css=source('mobile-app-premium.css');
   const premium=source('mobile-app-premium.js');
-  assert.match(html,/mobile-app-premium\.js\?v=20261223-6/);
+  assert.match(html,/mobile-app-premium\.js\?v=20261223-7/);
 
-  assert.match(html,/mobile-app-premium\.css\?v=20261223-6/);
+  assert.match(html,/mobile-app-premium\.css\?v=20261223-7/);
   assert.match(html,/<button type="button" class="active" data-view="school">/);
   assert.match(html,/setActiveView\('school'\)/);
   assert.doesNotMatch(html,/setActiveView\('chats'\)/);
   assert.match(html,/embedded=1&v=20261223-10/);
   assert.match(html,/href="\/chat\.html\?v=20261223-10"/);
+  assert.ok(html.includes("out.push(tile('💬','المراسلات المدرسية','المحادثات المباشرة مع أعضاء المؤسسة','/chat.html?v=20261223-10'))"));
+  assert.doesNotMatch(html,/chat\.html\?v=20261223-8/);
 
   assert.match(css,/--forest-950:#08251f/);
   assert.match(css,/#premium-sidebar/);
