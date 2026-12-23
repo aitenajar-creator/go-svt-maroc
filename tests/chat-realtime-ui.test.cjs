@@ -11,8 +11,8 @@ test('chat realtime only broadcasts typing after subscription',()=>{
 
 test('switching direct and group conversations removes the previous realtime channel first',()=>{
   const html=source('chat.html');
-  assert.match(html,/async function openConversation\\(id\\)\\{const c=conversations\\.find\\(x=>x\\.id===id\\);if\\(!c\\)return;const token=\\+\\+threadLoadToken;await stopChannel\\(\\);/);
-  assert.match(html,/async function openGroup\\(id\\)\\{\\s*const g=groups\\.find\\(x=>x\\.id===id\\);if\\(!g\\)return;const token=\\+\\+threadLoadToken;await stopChannel\\(\\);/);
+  assert.match(html,/async function openConversation\(id\)\{const c=conversations\.find\(x=>x\.id===id\);if\(!c\)return;const token=\+\+threadLoadToken;await stopChannel\(\);/);
+  assert.match(html,/async function openGroup\(id\)\{\s*const g=groups\.find\(x=>x\.id===id\);if\(!g\)return;const token=\+\+threadLoadToken;await stopChannel\(\);/);
   assert.match(html,/async function stopChannel\(\)\{[^}]*channelSubscribed=false/);
 });
 
@@ -33,13 +33,13 @@ test('typing events are wired to the composer and both conversation channel type
 test('stale direct-message loads cannot overwrite a newly selected conversation',()=>{
   const html=source('chat.html');
   assert.match(html,/threadLoadToken=0/);
-  assert.match(html,/async function openConversation\(id\).*?const token=\+\+threadLoadToken/s);
+  assert.match(html,/async function openConversation\(id\)\{const c=conversations\.find\(x=>x\.id===id\);if\(!c\)return;const token=\+\+threadLoadToken;await stopChannel\(\);/);
   assert.match(html,/async function loadMessages\(token=threadLoadToken\).*?active\?\.id!==conversationId/s);
   assert.match(html,/renderMessages\(rows,readIds,token\)/);
 });
 
 test('stale class-group loads cannot overwrite a newly selected thread',()=>{
   const html=source('chat.html');
-  assert.match(html,/async function openGroup\(id\).*?const token=\+\+threadLoadToken/s);
+  assert.match(html,/async function openGroup\(id\)\{\s*const g=groups\.find\(x=>x\.id===id\);if\(!g\)return;const token=\+\+threadLoadToken;await stopChannel\(\);/);
   assert.match(html,/async function loadGroupMessages\(token=threadLoadToken\).*?activeGroup\?\.id!==groupId/s);
 });
