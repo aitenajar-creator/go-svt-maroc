@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),db=window.supabaseClient;
 const ADMIN_ROLES=['school_owner','school_admin','academic_director','coordinator','finance_manager'];
-let user=null,schools=[],selectedSchool=null,directoryOffset=0;
+let user=null,schools=[],selectedSchool=null,directoryOffset=0,platformManagerMode=false,platformWorkspace=null,classOpsAllStudents=[];
 const lang=()=>window.GOSVTLanguage?.get?.()||document.documentElement.lang||'ar';
 const tr=(ar,fr,en)=>lang()==='fr'?fr:lang()==='en'?en:ar;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -9,6 +9,17 @@ const say=(m,error=true)=>{$('page-message').textContent=m||'';$('page-message')
 function show(id){$(id).classList.remove('hidden');}
 function hide(id){$(id).classList.add('hidden');}
 async function loadMemberships(){
+ platformManagerMode=false;platformWorkspace=null;
+ const permissionResult=await db.rpc('gosvt_platform_my_permissions');
+ if(!permissionResult.error&&Array.isArray(permissionResult.data)&&permissionResult.data.includes('schools.manage')){
+  platformManagerMode=true;
+  const {data:rows,error}=await db.rpc('gosvt_platform_list_schools',{p_search:null,p_limit:100,p_offset:0});
+  if(error)throw error;
+  return (rows||[]).map(x=>({
+   id:x.school_id,name:x.school_name,slug:x.school_slug,status:x.school_status,
+   timezone:'Africa/Casablanca',membershipRole:'platform_manager'
+  }));
+ }
  const {data,error}=await db.from('school_memberships').select('school_id,role,status').eq('user_id',user.id).eq('status','active').in('role',ADMIN_ROLES);
  if(error)throw error;
  const memberships=data||[];
@@ -20,8 +31,19 @@ async function loadMemberships(){
  return (rows||[]).map(x=>({...x,membershipRole:roleMap.get(x.id)}));
 }
 function renderSchoolOptions(){
- $('school-select').innerHTML=schools.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+' · '+esc(s.membershipRole)+'</option>').join('');
+ $('school-select').innerHTML=schools.map(s=>{
+  const role=s.membershipRole==='platform_manager'?tr('مدير المنصة المفوض','Gestionnaire délégué de la plateforme','Delegated platform manager'):s.membershipRole;
+  return '<option value="'+esc(s.id)+'">'+esc(s.name)+' · '+esc(role)+'</option>';
+ }).join('');
  if(selectedSchool)$('school-select').value=selectedSchool;
+}
+async function loadPlatformWorkspace(){
+ const {data,error}=await db.rpc('gosvt_platform_school_class_workspace',{p_school_id:selectedSchool});
+ if(error)throw error;
+ if(!data||!data.school)throw new Error(tr('تعذر تحميل بيانات المؤسسة المحددة.','Impossible de charger les données de l’établissement.','Could not load the selected institution workspace.'));
+ platformWorkspace=data;
+ schools=schools.map(x=>x.id===selectedSchool?{...x,...data.school,membershipRole:'platform_manager'}:x);
+ return data;
 }
 async function count(table,schoolId,extra={}){
  let q=db.from(table).select('id',{count:'exact',head:true}).eq('school_id',schoolId);
@@ -30,6 +52,20 @@ async function count(table,schoolId,extra={}){
 }
 async function loadOverview(){
  const school=schools.find(x=>x.id===selectedSchool);if(!school)throw new Error(tr('لم يتم العثور على المؤسسة المحددة.','Établissement sélectionné introuvable.','Selected school was not found.'));
+ if(platformManagerMode){
+  const workspace=await loadPlatformWorkspace(),s=workspace.school||{},counts=workspace.counts||{},y=workspace.current_year;
+  $('school-name').textContent=s.name||school.name;
+  $('school-meta').textContent=(s.slug||school.slug)+' · '+(s.timezone||school.timezone)+' · '+tr('دورك: مدير المنصة المفوض','Rôle : gestionnaire délégué','Role: delegated platform manager');
+  $('school-status').textContent=s.status||school.status;
+  $('school-status').style.background=(s.status||school.status)==='active'?'#e6f8ef':'#fff1df';
+  $('school-status').style.color=(s.status||school.status)==='active'?'#08794f':'#9a5b12';
+  $('stat-members').textContent=counts.members||0;$('stat-students').textContent=counts.students||0;$('stat-teachers').textContent=counts.teachers||0;$('stat-classes').textContent=counts.classes||0;
+  $('year-content').innerHTML=y?'<strong>'+esc(y.name)+'</strong><div>'+esc(y.starts_on)+' — '+esc(y.ends_on)+'</div>':'<span class="muted">'+tr('لا توجد سنة دراسية معتمدة حالياً.','Aucune année scolaire en cours.','No current academic year is set.')+'</span>';
+  const departments=workspace.departments||[],classes=workspace.classes||[];
+  $('structure-content').innerHTML=departments.length?departments.map(d=>'<div class="list-item"><strong>'+esc(d.name)+'</strong><small>'+esc(d.slug||'')+'</small></div>').join(''):'<span class="muted">'+tr('لم تُسجل بنيات تربوية بعد.','Aucune structure pédagogique enregistrée.','No academic structures registered yet.')+'</span>';
+  $('classes-list').innerHTML=classes.length?classes.slice(0,30).map(c=>'<div class="list-item"><div><strong>'+esc(c.name)+'</strong><small>'+esc(c.code)+' · '+esc(c.study_level)+(c.study_track?' · '+esc(c.study_track):'')+'</small></div><small>'+esc(c.status)+'</small></div>').join(''):'<p class="muted">'+tr('لا توجد أقسام مسجلة بعد.','Aucune classe enregistrée.','No classes registered yet.')+'</p>';
+  return;
+ }
  $('school-name').textContent=school.name;$('school-meta').textContent=school.slug+' · '+school.timezone+' · '+tr('دورك: ','Votre rôle : ','Your role: ')+school.membershipRole;
  $('school-status').textContent=school.status;$('school-status').style.background=school.status==='active'?'#e6f8ef':'#fff1df';$('school-status').style.color=school.status==='active'?'#08794f':'#9a5b12';
  const [members,students,teachers,classes,years,departments,currentYear,classRows]=await Promise.all([
@@ -159,10 +195,43 @@ async function loadAllClassMembers(role){
 }
 async function loadClassOperations(){
  const school=schools.find(x=>x.id===selectedSchool);
- const allowed=school&&CLASS_MANAGER_ROLES.includes(school.membershipRole)&&school.status==='active';
+ const allowed=school&&(platformManagerMode||CLASS_MANAGER_ROLES.includes(school.membershipRole))&&school.status==='active';
  hide('class-operations-denied');hide('class-operations-forms');
  if(!allowed){show('class-operations-denied');return;}
  show('class-operations-forms');
+ if(platformManagerMode){
+  const workspace=await loadPlatformWorkspace();
+  const years=(workspace.years||[]).filter(x=>x.status==='current'),departments=workspace.departments||[];
+  const classes=(workspace.classes||[]).filter(x=>x.status==='active');
+  const students=workspace.students||[],teachers=workspace.teachers||[],subjects=workspace.subjects||[];
+  const assignments=workspace.assignments||[],enrollments=workspace.enrollments||[];
+  const currentYearIds=new Set(years.map(x=>x.id));
+  classOpsClasses=classes.filter(x=>currentYearIds.has(x.academic_year_id));
+  const activeClassIds=new Set(classOpsClasses.map(x=>x.id));
+  const enrolledStudentIds=new Set(enrollments.filter(x=>activeClassIds.has(x.class_id)).map(x=>x.student_id));
+  classOpsAllStudents=students;
+  classOpsStudents=students.filter(x=>!enrolledStudentIds.has(x.user_id));
+  classOpsTeachers=teachers;classOpsSubjects=subjects;
+  fillSelect('class-year',years,x=>x.name,tr('لا توجد سنة حالية','Aucune année en cours','No current academic year'));
+  if(years.length)$('class-year').value=years[0].id;
+  fillSelect('class-department',departments,x=>x.name,tr('دون قسم تنظيمي','No department','No department'));
+  fillSelect('enroll-class',classOpsClasses,x=>x.name+' ('+x.code+')',tr('اختر القسم','Choisir une classe','Select class'));
+  fillSelect('assign-class',classOpsClasses,x=>x.name+' ('+x.code+')',tr('اختر القسم','Choisir une classe','Select class'));
+  fillSelect('withdraw-class',classOpsClasses,x=>x.name+' ('+x.code+')',tr('اختر القسم','Choisir une classe','Select class'));
+  fillSelect('enroll-student',classOpsStudents,x=>x.display_name,tr('اختر التلميذ النشط','Choisir un élève actif','Select active student'));
+  fillSelect('assign-teacher',classOpsTeachers,x=>x.display_name,tr('اختر الأستاذ النشط','Choisir un enseignant actif','Select active teacher'));
+  fillSelect('assign-subject',classOpsSubjects,x=>x.name,tr('اختر المادة','Choisir une matière','Select subject'));
+  refreshWithdrawStudents(enrollments);
+  const classMap=new Map(classOpsClasses.map(x=>[x.id,x.name]));
+  const teacherMap=new Map(classOpsTeachers.map(x=>[x.user_id,x.display_name]));
+  const subjectMap=new Map(classOpsSubjects.map(x=>[x.id,x.name]));
+  fillSelect('end-assignment',assignments,x=>(classMap.get(x.class_id)||tr('قسم','Classe','Class'))+' · '+(teacherMap.get(x.teacher_id)||tr('أستاذ','Enseignant','Teacher'))+' · '+(subjectMap.get(x.subject_id)||String(x.subject_id||'').slice(0,8)),tr('اختر الإسناد','Choisir une affectation','Select assignment'));
+  const ready=years.length>0;
+  $('create-class-form').querySelector('button[type=submit]').disabled=!ready;
+  for(const id of ['enroll-student-form','assign-teacher-form','withdraw-student-form','end-assignment-form'])$(id).querySelector('button[type=submit]').disabled=!ready;
+  if(!ready)classOpsSay(tr('يجب تحديد سنة دراسية حالية أولاً.','Définissez d’abord une année scolaire actuelle.','Set a current academic year first.'));
+  return;
+ }
  const [years,departments,classes,students,teachers,subjects,assignments]=await Promise.all([
   db.from('school_academic_years').select('id,name,status').eq('school_id',selectedSchool).eq('status','current').order('starts_on',{ascending:false}),
   db.from('school_departments').select('id,name').eq('school_id',selectedSchool).order('name'),
@@ -181,6 +250,7 @@ async function loadClassOperations(){
   if(error)throw error;currentEnrollments=data||[];
  }
  const enrolledStudentIds=new Set(currentEnrollments.map(x=>x.student_id));
+ classOpsAllStudents=students;
  classOpsStudents=students.filter(x=>!enrolledStudentIds.has(x.user_id));
  classOpsTeachers=teachers;classOpsSubjects=subjects.data||[];
  fillSelect('class-year',years.data||[],x=>x.name,tr('لا توجد سنة حالية','Aucune année en cours','No current academic year'));
@@ -210,7 +280,7 @@ async function loadClassOperations(){
 function refreshWithdrawStudents(enrollments=[]){
  const selected=$('withdraw-class').value;
  const enrolledIds=new Set(enrollments.filter(x=>x.class_id===selected).map(x=>x.student_id));
- const eligible=classOpsStudents.filter(x=>enrolledIds.has(x.user_id));
+ const eligible=classOpsAllStudents.filter(x=>enrolledIds.has(x.user_id));
  fillSelect('withdraw-student',eligible,x=>x.display_name,tr('اختر التلميذ المسجل','Choisir un élève inscrit','Select enrolled student'));
 }
 async function submitWithdrawal(event){
@@ -294,7 +364,7 @@ $('enroll-student-form').addEventListener('submit',submitEnrollment);
 $('assign-teacher-form').addEventListener('submit',submitTeacherAssignment);
 $('withdraw-student-form').addEventListener('submit',submitWithdrawal);
 $('end-assignment-form').addEventListener('submit',submitEndAssignment);
-$('withdraw-class').addEventListener('change',async()=>{try{const classId=$('withdraw-class').value;if(!classId){refreshWithdrawStudents([]);return;}const {data,error}=await db.from('school_class_members').select('class_id,student_id').eq('school_id',selectedSchool).eq('class_id',classId).eq('status','active');if(error)throw error;refreshWithdrawStudents(data||[]);}catch(e){classOpsSay(e.message);}});
+$('withdraw-class').addEventListener('change',async()=>{try{const classId=$('withdraw-class').value;if(!classId){refreshWithdrawStudents([]);return;}if(platformManagerMode){refreshWithdrawStudents((platformWorkspace?.enrollments||[]).filter(x=>x.class_id===classId));return;}const {data,error}=await db.from('school_class_members').select('class_id,student_id').eq('school_id',selectedSchool).eq('class_id',classId).eq('status','active');if(error)throw error;refreshWithdrawStudents(data||[]);}catch(e){classOpsSay(e.message);}});
 $('invitation-list').addEventListener('click',e=>{const button=e.target.closest('[data-invitation-revoke]');if(button)revokeInvitation(button.dataset.invitationRevoke,button);});
 $('directory-list').addEventListener('click',async e=>{
  const button=e.target.closest('[data-member-action]');
