@@ -33,7 +33,7 @@ const top=main.querySelector('.top');top.appendChild(toolbar);
 const user=document.createElement('span');user.className='tool-user';user.textContent='GO SVT Maroc';toolbar.appendChild(user);
 const nav=side.querySelector('nav');
 nav.addEventListener('click',e=>{const b=e.target.closest('[data-premium-view]');if(!b)return;document.querySelector('.app-nav [data-view="'+b.dataset.view+'"]')?.click();nav.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));});
-document.querySelector('.app-nav')?.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;nav.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x.dataset.premiumView===b.dataset.premiumView));});
+document.querySelector('.app-nav')?.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;nav.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x.dataset.premiumView===b.dataset.view));});
 document.getElementById('workspace-language').addEventListener('change',e=>applyLanguage(e.target.value));
 document.getElementById('workspace-search').addEventListener('input',e=>{const q=e.target.value.trim().toLocaleLowerCase();document.querySelectorAll('#tiles .tile').forEach(tile=>tile.hidden=!!q&&!tile.textContent.toLocaleLowerCase().includes(q));});
 const observer=new MutationObserver(records=>{if(language==='ar')return;for(const r of records){if(r.type==='childList')r.addedNodes.forEach(n=>{if(n.nodeType===Node.ELEMENT_NODE)translateText(n);else if(n.nodeType===Node.TEXT_NODE){const t=n.nodeValue.trim(),v=dict[language]?.[t];if(v)n.nodeValue=n.nodeValue.replace(t,v);}});}});
