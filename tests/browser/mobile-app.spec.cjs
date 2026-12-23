@@ -32,7 +32,7 @@ test('virtual school app opens the role-aware home dashboard and all five app se
   await page.locator('#login-button').click();
   await expect(page.locator('#dashboard')).toBeVisible();
   await expect(page.locator('#home-view')).toBeVisible();
-  await expect(page.locator('#overview-services')).toHaveText('7');
+  await expect(page.locator('#overview-services')).toHaveText('9');
   await expect(page.locator('#overview-role')).toContainText('تلميذ(ة)');
   await expect(page.locator('#school-view')).toBeHidden();
   await expect(page.locator('#chat-frame')).not.toHaveAttribute('src',/.+/);
