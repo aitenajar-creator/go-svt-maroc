@@ -195,6 +195,13 @@ async function loadPlatformManagementEntry(user){
    const desc=document.createElement('small');desc.textContent=t3('تواصل خاص وآمن مع أعضاء المنصة','Échanges privés et sécurisés avec les membres','Private, secure communication with platform members');
    link.append(icon,title,desc);grid.append(link);
   }
+  if((ownerAccess||permissions.includes('schools.manage'))&&!document.getElementById('platform-school-classes-entry')){
+   const link=document.createElement('a');link.id='platform-school-classes-entry';link.className='tile';link.href='/school-admin.html';
+   const icon=document.createElement('span');icon.className='ico';icon.textContent='🏫';
+   const title=document.createElement('strong');title.textContent=t3('إدارة الأقسام والتسجيلات','Gestion des classes et inscriptions','Classes and enrollment management');
+   const desc=document.createElement('small');desc.textContent=t3('إدارة الأقسام والتلاميذ وإسناد الأساتذة بتفويض موثق','Gérer les classes, élèves et affectations avec délégation auditée','Manage classes, students and teacher assignments with audited delegation');
+   link.append(icon,title,desc);grid.append(link);
+  }
  }catch(error){console.warn('[GO SVT] platform management entry unavailable:',error);}
 }
 async function loadNotifications(uid,requestId=sessionLoadGeneration){
