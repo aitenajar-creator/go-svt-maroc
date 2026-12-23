@@ -64,7 +64,7 @@ test('school invitations are role-scoped, single-use, email-bound and audited',a
    returns bytea language sql immutable as
    'select decode(md5(p_value)||md5(p_algorithm||chr(58)||p_value),''hex'')';
   `);
-  const migration=source('supabase/migrations/20261223001100_school_membership_invitations.sql')
+  const migration=source('supabase/migrations/20261223201000_school_membership_invitations.sql')
    .replace(/create extension if not exists pgcrypto with schema extensions;/i,'');
   await db.exec(migration);
   await as(ids.admin,'admin@example.org');
@@ -120,7 +120,7 @@ test('school invitations are role-scoped, single-use, email-bound and audited',a
 });
 
 test('invitation migration exposes only bounded RPC operations and requires verified matching email',()=>{
- const sql=source('supabase/migrations/20261223001100_school_membership_invitations.sql');
+ const sql=source('supabase/migrations/20261223201000_school_membership_invitations.sql');
  assert.match(sql,/token_hash text not null unique/i);
  assert.match(sql,/v_inv\.email<>v_email/i);
  assert.match(sql,/email_verified/i);

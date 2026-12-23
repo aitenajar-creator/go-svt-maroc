@@ -4,7 +4,7 @@ const {source}=require('./helpers.cjs');
 const {PGlite}=require('@electric-sql/pglite');
 
 test('school class management operations are permission checked and audited',()=>{
- const sql=source('supabase/migrations/20261223001200_school_class_management_operations.sql');
+ const sql=source('supabase/migrations/20261223201100_school_class_management_operations.sql');
  for(const name of [
   'gosvt_school_admin_create_class',
   'gosvt_school_admin_enroll_student',
@@ -44,9 +44,9 @@ test('school class management operations are permission checked and audited',()=
 test('school class management migration is registered after invitation foundation',()=>{
  const manifest=JSON.parse(source('supabase/project-manifest.json'));
  const migrations=manifest.projects.main.migrations;
- const invite=migrations.indexOf('20261223001100_school_membership_invitations.sql');
- const classes=migrations.indexOf('20261223001200_school_class_management_operations.sql');
- const batch=migrations.indexOf('20261223001300_school_class_management_batch_archive.sql');
+ const invite=migrations.indexOf('20261223201000_school_membership_invitations.sql');
+ const classes=migrations.indexOf('20261223201100_school_class_management_operations.sql');
+ const batch=migrations.indexOf('20261223201200_school_class_management_batch_archive.sql');
  assert.ok(invite>=0 && classes>invite && batch>classes);
 });
 
@@ -180,8 +180,8 @@ test('school class operations enforce tenant, role, capacity and audit rules in 
    grant execute on all functions in schema auth to authenticated;
    grant select,insert,update,delete on public.school_classes,public.school_class_members,public.school_teacher_assignments to authenticated;
   `);
-  await db.exec(source('supabase/migrations/20261223001200_school_class_management_operations.sql'));
-  await db.exec(source('supabase/migrations/20261223001300_school_class_management_batch_archive.sql'));
+  await db.exec(source('supabase/migrations/20261223201100_school_class_management_operations.sql'));
+  await db.exec(source('supabase/migrations/20261223201200_school_class_management_batch_archive.sql'));
   await as(ids.owner);
   await assert.rejects(
    db.query("insert into public.school_classes(school_id,academic_year_id,name,code,study_level,capacity) values($1,$2,'Direct write','DIRECT','TC',30)",[ids.school,ids.year]),

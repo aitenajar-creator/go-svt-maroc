@@ -5,7 +5,7 @@ const {PGlite}=require('@electric-sql/pglite');
 const {source}=require('./helpers.cjs');
 
 test('delegated class workspace is audited, tenant-scoped and restricted to schools.manage',()=>{
- const sql=source('supabase/migrations/20261223001400_platform_school_class_management_workspace.sql');
+ const sql=source('supabase/migrations/20261223201300_platform_school_class_management_workspace.sql');
  const start=sql.indexOf('create or replace function public.gosvt_platform_school_class_workspace(');
  const end=sql.indexOf('revoke all on function public.gosvt_platform_school_class_workspace',start);
  const body=sql.slice(start,end);
@@ -29,8 +29,8 @@ test('unified app and school admin use the audited workspace for delegated manag
  const admin=source('school-admin.js');
  const manifest=JSON.parse(source('supabase/project-manifest.json'));
  const migrations=manifest.projects.main.migrations;
- const classes=migrations.indexOf('20261223001300_school_class_management_batch_archive.sql');
- const workspace=migrations.indexOf('20261223001400_platform_school_class_management_workspace.sql');
+ const classes=migrations.indexOf('20261223201200_school_class_management_batch_archive.sql');
+ const workspace=migrations.indexOf('20261223201300_platform_school_class_management_workspace.sql');
  assert.match(app,/permissions\.includes\('schools\.manage'\)/);
  assert.match(app,/platform-school-classes-entry/);
  assert.match(app,/link\.href='\/school-admin\.html'/);
@@ -105,7 +105,7 @@ test('workspace read RPC returns only the selected institution and writes an aud
    grant usage on schema public,auth,gosvt_governance_private to authenticated;
    grant execute on function auth.uid() to authenticated;
   `);
-  await db.exec(source('supabase/migrations/20261223001400_platform_school_class_management_workspace.sql'));
+  await db.exec(source('supabase/migrations/20261223201300_platform_school_class_management_workspace.sql'));
   await as(ids.reader);
   await assert.rejects(db.query('select public.gosvt_platform_school_class_workspace($1)',[ids.schoolA]),/platform_school_manage_not_authorized/);
   await as(ids.manager);
