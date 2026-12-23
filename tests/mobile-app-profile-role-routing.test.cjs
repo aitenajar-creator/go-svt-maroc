@@ -33,7 +33,7 @@ test('mobile app labels normalized school and finance roles exactly once', () =>
 });
 
 test('finance manager tile describes only the currently available school overview', () => {
-  assert.match(html, /financeManager\)\)out\.push\(tile\('📊',t3\('لوحة المؤسسة','Tableau de bord de l’établissement','School overview'\)/);
+  assert.match(html, /roleSet\\.has\\('financeManager'\\)\\)out\\.push\\(tile\\('📊',t3\\('لوحة المؤسسة','Tableau de bord de l’établissement','School overview'\\)/);
   assert.match(html, /ملخص المؤسسة والسنة الدراسية والبنية التربوية/);
   assert.doesNotMatch(html, /الإدارة المالية والمدرسية|Finance and school management/);
 });
