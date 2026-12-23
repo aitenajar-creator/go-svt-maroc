@@ -13,7 +13,9 @@ test('unified school app starts in the school workspace with the premium forest 
   assert.match(html,/setActiveView\('school'\)/);
   assert.doesNotMatch(html,/setActiveView\('chats'\)/);
   assert.match(html,/embedded=1&v=20261223-10/);
-  assert.match(html,/href="\/chat\.html\?v=20261223-10"/);\n  assert.match(html,/المراسلات المدرسية[^\\n]*\/chat\\.html\\?v=20261223-10/);\n  assert.doesNotMatch(html,/chat\\.html\\?v=20261223-8/);
+  assert.match(html,/href="\/chat\.html\?v=20261223-10"/);
+  assert.ok(html.includes("out.push(tile('💬','المراسلات المدرسية','المحادثات المباشرة مع أعضاء المؤسسة','/chat.html?v=20261223-10'))"));
+  assert.doesNotMatch(html,/chat\.html\?v=20261223-8/);
 
   assert.match(css,/--forest-950:#08251f/);
   assert.match(css,/#premium-sidebar/);
