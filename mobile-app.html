@@ -121,10 +121,11 @@ if(roleSet.has('admin'))out.push(tile('🏫','إدارة المؤسسة','تدب
 out.push(tile('💬','المراسلات المدرسية','المحادثات المباشرة مع أعضاء المؤسسة','/chat.html?v=20261223-10'));
 return out.length?out.join(''):tile('🌐','الموقع الرئيسي','الدروس والموارد التعليمية','/');
 }
-async function loadNotifications(uid){
+async function loadNotifications(uid,requestId=sessionLoadGeneration){
 const box=$('notification-list');if(!box||!uid)return;
 box.innerHTML='<p class="muted">جارٍ تحميل التنبيهات...</p>';
 const {data,error}=await client.from('user_notifications').select('id,notification_type,title,message,action_url,created_at,read_at').eq('user_id',uid).order('created_at',{ascending:false}).limit(15);
+if(requestId!==sessionLoadGeneration||currentUser?.id!==uid)return;
 if(error)throw error;
 setNotificationBadge((data||[]).filter(n=>!n.read_at).length);
 if(!data?.length){box.innerHTML='<p class="muted">لا توجد تنبيهات جديدة.</p>';return;}
@@ -134,11 +135,11 @@ const title=esc(n.title||'تنبيه مدرسي'),body=esc(n.message||''),date=e
 return '<article class="notification '+(!n.read_at?'unread':'')+'"><strong>'+title+'</strong><p>'+body+'</p><small>'+date+'</small>'+(safeUrl?'<p><a href="'+esc(safeUrl)+'">فتح التفاصيل</a></p>':'')+(!n.read_at?'<p><button class="secondary" type="button" data-read-notification="'+esc(n.id)+'">تحديد كمقروء</button></p>':'')+'</article>';
 }).join('');
 }
-async function bindNotificationRealtime(uid){
+async function bindNotificationRealtime(uid,requestId=sessionLoadGeneration){
 if(notificationChannel){await client.removeChannel(notificationChannel);notificationChannel=null;}
-if(!uid)return;
+if(!uid||requestId!==sessionLoadGeneration||currentUser?.id!==uid)return;
 notificationChannel=client.channel('user-notifications:'+uid)
-.on('postgres_changes',{event:'*',schema:'public',table:'user_notifications',filter:'user_id=eq.'+uid},()=>{if(currentUser?.id===uid)loadNotifications(uid).catch(e=>message('dashboard-status',e.message));})
+.on('postgres_changes',{event:'*',schema:'public',table:'user_notifications',filter:'user_id=eq.'+uid},()=>{if(currentUser?.id===uid&&requestId===sessionLoadGeneration)loadNotifications(uid,requestId).catch(e=>{if(requestId===sessionLoadGeneration)message('dashboard-status',e.message);});})
 .subscribe((state)=>{if(state==='CHANNEL_ERROR'||state==='TIMED_OUT')message('dashboard-status','تعذر الاتصال الفوري بالتنبيهات؛ يمكنك تحديثها يدوياً.');});
 }
 async function showSession(user){
@@ -184,9 +185,9 @@ $('role-notice').innerHTML='';
 $('account-identity').textContent=user.email||'حساب GO SVT Maroc';
 const userChip=document.querySelector('#premium-toolbar .tool-user');if(userChip){userChip.textContent=profile?.display_name||user.email||'حسابي';userChip.title=user.email||'';userChip.setAttribute('aria-label','الحساب: '+(user.email||''));}
 setActiveView('school');
-await loadNotifications(user.id);
+await loadNotifications(user.id,requestId);
 if(requestId!==sessionLoadGeneration||currentUser?.id!==user.id)return;
-await bindNotificationRealtime(user.id);
+await bindNotificationRealtime(user.id,requestId);
 if(requestId!==sessionLoadGeneration||currentUser?.id!==user.id)return;
 refreshPushControl().catch(error=>pushStatus('تعذر فحص إعدادات الإشعارات: '+error.message,true));
 }
