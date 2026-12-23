@@ -202,19 +202,25 @@ test('institution-scoped messaging isolates each school and preserves global thr
    ['مراسلة عامة','Message général','Global message','عام','Général','Global',['student'],'Platform-wide official communication']
   );
   assert.equal(global.rows[0].recipient_count,1);
+  await admin();
   const globalRow=(await db.query('select id,school_id from public.platform_contact_threads where manager_id=$1 and recipient_id=$2',[ids.manager,ids.student])).rows[0];
+  await as(ids.manager);
   assert.equal(globalRow.school_id,null,'legacy/global scope remains NULL');
   const schoolAResult=await send(ids.schoolA);
   const schoolBResult=await send(ids.schoolB);
   assert.equal(schoolAResult.rows[0].recipient_count,1);
   assert.equal(schoolBResult.rows[0].recipient_count,1);
+  await admin();
   const scoped=(await db.query('select id,school_id from public.platform_contact_threads where manager_id=$1 and recipient_id=$2 and school_id is not null order by school_id',[ids.manager,ids.student])).rows;
+  await as(ids.manager);
   assert.equal(scoped.length,2,'one recipient has separate threads for the two institutions');
   assert.notEqual(scoped[0].id,scoped[1].id);
   assert.deepEqual(scoped.map(x=>x.school_id).sort(),[ids.schoolA,ids.schoolB].sort());
   const onlyA=await send(ids.schoolA,['teacher']);
   assert.equal(onlyA.rows[0].recipient_count,1,'only the teacher who is an active member of school A is selected');
+  await admin();
   assert.equal((await db.query('select count(*)::int n from public.platform_contact_threads where manager_id=$1 and recipient_id=$2 and school_id=$3',[ids.manager,ids.teacherB,ids.schoolA])).rows[0].n,0,'a member of school B is never included in school A messaging');
+  await as(ids.manager);
   await assert.rejects(send(ids.suspendedSchool),/platform_contact_school_not_active/);
   const choices=(await db.query('select * from public.gosvt_platform_contact_list_active_schools(null,100,0)')).rows;
   assert.equal(choices.length,2,'only active schools are selectable');
