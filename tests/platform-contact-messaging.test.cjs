@@ -36,11 +36,11 @@ test('platform private messaging creates isolated threads, supports replies and 
  try{
   await db.exec(fixture);
   await db.exec("update public.virtual_schools set name=case slug when 'school-a' then 'School A' when 'school-b' then 'School B' when 'school-suspended' then 'Suspended School' else name end");
-  let base=source('supabase/migrations/20261223200300_platform_announcement_center.sql');
+  let base=source('supabase/migrations/20261223214413_platform_announcement_center.sql');
   const a=base.indexOf('-- Supabase Realtime is optional'),b=base.indexOf('comment on table public.platform_announcements',a);
   base=base.slice(0,a)+base.slice(b);await db.exec(base);
-  await db.exec(source('supabase/migrations/20261223200500_platform_direct_messaging.sql'));
-  let notificationMigration=source('supabase/migrations/20261223200600_platform_contact_notifications.sql');
+  await db.exec(source('supabase/migrations/20261223214418_platform_direct_messaging.sql'));
+  let notificationMigration=source('supabase/migrations/20261223214420_platform_contact_notifications.sql');
   const publicationStart=notificationMigration.indexOf('-- Add only the user\'s own notification event table to the existing publication.');
   const publicationEnd=notificationMigration.indexOf('\n\ncomment on table public.platform_contact_notifications',publicationStart);
   if(publicationStart>=0&&publicationEnd>publicationStart)notificationMigration=notificationMigration.slice(0,publicationStart)+notificationMigration.slice(publicationEnd);
@@ -136,7 +136,7 @@ test('platform private messaging creates isolated threads, supports replies and 
  }finally{await db.close();}
 });
 test('platform direct messaging migration has no direct client table grants and caps all RPCs',()=>{
- const sql=source('supabase/migrations/20261223200500_platform_direct_messaging.sql');
+ const sql=source('supabase/migrations/20261223214418_platform_direct_messaging.sql');
  assert.match(sql,/alter table public\.platform_contact_threads enable row level security/i);
  assert.match(sql,/alter table public\.platform_contact_messages enable row level security/i);
  assert.match(sql,/revoke all on public\.platform_contact_threads from public,anon,authenticated/i);
@@ -151,7 +151,7 @@ test('platform direct messaging migration has no direct client table grants and 
 
 
 test('contact notification migration limits rows to their owner and avoids exposing message bodies',()=>{
- const sql=source('supabase/migrations/20261223200600_platform_contact_notifications.sql');
+ const sql=source('supabase/migrations/20261223214420_platform_contact_notifications.sql');
  assert.match(sql,/alter table public\.platform_contact_notifications enable row level security/i);
  assert.match(sql,/using\s*\(user_id=\(select auth\.uid\(\)\)\)/i);
  assert.match(sql,/revoke all on public\.platform_contact_notifications from public,anon,authenticated/i);
@@ -179,16 +179,16 @@ test('institution-scoped messaging isolates each school and preserves global thr
  try{
   await db.exec(fixture);
   await db.exec("update public.virtual_schools set name=case slug when 'school-a' then 'School A' when 'school-b' then 'School B' when 'school-suspended' then 'Suspended School' else name end");
-  let base=source('supabase/migrations/20261223200300_platform_announcement_center.sql');
+  let base=source('supabase/migrations/20261223214413_platform_announcement_center.sql');
   const a=base.indexOf('-- Supabase Realtime is optional'),b=base.indexOf('comment on table public.platform_announcements',a);
   base=base.slice(0,a)+base.slice(b);await db.exec(base);
-  await db.exec(source('supabase/migrations/20261223200500_platform_direct_messaging.sql'));
-  let notification=source('supabase/migrations/20261223200600_platform_contact_notifications.sql');
+  await db.exec(source('supabase/migrations/20261223214418_platform_direct_messaging.sql'));
+  let notification=source('supabase/migrations/20261223214420_platform_contact_notifications.sql');
   const ps=notification.indexOf("-- Add only the user's own notification event table to the existing publication.");
   const pe=notification.indexOf('\n\ncomment on table public.platform_contact_notifications',ps);
   if(ps>=0&&pe>ps)notification=notification.slice(0,ps)+notification.slice(pe);
   await db.exec(notification);
-  await db.exec(source('supabase/migrations/20261223200700_platform_school_scoped_messaging.sql'));
+  await db.exec(source('supabase/migrations/20261223214422_platform_school_scoped_messaging.sql'));
   await as(ids.owner);
   await db.query('select public.gosvt_platform_set_manager($1,$2,true,$3)',[
    ids.manager,['schools.read','communications.send'],'Grant scoped institution messaging'
@@ -247,16 +247,16 @@ test('institution-scoped messaging rejects oversized audiences before any thread
  const admin=async()=>db.exec('reset role;');
  try{
   await db.exec(fixture);
-  let base=source('supabase/migrations/20261223200300_platform_announcement_center.sql');
+  let base=source('supabase/migrations/20261223214413_platform_announcement_center.sql');
   const a=base.indexOf('-- Supabase Realtime is optional'),b=base.indexOf('comment on table public.platform_announcements',a);
   base=base.slice(0,a)+base.slice(b);await db.exec(base);
-  await db.exec(source('supabase/migrations/20261223200500_platform_direct_messaging.sql'));
-  let notification=source('supabase/migrations/20261223200600_platform_contact_notifications.sql');
+  await db.exec(source('supabase/migrations/20261223214418_platform_direct_messaging.sql'));
+  let notification=source('supabase/migrations/20261223214420_platform_contact_notifications.sql');
   const ps=notification.indexOf("-- Add only the user's own notification event table to the existing publication.");
   const pe=notification.indexOf('\n\ncomment on table public.platform_contact_notifications',ps);
   if(ps>=0&&pe>ps)notification=notification.slice(0,ps)+notification.slice(pe);
   await db.exec(notification);
-  await db.exec(source('supabase/migrations/20261223200700_platform_school_scoped_messaging.sql'));
+  await db.exec(source('supabase/migrations/20261223214422_platform_school_scoped_messaging.sql'));
   await as(ids.owner);
   await db.query('select public.gosvt_platform_set_manager($1,$2,true,$3)',[
    ids.manager,['schools.read','communications.send'],'Grant scoped institution messaging'
@@ -291,7 +291,7 @@ test('institution-scoped messaging rejects oversized audiences before any thread
 
 
 test('institution-scoped messaging migration keeps legacy RPCs and gates every new endpoint',()=>{
- const sql=source('supabase/migrations/20261223200700_platform_school_scoped_messaging.sql');
+ const sql=source('supabase/migrations/20261223214422_platform_school_scoped_messaging.sql');
  assert.match(sql,/add column if not exists school_id uuid references public\.virtual_schools\(id\)/i);
  assert.match(sql,/where school_id is null/i);
  assert.match(sql,/where school_id is not null/i);
