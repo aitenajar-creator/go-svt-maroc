@@ -94,7 +94,8 @@
         "20261223001000_school_admin_membership_lifecycle.sql",
         "20261223001100_school_membership_invitations.sql",
         "20261223001200_school_class_management_operations.sql",
-        "20261223001300_school_class_management_batch_archive.sql"
+        "20261223001300_school_class_management_batch_archive.sql",
+        "20261223001400_platform_school_class_management_workspace.sql"
       ]
     },
     "teacher-community": {
