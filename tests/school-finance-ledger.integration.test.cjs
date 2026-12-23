@@ -125,7 +125,7 @@ test('school finance ledger enforces role scope, audited creation and owner/admi
 
 test('finance migration keeps ledger tables inaccessible directly and exposes only authenticated RPCs',async()=>{
  const migration=fs.readFileSync(path.resolve(__dirname,'..','supabase/migrations/20261223214445_school_finance_ledger.sql'),'utf8');
- assert.equal((migration.match(/references public\\.virtual_schools\\(id\\) on delete restrict/g)||[]).length,2,'financial and audit history must prevent hard school deletion');
+ assert.equal((migration.match(/references public\.virtual_schools\(id\) on delete restrict/g)||[]).length,2,'financial and audit history must prevent hard school deletion');
  const db=new PGlite();
  try{
   await db.exec(`
