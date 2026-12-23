@@ -48,13 +48,19 @@ function renderClassResources(){
  box.innerHTML=state.resources.length?state.resources.map(r=>'<article class="ss-row"><div><strong>'+esc(r.title)+'</strong><small>'+esc(r.lesson_topic||'مورد عام')+' · '+resourceLabels[r.resource_type]+'</small><p>'+esc(r.description||'')+'</p>'+(r.file_name?'<small>📎 '+esc(r.file_name)+'</small>':'')+'</div>'+(r.resource_url?'<a href="'+esc(r.resource_url)+'" target="_blank" rel="noopener noreferrer">فتح الرابط ↗</a>':r.signed_url?'<a href="'+esc(r.signed_url)+'" target="_blank" rel="noopener noreferrer">فتح الملف ↗</a>':'<span class="ss-status">الملف غير متاح مؤقتاً</span>')+'</article>').join(''):'<div class="ss-empty">لا توجد موارد منشورة لهذا القسم حالياً. ستظهر هنا الموارد التي يشاركها أستاذك.</div>';
 }
 async function loadClassResources(){
- if(!state.activeClass)return;
- const {data,error}=await client.from('school_class_resources').select('id,title,lesson_topic,description,resource_type,resource_url,storage_path,file_name,created_at').eq('school_id',state.activeClass.school_id).eq('class_id',state.activeClass.id).eq('is_published',true).order('created_at',{ascending:false});
- if(error)throw error;state.resources=await Promise.all((data||[]).map(async r=>{
+ const activeClass=state.activeClass;
+ if(!activeClass||!state.user)return;
+ const classId=activeClass.id,schoolId=activeClass.school_id,userId=state.user.id;
+ const {data,error}=await client.from('school_class_resources').select('id,title,lesson_topic,description,resource_type,resource_url,storage_path,file_name,created_at').eq('school_id',schoolId).eq('class_id',classId).eq('is_published',true).order('created_at',{ascending:false});
+ if(error)throw error;
+ if(state.user?.id!==userId||state.activeClass?.id!==classId||state.activeClass?.school_id!==schoolId)return;
+ const signedResources=await Promise.all((data||[]).map(async r=>{
   if(!r.storage_path)return r;
   const {data:signed,error:signedError}=await client.storage.from(RESOURCE_BUCKET).createSignedUrl(r.storage_path,600);
   return {...r,signed_url:signedError?null:signed?.signedUrl||null};
  }));
+ if(state.user?.id!==userId||state.activeClass?.id!==classId||state.activeClass?.school_id!==schoolId)return;
+ state.resources=signedResources;
  renderClassResources();say('تم تحديث الموارد التعليمية للقسم.');
 }
 
