@@ -77,7 +77,7 @@ test('workspace shell stays focused on sign-in and exposes useful search feedbac
   await page.locator('#password').fill('fixture-password');
   await page.locator('#login-button').click();
   await expect(page.locator('#premium-sidebar')).toBeVisible();
-  await expect(page.locator('#premium-toolbar .tool-user')).toContainText('student@example.invalid');
+  await expect(page.locator('#premium-toolbar .tool-user')).toContainText('Fixture Student');
   await page.locator('#workspace-search').fill('خدمة غير موجودة');
   await expect(page.locator('#school-view')).toBeVisible();
   await expect(page.locator('#workspace-search-status')).toContainText('لا توجد خدمة مطابقة');
