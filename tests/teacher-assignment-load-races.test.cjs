@@ -23,6 +23,13 @@ test('teacher assignment changes invalidate every previous asynchronous loader',
  new Function(js);
 });
 
+test('teacher homework and assessment records retain their school and class scope',()=>{
+ const assessments=js.split('\n').find(line=>line.startsWith('async function loadAssessments('));
+ const homework=js.split('\n').find(line=>line.startsWith('async function loadHomework('));
+ assert.match(assessments,/select\('id,school_id,class_id,title,/);
+ assert.match(homework,/select\('id,school_id,class_id,title,/);
+});
+ 
 test('assignment switching clears previous-class data and open editors before loading',()=>{
  const load=js.split('\n').find(line=>line.startsWith('async function loadAssignment(){'));
  assert.match(load,/state\.students=\[\]/);
