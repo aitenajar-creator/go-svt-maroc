@@ -32,8 +32,11 @@ test('mobile app labels normalized school and finance roles exactly once', () =>
   assert.equal((html.match(/financeManager:'المسؤول المالي'/g) || []).length, 1);
 });
 
-test('school management and finance manager roles route to the dedicated finance workspace', () => {
-  assert.ok(html.includes("if(roleSet.has('schoolAdmin')||roleSet.has('financeManager'))out.push(tile('📊',t3('الإدارة المالية','Gestion financière','Finance management')"));
+test('only owners, school administrators and finance managers route to the finance workspace', () => {
+  assert.match(html, /function roleTiles\(roleSet,canManageFinance=false\)/);
+  assert.match(html, /if\(canManageFinance\|\|roleSet\.has\('financeManager'\)\)/);
+  assert.match(html, /let canManageFinance=membershipRoles\.some\(x=>\['school_owner','school_admin'\]\.includes\(x\)\)/);
+  assert.match(html, /canManageFinance=\['school_owner','school_admin'\]\.includes\(profileRole\)/);
   assert.match(html, /تسجيل المداخيل والمصاريف وتتبع الرصيد وسجل العمليات/);
   assert.match(html, /\/school-finance\.html/);
   assert.doesNotMatch(html, /الإدارة المالية والمدرسية|Finance and school management/);
