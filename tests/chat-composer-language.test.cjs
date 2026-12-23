@@ -22,7 +22,7 @@ test('chat sends are bound to the initiating account and conversation',()=>{
 
 test('chat translations never rewrite user-authored message bodies or participant names',()=>{
   const html=source('chat.html');
-  assert.match(html,/data-no-translate>\'+esc\(m\.body\|\|\x27\x27\)/);
+  assert.ok(html.includes("'<span data-no-translate>'+esc(m.body||'')+'</span>'"));
   assert.match(html,/data-no-translate style="display:block/);
   assert.match(html,/toLocaleString\(locale/);
   assert.match(html,/toLocaleTimeString\(locale/);
