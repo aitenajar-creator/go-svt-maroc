@@ -1,0 +1,44 @@
+/* GO SVT Maroc — premium responsive school workspace */
+:root{--navy:#102b73;--blue:#1769e8;--violet:#6335d8;--green:#079b68;--ink:#172554;--muted:#64748b;--surface:#fff;--line:#e5eaf5;--canvas:#f3f5ff;--shadow:0 14px 38px rgba(27,48,111,.09)}
+html{background:var(--canvas)}body{background:radial-gradient(ellipse at 78% 0%,#e1e9ff 0,transparent 34%),linear-gradient(135deg,#f4f6ff,#f8faff 55%,#edf3ff);color:var(--ink);font-family:Cairo,Tahoma,sans-serif}
+.app{width:calc(100% - 286px);max-width:1660px;min-height:100vh;margin:0 0 0 auto;padding:14px 24px 34px}
+.top{min-height:66px;padding:8px 0 16px;gap:18px}
+.brand{font-size:18px;color:var(--navy)}.logo{width:48px;height:48px;border-radius:16px;background:linear-gradient(145deg,#102b73,#1769e8);box-shadow:0 8px 20px #174caa30;color:#fff}
+.brand small{color:#7382a5;font-size:11px}
+.hero{position:relative;overflow:hidden;min-height:190px;padding:28px 34px;border-radius:27px;background:linear-gradient(110deg,#102b73 0%,#174cb9 52%,#2586ee 100%);box-shadow:0 18px 40px #123d9630}
+.hero:after{content:"";position:absolute;width:310px;height:310px;border:1px solid #ffffff24;border-radius:50%;inset-inline-end:8%;top:-190px;box-shadow:0 0 0 35px #ffffff0b,0 0 0 75px #ffffff08}
+.hero .eyebrow{color:#c8dcff;letter-spacing:.12em}.hero h1{font-size:clamp(25px,3vw,38px);line-height:1.35;max-width:720px}.hero p{max-width:700px;color:#e3edff;font-size:14px}
+.panel{margin-top:18px;padding:22px;border:1px solid #e4e9f7;border-radius:23px;background:rgba(255,255,255,.94);box-shadow:var(--shadow)}
+#dashboard{min-height:520px}.welcome{padding-bottom:14px;border-bottom:1px solid var(--line)}.welcome h2{font-size:21px;color:var(--navy)}.welcome .muted{margin:3px 0 0}
+.role{background:#eaf2ff;color:#1756bd;padding:7px 13px}
+.app-nav{display:none}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.tile{min-height:148px;padding:18px;border-radius:19px;border:1px solid #e4eaf7;background:linear-gradient(145deg,#fff,#f7f9ff);box-shadow:0 6px 18px #233b790a;transition:transform .2s,box-shadow .2s,border-color .2s}
+.tile:hover{transform:translateY(-3px);border-color:#b9ccf5;box-shadow:0 14px 28px #233b7918}
+.tile .ico{display:grid;place-items:center;width:43px;height:43px;border-radius:14px;background:#eaf1ff;font-size:23px}
+.tile strong{font-size:14px;color:#172b63;margin-top:12px}.tile small{font-size:11px;color:#71809e}
+.actions{gap:12px}.secondary,.install{border:1px solid #dce5f7;border-radius:13px;color:#244b9a;background:#fff}
+.primary{background:linear-gradient(100deg,#145ed4,#287fe9);box-shadow:0 8px 18px #1769e82c}
+.notifications{border-top-color:var(--line)}.notification{padding:14px 4px;border-bottom-color:#edf0f8}.notification strong{color:#172b63;font-size:13px}
+.chat-frame{height:min(68vh,760px);min-height:570px;border:1px solid #e2e8f5;border-radius:18px;background:#f6f8ff}
+#premium-sidebar{position:fixed;z-index:20;inset:0 0 0 auto;width:258px;padding:22px 16px 18px;background:linear-gradient(180deg,#102b73,#123b91 68%,#0c286b);color:#fff;display:flex;flex-direction:column;box-shadow:8px 0 34px #102b7315}
+#premium-sidebar .side-brand{display:flex;align-items:center;gap:12px;padding:5px 7px 25px;border-bottom:1px solid #ffffff20}
+#premium-sidebar .side-mark{width:49px;height:49px;border-radius:16px;background:linear-gradient(145deg,#fff,#dce8ff);color:#1749a9;display:grid;place-items:center;font-size:25px;font-weight:900}
+#premium-sidebar .side-name{font-size:17px;font-weight:900;line-height:1.4}#premium-sidebar .side-name small{display:block;color:#c6d7ff;font-size:10px;font-weight:600}
+#premium-sidebar nav{display:grid;gap:7px;padding-top:22px}
+#premium-sidebar button{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:13px;padding:12px 13px;background:transparent;color:#dce7ff;text-align:right;font:700 13px Cairo;cursor:pointer;transition:.18s}
+#premium-sidebar button .side-icon{width:25px;text-align:center;font-size:17px}
+#premium-sidebar button:hover,#premium-sidebar button.active{background:linear-gradient(100deg,#1874ee,#2592f4);color:white;box-shadow:0 7px 18px #071e583b}
+#premium-sidebar .side-foot{margin-top:auto;padding:15px 12px;border:1px solid #ffffff24;border-radius:16px;background:#ffffff0d;color:#dce7ff;font-size:11px;line-height:1.9}
+#premium-toolbar{display:flex;align-items:center;gap:12px;flex:1;max-width:760px}
+#premium-toolbar .search-wrap{position:relative;flex:1}
+#premium-toolbar input{width:100%;border:1px solid #e1e7f5;border-radius:30px;padding:12px 42px 12px 16px;background:#fff;color:#172554;outline:none;font:600 12px Cairo;box-shadow:0 5px 18px #233b7909}
+#premium-toolbar input:focus{border-color:#8eb3f4;box-shadow:0 0 0 4px #1769e815}
+#premium-toolbar .search-icon{position:absolute;right:15px;top:9px;font-size:17px;color:#47639e}
+#premium-toolbar select{border:1px solid #e1e7f5;border-radius:12px;background:#fff;color:#244b9a;padding:10px 12px;font:700 11px Cairo}
+#premium-toolbar .tool-user{font-size:11px;font-weight:800;color:#334a81;white-space:nowrap}
+#dashboard-status{margin-top:14px}
+@media(max-width:900px){.app{width:100%;padding:10px 15px 100px}#premium-sidebar{display:none}.top{flex-wrap:wrap}#premium-toolbar{order:3;flex-basis:100%;max-width:none}.hero{min-height:160px;padding:23px}.app-nav{display:grid;bottom:env(safe-area-inset-bottom);top:auto;position:sticky;margin:15px 0 12px;box-shadow:0 8px 24px #1b306f12;background:#fff}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:17px}.chat-view{margin:0}.chat-frame{height:65dvh;min-height:500px}}
+@media(max-width:480px){.app{padding-inline:10px}.hero{border-radius:21px;padding:20px}.hero h1{font-size:24px}.grid{gap:9px}.tile{min-height:130px;padding:13px}.tile strong{font-size:12px}.tile small{font-size:10px}.panel{border-radius:18px;padding:14px}#premium-toolbar select{padding:9px 8px}.chat-frame{min-height:460px}}
+@media(min-width:901px){.app-nav{display:none!important}#dashboard{display:block}#school-view .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+[dir=ltr] #premium-sidebar{inset:0 auto 0 0;box-shadow:-8px 0 34px #102b7315}[dir=ltr] .app{margin:0 auto 0 0}[dir=ltr] #premium-sidebar button{text-align:left}[dir=ltr] #premium-toolbar input{padding:12px 16px 12px 42px}[dir=ltr] #premium-toolbar .search-icon{right:auto;left:15px}
