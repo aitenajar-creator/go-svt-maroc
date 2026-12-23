@@ -5478,29 +5478,38 @@
     }
     if (el.tagName === 'INPUT' && /^(button|submit|reset)$/i.test(el.type)) {
       var inputOriginal = el.getAttribute('data-gosvt-original-value');
-      if (inputOriginal == null) {
+      var lastInputValue = el.getAttribute('data-gosvt-last-value');
+      if (inputOriginal == null || (lastInputValue != null && el.value !== lastInputValue)) {
         inputOriginal = el.value;
         el.setAttribute('data-gosvt-original-value', inputOriginal);
       }
       el.value = translate(inputOriginal, lang);
+      el.setAttribute('data-gosvt-last-value', el.value);
     }
     ['placeholder','title','aria-label'].forEach(function (name) {
       if (el.hasAttribute(name)) {
         var original = el.getAttribute('data-gosvt-original-' + name);
-        if (original == null) {
-          original = el.getAttribute(name);
+        var lastApplied = el.getAttribute('data-gosvt-last-' + name);
+        var currentValue = el.getAttribute(name);
+        if (original == null || (lastApplied != null && currentValue !== lastApplied)) {
+          original = currentValue;
           el.setAttribute('data-gosvt-original-' + name, original);
         }
-        el.setAttribute(name, translate(original, lang));
+        var translatedValue = translate(original, lang);
+        el.setAttribute(name, translatedValue);
+        el.setAttribute('data-gosvt-last-' + name, translatedValue);
       }
     });
     if (el.tagName === 'OPTION') {
       var optionOriginal = el.getAttribute('data-gosvt-original-label');
-      if (optionOriginal == null) {
-        optionOriginal = el.textContent.trim();
+      var lastOptionLabel = el.getAttribute('data-gosvt-last-label');
+      var currentOptionLabel = el.textContent.trim();
+      if (optionOriginal == null || (lastOptionLabel != null && currentOptionLabel !== lastOptionLabel)) {
+        optionOriginal = currentOptionLabel;
         el.setAttribute('data-gosvt-original-label', optionOriginal);
       }
       el.textContent = translate(optionOriginal, lang);
+      el.setAttribute('data-gosvt-last-label', el.textContent);
     }
     Array.prototype.forEach.call(el.children || [], function (child) { applyElement(child, lang); });
   }
