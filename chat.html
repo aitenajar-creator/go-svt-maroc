@@ -77,7 +77,7 @@ window.addEventListener('unhandledrejection',event=>showChatBootError(event.reas
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/supabase-config.js?v=20261125-review1"></script>
 <script>
-(()=>{'use strict';const $=id=>document.getElementById(id),db=window.supabaseClient;let user=null,active=null,activeGroup=null,channel=null,channelSubscribed=false,threadLoadToken=0,conversations=[],groups=[],searchTerm='',typingStopTimer=null,remoteTypingTimer=null,lastTypingAt=0,remoteTyping=false,currentMessageRows=[],messageSearch='';
+(()=>{'use strict';const $=id=>document.getElementById(id),db=window.supabaseClient;let user=null,active=null,activeGroup=null,channel=null,channelSubscribed=false,threadLoadToken=0,sessionGeneration=0,conversations=[],groups=[],searchTerm='',typingStopTimer=null,remoteTypingTimer=null,lastTypingAt=0,remoteTyping=false,currentMessageRows=[],messageSearch='';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const status=s=>$('status').textContent=s||'';
 function peerId(c){return c.participant_one===user.id?c.participant_two:c.participant_one;}
@@ -138,23 +138,25 @@ if(!found){const {data,error}=await db.from('chat_conversations').insert({school
 if(found)await openConversation(found.id);else throw new Error('تعذر فتح المحادثة. تحقق من عضوية الطرفين وصلاحيات التواصل.');
 }
 async function loadConversations(){
-const {data,error}=await db.from('chat_conversations').select('id,school_id,participant_one,participant_two,created_at,updated_at').or('participant_one.eq.'+user.id+',participant_two.eq.'+user.id).order('updated_at',{ascending:false});
-if(error)throw error;conversations=data||[];
+const ownerId=user?.id;if(!ownerId)return;
+const {data,error}=await db.from('chat_conversations').select('id,school_id,participant_one,participant_two,created_at,updated_at').or('participant_one.eq.'+ownerId+',participant_two.eq.'+ownerId).order('updated_at',{ascending:false});
+if(error)throw error;if(user?.id!==ownerId)return;conversations=data||[];
 if(conversations.length){
 const ids=conversations.map(c=>c.id);
 const {data:recent,error:recentError}=await db.from('chat_messages').select('id,conversation_id,body,created_at,sender_id').in('conversation_id',ids).order('created_at',{ascending:false}).limit(500);
-if(recentError)throw recentError;
+if(recentError)throw recentError;if(user?.id!==ownerId)return;
 const messageIds=(recent||[]).map(m=>m.id);let seenIds=new Set();
-if(messageIds.length){const {data:reads,error:readsError}=await db.from('chat_message_reads').select('message_id').eq('user_id',user.id).in('message_id',messageIds);if(readsError)throw readsError;seenIds=new Set((reads||[]).map(x=>x.message_id));}
+if(messageIds.length){const {data:reads,error:readsError}=await db.from('chat_message_reads').select('message_id').eq('user_id',user.id).in('message_id',messageIds);if(readsError)throw readsError;if(user?.id!==ownerId)return;seenIds=new Set((reads||[]).map(x=>x.message_id));}
 for(const c of conversations)c.unread_count=0;
 for(const m of recent||[]){const row=conversations.find(c=>c.id===m.conversation_id);if(row){if(!row.last_at){row.last_at=m.created_at;row.last_message=m.body||'مرفق';}if(m.sender_id!==user.id&&!seenIds.has(m.id))row.unread_count++;}}
 }
 await getPeerNames();renderList();
 }
 async function loadGroups(ensure=false){
+const ownerId=user?.id;if(!ownerId)return;
 if(ensure){
  const {data:members,error:me}=await db.from('school_memberships').select('school_id,role').eq('user_id',user.id).eq('status','active');
- if(me)throw me;
+ if(me)throw me;if(user?.id!==ownerId)return;
  for(const m of members||[]){
   let classIds=[];
   if(m.role==='teacher'){
@@ -178,7 +180,7 @@ if(ensure){
  }
 }
 const {data,error}=await db.from('chat_group_conversations').select('id,school_id,class_id,name,created_at,updated_at').order('updated_at',{ascending:false});
-if(error)throw error;groups=data||[];
+if(error)throw error;if(user?.id!==ownerId)return;groups=data||[];
 if(groups.length){
  const ids=groups.map(g=>g.id);
  const {data:recent,error:re}=await db.from('chat_group_messages').select('id,group_id,body,created_at,sender_id').in('group_id',ids).order('created_at',{ascending:false}).limit(500);
@@ -247,7 +249,7 @@ async function sendMessage(){if(!active&&!activeGroup)return;const body=$('messa
   await loadGroupMessages();await loadGroups(false);return;
  }catch(groupError){if(groupPath)await db.storage.from('chat-attachments').remove([groupPath]);throw groupError;}
 }let meta={};if(file){const allowed=['image/jpeg','image/png','image/webp','application/pdf'];if(!allowed.includes(file.type))throw new Error('يسمح فقط بصور JPG وPNG وWEBP وملفات PDF.');if(file.size<1||file.size>10485760)throw new Error('الحد الأقصى لحجم المرفق 10 ميغابايت.');const clean=(file.name||'attachment').replace(/[^a-zA-Z0-9._-]/g,'_').slice(0,100)||'attachment';const ext=file.type==='image/jpeg'?'jpg':file.type==='image/png'?'png':file.type==='image/webp'?'webp':'pdf';uploadedPath=active.id+'/'+user.id+'/'+crypto.randomUUID()+'.'+ext;const up=await db.storage.from('chat-attachments').upload(uploadedPath,file,{contentType:file.type,upsert:false});if(up.error)throw up.error;meta={attachment_path:uploadedPath,attachment_name:clean,attachment_mime:file.type,attachment_size:file.size};}const result=await db.from('chat_messages').insert({conversation_id:active.id,sender_id:user.id,body,...meta}).select('id,conversation_id,sender_id,body,created_at,attachment_path,attachment_name,attachment_mime,attachment_size').single();if(result.error)throw result.error;$('message-body').value='';$('attachment').value='';await loadMessages();if(channel){const sent=await channel.send({type:'broadcast',event:'chat_message',payload:{message:result.data}});if(sent!=='ok')status('حُفظت الرسالة، لكن تعذر تحديث الطرف الآخر لحظياً.');}await loadConversations();}catch(e){if(uploadedPath)await db.storage.from('chat-attachments').remove([uploadedPath]);status(e.message||'تعذر إرسال الرسالة.');}finally{button.disabled=false;$('attach').disabled=false;}}
-async function session(u){user=u||null;if(!u){$('login').classList.remove('hidden');$('messaging').classList.add('hidden');return;}$('login').classList.add('hidden');$('messaging').classList.remove('hidden');await loadConversations();await loadGroups(false);const params=new URLSearchParams(location.search),other=params.get('with'),school=params.get('school');if(other&&school&&other!==user.id){const one=[user.id,other].sort()[0],two=[user.id,other].sort()[1];const found=conversations.find(c=>c.school_id===school&&c.participant_one===one&&c.participant_two===two);if(found)await openConversation(found.id);else{const {data,error}=await db.from('chat_conversations').insert({school_id:school,participant_one:one,participant_two:two,created_by:user.id}).select('id').single();if(error)throw error;await loadConversations();await openConversation(data.id);}}}
+async function session(u){const generation=++sessionGeneration;await stopChannel();if(generation!==sessionGeneration)return;threadLoadToken++;user=u||null;active=null;activeGroup=null;conversations=[];groups=[];currentMessageRows=[];messageSearch='';searchTerm='';$('conversation-search').value='';$('message-search-input').value='';$('message-search').classList.remove('open');$('messages').innerHTML='<div class="empty">اختر محادثة من القائمة لعرض الرسائل.</div>';$('thread-title').textContent='اختر محادثة';$('thread-avatar').textContent='💬';$('thread-subtitle').textContent='الرسائل محمية بصلاحيات المؤسسة';$('message-body').value='';$('message-body').disabled=true;$('send').disabled=true;$('attach').disabled=true;$('attachment').value='';$('live-state').textContent='غير متصل';$('conversation-list').innerHTML='';showMobileThread(false);status('');if(!u){$('login').classList.remove('hidden');$('messaging').classList.add('hidden');return;}$('login').classList.add('hidden');$('messaging').classList.remove('hidden');await loadConversations();if(generation!==sessionGeneration||user?.id!==u.id)return;await loadGroups(false);if(generation!==sessionGeneration||user?.id!==u.id)return;const params=new URLSearchParams(location.search),other=params.get('with'),school=params.get('school');if(other&&school&&other!==user.id){const one=[user.id,other].sort()[0],two=[user.id,other].sort()[1];const found=conversations.find(c=>c.school_id===school&&c.participant_one===one&&c.participant_two===two);if(found)await openConversation(found.id);else{const {data,error}=await db.from('chat_conversations').insert({school_id:school,participant_one:one,participant_two:two,created_by:user.id}).select('id').single();if(error)throw error;if(generation!==sessionGeneration||user?.id!==u.id)return;await loadConversations();if(generation===sessionGeneration&&user?.id===u.id&&data)await openConversation(data.id);}}}
 $('login-form').addEventListener('submit',async e=>{e.preventDefault();if(!db){$('login-status').textContent='خدمة تسجيل الدخول غير متاحة؛ تحقق من الاتصال ثم أعد تحميل الصفحة.';return;}const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('login-status').textContent=error.message;return;}try{await session(data.user);}catch(err){$('login-status').textContent=err.message;}});
 $('back-to-chats').addEventListener('click',()=>showMobileThread(false));
 $('thread-search-toggle').addEventListener('click',()=>{const panel=$('message-search');panel.classList.toggle('open');if(panel.classList.contains('open'))$('message-search-input').focus();else{messageSearch='';$('message-search-input').value='';renderMessages(currentMessageRows);}});
@@ -260,6 +262,6 @@ $('send').addEventListener('click',sendMessage);$('attach').addEventListener('cl
 $('message-body').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}});
 window.addEventListener('beforeunload',()=>{if(channel)db.removeChannel(channel);});
 if(new URLSearchParams(location.search).has('embedded'))document.body.classList.add('embedded');
-if(db)db.auth.getSession().then(({data,error})=>{if(error)throw error;return session(data.session?.user||null);}).catch(e=>{$('messaging').classList.add('hidden');$('login').classList.remove('hidden');$('login-status').textContent='تعذر استعادة الجلسة: '+(e.message||'خطأ غير معروف');});else{$('login').classList.remove('hidden');$('login-status').textContent='تعذر الاتصال بقاعدة البيانات.';}
+if(db){db.auth.onAuthStateChange((event,nextSession)=>{if(event==='SIGNED_OUT'){void session(null).catch(e=>{$('login-status').textContent='تعذر إنهاء جلسة المحادثات بأمان: '+(e.message||'خطأ غير معروف');});}else if(event==='SIGNED_IN'&&nextSession?.user){const signedInUser=nextSession.user;setTimeout(()=>{if(user?.id!==signedInUser.id)session(signedInUser).catch(e=>{$('login-status').textContent='تعذر تهيئة جلسة المحادثات: '+(e.message||'خطأ غير معروف');});},0);}});db.auth.getSession().then(({data,error})=>{if(error)throw error;return session(data.session?.user||null);}).catch(e=>{$('messaging').classList.add('hidden');$('login').classList.remove('hidden');$('login-status').textContent='تعذر استعادة الجلسة: '+(e.message||'خطأ غير معروف');});}else{$('login').classList.remove('hidden');$('login-status').textContent='تعذر الاتصال بقاعدة البيانات.';}
 })();
 </script></body></html>
