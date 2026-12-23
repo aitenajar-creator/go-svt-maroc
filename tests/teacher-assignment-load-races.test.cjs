@@ -41,6 +41,16 @@ test('teacher homework and assessment records retain their school and class scop
  assert.match(homework,/select\('id,school_id,class_id,title,/);
 });
  
+test('score editing and saving remain bound to the active teacher assignment',()=>{
+ const assessments=js.split('\n').find(line=>line.startsWith('async function loadAssessments('));
+ const open=js.split('\n').find(line=>line.startsWith('async function openScores('));
+ const save=js.split('\n').find(line=>line.startsWith('async function saveScores('));
+ assert.match(assessments,/teacher_assignment_id,title/);
+ assert.match(open,/assessment\.teacher_assignment_id!==a\.id/);
+ assert.match(save,/assessment\.teacher_assignment_id!==a\.id/);
+ assert.match(save,/isCurrentAssignment\(a,requestId\)/);
+ assert.match(save,/state\.activeAssessment\?\.id!==assessment\.id/);
+});
 test('assignment switching clears previous-class data and open editors before loading',()=>{
  const load=js.split('\n').find(line=>line.startsWith('async function loadAssignment(){'));
  assert.match(load,/state\.students=\[\]/);
