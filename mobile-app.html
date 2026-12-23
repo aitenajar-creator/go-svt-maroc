@@ -26,7 +26,7 @@
 @media(max-width:420px){.app{padding-inline:10px}.chat-view{margin:0 -7px}.chat-frame{height:72dvh;min-height:540px}.app-nav button{font-size:10px}}
 @media(max-width:360px){.grid{grid-template-columns:1fr}.hero h1{font-size:22px}}
 </style>
-<link rel="stylesheet" href="/mobile-app-premium.css?v=20261223-6">
+<link rel="stylesheet" href="/mobile-app-premium.css?v=20261223-7">
 </head>
 <body>
 <main class="app">
@@ -118,7 +118,7 @@ if(roleSet.has('student'))out.push(tile('📚','فضاء التلميذ','الد
 if(roleSet.has('teacher'))out.push(tile('🧑‍🏫','فضاء الأستاذ','الأقسام والحضور والتقويمات','/teacher-school.html'),tile('👥','مجتمع الأساتذة','الموارد والتبادل المهني','/teacher-community.html'));
 if(roleSet.has('guardian'))out.push(tile('👨‍👩‍👧','فضاء ولي الأمر','متابعة الأبناء والجدول والحضور والنتائج والواجبات المنشورة','/school-guardian.html'));
 if(roleSet.has('admin'))out.push(tile('🏫','إدارة المؤسسة','تدبير المؤسسة والأقسام والتسجيلات والموارد والعلاقات المدرسية','/school-direction.html'));
-out.push(tile('💬','المراسلات المدرسية','المحادثات المباشرة مع أعضاء المؤسسة','/chat.html?v=20261223-8'));
+out.push(tile('💬','المراسلات المدرسية','المحادثات المباشرة مع أعضاء المؤسسة','/chat.html?v=20261223-10'));
 return out.length?out.join(''):tile('🌐','الموقع الرئيسي','الدروس والموارد التعليمية','/');
 }
 async function loadNotifications(uid){
@@ -257,5 +257,5 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serv
 boot().catch(e=>{$('login').classList.remove('hidden');$('dashboard').classList.add('hidden');message('login-status',e.message||'تعذر تحميل التطبيق.');});
 })();
 </script>
-<script src="/mobile-app-premium.js?v=20261223-6"></script>
+<script src="/mobile-app-premium.js?v=20261223-7"></script>
 </body></html>
