@@ -171,7 +171,7 @@ function roleTiles(roleSet,canAccessFinance=false){
   tile('🧭',t3('إدارة الأقسام والتسجيلات','Gestion des classes et inscriptions','Classes and enrollment management'),t3('الأعضاء والدعوات والتسجيلات والتكليفات','Membres, invitations, inscriptions et affectations','Members, invitations, enrollment and assignments'),'/school-admin.html')
  );
  if(canAccessFinance)out.push(tile('📊',t3('الإدارة المالية','Gestion financière','Finance management'),t3('تسجيل المداخيل والمصاريف وتتبع الرصيد وسجل العمليات','Enregistrer les recettes et dépenses, suivre le solde et le journal','Record income and expenses, track balances and review the ledger'),'/school-finance.html'));
- out.push(tile('💬',t3('المراسلات المدرسية','Messagerie scolaire','School messaging'),t3('المحادثات المباشرة مع أعضاء المؤسسة','Échanges directs avec les membres de l’établissement','Direct conversations with school members'),'/chat.html?v=20261223-10'));
+ out.push(tile('💬',t3('المراسلات المدرسية','Messagerie scolaire','School messaging'),t3('المحادثات المباشرة مع أعضاء المؤسسة','Échanges directs avec les membres de l’établissement','Direct conversations with school members'),'/chat.html?v=20261224-chat-composer-i18n-v1'));
  return out.length?out.join(''):tile('🌐',t3('الموقع الرئيسي','Site principal','Main website'),t3('الدروس والموارد التعليمية','Cours et ressources pédagogiques','Lessons and learning resources'),'/');
 }
 async function loadPlatformManagementEntry(user){
