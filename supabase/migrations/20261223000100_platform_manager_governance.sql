@@ -246,7 +246,7 @@ language sql stable security definer
 set search_path = pg_catalog, public, gosvt_governance_private
 as $$
   select case
-    when gosvt_governance_private.platform_owner() then array['chat.review','audit.read','platform.overview','schools.read']::text[]
+    when gosvt_governance_private.platform_owner() then array['chat.review','audit.read','platform.overview','schools.read','schools.manage','communications.send']::text[]
     else coalesce((
       select r.permissions from public.platform_staff_roles r
       where r.user_id = (select auth.uid()) and r.is_active
