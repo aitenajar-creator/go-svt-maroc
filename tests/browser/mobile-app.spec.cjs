@@ -4,7 +4,7 @@ const path=require('node:path');
 const installFixture=require('./auth-fixture.cjs');
 const root=path.resolve(__dirname,'../..');
 
-async function prepare(page, memberships) {
+async function prepare(page, memberships, role='student') {
   await page.route('**/*',async route=>{
     const url=new URL(route.request().url());
     if(url.origin!=='http://127.0.0.1:8765'){
@@ -14,7 +14,7 @@ async function prepare(page, memberships) {
     if(url.pathname==='/supabase-config.js')return route.fulfill({contentType:'application/javascript',body:fs.readFileSync(path.join(root,'supabase-config.js'),'utf8')});
     return route.continue();
   });
-  await page.addInitScript({content:'('+installFixture.toString()+')('+JSON.stringify({memberships})+');'});
+  await page.addInitScript({content:'('+installFixture.toString()+')('+JSON.stringify({memberships,role})+');'});
 }
 
 test('virtual school app opens role-aware school services and all four app sections on mobile',async({page})=>{
@@ -41,7 +41,7 @@ test('virtual school app opens role-aware school services and all four app secti
   await expect(tiles.locator('a').filter({hasText:'فضاء ولي الأمر'})).toHaveAttribute('href','/school-guardian.html');
   await expect(tiles.getByText('إدارة المؤسسة')).toBeVisible();
   const schoolAdminTile=tiles.locator('a.tile').filter({hasText:'إدارة المؤسسة'});
-  await expect(schoolAdminTile).toHaveAttribute('href','/admin.html#virtual-school-admin-panel');
+  await expect(schoolAdminTile).toHaveAttribute('href','/school-direction.html');
   await expect(schoolAdminTile).not.toHaveAttribute('aria-disabled','true');
   await expect(tiles.getByText('المراسلات المدرسية')).toBeVisible();
 
@@ -64,8 +64,7 @@ test('virtual school app keeps unrelated finance membership out of student and t
   await page.locator('#login-button').click();
   await expect(page.locator('#dashboard')).toBeVisible();
   await page.locator('[data-view="school"]').click();
-  await expect(page.locator('#tiles')).toContainText('إدارة المؤسسة');
-  await expect(page.locator('#tiles a').filter({hasText:'إدارة المؤسسة'})).toHaveAttribute('href','/admin.html#virtual-school-admin-panel');
+  await expect(page.locator('#tiles')).not.toContainText('إدارة المؤسسة');
   await expect(page.locator('#tiles')).not.toContainText('فضاء التلميذ');
   await expect(page.locator('#tiles')).not.toContainText('فضاء الأستاذ');
   await expect(page.locator('#tiles')).not.toContainText('فضاء ولي الأمر');
@@ -90,4 +89,27 @@ test('workspace shell stays focused on sign-in and exposes useful search feedbac
   await page.locator('#workspace-search').press('Escape');
   await expect(page.locator('#workspace-search-status')).toBeHidden();
   await expect(page.locator('#tiles .tile:not([hidden])').first()).toBeVisible();
+});
+
+test('school direction workspace admits active school managers without opening platform admin',async({page})=>{
+  await prepare(page,[{role:'school_owner',status:'active'}]);
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto('/school-direction.html');
+  await page.locator('#direction-email').fill('manager@example.invalid');
+  await page.locator('#direction-password').fill('fixture-password');
+  await page.locator('#direction-login-form button[type="submit"]').click();
+  await expect(page.locator('#direction-dashboard')).toBeVisible();
+  await expect(page.locator('#virtual-school-admin-panel')).toBeVisible();
+  await expect(page.locator('#direction-signout')).toBeVisible();
+  await expect(page.locator('#admin-dashboard')).toHaveCount(0);
+});
+
+test('school direction workspace denies accounts without an active management membership',async({page})=>{
+  await prepare(page,[]);
+  await page.goto('/school-direction.html');
+  await page.locator('#direction-email').fill('student@example.invalid');
+  await page.locator('#direction-password').fill('fixture-password');
+  await page.locator('#direction-login-form button[type="submit"]').click();
+  await expect(page.locator('#direction-dashboard')).toBeHidden();
+  await expect(page.locator('#direction-login-error')).toContainText('غير مخوّل');
 });
