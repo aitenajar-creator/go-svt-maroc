@@ -158,8 +158,8 @@ test('school finance workspace uses audited RPCs, hides itself from unrelated ro
  assert.match(page,/id="finance-workspace"/);
  assert.match(page,/id="entry-form"/);
  assert.match(page,/id="export-csv"/);
- assert.match(app,/canManageFinance\|\|roleSet\.has\('financeManager'\)/);
- assert.match(app,/membershipRoles\.some\(x=>\['school_owner','school_admin'\]\.includes\(x\)\)/);
+ assert.match(app,/if\(canAccessFinance\)/);
+ assert.match(app,/const canAccessFinance=membershipRoles\.some\(x=>\['school_owner','school_admin','finance_manager'\]\.includes\(x\)\)/);
  assert.match(app,/school-finance\.html/);
  assert.match(script,/gosvt_school_finance_summary/);
  assert.match(script,/gosvt_school_finance_list_entries/);
