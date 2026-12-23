@@ -86,7 +86,7 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),client=window.supabaseClient;
 let installPrompt=null,currentUser=null,currentProfile=null,currentRoleSet=new Set(),notificationChannel=null,chatLoadTimer=null,sessionLoadGeneration=0,latestNotifications=[],platformAnnouncementsAvailable=false,platformContactNotificationsAvailable=false;
-const roles={student:'تلميذ(ة)',teacher:'أستاذ(ة)',parent:'ولي الأمر',guardian:'ولي الأمر',admin:'الإدارة',school_admin:'إدارة المؤسسة',schoolAdmin:'إدارة المؤسسة',finance_manager:'المسؤول المالي'};
+const roles={student:'تلميذ(ة)',teacher:'أستاذ(ة)',parent:'ولي الأمر',guardian:'ولي الأمر',admin:'الإدارة',school_admin:'إدارة المؤسسة',schoolAdmin:'إدارة المؤسسة',financeManager:'المسؤول المالي'};
 const tile=(icon,title,desc,url,disabled=false)=>'<a class="tile'+(disabled?' disabled':'')+'" '+(disabled?'aria-disabled="true"':'href="'+url+'"')+'><span class="ico">'+icon+'</span><strong>'+esc(title)+'</strong><small>'+esc(desc)+'</small></a>';
 function esc(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));}
 function message(id,value,error=true){$(id).textContent=value||'';$(id).style.color=error?'#a34436':'#28704c';}
@@ -294,7 +294,8 @@ if(membershipRoles.some(x=>['school_owner','school_admin','academic_director','c
 if(membershipRoles.includes('finance_manager'))roleSet.add('financeManager');
 if(!membershipRoles.length&&!roleSet.has('guardian')&&!roleSet.has('teacher')&&!roleSet.has('student')){
 const profileRole=String(profile?.role||user.user_metadata?.role||'student').toLowerCase();
-roleSet.add(profileRole==='admin'?'admin':profileRole);
+const normalizedProfileRole=({school_owner:'schoolAdmin',school_admin:'schoolAdmin',academic_director:'schoolAdmin',coordinator:'schoolAdmin',finance_manager:'financeManager',guardian:'guardian',parent:'guardian'})[profileRole]||profileRole;
+roleSet.add(normalizedProfileRole==='admin'?'admin':normalizedProfileRole);
 }
 $('hello').textContent='مرحباً، '+(profile?.display_name||user.user_metadata?.display_name||'بك');
 currentProfile=profile||null;

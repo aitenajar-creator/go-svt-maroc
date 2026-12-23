@@ -41,7 +41,7 @@ test('school membership administration is distinct from platform-owner administr
  assert.match(html,/roleSet\.add\('schoolAdmin'\)/);
  assert.match(html,/if\(roleSet\.has\('schoolAdmin'\)\)out\.push/);
  assert.match(html,/schoolAdmin:'إدارة المؤسسة'/);
- assert.match(html,/profileRole==='admin'\?'admin':profileRole/);
+ assert.match(html,/roleSet\.add\(normalizedProfileRole==='admin'\?'admin':normalizedProfileRole\)/);
  assert.match(html,/school-admin\.html/);
 });
 
