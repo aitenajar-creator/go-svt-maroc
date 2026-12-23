@@ -133,12 +133,15 @@ test('school directory RPC is permission-gated, audited, paginated and aggregate
   assert.doesNotMatch(functionBody, /display_name|email|student_id|guardian_id|contact_email/i);
   assert.match(sql, /'schools\.read'/);
 });
-test('schools.read is a real owner-delegable capability in every database allowlist', () => {
-  assert.match(sql, /'schools\.read'/);
-  assert.match(sql, /v_allowed text\[\] := array\[[^\]]*schools\.read[^\]]*\]/i);
-  assert.match(sql, /when gosvt_governance_private\.platform_owner\(\) then array\[[^\]]*schools\.read[^\]]*\]/i);
-  assert.match(sql, /p_permission = any\(array\[[^\]]*schools\.read[^\]]*\]/i);
-  assert.match(sql, /permissions <@ array\[[^\]]*schools\.read[^\]]*\]/i);
+test('school management and communications are real owner-delegable capabilities with safe read prerequisites', () => {
+  for (const permission of ['schools.read','schools.manage','communications.send']) {
+    assert.ok(sql.includes(permission), permission+' must be present in the governance migration');
+  }
+  assert.match(sql, /v_allowed text\[\] := array\[[^\]]*schools\.manage[^\]]*communications\.send[^\]]*\]/i);
+  assert.match(sql, /when gosvt_governance_private\.platform_owner\(\) then array\[[^\]]*schools\.manage[^\]]*communications\.send[^\]]*\]/i);
+  assert.match(sql, /p_permission = any\(array\[[^\]]*schools\.manage[^\]]*communications\.send[^\]]*\]/i);
+  assert.match(sql, /permissions <@ array\[[^\]]*schools\.manage[^\]]*communications\.send[^\]]*\]/i);
+  assert.match(sql, /'schools\.manage' = any\(v_permissions\) and not \('schools\.read' = any\(v_permissions\)\)/i);
 });
 test('school detail RPC is permission-gated, audited and aggregate-only', () => {
   const start = sql.indexOf('create or replace function public.gosvt_platform_school_detail(');
