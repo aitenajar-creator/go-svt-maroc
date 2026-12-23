@@ -15,7 +15,7 @@ test('older history uses the oldest visible timestamp, deduplicates records and 
  assert.match(html,/async function loadOlderMessages\(\)/);
  assert.match(html,/\.lt\('created_at',oldest\.created_at\)/);
  assert.match(html,/const unique=\[\.\.\.new Map\(combined\.map\(m=>\[m\.id,m\]\)\)\.values\(\)\]/);
- assert.match(html,/renderMessages\(unique,readIds,token,true\)/);
+ assert.match(html,/renderMessages\(unique,mergedReadIds,token,true\)/);
  assert.match(html,/if\(preserveScroll\)el\.scrollTop=el\.scrollHeight-oldHeight\+oldTop/);
  assert.match(html,/id="load-older-messages"/);
 });
