@@ -59,9 +59,9 @@
  .embedded .layout{height:74dvh;min-height:550px}
  .embedded .layout.mobile-thread-open{height:74dvh;min-height:550px}
 }
-</style></head><body><main class="app"><header class="top"><div class="brand">GO SVT Maroc<small>المراسلات المدرسية الآمنة</small></div><div style="display:flex;gap:7px;align-items:center"><button id="sign-out" class="btn" type="button">تسجيل الخروج</button><a class="btn" href="/mobile-app.html">العودة إلى التطبيق</a></div></header>
+</style></head><body><main class="app"><header class="top"><div class="brand">GO SVT Maroc<small>المراسلات المدرسية الآمنة</small></div><div style="display:flex;gap:7px;align-items:center"><button class="btn lang-switcher" type="button"><span id="lang-btn-text">Français</span></button><button id="sign-out" class="btn" type="button">تسجيل الخروج</button><a class="btn" href="/mobile-app.html">العودة إلى التطبيق</a></div></header>
 <section id="login" class="login"><h2 style="font-size:16px;margin:0">تسجيل الدخول</h2><form id="login-form"><label class="field"><span>البريد الإلكتروني</span><input id="email" type="email" required></label><label class="field"><span>كلمة المرور</span><input id="password" type="password" required></label><button class="primary">دخول</button></form><p id="login-status" class="status" role="status" aria-live="polite">جارٍ تهيئة خدمة المحادثات...</p></section>
-<section id="messaging" class="layout hidden"><aside class="panel list-panel"><div class="head"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong>المحادثات</strong><div style="display:flex;gap:6px"><button id="back-to-conversations" class="btn hidden" type="button">العودة للمحادثات</button><button id="new-chat" class="btn" type="button">محادثة جديدة</button><button id="group-list" class="btn" type="button">مجموعات الأقسام</button></div></div><p>محادثاتك المدرسية المباشرة</p></div><div class="search-wrap"><input id="conversation-search" type="search" aria-label="البحث في المحادثات" placeholder="ابحث في المحادثات..." autocomplete="off"></div><div id="conversation-list" class="list"><div class="empty">جارٍ تحميل المحادثات...</div></div></aside><section class="panel thread-panel"><div class="thread-head"><button id="back-to-chats" class="back-to-chats" type="button" aria-label="العودة إلى المحادثات">‹</button><div class="thread-person"><div id="thread-avatar" class="thread-avatar">💬</div><div><strong id="thread-title">اختر محادثة</strong><small id="thread-subtitle">الرسائل محمية بصلاحيات المؤسسة</small></div></div><div class="thread-tools"><button id="thread-search-toggle" class="thread-search-toggle" type="button" aria-label="البحث في الرسائل" title="البحث في الرسائل">⌕</button><span id="live-state" class="btn">غير متصل</span></div></div><div id="message-search" class="message-search"><input id="message-search-input" type="search" aria-label="البحث داخل الرسائل" placeholder="ابحث في الرسائل المحمّلة..." autocomplete="off"></div><div id="messages" class="messages"><div class="empty">اختر محادثة من القائمة لعرض الرسائل.</div></div><div class="composer"><input id="attachment" type="file" aria-label="إرفاق ملف أو صورة" accept="image/jpeg,image/png,image/webp,application/pdf" hidden><button id="attach" class="btn" type="button" disabled>＋</button><textarea id="message-body" aria-label="نص الرسالة" maxlength="5000" placeholder="اكتب رسالة مدرسية..." disabled></textarea><button id="send" class="send" disabled>إرسال</button></div><p id="status" class="status"></p></section></section>
+<section id="messaging" class="layout hidden"><aside class="panel list-panel"><div class="head"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong>المحادثات</strong><div style="display:flex;gap:6px"><button id="back-to-conversations" class="btn hidden" type="button">العودة للمحادثات</button><button id="new-chat" class="btn" type="button">محادثة جديدة</button><button id="group-list" class="btn" type="button">مجموعات الأقسام</button></div></div><p>محادثاتك المدرسية المباشرة</p></div><div class="search-wrap"><input id="conversation-search" type="search" aria-label="البحث في المحادثات" placeholder="ابحث في المحادثات..." autocomplete="off"></div><div id="conversation-list" class="list"><div class="empty">جارٍ تحميل المحادثات...</div></div></aside><section class="panel thread-panel"><div class="thread-head"><button id="back-to-chats" class="back-to-chats" type="button" aria-label="العودة إلى المحادثات">‹</button><div class="thread-person"><div id="thread-avatar" class="thread-avatar">💬</div><div><strong id="thread-title">اختر محادثة</strong><small id="thread-subtitle">الرسائل محمية بصلاحيات المؤسسة</small></div></div><div class="thread-tools"><button id="thread-search-toggle" class="thread-search-toggle" type="button" aria-label="البحث في الرسائل" title="البحث في الرسائل">⌕</button><span id="live-state" class="btn">غير متصل</span></div></div><div id="message-search" class="message-search"><input id="message-search-input" type="search" aria-label="البحث داخل الرسائل" placeholder="ابحث في الرسائل المحمّلة..." autocomplete="off"></div><div id="messages" class="messages"><div class="empty">اختر محادثة من القائمة لعرض الرسائل.</div></div><form id="message-form" class="composer"><input id="attachment" type="file" aria-label="إرفاق ملف أو صورة" accept="image/jpeg,image/png,image/webp,application/pdf" hidden><button id="attach" class="btn" type="button" disabled>＋</button><textarea id="message-body" aria-label="نص الرسالة" maxlength="5000" placeholder="اكتب رسالة مدرسية..." disabled></textarea><button id="send" class="send" type="submit" disabled>إرسال</button></form><p id="status" class="status"></p></section></section>
 </main>
 <script>
 (()=>{'use strict';
@@ -75,9 +75,9 @@ window.addEventListener('error',event=>showChatBootError(event.message||'تعذ�
 window.addEventListener('unhandledrejection',event=>showChatBootError(event.reason?.message||String(event.reason||'فشل طلب غير متوقع')));
 })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/supabase-config.js?v=20261125-review1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/supabase-config.js?v=20261125-review1"></script><script src="/language-system.js?v=20261224-unified-language-v1" defer></script>
 <script>
-(()=>{'use strict';const $=id=>document.getElementById(id),db=window.supabaseClient;let user=null,sessionEpoch=0,active=null,activeGroup=null,channel=null,channelSubscribed=false,threadLoadToken=0,conversations=[],groups=[],searchTerm='',typingStopTimer=null,remoteTypingTimer=null,lastTypingAt=0,remoteTyping=false,currentMessageRows=[],messageSearch='',contactsMode=false,availableContacts=[],hasOlderMessages=false,loadingOlderMessages=false,currentReadIds=new Set();
+(()=>{'use strict';const $=id=>document.getElementById(id),db=window.supabaseClient;let user=null,sessionEpoch=0,sendingMessage=false,active=null,activeGroup=null,channel=null,channelSubscribed=false,threadLoadToken=0,conversations=[],groups=[],searchTerm='',typingStopTimer=null,remoteTypingTimer=null,lastTypingAt=0,remoteTyping=false,currentMessageRows=[],messageSearch='',contactsMode=false,availableContacts=[],hasOlderMessages=false,loadingOlderMessages=false,currentReadIds=new Set();
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const status=s=>$('status').textContent=s||'';
 function peerId(c){return c.participant_one===user.id?c.participant_two:c.participant_one;}
@@ -237,27 +237,60 @@ async function openGroup(id){
  await loadGroupMessages(token);if(token!==threadLoadToken||activeGroup?.id!==g.id)return;await db.realtime.setAuth();
  channel=db.channel('school-group:'+g.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_group_messages',filter:'group_id=eq.'+g.id},async payload=>{if(payload?.new?.group_id===activeGroup?.id)await loadGroupMessages();await loadGroups(false);}).on('broadcast',{event:'typing'},showTyping).subscribe(s=>{channelSubscribed=s==='SUBSCRIBED';$('live-state').textContent=channelSubscribed?'متصل الآن':s==='CHANNEL_ERROR'?'تعذر الاتصال':s==='TIMED_OUT'?'انتهت مهلة الاتصال':'جارٍ الاتصال';});
 }
-async function sendMessage(){if(!active&&!activeGroup)return;const body=$('message-body').value.trim(),file=$('attachment').files[0];if(!body&&!file)return;const button=$('send');button.disabled=true;$('attach').disabled=true;status('');let uploadedPath=null;try{if(activeGroup){
- let groupPath=null,groupMeta={};
+async function sendMessage(){
+ const conversationId=active?.id||null,groupId=activeGroup?.id||null,senderId=user?.id,sendEpoch=sessionEpoch;
+ if(!senderId||(!conversationId&&!groupId)||sendingMessage)return;
+ const body=$('message-body').value.trim(),file=$('attachment').files[0];
+ if(!body&&!file)return;
+ const button=$('send'),attachButton=$('attach');
+ sendingMessage=true;button.disabled=true;attachButton.disabled=true;status('');
+ let uploadedPath=null;
+ const sameSession=()=>sessionEpoch===sendEpoch&&user?.id===senderId;
+ const sameThread=()=>sameSession()&&active?.id===conversationId&&activeGroup?.id===groupId;
  try{
+  let meta={};
   if(file){
    const allowed=['image/jpeg','image/png','image/webp','application/pdf'];
    if(!allowed.includes(file.type))throw new Error('يسمح فقط بصور JPG وPNG وWEBP وملفات PDF.');
    if(file.size<1||file.size>10485760)throw new Error('الحد الأقصى لحجم المرفق 10 ميغابايت.');
    const clean=(file.name||'attachment').replace(/[^a-zA-Z0-9._-]/g,'_').slice(0,100)||'attachment';
    const ext=file.type==='image/jpeg'?'jpg':file.type==='image/png'?'png':file.type==='image/webp'?'webp':'pdf';
-   groupPath='groups/'+activeGroup.id+'/'+user.id+'/'+crypto.randomUUID()+'.'+ext;
-   const up=await db.storage.from('chat-attachments').upload(groupPath,file,{contentType:file.type,upsert:false});
-   if(up.error)throw up.error;
-   groupMeta={attachment_path:groupPath,attachment_name:clean,attachment_mime:file.type,attachment_size:file.size};
+   uploadedPath=(groupId?'groups/'+groupId:conversationId)+'/'+senderId+'/'+crypto.randomUUID()+'.'+ext;
+   const upload=await db.storage.from('chat-attachments').upload(uploadedPath,file,{contentType:file.type,upsert:false});
+   if(upload.error)throw upload.error;
+   meta={attachment_path:uploadedPath,attachment_name:clean,attachment_mime:file.type,attachment_size:file.size};
   }
-  const result=await db.from('chat_group_messages').insert({group_id:activeGroup.id,sender_id:user.id,body:body||(file?'مرفق':''),...groupMeta}).select('id').single();
-  if(result.error)throw result.error;groupPath=null;
-  $('message-body').value='';$('attachment').value='';
-  await loadGroupMessages();await loadGroups(false);return;
- }catch(groupError){if(groupPath)await db.storage.from('chat-attachments').remove([groupPath]);throw groupError;}
-}let meta={};if(file){const allowed=['image/jpeg','image/png','image/webp','application/pdf'];if(!allowed.includes(file.type))throw new Error('يسمح فقط بصور JPG وPNG وWEBP وملفات PDF.');if(file.size<1||file.size>10485760)throw new Error('الحد الأقصى لحجم المرفق 10 ميغابايت.');const clean=(file.name||'attachment').replace(/[^a-zA-Z0-9._-]/g,'_').slice(0,100)||'attachment';const ext=file.type==='image/jpeg'?'jpg':file.type==='image/png'?'png':file.type==='image/webp'?'webp':'pdf';uploadedPath=active.id+'/'+user.id+'/'+crypto.randomUUID()+'.'+ext;const up=await db.storage.from('chat-attachments').upload(uploadedPath,file,{contentType:file.type,upsert:false});if(up.error)throw up.error;meta={attachment_path:uploadedPath,attachment_name:clean,attachment_mime:file.type,attachment_size:file.size};}const result=await db.from('chat_messages').insert({conversation_id:active.id,sender_id:user.id,body,...meta}).select('id,conversation_id,sender_id,body,created_at,attachment_path,attachment_name,attachment_mime,attachment_size').single();if(result.error)throw result.error;$('message-body').value='';$('attachment').value='';await loadMessages();if(channel){const sent=await channel.send({type:'broadcast',event:'chat_message',payload:{message:result.data}});if(sent!=='ok')status('حُفظت الرسالة، لكن تعذر تحديث الطرف الآخر لحظياً.');}await loadConversations();}catch(e){if(uploadedPath)await db.storage.from('chat-attachments').remove([uploadedPath]);status(e.message||'تعذر إرسال الرسالة.');}finally{button.disabled=false;$('attach').disabled=false;}}
-async function handleSession(u){const epoch=++sessionEpoch;user=u||null;threadLoadToken++;await stopChannel();if(epoch!==sessionEpoch)return;active=null;activeGroup=null;conversations=[];groups=[];currentMessageRows=[];availableContacts=[];contactsMode=false;hasOlderMessages=false;loadingOlderMessages=false;currentReadIds=new Set();messageSearch='';remoteTyping=false;$('message-body').value='';$('attachment').value='';$('messages').innerHTML='<div class="empty">اختر محادثة من القائمة لعرض الرسائل.</div>';$('thread-title').textContent='اختر محادثة';$('thread-avatar').textContent='💬';$('thread-subtitle').textContent='الرسائل محمية بصلاحيات المؤسسة';$('live-state').textContent='غير متصل';showMobileThread(false);if(!u){$('login').classList.remove('hidden');$('messaging').classList.add('hidden');renderList();return;}$('login').classList.add('hidden');$('messaging').classList.remove('hidden');await loadConversations(epoch);if(epoch!==sessionEpoch||user?.id!==u.id)return;await loadGroups(false,epoch);if(epoch!==sessionEpoch||user?.id!==u.id)return;const params=new URLSearchParams(location.search),other=params.get('with'),school=params.get('school');if(other&&school&&other!==u.id){const one=[u.id,other].sort()[0],two=[u.id,other].sort()[1];const found=conversations.find(c=>c.school_id===school&&c.participant_one===one&&c.participant_two===two);if(found)await openConversation(found.id);else{const {data,error}=await db.from('chat_conversations').insert({school_id:school,participant_one:one,participant_two:two,created_by:u.id}).select('id').single();if(error)throw error;if(epoch!==sessionEpoch||user?.id!==u.id)return;await loadConversations(epoch);if(epoch!==sessionEpoch||user?.id!==u.id)return;if(data?.id)await openConversation(data.id);}}}
+  if(!sameSession())throw new Error('تغير الحساب قبل اكتمال الإرسال. لم تُرسل الرسالة؛ أعد المحاولة من الحساب الحالي.');
+  const payload=groupId
+   ?{group_id:groupId,sender_id:senderId,body:body||(file?'مرفق':''),...meta}
+   :{conversation_id:conversationId,sender_id:senderId,body:body||(file?'مرفق':''),...meta};
+  const result=groupId
+   ?await db.from('chat_group_messages').insert(payload).select('id').single()
+   :await db.from('chat_messages').insert(payload).select('id,conversation_id,sender_id,body,created_at,attachment_path,attachment_name,attachment_mime,attachment_size').single();
+  if(result.error)throw result.error;
+  uploadedPath=null;
+  if(!sameSession())return;
+  if(sameThread()){
+   $('message-body').value='';$('attachment').value='';handleComposerTyping();
+   if(groupId)await loadGroupMessages();
+   else{
+    await loadMessages();
+    if(channel&&active?.id===conversationId){
+     const sent=await channel.send({type:'broadcast',event:'chat_message',payload:{message:result.data}});
+     if(sent!=='ok')status('حُفظت الرسالة، لكن تعذر تحديث الطرف الآخر لحظياً.');
+    }
+   }
+  }
+  await loadConversations(sendEpoch);
+  if(groupId)await loadGroups(false,sendEpoch);
+ }catch(error){
+  if(uploadedPath)await db.storage.from('chat-attachments').remove([uploadedPath]);
+  if(sameSession())status(error.message||'تعذر إرسال الرسالة.');
+ }finally{
+  sendingMessage=false;
+  if(sameThread()){button.disabled=false;attachButton.disabled=false;}
+ }
+}async function handleSession(u){const epoch=++sessionEpoch;user=u||null;threadLoadToken++;await stopChannel();if(epoch!==sessionEpoch)return;active=null;activeGroup=null;conversations=[];groups=[];currentMessageRows=[];availableContacts=[];contactsMode=false;hasOlderMessages=false;loadingOlderMessages=false;currentReadIds=new Set();messageSearch='';remoteTyping=false;$('message-body').value='';$('attachment').value='';$('messages').innerHTML='<div class="empty">اختر محادثة من القائمة لعرض الرسائل.</div>';$('thread-title').textContent='اختر محادثة';$('thread-avatar').textContent='💬';$('thread-subtitle').textContent='الرسائل محمية بصلاحيات المؤسسة';$('live-state').textContent='غير متصل';showMobileThread(false);if(!u){$('login').classList.remove('hidden');$('messaging').classList.add('hidden');renderList();return;}$('login').classList.add('hidden');$('messaging').classList.remove('hidden');await loadConversations(epoch);if(epoch!==sessionEpoch||user?.id!==u.id)return;await loadGroups(false,epoch);if(epoch!==sessionEpoch||user?.id!==u.id)return;const params=new URLSearchParams(location.search),other=params.get('with'),school=params.get('school');if(other&&school&&other!==u.id){const one=[u.id,other].sort()[0],two=[u.id,other].sort()[1];const found=conversations.find(c=>c.school_id===school&&c.participant_one===one&&c.participant_two===two);if(found)await openConversation(found.id);else{const {data,error}=await db.from('chat_conversations').insert({school_id:school,participant_one:one,participant_two:two,created_by:u.id}).select('id').single();if(error)throw error;if(epoch!==sessionEpoch||user?.id!==u.id)return;await loadConversations(epoch);if(epoch!==sessionEpoch||user?.id!==u.id)return;if(data?.id)await openConversation(data.id);}}}
 $('login-form').addEventListener('submit',async e=>{e.preventDefault();if(!db){$('login-status').textContent='خدمة تسجيل الدخول غير متاحة؛ تحقق من الاتصال ثم أعد تحميل الصفحة.';return;}const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('login-status').textContent=error.message;return;}});
 $('back-to-chats').addEventListener('click',()=>showMobileThread(false));
 $('thread-search-toggle').addEventListener('click',()=>{const panel=$('message-search');panel.classList.toggle('open');if(panel.classList.contains('open'))$('message-search-input').focus();else{messageSearch='';$('message-search-input').value='';renderMessages(currentMessageRows);}});
@@ -268,9 +301,9 @@ $('sign-out').addEventListener('click',async()=>{if(!db)return;const button=$('s
 $('group-list').addEventListener('click',()=>loadGroups(true).then(()=>status(groups.length?'تم تحميل مجموعات الأقسام المتاحة.':'لا توجد مجموعات متاحة لهذا الحساب بعد.')).catch(e=>status(e.message)));
 $('conversation-search').addEventListener('input',e=>{searchTerm=String(e.target.value||'').trim().toLowerCase();renderList();});
 $('conversation-list').addEventListener('click',e=>{const contact=e.target.closest('[data-contact]');if(contact){startConversation(contact.dataset.contact,contact.dataset.school).catch(err=>status(err.message));return;}const group=e.target.closest('[data-group-id]');if(group){openGroup(group.dataset.groupId).catch(err=>status(err.message));return;}const b=e.target.closest('[data-id]');if(b)openConversation(b.dataset.id).catch(err=>status(err.message));});
-$('send').addEventListener('click',sendMessage);$('attach').addEventListener('click',()=>$('attachment').click());$('attachment').addEventListener('change',()=>{const f=$('attachment').files[0];if(f)status('المرفق المحدد: '+f.name+' · '+Math.ceil(f.size/1024)+' KB');});$('message-body').addEventListener('input',handleComposerTyping);
+$('message-form').addEventListener('submit',e=>{e.preventDefault();sendMessage();});$('attach').addEventListener('click',()=>$('attachment').click());$('attachment').addEventListener('change',()=>{const f=$('attachment').files[0];if(f)status('المرفق المحدد: '+f.name+' · '+Math.ceil(f.size/1024)+' KB');});$('message-body').addEventListener('input',handleComposerTyping);
 $('messages').addEventListener('click',e=>{if(e.target.closest('#load-older-messages'))loadOlderMessages();});
-$('message-body').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}});
+$('message-body').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('message-form').requestSubmit($('send'));}});
 window.addEventListener('beforeunload',()=>{if(channel)db.removeChannel(channel);});
 if(new URLSearchParams(location.search).has('embedded'))document.body.classList.add('embedded');
 if(db)db.auth.onAuthStateChange((event,session)=>{if(event==='INITIAL_SESSION'||event==='SIGNED_IN'||event==='SIGNED_OUT'){Promise.resolve().then(()=>handleSession(session?.user||null)).catch(e=>{$('messaging').classList.add('hidden');$('login').classList.remove('hidden');$('login-status').textContent='تعذر استعادة الجلسة: '+(e.message||'خطأ غير معروف');});}});else{$('login').classList.remove('hidden');$('login-status').textContent='تعذر الاتصال بقاعدة البيانات.';}
