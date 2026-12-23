@@ -54,3 +54,12 @@ test('student resubmission updates are scoped to the active school, class, homew
  const js=read('school-student.js');
  assert.match(js,/\.update\(payload\)\.eq\('id',submissionId\)\.eq\('school_id',state\.activeClass\.school_id\)\.eq\('class_id',state\.activeClass\.id\)\.eq\('homework_id',h\.id\)\.eq\('student_id',state\.user\.id\)/);
 });
+
+
+test('student class switching ignores stale asynchronous results from a previously selected class',()=>{
+ const js=read('school-student.js');
+ assert.match(js,/let classLoadRequest=0/);
+ assert.match(js,/const requestId=\+\+classLoadRequest/);
+ assert.ok((js.match(/requestId!==classLoadRequest/g)||[]).length>=4,'each asynchronous class data stage must verify the active request');
+ assert.match(js,/state\.activeClass\?\.id!==c\.id/);
+});

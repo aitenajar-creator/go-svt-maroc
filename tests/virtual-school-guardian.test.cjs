@@ -85,3 +85,12 @@ test('switching guardian child clears previous child records before fetching the
  for(const field of ['classes','assignments','timetable','assessments','scores','attendance','homework','homeworkSubmissions'])assert.ok(body.slice(reset,fetch).includes('state.'+field+'=[]'),field+' must be cleared');
  assert.ok(body.slice(reset,fetch).includes('render()'),'cleared state must immediately replace the previous child display');
 });
+
+
+test('guardian child switching ignores stale asynchronous results from a previously selected child',()=>{
+ const js=read('school-guardian.js');
+ assert.match(js,/let childLoadRequest=0/);
+ assert.match(js,/const requestId=\+\+childLoadRequest/);
+ assert.ok((js.match(/requestId!==childLoadRequest/g)||[]).length>=5,'each asynchronous child data stage must verify the active request');
+ assert.match(js,/state\.activeChild\?\.id!==child\.id/);
+});
