@@ -65,3 +65,23 @@ test('virtual school app keeps unrelated finance membership out of student and t
   await expect(page.locator('#tiles')).not.toContainText('فضاء الأستاذ');
   await expect(page.locator('#tiles')).not.toContainText('فضاء ولي الأمر');
 });
+
+
+test('workspace shell stays focused on sign-in and exposes useful search feedback after login',async({page})=>{
+  await prepare(page,[{role:'student',status:'active'}]);
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto('/mobile-app.html');
+  await expect(page.locator('#premium-sidebar')).toBeHidden();
+  await expect(page.locator('#premium-toolbar')).toBeHidden();
+  await page.locator('#email').fill('student@example.invalid');
+  await page.locator('#password').fill('fixture-password');
+  await page.locator('#login-button').click();
+  await expect(page.locator('#premium-sidebar')).toBeVisible();
+  await expect(page.locator('#premium-toolbar .tool-user')).toContainText('student@example.invalid');
+  await page.locator('#workspace-search').fill('خدمة غير موجودة');
+  await expect(page.locator('#school-view')).toBeVisible();
+  await expect(page.locator('#workspace-search-status')).toContainText('لا توجد خدمة مطابقة');
+  await page.locator('#workspace-search').press('Escape');
+  await expect(page.locator('#workspace-search-status')).toBeHidden();
+  await expect(page.locator('#tiles .tile:not([hidden])').first()).toBeVisible();
+});
