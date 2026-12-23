@@ -178,8 +178,8 @@ async function loadPlatformManagementEntry(user){
  try{
   const result=await client.rpc('gosvt_platform_my_permissions');
   const permissions=!result.error&&Array.isArray(result.data)?result.data:[];
-  const ownerAccess=String(currentProfile?.role||'').toLowerCase()==='admin';
-  const allowed=ownerAccess||permissions.length>0;
+  const ownerAccess=String(currentProfile?.role||'').toLowerCase()==='admin'&&permissions.length>0;
+  const allowed=permissions.length>0;
   if(!allowed||currentUser?.id!==user.id)return;
   if(!document.getElementById('platform-management-entry')){
    const link=document.createElement('a');link.id='platform-management-entry';link.className='tile';link.href='/platform-management.html';
