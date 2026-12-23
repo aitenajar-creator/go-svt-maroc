@@ -290,7 +290,6 @@ const roleSet=new Set();
 if(membershipRoles.includes('guardian'))roleSet.add('guardian');
 if(membershipRoles.includes('teacher'))roleSet.add('teacher');
 if(membershipRoles.includes('student'))roleSet.add('student');
-if(membershipRoles.includes('finance_manager'))roleSet.add('finance_manager');
 if(membershipRoles.some(x=>['school_owner','school_admin','academic_director','coordinator'].includes(x)))roleSet.add('schoolAdmin');
 if(membershipRoles.includes('finance_manager'))roleSet.add('financeManager');
 if(!membershipRoles.length&&!roleSet.has('guardian')&&!roleSet.has('teacher')&&!roleSet.has('student')){
