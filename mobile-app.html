@@ -117,7 +117,7 @@ const out=[];
 if(roleSet.has('student'))out.push(tile('📚','فضاء التلميذ','الدروس والواجبات والنتائج والحصص','/school-student.html'),tile('🧪','مكتبة علوم الحياة والأرض','الدروس والموارد والامتحانات','/#student-space'));
 if(roleSet.has('teacher'))out.push(tile('🧑‍🏫','فضاء الأستاذ','الأقسام والحضور والتقويمات','/teacher-school.html'),tile('👥','مجتمع الأساتذة','الموارد والتبادل المهني','/teacher-community.html'));
 if(roleSet.has('guardian'))out.push(tile('👨‍👩‍👧','فضاء ولي الأمر','متابعة الأبناء والجدول والحضور والنتائج والواجبات المنشورة','/school-guardian.html'));
-if(roleSet.has('admin'))out.push(tile('🏫','إدارة المدرسة','لوحة التدبير الخاصة بالمؤسسة غير متاحة بعد؛ لن نوجّهك إلى صفحة غير موجودة.','',true));
+if(roleSet.has('admin'))out.push(tile('🏫','إدارة المؤسسة','تدبير المؤسسة والأقسام والتسجيلات والموارد والعلاقات المدرسية','/admin.html#virtual-school-admin-panel'));
 out.push(tile('💬','المراسلات المدرسية','المحادثات المباشرة مع أعضاء المؤسسة','/chat.html?v=20261223-8'));
 return out.length?out.join(''):tile('🌐','الموقع الرئيسي','الدروس والموارد التعليمية','/');
 }

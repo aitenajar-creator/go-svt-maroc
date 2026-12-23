@@ -39,10 +39,10 @@ test('virtual school app opens role-aware school services and all four app secti
   await expect(tiles.getByText('فضاء الأستاذ')).toBeVisible();
   await expect(tiles.getByText('فضاء ولي الأمر')).toBeVisible();
   await expect(tiles.locator('a').filter({hasText:'فضاء ولي الأمر'})).toHaveAttribute('href','/school-guardian.html');
-  await expect(tiles.getByText('إدارة المدرسة')).toBeVisible();
-  const schoolAdminTile=tiles.locator('.tile').filter({hasText:'إدارة المدرسة'});
-  await expect(schoolAdminTile).toHaveAttribute('aria-disabled','true');
-  await expect(schoolAdminTile).not.toHaveAttribute('href',/.+/);
+  await expect(tiles.getByText('إدارة المؤسسة')).toBeVisible();
+  const schoolAdminTile=tiles.locator('a.tile').filter({hasText:'إدارة المؤسسة'});
+  await expect(schoolAdminTile).toHaveAttribute('href','/admin.html#virtual-school-admin-panel');
+  await expect(schoolAdminTile).not.toHaveAttribute('aria-disabled','true');
   await expect(tiles.getByText('المراسلات المدرسية')).toBeVisible();
 
   await page.locator('[data-view="notifications"]').click();
@@ -64,7 +64,8 @@ test('virtual school app keeps unrelated finance membership out of student and t
   await page.locator('#login-button').click();
   await expect(page.locator('#dashboard')).toBeVisible();
   await page.locator('[data-view="school"]').click();
-  await expect(page.locator('#tiles')).toContainText('إدارة المدرسة');
+  await expect(page.locator('#tiles')).toContainText('إدارة المؤسسة');
+  await expect(page.locator('#tiles a').filter({hasText:'إدارة المؤسسة'})).toHaveAttribute('href','/admin.html#virtual-school-admin-panel');
   await expect(page.locator('#tiles')).not.toContainText('فضاء التلميذ');
   await expect(page.locator('#tiles')).not.toContainText('فضاء الأستاذ');
   await expect(page.locator('#tiles')).not.toContainText('فضاء ولي الأمر');
