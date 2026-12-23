@@ -39,3 +39,18 @@ test('student portal RLS allows students to read only their own class teaching a
  assert.match(sql,/scm\.student_id=\(select auth\.uid\(\)\)/);
  assert.match(sql,/scm\.status='active'/);
 });
+
+test('student portal registers each state-changing control exactly once',()=>{
+ const js=read('school-student.js');
+ for(const [label,pattern] of [
+  ['sign out',/\$\('ss-signout'\)\.addEventListener\('click'/g],
+  ['homework submission',/\$\('ss-homework-list'\)\.addEventListener\('submit'/g],
+  ['class switching',/\$\('ss-class-select'\)\.addEventListener\('change'/g]
+ ])assert.equal((js.match(pattern)||[]).length,1,label+' listener must be registered once');
+ new Function(js);
+});
+
+test('student resubmission updates are scoped to the active school, class, homework and student',()=>{
+ const js=read('school-student.js');
+ assert.match(js,/\.update\(payload\)\.eq\('id',submissionId\)\.eq\('school_id',state\.activeClass\.school_id\)\.eq\('class_id',state\.activeClass\.id\)\.eq\('homework_id',h\.id\)\.eq\('student_id',state\.user\.id\)/);
+});
