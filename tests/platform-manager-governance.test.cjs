@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const migrationPath = path.join(__dirname, '..', 'supabase', 'migrations', '20261223200000_platform_manager_governance.sql');
+const migrationPath = path.join(__dirname, '..', 'supabase', 'migrations', '20261223214407_platform_manager_governance.sql');
 const sql = fs.readFileSync(migrationPath, 'utf8');
 
 test('platform managers are separate from the platform owner role', () => {
@@ -87,7 +87,7 @@ test('platform governance migration is ordered after its class-group chat prereq
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   const migrations = manifest.projects.main.migrations;
   const prerequisite = migrations.indexOf('20261222205932_secure_class_chat_groups.sql');
-  const governance = migrations.indexOf('20261223200000_platform_manager_governance.sql');
+  const governance = migrations.indexOf('20261223214407_platform_manager_governance.sql');
   assert.notEqual(prerequisite, -1, 'class-group chat migration must be registered');
   assert.notEqual(governance, -1, 'platform governance migration must be registered');
   assert.ok(prerequisite < governance, 'platform governance must run after class-group chat');
