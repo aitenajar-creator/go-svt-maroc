@@ -8,7 +8,6 @@ test('unified school app starts in the school workspace with the premium forest 
   assert.match(html,/mobile-app-premium\.js\?v=20261223-6/);
 
   assert.match(html,/mobile-app-premium\.css\?v=20261223-6/);
-  assert.match(html,/mobile-app-premium\\.js\\?v=20261223-6/);
   assert.match(html,/<button type="button" class="active" data-view="school">/);
   assert.match(html,/setActiveView\('school'\)/);
   assert.doesNotMatch(html,/setActiveView\('chats'\)/);
