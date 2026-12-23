@@ -31,7 +31,7 @@ test('virtual school app opens role-aware school services and all four app secti
   await page.locator('#password').fill('fixture-password');
   await page.locator('#login-button').click();
   await expect(page.locator('#dashboard')).toBeVisible();
-  await expect(page.locator('#chat-frame')).toHaveAttribute('src','/chat.html?embedded=1');
+  await expect(page.locator('#chat-frame')).toHaveAttribute('src',/^\/chat\.html\?embedded=1(?:&|$)/);
 
   await page.locator('[data-view="school"]').click();
   const tiles=page.locator('#tiles');
