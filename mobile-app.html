@@ -26,7 +26,7 @@
 @media(max-width:420px){.app{padding-inline:10px}.chat-view{margin:0 -7px}.chat-frame{height:72dvh;min-height:540px}.app-nav button{font-size:10px}}
 @media(max-width:360px){.grid{grid-template-columns:1fr}.hero h1{font-size:22px}}
 </style>
-<link rel="stylesheet" href="/mobile-app-premium.css?v=20261223-5">
+<link rel="stylesheet" href="/mobile-app-premium.css?v=20261223-6">
 </head>
 <body>
 <main class="app">
@@ -36,14 +36,14 @@
 <section id="dashboard" class="panel hidden">
 <div class="welcome"><div><h2 id="hello">مرحباً بك</h2><p class="muted" id="identity"></p></div><span class="role" id="role-label">الحساب</span></div>
 <nav class="app-nav" aria-label="التنقل الرئيسي">
-<button type="button" class="active" data-view="chats"><span class="nav-icon">💬</span>المحادثات</button>
-<button type="button" data-view="school"><span class="nav-icon">🏫</span>المدرسة</button>
+<button type="button" data-view="chats"><span class="nav-icon">💬</span>المحادثات</button>
+<button type="button" class="active" data-view="school"><span class="nav-icon">🏫</span>المدرسة</button>
 <button type="button" data-view="notifications"><span class="nav-icon">🔔</span>التنبيهات<span id="notification-badge" class="nav-badge hidden">0</span></button>
 <button type="button" data-view="account"><span class="nav-icon">👤</span>حسابي</button>
 </nav>
 <section id="chats-view" class="app-view chat-view">
 <div class="chat-caption">مراسلاتك المدرسية في واجهة واحدة. تظهر المحادثات المسموح بها وفق عضويتك في المؤسسة.</div>
-<p id="chat-frame-status" class="chat-frame-status" role="status" aria-live="polite">جارٍ تجهيز مساحة المحادثات...</p><iframe id="chat-frame" class="chat-frame" title="المراسلات المدرسية" loading="lazy" referrerpolicy="same-origin"></iframe><a id="chat-frame-link" class="chat-frame-link" href="/chat.html?v=20261223-8" target="_blank" rel="noopener">فتح المحادثات في صفحة مستقلة</a>
+<p id="chat-frame-status" class="chat-frame-status" role="status" aria-live="polite">جارٍ تجهيز مساحة المحادثات...</p><iframe id="chat-frame" class="chat-frame" title="المراسلات المدرسية" loading="lazy" referrerpolicy="same-origin"></iframe><a id="chat-frame-link" class="chat-frame-link" href="/chat.html?v=20261223-10" target="_blank" rel="noopener">فتح المحادثات في صفحة مستقلة</a>
 </section>
 <section id="school-view" class="app-view school-view hidden">
 <p class="muted">خدمات المدرسة الافتراضية المتاحة حسب صفتك وعضويتك.</p>
@@ -79,7 +79,7 @@ function ensureChatFrameLoaded(user=currentUser){
 if(!user)return;
 const frame=$('chat-frame');
 if(!frame)return;
-const src='/chat.html?embedded=1&v=20261223-8';
+const src='/chat.html?embedded=1&v=20261223-10';
 if(frame.dataset.userId!==user.id||!frame.getAttribute('src')){
 frame.dataset.userId=user.id;
 setChatFrameStatus('جارٍ تحميل المحادثات...');
@@ -147,7 +147,6 @@ currentUser=user||null;
 document.body.classList.toggle('is-authenticated',!!user);
 if(!user){$('login').classList.remove('hidden');$('dashboard').classList.add('hidden');const search=$('workspace-search');if(search)search.value='';document.querySelectorAll('#tiles .tile').forEach(tile=>tile.hidden=false);return;}
 $('login').classList.add('hidden');$('dashboard').classList.remove('hidden');
-ensureChatFrameLoaded(user);
 $('hello').textContent='مرحباً بك';$('identity').textContent=user.email||'حساب GO SVT Maroc';
 $('tiles').innerHTML='<div class="muted">جارٍ تحديد نوع الحساب...</div>';
 const [{data:profile,error},{data:memberships,error:membershipError}]=await Promise.all([
@@ -171,7 +170,7 @@ $('tiles').innerHTML=roleTiles(roleSet);
 $('role-notice').innerHTML='';
 $('account-identity').textContent=user.email||'حساب GO SVT Maroc';
 const userChip=document.querySelector('#premium-toolbar .tool-user');if(userChip){userChip.textContent=profile?.display_name||user.email||'حسابي';userChip.title=user.email||'';userChip.setAttribute('aria-label','الحساب: '+(user.email||''));}
-setActiveView('chats');
+setActiveView('school');
 await loadNotifications(user.id);
 await bindNotificationRealtime(user.id);
 refreshPushControl().catch(error=>pushStatus('تعذر فحص إعدادات الإشعارات: '+error.message,true));
