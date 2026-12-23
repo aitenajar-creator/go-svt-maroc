@@ -46,7 +46,8 @@ test('school class management migration is registered after invitation foundatio
  const migrations=manifest.projects.main.migrations;
  const invite=migrations.indexOf('20261222001300_school_membership_invitations.sql');
  const classes=migrations.indexOf('20261222001400_school_class_management_operations.sql');
- assert.ok(invite>=0 && classes>invite);
+ const batch=migrations.indexOf('20261222001500_school_class_management_batch_archive.sql');
+ assert.ok(invite>=0 && classes>invite && batch>classes);
 });
 
 test('school admin interface wires all class operations in three languages',()=>{
@@ -180,6 +181,7 @@ test('school class operations enforce tenant, role, capacity and audit rules in 
    grant select,insert,update,delete on public.school_classes,public.school_class_members,public.school_teacher_assignments to authenticated;
   `);
   await db.exec(source('supabase/migrations/20261222001400_school_class_management_operations.sql'));
+  await db.exec(source('supabase/migrations/20261222001500_school_class_management_batch_archive.sql'));
   await as(ids.owner);
   await assert.rejects(
    db.query("insert into public.school_classes(school_id,academic_year_id,name,code,study_level,capacity) values($1,$2,'Direct write','DIRECT','TC',30)",[ids.school,ids.year]),
