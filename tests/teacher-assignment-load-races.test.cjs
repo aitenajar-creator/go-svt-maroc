@@ -6,7 +6,7 @@ const js=fs.readFileSync(path.join(__dirname,'..','teacher-school.js'),'utf8');
 
 test('teacher assignment changes invalidate every previous asynchronous loader',()=>{
  assert.match(js,/let assignmentLoadRequest=0/);
- assert.match(js,/function isCurrentAssignment\(a,requestId\)\{return requestId===assignmentLoadRequest&&state\.assignment\?\.id===a\?\.id\}/);
+ assert.match(js,/function isCurrentAssignment\(a,requestId\)\{return requestId===assignmentLoadRequest&&state\.assignment\?\.id===a\?\.id;\}/);
  const load=js.split('\n').find(line=>line.startsWith('async function loadAssignment(){'));
  assert.ok(load,'assignment loader exists');
  assert.match(load,/const requestId=\+\+assignmentLoadRequest/);
