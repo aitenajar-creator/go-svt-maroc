@@ -4,7 +4,7 @@ const path=require('node:path');
 const installFixture=require('./auth-fixture.cjs');
 const root=path.resolve(__dirname,'../..');
 
-async function prepare(page, memberships, role='student') {
+async function prepare(page, memberships, role='student', extra={}) {
   await page.route('**/*',async route=>{
     const url=new URL(route.request().url());
     if(url.origin!=='http://127.0.0.1:8765'){
@@ -14,7 +14,7 @@ async function prepare(page, memberships, role='student') {
     if(url.pathname==='/supabase-config.js')return route.fulfill({contentType:'application/javascript',body:fs.readFileSync(path.join(root,'supabase-config.js'),'utf8')});
     return route.continue();
   });
-  await page.addInitScript({content:'('+installFixture.toString()+')('+JSON.stringify({memberships,role})+');'});
+  await page.addInitScript({content:'('+installFixture.toString()+')('+JSON.stringify({memberships,role,...extra})+');'});
 }
 
 test('virtual school app opens the role-aware home dashboard and all five app sections on mobile',async({page})=>{
@@ -97,6 +97,36 @@ test('workspace shell stays focused on sign-in and exposes useful search feedbac
   await page.locator('#workspace-search').press('Escape');
   await expect(page.locator('#workspace-search-status')).toBeHidden();
   await expect(page.locator('#tiles .tile:not([hidden])').first()).toBeVisible();
+});
+
+test('delegated platform manager opens the audited school class workspace',async({page})=>{
+  const workspace={
+    school:{id:'school-a',name:'School A',slug:'school-a',status:'active',timezone:'Africa/Casablanca'},
+    counts:{members:2,students:1,teachers:1,classes:1},
+    current_year:{id:'year-a',name:'2026/2027',starts_on:'2026-09-01',ends_on:'2027-06-30'},
+    years:[{id:'year-a',name:'2026/2027',starts_on:'2026-09-01',ends_on:'2027-06-30',status:'current'}],
+    departments:[],
+    classes:[{id:'class-a',name:'2BAC SVT',code:'2SVT',study_level:'2BAC',study_track:'2BACSVT',status:'active',academic_year_id:'year-a',capacity:30}],
+    students:[{user_id:'student-a',display_name:'Fixture Student'}],
+    teachers:[{user_id:'teacher-a',display_name:'Fixture Teacher'}],
+    subjects:[{id:'subject-a',name:'SVT'}],
+    assignments:[],
+    enrollments:[]
+  };
+  await prepare(page,[],'teacher',{
+    signedIn:true,
+    platformPermissions:['schools.read','schools.manage'],
+    schools:[{school_id:'school-a',school_name:'School A',school_slug:'school-a',school_status:'active'}],
+    workspace
+  });
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto('/school-admin.html');
+  await expect(page.locator('#workspace')).toBeVisible();
+  await expect(page.locator('#school-name')).toHaveText('School A');
+  await expect(page.locator('#class-operations-forms')).toBeVisible();
+  await expect(page.locator('#directory-denied')).toBeVisible();
+  await expect(page.locator('#invitation-denied')).toBeVisible();
+  await expect(page.locator('#create-class-form button[type="submit"]')).toBeEnabled();
 });
 
 test('school direction workspace admits active school managers without opening platform admin',async({page})=>{
