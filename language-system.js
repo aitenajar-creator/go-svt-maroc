@@ -5610,6 +5610,12 @@
         Promise.resolve().then(function () {
           queued = false;
           records.forEach(function (record) {
+            // Re-translate dynamic placeholders, titles and accessible labels
+            // when application code changes attributes after the initial pass.
+            if (record.type === 'attributes' && record.target) {
+              applyElement(record.target, current);
+              return;
+            }
             // Re-translate text updated in place by app scripts/frameworks.
             if (record.type === 'characterData' && record.target && record.target.parentElement) {
               var changed = record.target;
@@ -5647,7 +5653,7 @@
           });
         });
       });
-      observer.observe(document.body, { childList: true, characterData: true, subtree: true });
+      observer.observe(document.body, { childList: true, characterData: true, attributes: true, attributeFilter: ['placeholder','title','aria-label','data-ar','data-fr','data-en','data-lang-ar','data-lang-fr','data-lang-en'], subtree: true });
     }
   }
   window.GOSVTLanguage = { get: function () { return current; }, set: setLanguage, t: function (value) { return translate(value, current); }, languages: LANGS.slice() };
