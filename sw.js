@@ -1,6 +1,6 @@
 // Go SVT Maroc - release-scoped PWA caches.
 // CI replaces RELEASE with a hash of the built application shell.
-const RELEASE = 'review-fixes-20261125';
+const RELEASE = 'mobile-app-foundation-20261219-v1';
 const SHELL_CACHE = 'gosvt-shell-' + RELEASE;
 const RUNTIME_CACHE = 'gosvt-runtime-' + RELEASE;
 const OFFLINE_CACHE = 'gosvt-offline';
@@ -9,6 +9,9 @@ const KEEP_CACHES = [SHELL_CACHE, RUNTIME_CACHE, OFFLINE_CACHE];
 const APP_SHELL = [
   '/',
   '/index.html',
+  '/app.html',
+  '/app-shell.css',
+  '/app-shell.js',
   '/offline.html',
   '/manifest.webmanifest',
   '/styles.css',

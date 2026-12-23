@@ -1,8 +1,8 @@
 {
-  "name": "Go SVT Maroc - مختبر علوم الحياة والأرض",
-  "short_name": "Go SVT",
-  "description": "منصة تعليمية تفاعلية لعلوم الحياة والأرض بالمغرب: دروس وتمارين وملخصات وامتحانات للمستويات TC و1BAC و2BAC.",
-  "start_url": "/",
+  "name": "GO SVT Maroc — المدرسة الافتراضية",
+  "short_name": "GO SVT",
+  "description": "تطبيق GO SVT Maroc الموحد للتلميذ والأستاذ وولي الأمر.",
+  "start_url": "/app.html",
   "scope": "/",
   "display": "standalone",
   "background_color": "#f7f9f7",
@@ -10,9 +10,46 @@
   "orientation": "any",
   "lang": "ar",
   "dir": "rtl",
-  "categories": ["education", "science"],
+  "categories": [
+    "education",
+    "science"
+  ],
   "icons": [
-    { "src": "/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "فضاء التلميذ",
+      "short_name": "التلميذ",
+      "url": "/school-student.html",
+      "icons": [
+        {
+          "src": "/android-chrome-192x192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "فضاء الأستاذ",
+      "short_name": "الأستاذ",
+      "url": "/teacher-school.html",
+      "icons": [
+        {
+          "src": "/android-chrome-192x192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }
