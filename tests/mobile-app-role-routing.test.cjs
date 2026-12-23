@@ -13,13 +13,13 @@ test('unified app routes school administrators to a standalone, role-scoped dire
   const adminLogic = read('admin-virtual-school.js');
   const platformAdmin = read('admin.js');
 
-  assert.match(app, /roleSet\\.has\\('admin'\\).*?tile\\('🏫','إدارة المؤسسة'.*?'\\/school-direction\\.html'/s);
+  assert.match(app, /roleSet\.has\('admin'\).*?tile\('🏫','إدارة المؤسسة'.*?'\/school-direction\.html'/s);
   assert.match(page, /id="virtual-school-admin-panel"/);
-  assert.match(page, /school-direction\\.js/);
+  assert.match(page, /school-direction\.js/);
   assert.match(auth, /school_memberships/);
   assert.match(auth, /school_owner.*school_admin.*academic_director.*coordinator/);
   assert.match(adminLogic, /gosvt:admin-session/);
   assert.match(adminLogic, /school_memberships/);
-  assert.match(platformAdmin, /data\\.role !== 'admin'/);
-  assert.doesNotMatch(app, /finance_manager.*roleSet\\.add\\('admin'\\)/);
+  assert.match(platformAdmin, /data\.role !== 'admin'/);
+  assert.doesNotMatch(app, /finance_manager.*roleSet\.add\('admin'\)/);
 });
