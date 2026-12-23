@@ -1,7 +1,7 @@
 /* GO SVT Maroc — premium responsive school workspace */
 :root{--navy:#102b73;--blue:#1769e8;--violet:#6335d8;--green:#079b68;--ink:#172554;--muted:#64748b;--surface:#fff;--line:#e5eaf5;--canvas:#f3f5ff;--shadow:0 14px 38px rgba(27,48,111,.09)}
 html{background:var(--canvas)}body{background:radial-gradient(ellipse at 78% 0%,#e1e9ff 0,transparent 34%),linear-gradient(135deg,#f4f6ff,#f8faff 55%,#edf3ff);color:var(--ink);font-family:Cairo,Tahoma,sans-serif}
-.app{width:calc(100% - 286px);max-width:1660px;min-height:100vh;margin:0 0 0 auto;padding:14px 24px 34px}
+.app{width:calc(100% - 286px);max-width:1660px;min-height:100vh;margin:0 286px 0 0;padding:14px 24px 34px}
 .top{min-height:66px;padding:8px 0 16px;gap:18px}
 .brand{font-size:18px;color:var(--navy)}.logo{width:48px;height:48px;border-radius:16px;background:linear-gradient(145deg,#102b73,#1769e8);box-shadow:0 8px 20px #174caa30;color:#fff}
 .brand small{color:#7382a5;font-size:11px}
@@ -38,7 +38,7 @@ html{background:var(--canvas)}body{background:radial-gradient(ellipse at 78% 0%,
 #premium-toolbar select{border:1px solid #e1e7f5;border-radius:12px;background:#fff;color:#244b9a;padding:10px 12px;font:700 11px Cairo}
 #premium-toolbar .tool-user{font-size:11px;font-weight:800;color:#334a81;white-space:nowrap}
 #dashboard-status{margin-top:14px}
-@media(max-width:900px){.app{width:100%;padding:10px 15px 100px}#premium-sidebar{display:none}.top{flex-wrap:wrap}#premium-toolbar{order:3;flex-basis:100%;max-width:none}.hero{min-height:160px;padding:23px}.app-nav{display:grid;bottom:env(safe-area-inset-bottom);top:auto;position:sticky;margin:15px 0 12px;box-shadow:0 8px 24px #1b306f12;background:#fff}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:17px}.chat-view{margin:0}.chat-frame{height:65dvh;min-height:500px}}
+@media(max-width:900px){.app{width:100%;margin:0;padding:10px 15px 100px}#premium-sidebar{display:none}.top{flex-wrap:wrap}#premium-toolbar{order:3;flex-basis:100%;max-width:none}.hero{min-height:160px;padding:23px}.app-nav{display:grid;bottom:env(safe-area-inset-bottom);top:auto;position:sticky;margin:15px 0 12px;box-shadow:0 8px 24px #1b306f12;background:#fff}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:17px}.chat-view{margin:0}.chat-frame{height:65dvh;min-height:500px}}
 @media(max-width:480px){.app{padding-inline:10px}.hero{border-radius:21px;padding:20px}.hero h1{font-size:24px}.grid{gap:9px}.tile{min-height:130px;padding:13px}.tile strong{font-size:12px}.tile small{font-size:10px}.panel{border-radius:18px;padding:14px}#premium-toolbar select{padding:9px 8px}.chat-frame{min-height:460px}}
 @media(min-width:901px){.app-nav{display:none!important}#dashboard{display:block}#school-view .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-[dir=ltr] #premium-sidebar{inset:0 auto 0 0;box-shadow:-8px 0 34px #102b7315}[dir=ltr] .app{margin:0 auto 0 0}[dir=ltr] #premium-sidebar button{text-align:left}[dir=ltr] #premium-toolbar input{padding:12px 16px 12px 42px}[dir=ltr] #premium-toolbar .search-icon{right:auto;left:15px}
+[dir=ltr] #premium-sidebar{inset:0 auto 0 0;box-shadow:-8px 0 34px #102b7315}[dir=ltr] .app{margin:0 0 0 286px}[dir=ltr] #premium-sidebar button{text-align:left}[dir=ltr] #premium-toolbar input{padding:12px 16px 12px 42px}[dir=ltr] #premium-toolbar .search-icon{right:auto;left:15px}
