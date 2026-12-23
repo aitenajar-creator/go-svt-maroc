@@ -159,7 +159,7 @@ test('school finance workspace uses audited RPCs, hides itself from unrelated ro
  assert.match(page,/id="finance-workspace"/);
  assert.match(page,/id="entry-form"/);
  assert.match(page,/id="export-csv"/);
- assert.match(page,/school-finance\.js\?v=20261223-ledger-v2/);
+ assert.match(page,/school-finance\.js\?v=20261224-language-refresh-v1/);
  assert.match(app,/if\(canAccessFinance\)/);
  assert.match(app,/currentCanAccessFinance=canAccessFinance/);
  assert.match(app,/roleTiles\(currentRoleSet,currentCanAccessFinance\)/);
