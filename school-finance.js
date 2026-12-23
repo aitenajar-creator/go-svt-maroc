@@ -93,13 +93,27 @@ async function voidEntry(id){
  finally{setBusy(false);}
 }
 function csvCell(value){let s=String(value??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
-function exportCsv(){
- if(!entries.length){say(tr('لا توجد بيانات لتصديرها.','Aucune donnée à exporter.','There is no data to export.'));return;}
- const header=['Date','Type','Category','Amount_MAD','Payment_method','Reference','Description','Status'];
- const rows=entries.map(e=>[e.entry_date,e.entry_type,e.category,e.amount,e.payment_method,e.reference,e.description,e.status]);
- const csv='\uFEFF'+[header,...rows].map(row=>row.map(csvCell).join(',')).join('\r\n');
- const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
- a.href=url;a.download='school-finance-'+(schoolId||'ledger')+'.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+async function exportCsv(){
+ if(!schoolId||busy)return;
+ const token=requestVersion,button=$('export-csv');
+ try{
+  button.disabled=true;button.textContent=tr('جارٍ تجهيز الملف...','Préparation du fichier...','Preparing export...');
+  const f=filters(),all=[];let page=0,rows=[];
+  do{
+   const {data,error}=await db.rpc('gosvt_school_finance_list_entries',{...f,p_type:$('filter-type').value||null,p_limit:100,p_offset:page*100});
+   if(error)throw error;
+   if(token!==requestVersion)throw new Error(tr('تغير الحساب أو المؤسسة أثناء التصدير.','Le compte ou l’établissement a changé pendant l’export.','The account or school changed during export.'));
+   rows=Array.isArray(data)?data:[];all.push(...rows);page++;
+  }while(rows.length===100);
+  if(!all.length){say(tr('لا توجد بيانات لتصديرها.','Aucune donnée à exporter.','There is no data to export.'));return;}
+  const header=['Date','Type','Category','Amount_MAD','Payment_method','Reference','Description','Status'];
+  const dataRows=all.map(e=>[e.entry_date,e.entry_type,e.category,e.amount,e.payment_method,e.reference,e.description,e.status]);
+  const csv='\uFEFF'+[header,...dataRows].map(row=>row.map(csvCell).join(',')).join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='school-finance-'+(schoolId||'ledger')+'.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+  say(tr('تم تصدير '+all.length+' عملية.','Export de '+all.length+' opérations.','Exported '+all.length+' transactions.'),true);
+ }catch(error){say(error.message||tr('تعذر تصدير السجل المالي.','Impossible d’exporter le registre.','Could not export the ledger.'));}
+ finally{button.disabled=false;button.textContent=tr('تصدير CSV','Exporter CSV','Export CSV');}
 }
 async function boot(){
  if(!db?.auth){say(tr('خدمة الدخول غير متاحة حالياً.','Service d’authentification indisponible.','Authentication service is unavailable.'));return;}
