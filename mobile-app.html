@@ -59,6 +59,7 @@
 </section>
 <section id="chats-view" class="app-view chat-view">
 <div class="chat-caption">مراسلاتك المدرسية في واجهة واحدة. تظهر المحادثات المسموح بها وفق عضويتك في المؤسسة.</div>
+<div class="chat-caption"><a class="secondary" href="/platform-messages.html" data-lang-ar="مراسلة إدارة المنصة" data-lang-fr="Contacter la direction de la plateforme" data-lang-en="Message platform management">مراسلة إدارة المنصة</a></div>
 <p id="chat-frame-status" class="chat-frame-status" role="status" aria-live="polite">جارٍ تجهيز مساحة المحادثات...</p><iframe id="chat-frame" class="chat-frame" title="المراسلات المدرسية" loading="lazy" referrerpolicy="same-origin"></iframe><a id="chat-frame-link" class="chat-frame-link" href="/chat.html?v=20261223-10" target="_blank" rel="noopener">فتح المحادثات في صفحة مستقلة</a>
 </section>
 <section id="school-view" class="app-view school-view hidden">
@@ -80,12 +81,13 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/supabase-config.js?v=20261125-review1"></script>
+<script src="/language-system.js"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),client=window.supabaseClient;
-let installPrompt=null,currentUser=null,notificationChannel=null,chatLoadTimer=null,sessionLoadGeneration=0,latestNotifications=[];
-const roles={student:'تلميذ(ة)',teacher:'أستاذ(ة)',parent:'ولي الأمر',guardian:'ولي الأمر',admin:'الإدارة',school_admin:'إدارة المؤسسة'};
-const tile=(icon,title,desc,url,disabled=false)=>'<a class="tile'+(disabled?' disabled':'')+'" '+(disabled?'aria-disabled="true"':'href="'+url+'"')+'><span class="ico">'+icon+'</span><strong>'+title+'</strong><small>'+desc+'</small></a>';
+let installPrompt=null,currentUser=null,currentProfile=null,currentRoleSet=new Set(),notificationChannel=null,chatLoadTimer=null,sessionLoadGeneration=0,latestNotifications=[],platformAnnouncementsAvailable=false,platformContactNotificationsAvailable=false;
+const roles={student:'تلميذ(ة)',teacher:'أستاذ(ة)',parent:'ولي الأمر',guardian:'ولي الأمر',admin:'الإدارة',school_admin:'إدارة المؤسسة',schoolAdmin:'إدارة المؤسسة',finance_manager:'المسؤول المالي'};
+const tile=(icon,title,desc,url,disabled=false)=>'<a class="tile'+(disabled?' disabled':'')+'" '+(disabled?'aria-disabled="true"':'href="'+url+'"')+'><span class="ico">'+icon+'</span><strong>'+esc(title)+'</strong><small>'+esc(desc)+'</small></a>';
 function esc(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));}
 function message(id,value,error=true){$(id).textContent=value||'';$(id).style.color=error?'#a34436':'#28704c';}
 function setChatFrameStatus(value,isError=false){
@@ -151,37 +153,110 @@ if(recent){
  }).join(''):'<p class="muted">لا توجد مستجدات حالياً. ستظهر هنا التنبيهات الجديدة.</p>';
 }
 }
+const t3=(ar,fr,en)=>{const lang=window.GOSVTLanguage?.get?.()||'ar';return lang==='fr'?fr:lang==='en'?en:ar;};
 function roleTiles(roleSet){
-const out=[];
-if(roleSet.has('student'))out.push(tile('📚','فضاء التلميذ','الدروس والواجبات والنتائج والحصص','/school-student.html'),tile('🧪','مكتبة علوم الحياة والأرض','الدروس والموارد والامتحانات','/#student-space'));
-if(roleSet.has('teacher'))out.push(tile('🧑‍🏫','فضاء الأستاذ','الأقسام والحضور والتقويمات','/teacher-school.html'),tile('👥','مجتمع الأساتذة','الموارد والتبادل المهني','/teacher-community.html'));
-if(roleSet.has('guardian'))out.push(tile('👨‍👩‍👧','فضاء ولي الأمر','متابعة الأبناء والجدول والحضور والنتائج والواجبات المنشورة','/school-guardian.html'));
-if(roleSet.has('admin'))out.push(tile('🏫','إدارة المؤسسة','تدبير المؤسسة والأقسام والتسجيلات والموارد والعلاقات المدرسية','/school-direction.html'));
-out.push(tile('💬','المراسلات المدرسية','المحادثات المباشرة مع أعضاء المؤسسة','/chat.html?v=20261223-10'));
-return out.length?out.join(''):tile('🌐','الموقع الرئيسي','الدروس والموارد التعليمية','/');
+ const out=[];
+ if(roleSet.has('student'))out.push(
+  tile('📚',t3('فضاء التلميذ','Espace élève','Student space'),t3('الدروس والواجبات والنتائج والحصص','Cours, devoirs, résultats et séances','Lessons, assignments, results and sessions'),'/school-student.html'),
+  tile('🧪',t3('مكتبة علوم الحياة والأرض','Bibliothèque SVT','Life & Earth Sciences library'),t3('الدروس والموارد والامتحانات','Cours, ressources et examens','Lessons, resources and exams'),'/#student-space')
+ );
+ if(roleSet.has('teacher'))out.push(
+  tile('🧑‍🏫',t3('فضاء الأستاذ','Espace enseignant','Teacher space'),t3('الأقسام والحضور والتقويمات','Classes, présence et évaluations','Classes, attendance and assessments'),'/teacher-school.html'),
+  tile('👥',t3('مجتمع الأساتذة','Communauté enseignante','Teacher community'),t3('الموارد والتبادل المهني','Ressources et échanges professionnels','Resources and professional exchange'),'/teacher-community.html')
+ );
+ if(roleSet.has('guardian'))out.push(tile('👨‍👩‍👧',t3('فضاء ولي الأمر','Espace parent','Parent space'),t3('متابعة الأبناء والجدول والحضور والنتائج','Suivi des enfants, horaires, présence et résultats','Children, timetable, attendance and results'),'/school-guardian.html'));
+ if(roleSet.has('schoolAdmin'))out.push(
+  tile('🏫',t3('إدارة المؤسسة','Administration scolaire','School administration'),t3('المؤسسة والأقسام والخدمات المدرسية','Établissement, classes et services scolaires','School, classes and school services'),'/school-direction.html'),
+  tile('🧭',t3('إدارة الأقسام والتسجيلات','Gestion des classes et inscriptions','Classes and enrollment management'),t3('الأعضاء والدعوات والتسجيلات والتكليفات','Membres, invitations, inscriptions et affectations','Members, invitations, enrollment and assignments'),'/school-admin.html')
+ );
+ if(roleSet.has('financeManager'))out.push(tile('📊',t3('الإدارة المالية والمدرسية','Gestion financière et scolaire','Finance and school management'),t3('الخدمات والصلاحيات المخصصة للمسؤول المالي','Services et autorisations du responsable financier','Services and permissions for finance managers'),'/school-admin.html'));
+ out.push(tile('💬',t3('المراسلات المدرسية','Messagerie scolaire','School messaging'),t3('المحادثات المباشرة مع أعضاء المؤسسة','Échanges directs avec les membres de l’établissement','Direct conversations with school members'),'/chat.html?v=20261223-10'));
+ return out.length?out.join(''):tile('🌐',t3('الموقع الرئيسي','Site principal','Main website'),t3('الدروس والموارد التعليمية','Cours et ressources pédagogiques','Lessons and learning resources'),'/');
+}
+async function loadPlatformManagementEntry(user){
+ const grid=$('tiles');if(!grid||!user)return;
+ try{
+  const result=await client.rpc('gosvt_platform_my_permissions');
+  const permissions=!result.error&&Array.isArray(result.data)?result.data:[];
+  const ownerAccess=String(currentProfile?.role||'').toLowerCase()==='admin'&&permissions.length>0;
+  const allowed=permissions.length>0;
+  if(!allowed||currentUser?.id!==user.id)return;
+  if(!document.getElementById('platform-management-entry')){
+   const link=document.createElement('a');link.id='platform-management-entry';link.className='tile';link.href='/platform-management.html';
+   const icon=document.createElement('span');icon.className='ico';icon.textContent='🛡️';
+   const title=document.createElement('strong');title.textContent=t3('مركز قيادة المنصة','Centre de pilotage de la plateforme','Platform command centre');
+   const desc=document.createElement('small');desc.textContent=t3('إدارة مفوضة وإشراف موثق','Gestion déléguée et supervision auditée','Delegated management and audited oversight');
+   link.append(icon,title,desc);grid.append(link);
+  }
+  if((ownerAccess||permissions.includes('communications.send'))&&!document.getElementById('platform-messages-entry')){
+   const link=document.createElement('a');link.id='platform-messages-entry';link.className='tile';link.href='/platform-messages.html';
+   const icon=document.createElement('span');icon.className='ico';icon.textContent='✉️';
+   const title=document.createElement('strong');title.textContent=t3('مراسلات إدارة المنصة','Messagerie de la direction','Platform management messages');
+   const desc=document.createElement('small');desc.textContent=t3('تواصل خاص وآمن مع أعضاء المنصة','Échanges privés et sécurisés avec les membres','Private, secure communication with platform members');
+   link.append(icon,title,desc);grid.append(link);
+  }
+  if((ownerAccess||permissions.includes('schools.manage'))&&!document.getElementById('platform-school-classes-entry')){
+   const link=document.createElement('a');link.id='platform-school-classes-entry';link.className='tile';link.href='/school-admin.html';
+   const icon=document.createElement('span');icon.className='ico';icon.textContent='🏫';
+   const title=document.createElement('strong');title.textContent=t3('إدارة الأقسام والتسجيلات','Gestion des classes et inscriptions','Classes and enrollment management');
+   const desc=document.createElement('small');desc.textContent=t3('إدارة الأقسام والتلاميذ وإسناد الأساتذة بتفويض موثق','Gérer les classes, élèves et affectations avec délégation auditée','Manage classes, students and teacher assignments with audited delegation');
+   link.append(icon,title,desc);grid.append(link);
+  }
+ }catch(error){console.warn('[GO SVT] platform management entry unavailable:',error);}
 }
 async function loadNotifications(uid,requestId=sessionLoadGeneration){
-const box=$('notification-list');if(!box||!uid)return;
-box.innerHTML='<p class="muted">جارٍ تحميل التنبيهات...</p>';
-const {data,error}=await client.from('user_notifications').select('id,notification_type,title,message,action_url,created_at,read_at').eq('user_id',uid).order('created_at',{ascending:false}).limit(15);
-if(requestId!==sessionLoadGeneration||currentUser?.id!==uid)return;
-if(error)throw error;
-setNotificationBadge((data||[]).filter(n=>!n.read_at).length);
-latestNotifications=data||[];
-updateOverview(latestNotifications);
-if(!data?.length){box.innerHTML='<p class="muted">لا توجد تنبيهات جديدة.</p>';return;}
-box.innerHTML=data.map(n=>{
-const safeUrl=typeof n.action_url==='string'&&(n.action_url.startsWith('/')||n.action_url.startsWith('https://gosvtmaroc.com'))?n.action_url:null;
-const title=esc(n.title||'تنبيه مدرسي'),body=esc(n.message||''),date=esc(new Date(n.created_at).toLocaleString('ar-MA',{dateStyle:'medium',timeStyle:'short'}));
-return '<article class="notification '+(!n.read_at?'unread':'')+'"><strong>'+title+'</strong><p>'+body+'</p><small>'+date+'</small>'+(safeUrl?'<p><a href="'+esc(safeUrl)+'">فتح التفاصيل</a></p>':'')+(!n.read_at?'<p><button class="secondary" type="button" data-read-notification="'+esc(n.id)+'">تحديد كمقروء</button></p>':'')+'</article>';
-}).join('');
+ const box=$('notification-list');if(!box||!uid)return;
+ box.innerHTML='<p class="muted">جارٍ تحميل التنبيهات...</p>';
+ const [notificationResult,announcementResult,contactResult]=await Promise.all([
+  client.from('user_notifications').select('id,notification_type,title,message,action_url,created_at,read_at').eq('user_id',uid).order('created_at',{ascending:false}).limit(15),
+  client.rpc('gosvt_platform_list_my_announcements',{p_limit:15}),
+  client.from('platform_contact_notifications').select('id,thread_id,title_ar,title_fr,title_en,message_ar,message_fr,message_en,action_url,created_at,read_at').eq('user_id',uid).order('created_at',{ascending:false}).limit(15)
+ ]);
+ if(requestId!==sessionLoadGeneration||currentUser?.id!==uid)return;
+ if(notificationResult.error)throw notificationResult.error;
+ const contactError=contactResult?.error||null;
+ const missingContact=contactError&&(contactError.code==='42P01'||contactError.code==='PGRST205'||/platform_contact_notifications.*(not found|schema cache)|relation .* does not exist/i.test(contactError.message||''));
+ if(contactError&&!missingContact)throw contactError;
+ platformContactNotificationsAvailable=!contactError;
+ const announcementError=announcementResult?.error||null;
+ const missingAnnouncement=announcementError&&(announcementError.code==='PGRST202'||/gosvt_platform_list_my_announcements.*(not found|schema cache)|function .* does not exist/i.test(announcementError.message||''));
+ if(announcementError&&!missingAnnouncement)throw announcementError;
+ platformAnnouncementsAvailable=!announcementError;
+ const lang=window.GOSVTLanguage?.get?.()||'ar',locale=lang==='fr'?'fr-FR':lang==='en'?'en-GB':'ar-MA';
+ const platformRows=platformAnnouncementsAvailable?(announcementResult.data||[]).map(n=>({
+  id:n.delivery_id,notification_type:'platform_announcement',title:n['title_'+lang]||n.title_ar||'',
+  message:n['body_'+lang]||n.body_ar||'',action_url:null,created_at:n.created_at,read_at:n.read_at,
+  announcement_delivery_id:n.delivery_id
+ })):[];
+ const contactRows=platformContactNotificationsAvailable?(contactResult.data||[]).map(n=>({
+  id:n.id,thread_id:n.thread_id,notification_type:'platform_contact_message',
+  title:n['title_'+lang]||n.title_ar||'',message:n['message_'+lang]||n.message_ar||'',
+  action_url:n.action_url,created_at:n.created_at,read_at:n.read_at
+ })):[];
+ const rows=[...(notificationResult.data||[]),...platformRows,...contactRows]
+  .sort((a,b)=>new Date(b.created_at).getTime()-new Date(a.created_at).getTime()).slice(0,15);
+ latestNotifications=rows;setNotificationBadge(rows.filter(n=>!n.read_at).length);updateOverview(rows);
+ if(!rows.length){box.innerHTML='<p class="muted">'+esc(window.GOSVTLanguage?.t?.('لا توجد تنبيهات جديدة.')||'لا توجد تنبيهات جديدة.')+'</p>';return;}
+ const readLabel=esc(window.GOSVTLanguage?.t?.('تحديد كمقروء')||'تحديد كمقروء');
+ box.innerHTML=rows.map(n=>{
+  const safeUrl=typeof n.action_url==='string'&&(n.action_url.startsWith('/')||n.action_url.startsWith('https://gosvtmaroc.com'))?n.action_url:null;
+  const title=esc(n.title||'تنبيه مدرسي'),body=esc(n.message||''),date=esc(new Date(n.created_at).toLocaleString(locale,{dateStyle:'medium',timeStyle:'short'}));
+  const readButton=!n.read_at?(n.notification_type==='platform_announcement'
+   ?'<p><button class="secondary" type="button" data-read-announcement="'+esc(n.announcement_delivery_id)+'">'+readLabel+'</button></p>'
+   :n.notification_type==='platform_contact_message'
+    ?'<p><button class="secondary" type="button" data-read-contact="'+esc(n.thread_id)+'">'+readLabel+'</button></p>'
+    :'<p><button class="secondary" type="button" data-read-notification="'+esc(n.id)+'">'+readLabel+'</button></p>'):'';
+  return '<article class="notification '+(!n.read_at?'unread':'')+'"><strong>'+title+'</strong><p>'+body+'</p><small>'+date+'</small>'+(safeUrl?'<p><a href="'+esc(safeUrl)+'">'+esc(window.GOSVTLanguage?.t?.('فتح التفاصيل')||'فتح التفاصيل')+'</a></p>':'')+readButton+'</article>';
+ }).join('');
 }
 async function bindNotificationRealtime(uid,requestId=sessionLoadGeneration){
-if(notificationChannel){await client.removeChannel(notificationChannel);notificationChannel=null;}
-if(!uid||requestId!==sessionLoadGeneration||currentUser?.id!==uid)return;
-notificationChannel=client.channel('user-notifications:'+uid)
-.on('postgres_changes',{event:'*',schema:'public',table:'user_notifications',filter:'user_id=eq.'+uid},()=>{if(currentUser?.id===uid&&requestId===sessionLoadGeneration)loadNotifications(uid,requestId).catch(e=>{if(requestId===sessionLoadGeneration)message('dashboard-status',e.message);});})
-.subscribe((state)=>{if(state==='CHANNEL_ERROR'||state==='TIMED_OUT')message('dashboard-status','تعذر الاتصال الفوري بالتنبيهات؛ يمكنك تحديثها يدوياً.');});
+ if(notificationChannel){await client.removeChannel(notificationChannel);notificationChannel=null;}
+ if(!uid||requestId!==sessionLoadGeneration||currentUser?.id!==uid)return;
+ let channel=client.channel('user-notifications:'+uid)
+  .on('postgres_changes',{event:'*',schema:'public',table:'user_notifications',filter:'user_id=eq.'+uid},()=>{if(currentUser?.id===uid&&requestId===sessionLoadGeneration)loadNotifications(uid,requestId).catch(e=>{if(requestId===sessionLoadGeneration)message('dashboard-status',e.message);});});
+ if(platformAnnouncementsAvailable)channel=channel.on('postgres_changes',{event:'*',schema:'public',table:'platform_announcement_deliveries',filter:'user_id=eq.'+uid},()=>{if(currentUser?.id===uid&&requestId===sessionLoadGeneration)loadNotifications(uid,requestId).catch(e=>{if(requestId===sessionLoadGeneration)message('dashboard-status',e.message);});});
+ if(platformContactNotificationsAvailable)channel=channel.on('postgres_changes',{event:'*',schema:'public',table:'platform_contact_notifications',filter:'user_id=eq.'+uid},()=>{if(currentUser?.id===uid&&requestId===sessionLoadGeneration)loadNotifications(uid,requestId).catch(e=>{if(requestId===sessionLoadGeneration)message('dashboard-status',e.message);});});
+ notificationChannel=channel.subscribe(state=>{if(state==='CHANNEL_ERROR'||state==='TIMED_OUT')message('dashboard-status','تعذر الاتصال الفوري بالتنبيهات؛ يمكنك تحديثها يدوياً.');});
 }
 async function showSession(user){
 const requestId=++sessionLoadGeneration;
@@ -189,7 +264,7 @@ if(!user){
 if(notificationChannel){await client.removeChannel(notificationChannel);notificationChannel=null;}
 if(chatLoadTimer){clearTimeout(chatLoadTimer);chatLoadTimer=null;}
 const frame=$('chat-frame');if(frame){frame.removeAttribute('src');frame.dataset.userId='';}
-currentUser=null;
+currentUser=null;currentProfile=null;currentRoleSet=new Set();platformAnnouncementsAvailable=false;platformContactNotificationsAvailable=false;
 document.body.classList.remove('is-authenticated');
 $('login').classList.remove('hidden');$('dashboard').classList.add('hidden');
 const search=$('workspace-search');if(search)search.value='';
@@ -215,15 +290,19 @@ const roleSet=new Set();
 if(membershipRoles.includes('guardian'))roleSet.add('guardian');
 if(membershipRoles.includes('teacher'))roleSet.add('teacher');
 if(membershipRoles.includes('student'))roleSet.add('student');
-if(membershipRoles.some(x=>['school_owner','school_admin','academic_director','coordinator'].includes(x)))roleSet.add('admin');
+if(membershipRoles.some(x=>['school_owner','school_admin','academic_director','coordinator'].includes(x)))roleSet.add('schoolAdmin');
+if(membershipRoles.includes('finance_manager'))roleSet.add('financeManager');
 if(!membershipRoles.length&&!roleSet.has('guardian')&&!roleSet.has('teacher')&&!roleSet.has('student')){
 const profileRole=String(profile?.role||user.user_metadata?.role||'student').toLowerCase();
 roleSet.add(profileRole==='admin'?'admin':profileRole);
 }
 $('hello').textContent='مرحباً، '+(profile?.display_name||user.user_metadata?.display_name||'بك');
+currentProfile=profile||null;
 $('role-label').textContent=[...roleSet].map(x=>roles[x]||x).join(' / ')||'مستخدم';
 if(requestId!==sessionLoadGeneration||currentUser?.id!==user.id)return;
+currentRoleSet=new Set(roleSet);
 $('tiles').innerHTML=roleTiles(roleSet);
+loadPlatformManagementEntry(user);
 $('role-notice').innerHTML='';
 updateOverview([]);
 $('home-title').textContent='مساحتك المدرسية، في مكان واحد';
@@ -237,6 +316,7 @@ await bindNotificationRealtime(user.id,requestId);
 if(requestId!==sessionLoadGeneration||currentUser?.id!==user.id)return;
 refreshPushControl().catch(error=>pushStatus('تعذر فحص إعدادات الإشعارات: '+error.message,true));
 }
+document.addEventListener('gosvt:languagechange',()=>{if(!currentUser||!currentRoleSet.size)return;$('tiles').innerHTML=roleTiles(currentRoleSet);loadPlatformManagementEntry(currentUser);updateOverview(latestNotifications);});
 function base64UrlToUint8Array(value){
 const padding='='.repeat((4-value.length%4)%4),base64=(value+padding).replace(/-/g,'+').replace(/_/g,'/'),raw=atob(base64),output=new Uint8Array(raw.length);
 for(let i=0;i<raw.length;i++)output[i]=raw.charCodeAt(i);
@@ -313,7 +393,15 @@ document.querySelector('.app-nav').addEventListener('click',e=>{const b=e.target
 document.addEventListener('click',e=>{const b=e.target.closest('[data-open-view]');if(b)setActiveView(b.dataset.openView);});
 $('refresh').addEventListener('click',()=>currentUser&&showSession(currentUser).catch(e=>message('dashboard-status',e.message)));
 $('refresh-notifications').addEventListener('click',()=>currentUser&&loadNotifications(currentUser.id).catch(e=>message('dashboard-status',e.message)));
-$('notification-list').addEventListener('click',async e=>{const b=e.target.closest('[data-read-notification]');if(!b||!currentUser)return;b.disabled=true;const {error}=await client.from('user_notifications').update({read_at:new Date().toISOString()}).eq('id',b.dataset.readNotification).eq('user_id',currentUser.id);if(error){message('dashboard-status',error.message);b.disabled=false;return;}await loadNotifications(currentUser.id);});
+$('notification-list').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-read-notification],[data-read-announcement],[data-read-contact]');if(!b||!currentUser)return;b.disabled=true;
+ let result;
+ if(b.dataset.readAnnouncement)result=await client.rpc('gosvt_platform_mark_announcement_read',{p_delivery_id:b.dataset.readAnnouncement});
+ else if(b.dataset.readContact)result=await client.rpc('gosvt_platform_contact_mark_read',{p_thread_id:b.dataset.readContact});
+ else result=await client.from('user_notifications').update({read_at:new Date().toISOString()}).eq('id',b.dataset.readNotification).eq('user_id',currentUser.id);
+ if(result?.error){message('dashboard-status',result.error.message);b.disabled=false;return;}
+ await loadNotifications(currentUser.id);
+});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').hidden=false;});
 $('install').addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('install').hidden=true;});
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(e=>console.warn('[GO SVT] service worker:',e)));

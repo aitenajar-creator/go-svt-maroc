@@ -17,7 +17,7 @@ test('unified school app starts in the role-aware home dashboard with the premiu
   assert.match(html,/setActiveView\('home'\)/);
   assert.match(html,/function updateOverview\(notifications=latestNotifications\)/);
   assert.match(html,/querySelectorAll\('#premium-sidebar \[data-premium-view\]'\)/);
-  assert.match(html,/latestNotifications=data\|\|\[\]/);
+  assert.match(html,/latestNotifications=rows;setNotificationBadge\(rows\.filter\(n=>!n\.read_at\)\.length\);updateOverview\(rows\)/);
   assert.match(html,/function esc\(value\)/);
   assert.match(html,/latestNotifications=\[\];\s*setNotificationBadge\(0\);/);
   assert.match(html,/home-quick-links/);
@@ -25,7 +25,7 @@ test('unified school app starts in the role-aware home dashboard with the premiu
   assert.doesNotMatch(html,/setActiveView\('chats'\)/);
   assert.match(html,/embedded=1&v=20261223-10/);
   assert.match(html,/href="\/chat\.html\?v=20261223-10"/);
-  assert.ok(html.includes("out.push(tile('💬','المراسلات المدرسية','المحادثات المباشرة مع أعضاء المؤسسة','/chat.html?v=20261223-10'))"));
+  assert.match(html,/out\.push\(tile\('💬',t3\('المراسلات المدرسية'/);;
   assert.doesNotMatch(html,/chat\.html\?v=20261223-8/);
 
   assert.match(css,/--forest-950:#08251f/);

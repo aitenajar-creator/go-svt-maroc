@@ -38,6 +38,16 @@ module.exports = function installFixture(options = {}) {
     removeChannel: async () => 'ok',
     rpc: async (name, args) => {
       if (options.deferRpc === name) return await new Promise(resolve => { state.pendingRpc = { name, args, resolve }; });
+      if (name === 'gosvt_platform_my_permissions') return { data: options.platformPermissions || [], error: null };
+      if (name === 'gosvt_platform_list_managers') return options.platformOwner
+        ? { data: [], error: null }
+        : { data: null, error: { message: 'owner_only' } };
+      if (name === 'gosvt_platform_list_schools') return options.platformPermissions?.includes('schools.manage')
+        ? { data: options.schools || [], error: null }
+        : { data: null, error: { message: 'platform_schools_not_authorized' } };
+      if (name === 'gosvt_platform_school_class_workspace') return options.platformPermissions?.includes('schools.manage') && options.workspace
+        ? { data: options.workspace, error: null }
+        : { data: null, error: { message: 'platform_school_manage_not_authorized' } };
       return { data: [], error: null };
     },
     storage: { from: () => ({ getPublicUrl: () => ({ data: { publicUrl: 'https://fixture.invalid/file.pdf' } }) }) }
