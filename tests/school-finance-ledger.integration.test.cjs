@@ -118,6 +118,7 @@ test('school finance ledger enforces role scope, audited creation and owner/admi
   const audit=(await db.query("select action,reason from public.school_financial_audit_events order by created_at,id")).rows;
   assert.deepEqual(audit.map(x=>x.action),['created','voided']);
   assert.equal(audit[1].reason,'تصحيح قيد مالي مكرر');
+  await assert.rejects(db.query('delete from public.virtual_schools where id=$1',[ids.school]),/violates foreign key constraint/,'school deletion must not cascade away financial or audit history');
   await assert.rejects(db.query("update public.school_financial_audit_events set reason='tampered'"),/school_financial_audit_is_append_only/);
   await assert.rejects(db.query("delete from public.school_financial_audit_events"),/school_financial_audit_is_append_only/);
  }finally{await db.close();}
@@ -167,6 +168,7 @@ test('school finance workspace uses audited RPCs, hides itself from unrelated ro
  assert.match(script,/gosvt_school_finance_list_entries/);
  assert.match(script,/gosvt_school_finance_create_entry/);
  assert.match(script,/gosvt_school_finance_void_entry/);
+ assert.match(script,/function csvCell\(value\)[\\s\\S]*?\\[\\s\\uFEFF\\]\*\\[=\\+\\-@\\]/,'CSV export must neutralize spreadsheet formulas even after leading whitespace');
  assert.match(script,/async function exportCsv\(\)[\s\S]*?p_limit:100,p_offset:page\*100[\s\S]*?while\(rows\.length===100\)/,'CSV export must fetch every filtered page');
  assert.doesNotMatch(script,/from\(['"]school_financial_(entries|audit_events)['"]\)/);
  assert.match(script,/\['school_owner','school_admin'\]\.includes\(role\)/);
