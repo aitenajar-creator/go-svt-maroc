@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const migrationPath = path.join(__dirname, '..', 'supabase', 'migrations', '20261222000300_platform_manager_governance.sql');
+const migrationPath = path.join(__dirname, '..', 'supabase', 'migrations', '20261223000100_platform_manager_governance.sql');
 const sql = fs.readFileSync(migrationPath, 'utf8');
 
 test('platform managers are separate from the platform owner role', () => {
@@ -75,7 +75,7 @@ test('conversation review remains disabled until an approved privacy notice roll
 });
 
 test('conversation review columns match the direct and class-group chat schemas', () => {
-  const groupMigrationPath = path.join(__dirname, '..', 'supabase', 'migrations', '20261220000100_secure_class_chat_groups.sql');
+  const groupMigrationPath = path.join(__dirname, '..', 'supabase', 'migrations', '20261222205932_secure_class_chat_groups.sql');
   const groupSql = fs.readFileSync(groupMigrationPath, 'utf8');
   assert.match(groupSql, /create table if not exists public\.chat_group_messages\s*\([\s\S]*?group_id uuid[\s\S]*?sender_id uuid[\s\S]*?body text[\s\S]*?created_at timestamptz/i);
   assert.match(sql, /from public\.chat_messages m[\s\S]*?m\.conversation_id[\s\S]*?m\.sender_id[\s\S]*?m\.body[\s\S]*?m\.created_at/i);
@@ -87,7 +87,7 @@ test('platform governance migration is ordered after its class-group chat prereq
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   const migrations = manifest.projects.main.migrations;
   const prerequisite = migrations.indexOf('20261220000100_secure_class_chat_groups.sql');
-  const governance = migrations.indexOf('20261222000300_platform_manager_governance.sql');
+  const governance = migrations.indexOf('20261223000100_platform_manager_governance.sql');
   assert.notEqual(prerequisite, -1, 'class-group chat migration must be registered');
   assert.notEqual(governance, -1, 'platform governance migration must be registered');
   assert.ok(prerequisite < governance, 'platform governance must run after class-group chat');

@@ -50,7 +50,7 @@ test('platform announcements fan out once per active recipient, preserve transla
  const admin=async()=>db.exec('reset role;');
  try{
   await db.exec(fixture);
-  let migration=source('supabase/migrations/20261222000600_platform_announcement_center.sql');
+  let migration=source('supabase/migrations/20261223000400_platform_announcement_center.sql');
   const realtimeStart=migration.indexOf('-- Supabase Realtime is optional');
   const commentStart=migration.indexOf('comment on table public.platform_announcements',realtimeStart);
   assert(realtimeStart>=0&&commentStart>realtimeStart);
@@ -123,7 +123,7 @@ test('platform announcements fan out once per active recipient, preserve transla
 });
 
 test('announcement RPCs and delivery tables enforce explicit capabilities and per-user access',()=>{
- const sql=source('supabase/migrations/20261222000600_platform_announcement_center.sql');
+ const sql=source('supabase/migrations/20261223000400_platform_announcement_center.sql');
  assert.match(sql,/communications\.send/);
  assert.match(sql,/platform_has_permission\('communications\.send'\)/);
  assert.match(sql,/user_id = \(select auth\.uid\(\)\)/);
@@ -144,11 +144,11 @@ test('announcement archive exposes aggregate read metrics only and audits author
  const admin=async()=>db.exec('reset role;');
  try{
   await db.exec(fixture);
-  const migration=source('supabase/migrations/20261222000600_platform_announcement_center.sql');
+  const migration=source('supabase/migrations/20261223000400_platform_announcement_center.sql');
   const realtimeStart=migration.indexOf('-- Supabase Realtime is optional');
   const commentStart=migration.indexOf('comment on table public.platform_announcements',realtimeStart);
   await db.exec(migration.slice(0,realtimeStart)+migration.slice(commentStart));
-  await db.exec(source('supabase/migrations/20261222000700_platform_announcement_archive.sql'));
+  await db.exec(source('supabase/migrations/20261223000500_platform_announcement_archive.sql'));
   await as(ids.owner);
   const published=(await db.query(
    'select * from public.gosvt_platform_publish_announcement($1,$2,$3,$4,$5,$6,$7,$8)',
@@ -182,7 +182,7 @@ test('announcement archive exposes aggregate read metrics only and audits author
 });
 
 test('announcement archive RPC is capability-gated, paginated, audited and metadata-only',()=>{
- const sql=source('supabase/migrations/20261222000700_platform_announcement_archive.sql');
+ const sql=source('supabase/migrations/20261223000500_platform_announcement_archive.sql');
  assert.match(sql,/platform_has_permission\('communications\.send'\)/);
  assert.match(sql,/platform_has_permission\('audit\.read'\)/);
  assert.match(sql,/platform\.announcement_archive_viewed/);
