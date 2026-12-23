@@ -1154,3 +1154,33 @@ html.gs-dark .gs-manager-space .gs-manager-tutoring-card{background:linear-gradi
 .gs-manager-refresh:disabled svg {
   opacity: .7;
 }
+
+
+/* Stable entry point to the unified school app (separate from PWA installation). */
+.gs-app-entry {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 0 15px;
+    border: 1px solid #dce8de;
+    border-radius: 999px;
+    background: #fff;
+    color: #205d3d;
+    box-shadow: 0 4px 14px rgba(0,0,0,.18);
+    font: 800 12px/1.4 Cairo, Tahoma, sans-serif;
+    text-decoration: none;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+}
+.gs-app-entry span:first-child { font-size: 17px; }
+.gs-app-entry:hover, .gs-app-entry:focus-visible {
+    background: #f0f7f1;
+    color: #174b38;
+    outline: 2px solid #438563;
+    outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .gs-app-entry { transition: background-color .15s ease, box-shadow .15s ease; }
+}
