@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#123f32"><meta name="description" content="تطبيق GO SVT Maroc الموحد للتلميذ والأستاذ وولي الأمر.">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="/mobile-app.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/mobile-app.webmanifest"><link rel="stylesheet" href="/mobile-app-premium.css?v=20261223-1"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <title>تطبيق GO SVT Maroc</title>
 <style>
@@ -225,4 +225,5 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serv
 boot().catch(e=>{$('login').classList.remove('hidden');$('dashboard').classList.add('hidden');message('login-status',e.message||'تعذر تحميل التطبيق.');});
 })();
 </script>
+<script src="/mobile-app-premium.js?v=20261223-1"></script>
 </body></html>
