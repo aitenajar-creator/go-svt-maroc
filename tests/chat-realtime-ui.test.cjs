@@ -29,3 +29,17 @@ test('typing events are wired to the composer and both conversation channel type
   assert.match(html,/\.on\('broadcast',\{event:'typing'\},showTyping\)/);
   assert.equal((html.match(/\.on\('broadcast',\{event:'typing'\},showTyping\)/g)||[]).length,2);
 });
+
+test('stale direct-message loads cannot overwrite a newly selected conversation',()=>{
+  const html=source('chat.html');
+  assert.match(html,/threadLoadToken=0/);
+  assert.match(html,/async function openConversation\\(id\\).*?const token=\\+\\+threadLoadToken/s);
+  assert.match(html,/async function loadMessages\\(token=threadLoadToken\\).*?active\\?\\.id!==conversationId/s);
+  assert.match(html,/renderMessages\\(rows,readIds,token\\)/);
+});
+
+test('stale class-group loads cannot overwrite a newly selected thread',()=>{
+  const html=source('chat.html');
+  assert.match(html,/async function openGroup\\(id\\).*?const token=\\+\\+threadLoadToken/s);
+  assert.match(html,/async function loadGroupMessages\\(token=threadLoadToken\\).*?activeGroup\\?\\.id!==groupId/s);
+});
