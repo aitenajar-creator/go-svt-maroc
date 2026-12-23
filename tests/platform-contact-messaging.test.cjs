@@ -204,10 +204,10 @@ test('institution-scoped messaging isolates each school and preserves global thr
   assert.equal(global.rows[0].recipient_count,1);
   const globalRow=(await db.query('select id,school_id from public.platform_contact_threads where manager_id=$1 and recipient_id=$2',[ids.manager,ids.student])).rows[0];
   assert.equal(globalRow.school_id,null,'legacy/global scope remains NULL');
-  const a=await send(ids.schoolA);
-  const b=await send(ids.schoolB);
-  assert.equal(a.rows[0].recipient_count,1);
-  assert.equal(b.rows[0].recipient_count,1);
+  const schoolAResult=await send(ids.schoolA);
+  const schoolBResult=await send(ids.schoolB);
+  assert.equal(schoolAResult.rows[0].recipient_count,1);
+  assert.equal(schoolBResult.rows[0].recipient_count,1);
   const scoped=(await db.query('select id,school_id from public.platform_contact_threads where manager_id=$1 and recipient_id=$2 and school_id is not null order by school_id',[ids.manager,ids.student])).rows;
   assert.equal(scoped.length,2,'one recipient has separate threads for the two institutions');
   assert.notEqual(scoped[0].id,scoped[1].id);
