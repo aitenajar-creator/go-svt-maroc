@@ -53,10 +53,12 @@ test('virtual school app opens role-aware school services and all four app secti
 
 test('virtual school app keeps unrelated finance membership out of student and teacher role tiles',async({page})=>{
   await prepare(page,[{role:'finance_manager',status:'active'}]);
+  await page.setViewportSize({width:390,height:844});
   await page.goto('/mobile-app.html');
   await page.locator('#email').fill('student@example.invalid');
   await page.locator('#password').fill('fixture-password');
   await page.locator('#login-button').click();
+  await expect(page.locator('#dashboard')).toBeVisible();
   await page.locator('[data-view="school"]').click();
   await expect(page.locator('#tiles')).toContainText('إدارة المدرسة');
   await expect(page.locator('#tiles')).not.toContainText('فضاء التلميذ');
