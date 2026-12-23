@@ -86,7 +86,7 @@ test('platform governance migration is ordered after its class-group chat prereq
   const manifestPath = path.join(__dirname, '..', 'supabase', 'project-manifest.json');
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   const migrations = manifest.projects.main.migrations;
-  const prerequisite = migrations.indexOf('20261220000100_secure_class_chat_groups.sql');
+  const prerequisite = migrations.indexOf('20261222205932_secure_class_chat_groups.sql');
   const governance = migrations.indexOf('20261223000100_platform_manager_governance.sql');
   assert.notEqual(prerequisite, -1, 'class-group chat migration must be registered');
   assert.notEqual(governance, -1, 'platform governance migration must be registered');
