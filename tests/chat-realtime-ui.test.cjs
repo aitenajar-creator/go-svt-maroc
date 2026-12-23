@@ -43,3 +43,20 @@ test('stale class-group loads cannot overwrite a newly selected thread',()=>{
   assert.match(html,/async function openGroup\(id\)\{\s*const g=groups\.find\(x=>x\.id===id\);if\(!g\)return;const token=\+\+threadLoadToken;await stopChannel\(\);/);
   assert.match(html,/async function loadGroupMessages\(token=threadLoadToken\).*?activeGroup\?\.id!==groupId/s);
 });
+
+
+test('chat session changes close realtime channels and clear account-scoped UI state',()=>{
+  const html=source('chat.html');
+  assert.match(html,/async function session\(u\)\{const generation=\+\+sessionGeneration;await stopChannel\(\);/);
+  assert.match(html,/threadLoadToken\+\+;user=u\|\|null;active=null;activeGroup=null;conversations=\[\];groups=\[\];currentMessageRows=\[\]/);
+  assert.match(html,/if\(!u\)\{\$\('login'\)\.classList\.remove\('hidden'\);\$\('messaging'\)\.classList\.add\('hidden'\);return;\}/);
+  assert.match(html,/db\.auth\.onAuthStateChange\(\(event,nextSession\)=>\{if\(event==='SIGNED_OUT'\)\{void session\(null\)/);
+});
+
+test('chat conversation queries are bound to the authenticated owner and stale session results are discarded',()=>{
+  const html=source('chat.html');
+  assert.match(html,/async function loadConversations\(\)\{\s*const ownerId=user\?\.id;if\(!ownerId\)return;/);
+  assert.match(html,/if\(user\?\.id!==ownerId\)return;conversations=data\|\|\[\]/);
+  assert.match(html,/async function loadGroups\(ensure=false\)\{\s*const ownerId=user\?\.id;if\(!ownerId\)return;/);
+  assert.match(html,/if\(generation!==sessionGeneration\|\|user\?\.id!==u\.id\)return/);
+});
