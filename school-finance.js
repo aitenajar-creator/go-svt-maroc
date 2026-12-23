@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),db=window.supabaseClient;
 const ROLES=['school_owner','school_admin','finance_manager'];
-let user=null,schools=[],schoolId=null,role=null,entries=[],offset=0,hasMore=false,busy=false,requestVersion=0;
+let user=null,schools=[],schoolId=null,role=null,entries=[],summaryData=null,offset=0,hasMore=false,busy=false,requestVersion=0;
 const lang=()=>window.GOSVTLanguage?.get?.()||document.documentElement.lang||'ar';
 const tr=(ar,fr,en)=>lang()==='fr'?fr:lang()==='en'?en:ar;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -34,14 +34,18 @@ function filters(){
  if(from&&to&&from>to)throw new Error(tr('تاريخ البداية يجب ألا يتجاوز تاريخ النهاية.','La date de début doit précéder la date de fin.','The start date must not be after the end date.'));
  return {p_school_id:schoolId,p_from:from,p_to:to};
 }
+function renderSummary(){
+ $('total-income').textContent=money(summaryData?.income);
+ $('total-expenses').textContent=money(summaryData?.expenses);
+ $('total-balance').textContent=money(summaryData?.balance);
+ $('entry-count').textContent=String(summaryData?.entries_count??0);
+}
 async function loadSummary(token){
  const f=filters();
  const {data,error}=await db.rpc('gosvt_school_finance_summary',f);
  if(error)throw error;if(token!==requestVersion)return;
- $('total-income').textContent=money(data?.income);
- $('total-expenses').textContent=money(data?.expenses);
- $('total-balance').textContent=money(data?.balance);
- $('entry-count').textContent=String(data?.entries_count??0);
+ summaryData=data||{};
+ renderSummary();
 }
 function renderEntries(){
  if(!entries.length){$('entry-list').innerHTML='<div class="empty">'+tr('لا توجد عمليات مطابقة للفترة المحددة.','Aucune opération pour la période choisie.','No transactions match this period.')+'</div>';return;}
@@ -76,7 +80,13 @@ async function createEntry(event){
  try{
   setBusy(true);$('save-entry').textContent=tr('جارٍ الحفظ...','Enregistrement...','Saving...');
   const {error}=await db.rpc('gosvt_school_finance_create_entry',args);if(error)throw error;
-  $('entry-form').reset();$('entry-date').value=localDate();
+  $('entry-form').reset();document.addEventListener('gosvt:languagechange',()=>{
+ renderSchools();
+ renderSummary();
+ renderEntries();
+ if(schools.length)$('list-status').textContent=tr('تم عرض '+entries.length+' عملية','Opérations affichées : '+entries.length,'Showing '+entries.length+' entries');
+});
+$('entry-date').value=localDate();
   say(tr('تم تسجيل العملية بنجاح.','Opération enregistrée.','Transaction recorded successfully.'),true);
   await refresh();
  }catch(error){say(error.message||tr('تعذر تسجيل العملية.','Impossible d’enregistrer l’opération.','Could not save the transaction.'));}
