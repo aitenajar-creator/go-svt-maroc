@@ -45,7 +45,7 @@ test('platform school lifecycle RPC enforces permissions, safe transitions, prim
   assert.equal((await db.query("select public.gosvt_platform_has_permission('schools.manage') as ok")).rows[0].ok,false);
   await assert.rejects(db.query('select * from public.gosvt_platform_set_school_status($1,$2,$3)',[ids.otherSchool,'suspended','A documented reason to suspend this institution']),/platform_school_manage_not_authorized/);
   await as(ids.owner);
-  assert.deepEqual((await db.query('select public.gosvt_platform_my_permissions() as permissions')).rows[0].permissions,['chat.review','audit.read','platform.overview','schools.read','schools.manage']);
+  assert.deepEqual((await db.query('select public.gosvt_platform_my_permissions() as permissions')).rows[0].permissions,['chat.review','audit.read','platform.overview','schools.read','schools.manage','communications.send']);
   await assert.rejects(db.query('select public.gosvt_platform_set_manager($1,$2,true,$3)',[ids.target,['schools.manage'],'Delegation reason']),/invalid_manager_permissions/);
   await db.query('select public.gosvt_platform_set_manager($1,$2,true,$3)',[ids.manager,['schools.read','schools.manage'],'Authorized school lifecycle management']);
   await as(ids.manager);
