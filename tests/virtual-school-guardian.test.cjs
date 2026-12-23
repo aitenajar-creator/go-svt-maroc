@@ -72,3 +72,16 @@ test('guardian relationship database integrity enforces school and active role m
  assert.match(sql,/new\.verified_by is null or new\.verified_at is null/);
  assert.match(sql,/create trigger school_guardian_student_link_validate/);
 });
+
+test('switching guardian child clears previous child records before fetching the next child',()=>{
+ const js=read('school-guardian.js');
+ const start=js.indexOf('async function loadChild()');
+ const end=js.indexOf('\nfunction subjectName',start);
+ const body=js.slice(start,end);
+ const reset=body.indexOf('state.activeChild=child;state.roster=[];');
+ const fetch=body.indexOf('client.from(\'school_class_members\')');
+ assert.ok(reset>=0,'child switch must reset all child-scoped state');
+ assert.ok(fetch>reset,'old child data must be cleared before new child queries begin');
+ for(const field of ['classes','assignments','timetable','assessments','scores','attendance','homework','homeworkSubmissions'])assert.ok(body.slice(reset,fetch).includes('state.'+field+'=[]'),field+' must be cleared');
+ assert.ok(body.slice(reset,fetch).includes('render()'),'cleared state must immediately replace the previous child display');
+});
