@@ -85,7 +85,7 @@
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),client=window.supabaseClient;
-let installPrompt=null,currentUser=null,currentProfile=null,currentRoleSet=new Set(),notificationChannel=null,chatLoadTimer=null,sessionLoadGeneration=0,latestNotifications=[],platformAnnouncementsAvailable=false,platformContactNotificationsAvailable=false;
+let installPrompt=null,currentUser=null,currentProfile=null,currentRoleSet=new Set(),currentCanAccessFinance=false,notificationChannel=null,chatLoadTimer=null,sessionLoadGeneration=0,latestNotifications=[],platformAnnouncementsAvailable=false,platformContactNotificationsAvailable=false;
 const roles={student:'تلميذ(ة)',teacher:'أستاذ(ة)',parent:'ولي الأمر',guardian:'ولي الأمر',admin:'الإدارة',school_admin:'إدارة المؤسسة',schoolAdmin:'إدارة المؤسسة',financeManager:'المسؤول المالي'};
 const tile=(icon,title,desc,url,disabled=false)=>'<a class="tile'+(disabled?' disabled':'')+'" '+(disabled?'aria-disabled="true"':'href="'+url+'"')+'><span class="ico">'+icon+'</span><strong>'+esc(title)+'</strong><small>'+esc(desc)+'</small></a>';
 function esc(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));}
@@ -264,7 +264,7 @@ if(!user){
 if(notificationChannel){await client.removeChannel(notificationChannel);notificationChannel=null;}
 if(chatLoadTimer){clearTimeout(chatLoadTimer);chatLoadTimer=null;}
 const frame=$('chat-frame');if(frame){frame.removeAttribute('src');frame.dataset.userId='';}
-currentUser=null;currentProfile=null;currentRoleSet=new Set();platformAnnouncementsAvailable=false;platformContactNotificationsAvailable=false;
+currentUser=null;currentProfile=null;currentRoleSet=new Set();currentCanAccessFinance=false;platformAnnouncementsAvailable=false;platformContactNotificationsAvailable=false;
 document.body.classList.remove('is-authenticated');
 $('login').classList.remove('hidden');$('dashboard').classList.add('hidden');
 const search=$('workspace-search');if(search)search.value='';
@@ -318,7 +318,7 @@ await bindNotificationRealtime(user.id,requestId);
 if(requestId!==sessionLoadGeneration||currentUser?.id!==user.id)return;
 refreshPushControl().catch(error=>pushStatus('تعذر فحص إعدادات الإشعارات: '+error.message,true));
 }
-document.addEventListener('gosvt:languagechange',()=>{if(!currentUser||!currentRoleSet.size)return;$('tiles').innerHTML=roleTiles(currentRoleSet);loadPlatformManagementEntry(currentUser);updateOverview(latestNotifications);});
+document.addEventListener('gosvt:languagechange',()=>{if(!currentUser||!currentRoleSet.size)return;$('tiles').innerHTML=roleTiles(currentRoleSet,currentCanAccessFinance);loadPlatformManagementEntry(currentUser);updateOverview(latestNotifications);});
 function base64UrlToUint8Array(value){
 const padding='='.repeat((4-value.length%4)%4),base64=(value+padding).replace(/-/g,'+').replace(/_/g,'/'),raw=atob(base64),output=new Uint8Array(raw.length);
 for(let i=0;i<raw.length;i++)output[i]=raw.charCodeAt(i);
