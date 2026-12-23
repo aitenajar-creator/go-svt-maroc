@@ -80,6 +80,7 @@ function setNotificationBadge(count){
 const badge=$('notification-badge');if(!badge)return;
 badge.textContent=count>99?'99+':String(count);
 badge.classList.toggle('hidden',!count);
+const sideBadge=$('premium-notification-badge');if(sideBadge){sideBadge.textContent=count>99?'99+':String(count);sideBadge.classList.toggle('hidden',!count);}
 }
 
 function roleTiles(roleSet){
