@@ -43,8 +43,7 @@ test('school finance ledger enforces role scope, audited creation and owner/admi
     ('${ids.school}','${ids.admin}','school_admin','active'),
     ('${ids.school}','${ids.finance}','finance_manager','active'),
     ('${ids.school}','${ids.student}','student','active'),
-    ('${ids.school}','${ids.director}','academic_director','active'),
-    ('${ids.otherSchool}','${ids.finance}','finance_manager','active');
+    ('${ids.school}','${ids.director}','academic_director','active');
    grant usage on schema public,auth to authenticated;
   `);
   await db.exec(source('supabase/migrations/20261223214445_school_finance_ledger.sql'));
