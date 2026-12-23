@@ -240,7 +240,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #e8bd68;outline-offset:3p
 .gs-command-app-link>span:first-child{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:#eaf4ec;color:#176746;font-size:1.2rem}
 .gs-command-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
 .gs-command-card{position:relative;display:flex;min-height:205px;flex-direction:column;align-items:flex-start;padding:1.3rem 1.35rem 1.25rem;border:1px solid var(--gs-line);border-radius:20px;background:rgba(255,255,255,.94);color:var(--gs-ink);text-decoration:none;box-shadow:0 7px 22px rgba(8,45,33,.035);overflow:hidden;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
-.gs-command-card:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--command-accent,#18815b);opacity:.8}
+.gs-command-card:before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:3px;background:var(--command-accent,#18815b);opacity:.8}
 .gs-command-card:hover{transform:translateY(-5px);border-color:#b8d1c0;box-shadow:var(--gs-elev)}
 .gs-command-icon{display:grid;place-items:center;width:43px;height:43px;margin-bottom:.95rem;border-radius:14px;background:var(--command-tint,#eaf4ed);color:var(--command-accent,#176b4b);font-size:1.35rem;font-weight:800}
 .gs-command-meta{color:#819188;font-size:.67rem;font-weight:900;letter-spacing:.11em}
@@ -277,3 +277,13 @@ a:focus-visible,button:focus-visible{outline:3px solid #e8bd68;outline-offset:3p
  .gs-command-card,.gs-command-arrow,.gs-command-app-link{transition:none}
  .gs-command-card:hover,.gs-command-app-link:hover{transform:none}
 }
+
+html.gs-dark .gs-home-command{background:linear-gradient(180deg,#10231a 0%,#0b1c15 100%)}
+html.gs-dark .gs-home-command-head h2{color:#e6f1e9}
+html.gs-dark .gs-home-command-head p{color:#a9bdb0}
+html.gs-dark .gs-command-card,html.gs-dark .gs-command-app-link{background:#172b20;border-color:#2b4936;color:#e7f1e9}
+html.gs-dark .gs-command-card strong,html.gs-dark .gs-command-app-link{color:#e7f1e9}
+html.gs-dark .gs-command-card small{color:#b3c4b8}
+html.gs-dark .gs-command-meta{color:#9bb3a3}
+html.gs-dark .gs-command-arrow{background:#223c2c;color:#c9e3d0}
+html.gs-dark .gs-command-icon{background:#254333;color:#d5ebdc}
