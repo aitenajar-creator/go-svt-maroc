@@ -24,6 +24,14 @@ test('language dictionary includes the school messaging interface in French and 
   }
 });
 
+test('language system retranslates dynamic placeholders and accessible labels after UI updates',()=>{
+  const js=source('language-system.js');
+  assert.match(js,/record\.type === 'attributes'[\s\S]*?applyElement\(record\.target, current\)/);
+  assert.match(js,/attributes: true, attributeFilter: \['placeholder','title','aria-label'/);
+  assert.match(js,/data-gosvt-last-' \+ name/);
+  assert.match(js,/currentValue !== lastApplied/);
+});
+
 test('mobile school app retains one header language control',()=>{
   const html=source('mobile-app.html');
   assert.match(html,/class="install lang-switcher"/);
