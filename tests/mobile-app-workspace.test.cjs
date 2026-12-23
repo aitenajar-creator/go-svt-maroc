@@ -2,15 +2,26 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const {source}=require('./helpers.cjs');
 
-test('unified school app starts in the school workspace with the premium forest identity',()=>{
+test('unified school app starts in the role-aware home dashboard with the premium forest identity',()=>{
   const html=source('mobile-app.html');
   const css=source('mobile-app-premium.css');
   const premium=source('mobile-app-premium.js');
-  assert.match(html,/mobile-app-premium\.js\?v=20261223-7/);
+  assert.match(html,/mobile-app-premium\.js\?v=20261223-13/);
 
-  assert.match(html,/mobile-app-premium\.css\?v=20261223-7/);
-  assert.match(html,/<button type="button" class="active" data-view="school">/);
-  assert.match(html,/setActiveView\('school'\)/);
+  assert.match(html,/mobile-app-premium\.css\?v=20261223-13/);
+  assert.match(html,/<button type="button" class="active" data-view="home">/);
+  assert.match(html,/id="home-view" class="app-view home-view"/);
+  assert.match(html,/id="overview-services"/);
+  assert.match(html,/id="overview-unread"/);
+  assert.match(html,/id="overview-role"/);
+  assert.match(html,/setActiveView\('home'\)/);
+  assert.match(html,/function updateOverview\(notifications=latestNotifications\)/);
+  assert.match(html,/querySelectorAll\('#premium-sidebar \[data-premium-view\]'\)/);
+  assert.match(html,/latestNotifications=data\|\|\[\]/);
+  assert.match(html,/function esc\(value\)/);
+  assert.match(html,/latestNotifications=\[\];\s*setNotificationBadge\(0\);/);
+  assert.match(html,/home-quick-links/);
+  assert.match(html,/home-recent-notifications/);
   assert.doesNotMatch(html,/setActiveView\('chats'\)/);
   assert.match(html,/embedded=1&v=20261223-10/);
   assert.match(html,/href="\/chat\.html\?v=20261223-10"/);
@@ -20,9 +31,13 @@ test('unified school app starts in the school workspace with the premium forest 
   assert.match(css,/--forest-950:#08251f/);
   assert.match(css,/#premium-sidebar/);
   assert.match(css,/\.app-nav\{position:fixed/);
+  assert.match(css,/grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
+  assert.match(css,/\.home-hero/);
+  assert.match(css,/\.overview-stats/);
   assert.doesNotMatch(css,/--navy:|--blue:/);
 
-  assert.match(premium,/class="active" data-premium-view="school"/);
+  assert.match(premium,/class="active" data-premium-view="home"/);
+  assert.match(premium,/data-premium-view="school"/);
   assert.ok(premium.indexOf('data-premium-view="school"')<premium.indexOf('data-premium-view="chats"'));
   assert.match(html,/if\(roleSet\.has\('student'\)\)/);
   assert.match(html,/if\(roleSet\.has\('teacher'\)\)/);

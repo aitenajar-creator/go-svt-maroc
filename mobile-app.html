@@ -26,7 +26,7 @@
 @media(max-width:420px){.app{padding-inline:10px}.chat-view{margin:0 -7px}.chat-frame{height:72dvh;min-height:540px}.app-nav button{font-size:10px}}
 @media(max-width:360px){.grid{grid-template-columns:1fr}.hero h1{font-size:22px}}
 </style>
-<link rel="stylesheet" href="/mobile-app-premium.css?v=20261223-7">
+<link rel="stylesheet" href="/mobile-app-premium.css?v=20261223-13">
 </head>
 <body>
 <main class="app">
@@ -36,11 +36,27 @@
 <section id="dashboard" class="panel hidden">
 <div class="welcome"><div><h2 id="hello">مرحباً بك</h2><p class="muted" id="identity"></p></div><span class="role" id="role-label">الحساب</span></div>
 <nav class="app-nav" aria-label="التنقل الرئيسي">
+<button type="button" class="active" data-view="home"><span class="nav-icon">⌂</span>الرئيسية</button>
+<button type="button" data-view="school"><span class="nav-icon">🏫</span>المدرسة</button>
 <button type="button" data-view="chats"><span class="nav-icon">💬</span>المحادثات</button>
-<button type="button" class="active" data-view="school"><span class="nav-icon">🏫</span>المدرسة</button>
 <button type="button" data-view="notifications"><span class="nav-icon">🔔</span>التنبيهات<span id="notification-badge" class="nav-badge hidden">0</span></button>
 <button type="button" data-view="account"><span class="nav-icon">👤</span>حسابي</button>
 </nav>
+<section id="home-view" class="app-view home-view">
+<div class="home-hero">
+<div><span class="home-kicker">GO SVT MAROC · ESPACE SCOLAIRE</span><h2 id="home-title">مساحتك المدرسية، في مكان واحد</h2><p id="home-subtitle">تابع خدماتك وتواصل مع مؤسستك من لوحة واحدة.</p></div>
+<span class="home-emblem" aria-hidden="true">⚗</span>
+</div>
+<div class="overview-stats" aria-label="ملخص الحساب">
+<article class="overview-stat"><span>الخدمات المتاحة</span><strong id="overview-services">0</strong><small>حسب صلاحيات حسابك</small></article>
+<article class="overview-stat"><span>التنبيهات غير المقروءة</span><strong id="overview-unread">0</strong><small>آخر مستجدات المؤسسة</small></article>
+<article class="overview-stat"><span>نوع الحساب</span><strong id="overview-role">—</strong><small>مساحة العمل الحالية</small></article>
+</div>
+<div class="overview-columns">
+<section class="overview-panel"><div class="overview-heading"><h3>وصول سريع</h3><span>خدماتك الأساسية</span></div><div id="home-quick-links" class="home-quick-links"><p class="muted">جارٍ تجهيز خدمات حسابك...</p></div></section>
+<section class="overview-panel"><div class="overview-heading"><h3>آخر المستجدات</h3><button type="button" class="overview-link" data-open-view="notifications">عرض الكل</button></div><div id="home-recent-notifications"><p class="muted">ستظهر هنا آخر تنبيهاتك.</p></div></section>
+</div>
+</section>
 <section id="chats-view" class="app-view chat-view">
 <div class="chat-caption">مراسلاتك المدرسية في واجهة واحدة. تظهر المحادثات المسموح بها وفق عضويتك في المؤسسة.</div>
 <p id="chat-frame-status" class="chat-frame-status" role="status" aria-live="polite">جارٍ تجهيز مساحة المحادثات...</p><iframe id="chat-frame" class="chat-frame" title="المراسلات المدرسية" loading="lazy" referrerpolicy="same-origin"></iframe><a id="chat-frame-link" class="chat-frame-link" href="/chat.html?v=20261223-10" target="_blank" rel="noopener">فتح المحادثات في صفحة مستقلة</a>
@@ -67,9 +83,10 @@
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),client=window.supabaseClient;
-let installPrompt=null,currentUser=null,notificationChannel=null,chatLoadTimer=null,sessionLoadGeneration=0;
+let installPrompt=null,currentUser=null,notificationChannel=null,chatLoadTimer=null,sessionLoadGeneration=0,latestNotifications=[];
 const roles={student:'تلميذ(ة)',teacher:'أستاذ(ة)',parent:'ولي الأمر',guardian:'ولي الأمر',admin:'الإدارة',school_admin:'إدارة المؤسسة'};
 const tile=(icon,title,desc,url,disabled=false)=>'<a class="tile'+(disabled?' disabled':'')+'" '+(disabled?'aria-disabled="true"':'href="'+url+'"')+'><span class="ico">'+icon+'</span><strong>'+title+'</strong><small>'+desc+'</small></a>';
+function esc(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));}
 function message(id,value,error=true){$(id).textContent=value||'';$(id).style.color=error?'#a34436':'#28704c';}
 function setChatFrameStatus(value,isError=false){
 const status=$('chat-frame-status');if(!status)return;
@@ -100,18 +117,40 @@ setChatFrameStatus('تعذر تحميل نافذة المحادثات. افتح�
 });
 }
 function setActiveView(name){
-const views=['chats','school','notifications','account'];
+const views=['home','school','chats','notifications','account'];
 for(const key of views){const pane=$(key+'-view');if(pane)pane.classList.toggle('hidden',key!==name);}
 document.querySelectorAll('.app-nav [data-view]').forEach(button=>button.classList.toggle('active',button.dataset.view===name));
+document.querySelectorAll('#premium-sidebar [data-premium-view]').forEach(button=>button.classList.toggle('active',button.dataset.premiumView===name));
 if(name==='chats')ensureChatFrameLoaded();
+if(name==='home')updateOverview(latestNotifications);
 }
 function setNotificationBadge(count){
 const badge=$('notification-badge');if(!badge)return;
+const unread=$('overview-unread');if(unread)unread.textContent=String(count);
 badge.textContent=count>99?'99+':String(count);
 badge.classList.toggle('hidden',!count);
 const sideBadge=$('premium-notification-badge');if(sideBadge){sideBadge.textContent=count>99?'99+':String(count);sideBadge.classList.toggle('hidden',!count);}
 }
 
+function updateOverview(notifications=latestNotifications){
+const quick=$('home-quick-links'),recent=$('home-recent-notifications');
+const tiles=[...document.querySelectorAll('#tiles .tile:not([hidden])')];
+const serviceCount=$('overview-services');if(serviceCount)serviceCount.textContent=String(tiles.length);
+const role=$('overview-role');if(role)role.textContent=$('role-label')?.textContent||'—';
+if(quick){
+ if(!tiles.length)quick.innerHTML='<p class="muted">لا توجد خدمات مرتبطة بهذا الحساب حالياً.</p>';
+ else quick.replaceChildren(...tiles.slice(0,4).map(tile=>{const copy=tile.cloneNode(true);copy.classList.add('home-quick-tile');return copy;}));
+}
+const unreadCount=(notifications||[]).filter(item=>!item.read_at).length;
+const unread=$('overview-unread');if(unread)unread.textContent=String(unreadCount);
+if(recent){
+ const items=(notifications||[]).slice(0,3);
+ recent.innerHTML=items.length?items.map(item=>{
+ const title=esc(item.title||'تنبيه مدرسي'),body=esc(item.message||''),date=esc(new Date(item.created_at).toLocaleString('ar-MA',{dateStyle:'medium',timeStyle:'short'}));
+ return '<article class="home-notice"><span class="home-notice-dot '+(!item.read_at?'unread':'')+'"></span><div><strong>'+title+'</strong><p>'+body+'</p><small>'+date+'</small></div></article>';
+ }).join(''):'<p class="muted">لا توجد مستجدات حالياً. ستظهر هنا التنبيهات الجديدة.</p>';
+}
+}
 function roleTiles(roleSet){
 const out=[];
 if(roleSet.has('student'))out.push(tile('📚','فضاء التلميذ','الدروس والواجبات والنتائج والحصص','/school-student.html'),tile('🧪','مكتبة علوم الحياة والأرض','الدروس والموارد والامتحانات','/#student-space'));
@@ -128,6 +167,8 @@ const {data,error}=await client.from('user_notifications').select('id,notificati
 if(requestId!==sessionLoadGeneration||currentUser?.id!==uid)return;
 if(error)throw error;
 setNotificationBadge((data||[]).filter(n=>!n.read_at).length);
+latestNotifications=data||[];
+updateOverview(latestNotifications);
 if(!data?.length){box.innerHTML='<p class="muted">لا توجد تنبيهات جديدة.</p>';return;}
 box.innerHTML=data.map(n=>{
 const safeUrl=typeof n.action_url==='string'&&(n.action_url.startsWith('/')||n.action_url.startsWith('https://gosvtmaroc.com'))?n.action_url:null;
@@ -153,10 +194,12 @@ document.body.classList.remove('is-authenticated');
 $('login').classList.remove('hidden');$('dashboard').classList.add('hidden');
 const search=$('workspace-search');if(search)search.value='';
 document.querySelectorAll('#tiles .tile').forEach(tile=>tile.hidden=false);
-$('tiles').innerHTML='';$('role-notice').innerHTML='';
+$('tiles').innerHTML='';$('role-notice').innerHTML='';latestNotifications=[];updateOverview([]);
 return;
 }
 currentUser=user;
+latestNotifications=[];
+setNotificationBadge(0);
 document.body.classList.add('is-authenticated');
 $('login').classList.add('hidden');$('dashboard').classList.remove('hidden');
 $('hello').textContent='مرحباً بك';$('identity').textContent=user.email||'حساب GO SVT Maroc';
@@ -182,9 +225,12 @@ $('role-label').textContent=[...roleSet].map(x=>roles[x]||x).join(' / ')||'مس�
 if(requestId!==sessionLoadGeneration||currentUser?.id!==user.id)return;
 $('tiles').innerHTML=roleTiles(roleSet);
 $('role-notice').innerHTML='';
+updateOverview([]);
+$('home-title').textContent='مساحتك المدرسية، في مكان واحد';
+$('home-subtitle').textContent='تابع آخر المستجدات والخدمات المرتبطة بحسابك.';
 $('account-identity').textContent=user.email||'حساب GO SVT Maroc';
 const userChip=document.querySelector('#premium-toolbar .tool-user');if(userChip){userChip.textContent=profile?.display_name||user.email||'حسابي';userChip.title=user.email||'';userChip.setAttribute('aria-label','الحساب: '+(user.email||''));}
-setActiveView('school');
+setActiveView('home');
 await loadNotifications(user.id,requestId);
 if(requestId!==sessionLoadGeneration||currentUser?.id!==user.id)return;
 await bindNotificationRealtime(user.id,requestId);
@@ -264,6 +310,7 @@ $('login-form').addEventListener('submit',async e=>{e.preventDefault();if(!clien
 $('logout').addEventListener('click',async()=>{if(!client)return;if(currentUser)await removePushSubscription(currentUser.id);const {error}=await client.auth.signOut();if(error)message('dashboard-status',error.message);else{const frame=$('chat-frame');frame.removeAttribute('src');frame.dataset.userId='';await showSession(null);}});
 $('push-toggle').addEventListener('click',togglePushNotifications);
 document.querySelector('.app-nav').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)setActiveView(b.dataset.view);});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-open-view]');if(b)setActiveView(b.dataset.openView);});
 $('refresh').addEventListener('click',()=>currentUser&&showSession(currentUser).catch(e=>message('dashboard-status',e.message)));
 $('refresh-notifications').addEventListener('click',()=>currentUser&&loadNotifications(currentUser.id).catch(e=>message('dashboard-status',e.message)));
 $('notification-list').addEventListener('click',async e=>{const b=e.target.closest('[data-read-notification]');if(!b||!currentUser)return;b.disabled=true;const {error}=await client.from('user_notifications').update({read_at:new Date().toISOString()}).eq('id',b.dataset.readNotification).eq('user_id',currentUser.id);if(error){message('dashboard-status',error.message);b.disabled=false;return;}await loadNotifications(currentUser.id);});
@@ -273,5 +320,5 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serv
 boot().catch(e=>{$('login').classList.remove('hidden');$('dashboard').classList.add('hidden');message('login-status',e.message||'تعذر تحميل التطبيق.');});
 })();
 </script>
-<script src="/mobile-app-premium.js?v=20261223-7"></script>
+<script src="/mobile-app-premium.js?v=20261223-13"></script>
 </body></html>
