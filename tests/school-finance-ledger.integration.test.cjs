@@ -165,8 +165,13 @@ test('school finance workspace uses audited RPCs, hides itself from unrelated ro
  assert.match(app,/roleTiles\(currentRoleSet,currentCanAccessFinance\)/);
  assert.match(app,/const canAccessFinance=membershipRoles\.some\(x=>\['school_owner','school_admin','finance_manager'\]\.includes\(x\)\)/);
  assert.match(app,/school-finance\.html/);
+ const language=source('language-system.js');
+ assert.match(language,/document\.dispatchEvent\(new CustomEvent\(['"]gosvt:languagechange['"]/,'the shared language runtime must publish the event consumed by the finance page');
  assert.match(script,/function renderSummary\(\)[\s\S]*?money\(summaryData\?\.income\)[\s\S]*?renderSummary\(\)/,'summary values must be re-rendered from cached data when the language changes');
- assert.match(script,/document\.addEventListener\(['"]gosvt:languagechange['"][\s\S]*?renderSchools\(\)[\s\S]*?renderSummary\(\)[\s\S]*?renderEntries\(\)/,'dynamic finance content must follow the site-wide language switch');
+ const languageListener=script.match(/document\.addEventListener\(['"]gosvt:languagechange['"],\(\)=>\{([\s\S]*?)\}\);/);
+ assert.ok(languageListener,'finance page must subscribe to the shared language event');
+ assert.match(languageListener[1],/renderSchools\(\)[\s\S]*?renderSummary\(\)[\s\S]*?renderEntries\(\)/,'all dynamic finance sections must be re-rendered');
+ assert.doesNotMatch(languageListener[1],/\b(refresh|loadSummary|loadEntries)\s*\(|\.rpc\s*\(/,'language changes must not trigger unnecessary database requests');
  assert.match(script,/gosvt_school_finance_summary/);
  assert.match(script,/gosvt_school_finance_list_entries/);
  assert.match(script,/gosvt_school_finance_create_entry/);
