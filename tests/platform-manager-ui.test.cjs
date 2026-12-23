@@ -46,7 +46,10 @@ test('mobile app shows the platform command centre entry only after a permission
   assert.match(mobile, /async function loadPlatformManagementEntry\(user\)/);
   assert.match(mobile, /gosvt_platform_my_permissions/);
   assert.match(mobile, /currentProfile\?\.role/);
+  assert.match(mobile, /permissions\.length>0/);
   assert.match(mobile, /if\(!allowed\|\|currentUser\?\.id!==user\.id\)return/);
+  assert.match(mobile, /permissions\.includes\('communications\.send'\)/);
+  assert.match(mobile, /permissions\.includes\('schools\.manage'\)/);
   assert.match(mobile, /platform-management\.html/);
   assert.match(mobile, /language-system\.js/);
 });
