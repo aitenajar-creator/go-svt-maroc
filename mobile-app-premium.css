@@ -155,3 +155,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 #premium-sidebar button:focus-visible,#premium-toolbar button:focus-visible{outline:3px solid #b9d4ff;outline-offset:3px}
 #tiles .tile[hidden]{display:none!important}
 @media(min-width:901px){#premium-sidebar .side-foot{margin-bottom:8px}}
+
+
+/* Authenticated workspace shell and discoverable service search */
+body:not(.is-authenticated) #premium-sidebar,body:not(.is-authenticated) #premium-toolbar{display:none!important}
+@media(min-width:901px){body:not(.is-authenticated) .app{width:min(100%,620px);max-width:620px;margin:0 auto;padding:14px 24px 34px}}
+#premium-sidebar .side-badge{margin-inline-start:auto;min-width:20px;height:20px;padding:0 6px;border-radius:20px;background:#f05b68;color:#fff;font:800 10px/20px Cairo;text-align:center}
+#premium-sidebar .side-badge.hidden{display:none!important}
+#premium-toolbar .tool-user{max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.search-status{margin:10px 2px 0;padding:10px 13px;border:1px solid #dce7fa;border-radius:12px;background:#f4f8ff;color:#31558e;font-size:12px;line-height:1.7}
+.search-status[hidden]{display:none!important}
+@media(max-width:900px){#premium-toolbar .tool-user{display:none}}
