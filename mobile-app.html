@@ -80,6 +80,7 @@ function setNotificationBadge(count){
 const badge=$('notification-badge');if(!badge)return;
 badge.textContent=count>99?'99+':String(count);
 badge.classList.toggle('hidden',!count);
+const sideBadge=$('premium-notification-badge');if(sideBadge){sideBadge.textContent=count>99?'99+':String(count);sideBadge.classList.toggle('hidden',!count);}
 }
 
 function roleTiles(roleSet){
@@ -114,7 +115,8 @@ notificationChannel=client.channel('user-notifications:'+uid)
 async function showSession(user){
 if(notificationChannel&&!user){await client.removeChannel(notificationChannel);notificationChannel=null;}
 currentUser=user||null;
-if(!user){$('login').classList.remove('hidden');$('dashboard').classList.add('hidden');return;}
+document.body.classList.toggle('is-authenticated',!!user);
+if(!user){$('login').classList.remove('hidden');$('dashboard').classList.add('hidden');const search=$('workspace-search');if(search)search.value='';document.querySelectorAll('#tiles .tile').forEach(tile=>tile.hidden=false);return;}
 $('login').classList.add('hidden');$('dashboard').classList.remove('hidden');
 $('hello').textContent='مرحباً بك';$('identity').textContent=user.email||'حساب GO SVT Maroc';
 $('tiles').innerHTML='<div class="muted">جارٍ تحديد نوع الحساب...</div>';
@@ -138,6 +140,7 @@ $('role-label').textContent=[...roleSet].map(x=>roles[x]||x).join(' / ')||'مس�
 $('tiles').innerHTML=roleTiles(roleSet);
 $('role-notice').innerHTML='';
 $('account-identity').textContent=user.email||'حساب GO SVT Maroc';
+const userChip=document.querySelector('#premium-toolbar .tool-user');if(userChip){userChip.textContent=profile?.display_name||user.email||'حسابي';userChip.title=user.email||'';userChip.setAttribute('aria-label','الحساب: '+(user.email||''));}
 const chatFrame=$('chat-frame');if(chatFrame.dataset.userId!==user.id){chatFrame.dataset.userId=user.id;chatFrame.src='/chat.html?embedded=1';}
 setActiveView('chats');
 await loadNotifications(user.id);
