@@ -33,9 +33,8 @@ $('direction-login-form').addEventListener('submit',async e=>{
  finally{button.disabled=false;}
 });
 $('direction-signout').addEventListener('click',async()=>{await client.auth.signOut();activeUser=null;denied('تم تسجيل الخروج.');});
-client.auth.onAuthStateChange((event,session)=>{
+client.auth.onAuthStateChange(event=>{
  if(event==='SIGNED_OUT'){activeUser=null;denied('تم تسجيل الخروج.');}
- else if((event==='SIGNED_IN'||event==='TOKEN_REFRESHED')&&session?.user){setTimeout(()=>enter(session.user).catch(e=>denied(e.message)),0);}
 });
 client.auth.getSession().then(({data,error})=>{if(error)throw error;if(data.session?.user)return enter(data.session.user);}).catch(e=>denied(e.message));
 })();
