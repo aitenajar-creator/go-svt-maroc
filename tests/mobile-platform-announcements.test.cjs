@@ -48,7 +48,7 @@ test('school membership administration is distinct from platform-owner administr
 test('platform management entry is shown only after a protected permissions or owner check',()=>{
  assert.match(html,/async function loadPlatformManagementEntry\(user\)/);
  assert.match(html,/gosvt_platform_my_permissions/);
- assert.match(html,/gosvt_platform_list_managers/);
+ assert.match(html,/currentProfile\?\.role/);
  assert.match(html,/if\(!allowed\|\|currentUser\?\.id!==user\.id\)return/);
  assert.match(html,/loadPlatformManagementEntry\(user\)/);
 });
