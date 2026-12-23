@@ -45,7 +45,7 @@ test('mobile app shows the platform command centre entry only after a permission
   const mobile = fs.readFileSync(path.join(root, 'mobile-app.html'), 'utf8');
   assert.match(mobile, /async function loadPlatformManagementEntry\(user\)/);
   assert.match(mobile, /gosvt_platform_my_permissions/);
-  assert.match(mobile, /gosvt_platform_list_managers/);
+  assert.match(mobile, /currentProfile\?\.role/);
   assert.match(mobile, /if\(!allowed\|\|currentUser\?\.id!==user\.id\)return/);
   assert.match(mobile, /platform-management\.html/);
   assert.match(mobile, /language-system\.js/);
