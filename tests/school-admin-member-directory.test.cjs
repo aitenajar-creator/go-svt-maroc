@@ -6,7 +6,7 @@ const root=path.resolve(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 
 test('school member directory is backed by a restricted read-only RPC',()=>{
-  const sql=read('supabase/migrations/20261223000900_school_admin_member_directory.sql');
+  const sql=read('supabase/migrations/20261223200800_school_admin_member_directory.sql');
   assert.match(sql,/security definer/i);
   assert.match(sql,/set search_path = ''/i);
   assert.match(sql,/school_owner','school_admin','academic_director','coordinator/);
@@ -41,5 +41,5 @@ test('directory UI is searchable, role-filtered, and translated in all three lan
 
 test('school member directory migration is registered in the main project manifest',()=>{
   const manifest=JSON.parse(read('supabase/project-manifest.json'));
-  assert(manifest.projects.main.migrations.includes('20261223000900_school_admin_member_directory.sql'));
+  assert(manifest.projects.main.migrations.includes('20261223200800_school_admin_member_directory.sql'));
 });
