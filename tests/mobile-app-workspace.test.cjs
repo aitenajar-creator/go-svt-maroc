@@ -5,7 +5,7 @@ const {source}=require('./helpers.cjs');
 test('unified school app starts in the school workspace with the premium forest identity',()=>{
   const html=source('mobile-app.html');
   const css=source('mobile-app-premium.css');
-  const premium=source('mobile-app-premium.js');
+  assert.match(html,/mobile-app-premium\.js\?v=20261223-6/);
 
   assert.match(html,/mobile-app-premium\.css\?v=20261223-6/);
   assert.match(html,/mobile-app-premium\\.js\\?v=20261223-6/);
