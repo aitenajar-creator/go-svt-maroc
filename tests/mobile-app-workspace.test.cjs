@@ -29,3 +29,5 @@ test('unified school app starts in the school workspace with the premium forest 
   assert.match(html,/if\(roleSet\.has\('guardian'\)\)/);
   assert.match(html,/school_owner','school_admin','academic_director','coordinator/);
 });
+
+test('session changes invalidate older school workspace loads and clear chat on sign-out',()=>{const html=source('mobile-app.html');assert.match(html,/sessionLoadGeneration/);assert.match(html,/requestId!==sessionLoadGeneration/);assert.match(html,/frame.removeAttribute\\('src'\\)/);});
