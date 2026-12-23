@@ -23,7 +23,7 @@ test('profile-only school roles resolve to the same workspace as school membersh
     assert.match(mappingBlock[1], new RegExp(source + ":'" + target + "'"));
   }
   assert.match(html, /roleSet\.has\('schoolAdmin'\)/);
-  assert.match(html, /roleSet\.has\('financeManager'\)/);
+  assert.match(html, /membershipRoles\.some\(x=>\['school_owner','school_admin','finance_manager'\]\.includes\(x\)\)/);
   assert.match(html, /roleSet\.add\(normalizedProfileRole==='admin'\?'admin':normalizedProfileRole\)/);
 });
 
