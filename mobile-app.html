@@ -142,7 +142,7 @@ const chatFrame=$('chat-frame');if(chatFrame.dataset.userId!==user.id){chatFrame
 setActiveView('chats');
 await loadNotifications(user.id);
 await bindNotificationRealtime(user.id);
-await refreshPushControl();
+refreshPushControl().catch(error=>pushStatus('تعذر فحص إعدادات الإشعارات: '+error.message,true));
 }
 function base64UrlToUint8Array(value){
 const padding='='.repeat((4-value.length%4)%4),base64=(value+padding).replace(/-/g,'+').replace(/_/g,'/'),raw=atob(base64),output=new Uint8Array(raw.length);
