@@ -26,7 +26,7 @@ test('class-group chat migration enforces membership, isolation, receipts and pr
   const admin=async()=>db.exec('reset role;');
   try{
     await db.exec(source('tests/fixtures/class-group-chat.sql'));
-    let migration=source('supabase/migrations/20261220000100_secure_class_chat_groups.sql');
+    let migration=source('supabase/migrations/20261222205932_secure_class_chat_groups.sql');
     // PGlite does not emulate Supabase Realtime publications. Keep the migration's
     // publication declaration covered by a source assertion below, and execute
     // the complete database/security portion against PostgreSQL-compatible PGlite.
@@ -157,7 +157,7 @@ test('class-group chat migration enforces membership, isolation, receipts and pr
 });
 
 test('the migration uses a caller-bound membership helper and isolates group storage paths',()=>{
-  const sql=source('supabase/migrations/20261220000100_secure_class_chat_groups.sql');
+  const sql=source('supabase/migrations/20261222205932_secure_class_chat_groups.sql');
   assert.match(sql,/create or replace function private\.gosvt_is_chat_group_member\(\s*p_group_id uuid\s*\) returns boolean/i);
   assert.match(sql,/and sm\.user_id = auth\.uid\(\)/i);
   assert.doesNotMatch(sql,/gosvt_is_chat_group_member\([^)]*,\s*(?:auth\.uid\(\)|p_user_id)/i);
