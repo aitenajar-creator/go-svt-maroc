@@ -138,3 +138,20 @@ test('finance migration keeps ledger tables inaccessible directly and exposes on
   assert.deepEqual(grants.rows[0],{entry_read:false,entry_insert:false,audit_read:false,summary_exec:true});
  }finally{await db.close();}
 });
+
+test('school finance workspace uses audited RPCs, hides itself from unrelated roles and avoids direct ledger access',()=>{
+ const page=source('school-finance.html');
+ const script=source('school-finance.js');
+ const app=source('mobile-app.html');
+ assert.match(page,/id="finance-workspace"/);
+ assert.match(page,/id="entry-form"/);
+ assert.match(page,/id="export-csv"/);
+ assert.match(app,/roleSet\.has\('schoolAdmin'\)\|\|roleSet\.has\('financeManager'\)/);
+ assert.match(app,/school-finance\.html/);
+ assert.match(script,/gosvt_school_finance_summary/);
+ assert.match(script,/gosvt_school_finance_list_entries/);
+ assert.match(script,/gosvt_school_finance_create_entry/);
+ assert.match(script,/gosvt_school_finance_void_entry/);
+ assert.doesNotMatch(script,/from\(['"]school_financial_(entries|audit_events)['"]\)/);
+ assert.match(script,/\['school_owner','school_admin'\]\.includes\(role\)/);
+});
