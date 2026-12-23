@@ -17,14 +17,17 @@ test('profile-only school roles resolve to the same workspace as school membersh
     ['guardian', 'guardian'],
     ['parent', 'guardian']
   ];
+  const mappingBlock = html.match(/normalizedProfileRole=\(\{([\s\S]*?)\}\)\[profileRole\]/);
+  assert.ok(mappingBlock, 'profile role normalization map must exist');
   for (const [source, target] of mappings) {
-    assert.match(html, new RegExp(source + '\\s*:\\s*' + target));
+    assert.match(mappingBlock[1], new RegExp(source + ":'" + target + "'"));
   }
   assert.match(html, /roleSet\.has\('schoolAdmin'\)/);
   assert.match(html, /roleSet\.has\('financeManager'\)/);
+  assert.match(html, /roleSet\.add\(normalizedProfileRole==='admin'\?'admin':normalizedProfileRole\)/);
 });
 
-test('mobile app labels normalized school and finance roles', () => {
-  assert.match(html, /schoolAdmin:'إدارة المؤسسة'/);
-  assert.match(html, /financeManager:'المسؤول المالي'/);
+test('mobile app labels normalized school and finance roles exactly once', () => {
+  assert.equal((html.match(/schoolAdmin:'إدارة المؤسسة'/g) || []).length, 1);
+  assert.equal((html.match(/financeManager:'المسؤول المالي'/g) || []).length, 1);
 });
