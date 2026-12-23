@@ -303,6 +303,7 @@ currentProfile=profile||null;
 $('role-label').textContent=[...roleSet].map(x=>roles[x]||x).join(' / ')||'مستخدم';
 if(requestId!==sessionLoadGeneration||currentUser?.id!==user.id)return;
 currentRoleSet=new Set(roleSet);
+currentCanAccessFinance=canAccessFinance;
 $('tiles').innerHTML=roleTiles(roleSet,canAccessFinance);
 loadPlatformManagementEntry(user);
 $('role-notice').innerHTML='';
