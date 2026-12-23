@@ -23,6 +23,17 @@ test('teacher assignment changes invalidate every previous asynchronous loader',
  new Function(js);
 });
 
+test('late homework and score detail responses cannot replace a newer selection',()=>{
+ assert.match(js,/homeworkDetailRequest=0,scoreDetailRequest=0/);
+ const homework=js.split('\n').find(line=>line.startsWith('async function openHomeworkSubmissions('));
+ const scores=js.split('\n').find(line=>line.startsWith('async function openScores('));
+ assert.match(homework,/detailId=\+\+homeworkDetailRequest/);
+ assert.match(homework,/!isCurrentAssignment\(a,requestId\)\|\|detailId!==homeworkDetailRequest/);
+ assert.match(homework,/state\.activeHomework=item;state\.homeworkSubmissions=data\|\|\[\]/);
+ assert.match(scores,/detailId=\+\+scoreDetailRequest/);
+ assert.match(scores,/!isCurrentAssignment\(a,requestId\)\|\|detailId!==scoreDetailRequest/);
+ assert.match(scores,/state\.activeAssessment=assessment;state\.scores=data\|\|\[\]/);
+});
 test('teacher homework and assessment records retain their school and class scope',()=>{
  const assessments=js.split('\n').find(line=>line.startsWith('async function loadAssessments('));
  const homework=js.split('\n').find(line=>line.startsWith('async function loadHomework('));
