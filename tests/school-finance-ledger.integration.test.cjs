@@ -60,6 +60,14 @@ test('school finance ledger enforces role scope, audited creation and owner/admi
    db.query("select public.gosvt_school_finance_create_entry($1,'income','رسوم',0,'cash','2026-12-01','','')",[ids.school]),
    /invalid_financial_entry/
   );
+  await assert.rejects(
+   db.query("select public.gosvt_school_finance_create_entry($1,null,'رسوم',10,'cash','2026-12-01','','')",[ids.school]),
+   /invalid_financial_entry/
+  );
+  await assert.rejects(
+   db.query("select * from public.gosvt_school_finance_list_entries($1,null,null,null,null,0)",[ids.school]),
+   /invalid_finance_filter/
+  );
   const summary=await db.query("select public.gosvt_school_finance_summary($1,null,null) as result",[ids.school]);
   assert.equal(summary.rows[0].result.income,1250);
   assert.equal(summary.rows[0].result.expenses,0);
