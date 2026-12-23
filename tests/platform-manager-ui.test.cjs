@@ -165,7 +165,7 @@ test('private manager messaging is linked from the permission-gated communicatio
 });
 
 test('private messaging SQL isolates recipients and restricts every data operation to RPCs', () => {
-  const sql = fs.readFileSync(path.join(root, 'supabase/migrations/20261222000800_platform_direct_messaging.sql'), 'utf8');
+  const sql = fs.readFileSync(path.join(root, 'supabase/migrations/20261223000600_platform_direct_messaging.sql'), 'utf8');
   assert.match(sql, /unique \(manager_id, recipient_id\)/i);
   assert.match(sql, /recipient_id=v_user/);
   assert.match(sql, /manager_id=v_user and gosvt_governance_private\.platform_has_permission\('communications\.send'\)/);
