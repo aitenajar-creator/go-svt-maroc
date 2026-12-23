@@ -101,8 +101,9 @@ el.innerHTML=(directHtml?'<div class="head" style="padding:8px 13px"><strong sty
 }
 async function getPeerNames(){const ids=[...new Set(conversations.map(peerId))];if(!ids.length)return;const {data}=await db.from('profiles').select('id,display_name').in('id',ids);for(const c of conversations){const p=(data||[]).find(x=>x.id===peerId(c));c.peer_name=p?.display_name||null;}}
 async function loadContacts(){
+const epoch=sessionEpoch,ownerId=user?.id;if(!ownerId)return;
 const el=$('conversation-list');el.innerHTML='<div class="empty">جارٍ تحميل جهات التواصل المسموح بها...</div>';
-const {data:members,error:me}=await db.from('school_memberships').select('school_id,role').eq('user_id',user.id).eq('status','active');if(me)throw me;
+const {data:members,error:me}=await db.from('school_memberships').select('school_id,role').eq('user_id',user.id).eq('status','active');if(me)throw me;if(epoch!==sessionEpoch||user?.id!==ownerId)return;
 const contacts=[];
 for(const membership of members||[]){
 const role=membership.role,school=membership.school_id;
@@ -125,9 +126,11 @@ const {data:teachers,error:te}=await db.from('school_teacher_assignments').selec
 for(const x of teachers||[])if(x.teacher_id!==user.id)contacts.push({id:x.teacher_id,school,kind:'أستاذ الأبناء'});
 }
 }
+if(epoch!==sessionEpoch||user?.id!==ownerId)return;
 const unique=[...new Map(contacts.map(x=>[x.school+':'+x.id,x])).values()];
 if(!unique.length){el.innerHTML='<div class="empty">لا توجد جهات تواصل متاحة لهذا الحساب حالياً.<br>تظهر هنا فقط الجهات المرتبطة بقسمك أو أبنائك وفق صلاحيات المؤسسة.</div>';return;}
 const {data:profiles}=await db.from('profiles').select('id,display_name').in('id',[...new Set(unique.map(x=>x.id))]);
+if(epoch!==sessionEpoch||user?.id!==ownerId)return;
 el.innerHTML=unique.map(x=>{const name=(profiles||[]).find(p=>p.id===x.id)?.display_name||x.kind;return '<button class="conv" data-contact="'+x.id+'" data-school="'+x.school+'"><strong>'+esc(name)+'</strong><small>'+esc(x.kind)+' · بدء محادثة</small></button>';}).join('');
 }
 async function startConversation(other,school){
