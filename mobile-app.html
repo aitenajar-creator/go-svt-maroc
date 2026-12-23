@@ -85,7 +85,7 @@
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),client=window.supabaseClient;
-let installPrompt=null,currentUser=null,currentRoleSet=new Set(),notificationChannel=null,chatLoadTimer=null,sessionLoadGeneration=0,latestNotifications=[],platformAnnouncementsAvailable=false,platformContactNotificationsAvailable=false;
+let installPrompt=null,currentUser=null,currentProfile=null,currentRoleSet=new Set(),notificationChannel=null,chatLoadTimer=null,sessionLoadGeneration=0,latestNotifications=[],platformAnnouncementsAvailable=false,platformContactNotificationsAvailable=false;
 const roles={student:'تلميذ(ة)',teacher:'أستاذ(ة)',parent:'ولي الأمر',guardian:'ولي الأمر',admin:'الإدارة',school_admin:'إدارة المؤسسة',schoolAdmin:'إدارة المؤسسة',finance_manager:'المسؤول المالي'};
 const tile=(icon,title,desc,url,disabled=false)=>'<a class="tile'+(disabled?' disabled':'')+'" '+(disabled?'aria-disabled="true"':'href="'+url+'"')+'><span class="ico">'+icon+'</span><strong>'+esc(title)+'</strong><small>'+esc(desc)+'</small></a>';
 function esc(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));}
@@ -178,8 +178,8 @@ async function loadPlatformManagementEntry(user){
  try{
   const result=await client.rpc('gosvt_platform_my_permissions');
   const permissions=!result.error&&Array.isArray(result.data)?result.data:[];
-  let ownerAccess=false,allowed=permissions.length>0;
-  if(!allowed){const owner=await client.rpc('gosvt_platform_list_managers');ownerAccess=!owner.error;allowed=ownerAccess;}
+  const ownerAccess=String(currentProfile?.role||'').toLowerCase()==='admin';
+  const allowed=ownerAccess||permissions.length>0;
   if(!allowed||currentUser?.id!==user.id)return;
   if(!document.getElementById('platform-management-entry')){
    const link=document.createElement('a');link.id='platform-management-entry';link.className='tile';link.href='/platform-management.html';
@@ -264,7 +264,7 @@ if(!user){
 if(notificationChannel){await client.removeChannel(notificationChannel);notificationChannel=null;}
 if(chatLoadTimer){clearTimeout(chatLoadTimer);chatLoadTimer=null;}
 const frame=$('chat-frame');if(frame){frame.removeAttribute('src');frame.dataset.userId='';}
-currentUser=null;currentRoleSet=new Set();platformAnnouncementsAvailable=false;platformContactNotificationsAvailable=false;
+currentUser=null;currentProfile=null;currentRoleSet=new Set();platformAnnouncementsAvailable=false;platformContactNotificationsAvailable=false;
 document.body.classList.remove('is-authenticated');
 $('login').classList.remove('hidden');$('dashboard').classList.add('hidden');
 const search=$('workspace-search');if(search)search.value='';
@@ -298,6 +298,7 @@ const profileRole=String(profile?.role||user.user_metadata?.role||'student').toL
 roleSet.add(profileRole==='admin'?'admin':profileRole);
 }
 $('hello').textContent='مرحباً، '+(profile?.display_name||user.user_metadata?.display_name||'بك');
+currentProfile=profile||null;
 $('role-label').textContent=[...roleSet].map(x=>roles[x]||x).join(' / ')||'مستخدم';
 if(requestId!==sessionLoadGeneration||currentUser?.id!==user.id)return;
 currentRoleSet=new Set(roleSet);
