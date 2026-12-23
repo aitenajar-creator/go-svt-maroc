@@ -111,8 +111,8 @@ test('school class operations enforce tenant, role, capacity and audit rules in 
     $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
    create table public.profiles(id uuid primary key,display_name text);
    alter table public.profiles add column role text not null default 'user';
-   create or replace function public.gosvt_platform_admin() returns boolean language sql stable as $ select exists(select 1 from public.profiles where id=auth.uid() and role='admin') $;
-   create or replace function public.gosvt_platform_has_permission(p_permission text) returns boolean language sql stable as $ select false $;
+   create or replace function public.gosvt_platform_admin() returns boolean language sql stable as 'select exists(select 1 from public.profiles where id=auth.uid() and role=''admin'')';
+   create or replace function public.gosvt_platform_has_permission(p_permission text) returns boolean language sql stable as 'select false';
    create table public.virtual_schools(id uuid primary key,name text,status text not null);
    create table public.school_memberships(
     id uuid primary key default gen_random_uuid(),
