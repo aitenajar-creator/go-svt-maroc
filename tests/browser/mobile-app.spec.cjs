@@ -39,6 +39,9 @@ test('virtual school app opens role-aware school services and all four app secti
   await expect(tiles.getByText('فضاء الأستاذ')).toBeVisible();
   await expect(tiles.getByText('فضاء ولي الأمر')).toBeVisible();
   await expect(tiles.getByText('إدارة المدرسة')).toBeVisible();
+  const schoolAdminTile=tiles.locator('.tile').filter({hasText:'إدارة المدرسة'});
+  await expect(schoolAdminTile).toHaveAttribute('aria-disabled','true');
+  await expect(schoolAdminTile).not.toHaveAttribute('href',/.+/);
   await expect(tiles.getByText('المراسلات المدرسية')).toBeVisible();
 
   await page.locator('[data-view="notifications"]').click();
