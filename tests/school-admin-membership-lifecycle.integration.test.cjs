@@ -54,7 +54,7 @@ test('school membership lifecycle migration executes and audits authorized statu
    grant usage on schema public,auth to authenticated;
    grant select,insert,update,delete on public.school_memberships to authenticated;
   `);
-  await db.exec(source('supabase/migrations/20261222001200_school_admin_membership_lifecycle.sql'));
+  await db.exec(source('supabase/migrations/20261223001000_school_admin_membership_lifecycle.sql'));
   await db.query("select set_config('request.jwt.claim.sub',$1,false)",[ids.owner]);
   assert.equal((await db.query("select has_table_privilege('authenticated','public.school_memberships','INSERT') as allowed")).rows[0].allowed,true);
   assert.equal((await db.query("select has_table_privilege('authenticated','public.school_memberships','UPDATE') as allowed")).rows[0].allowed,true);
@@ -105,7 +105,7 @@ test('school membership lifecycle migration executes and audits authorized statu
 });
 
 test('membership lifecycle UI and migration preserve the existing school registry contract',()=>{
- const sql=source('supabase/migrations/20261222001200_school_admin_membership_lifecycle.sql');
+ const sql=source('supabase/migrations/20261223001000_school_admin_membership_lifecycle.sql');
  const foundation=source('supabase/migrations/20261208000200_virtual_school_foundation.sql');
  const registry=source('admin-virtual-school.js');
  const ui=source('school-admin.js');

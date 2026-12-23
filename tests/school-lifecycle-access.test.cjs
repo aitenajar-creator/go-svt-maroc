@@ -34,7 +34,7 @@ test('school lifecycle blocks learner, teacher, guardian and finance access but 
       revoke all on function private.gosvt_is_school_member(uuid,text[]) from public,anon;
       grant execute on function private.gosvt_is_school_member(uuid,text[]) to authenticated;
     `);
-    await db.exec(source('supabase/migrations/20261222000400_enforce_school_lifecycle_access.sql'));
+    await db.exec(source('supabase/migrations/20261223000200_enforce_school_lifecycle_access.sql'));
 
     await as(users.student);
     assert.equal((await db.query('select private.gosvt_is_school_member($1,array[\'student\']::text[]) as ok',[school])).rows[0].ok,true);
@@ -80,7 +80,7 @@ test('school lifecycle blocks learner, teacher, guardian and finance access but 
 });
 
 test('lifecycle gate preserves a stable security-definer helper and least-privilege grants',()=>{
-  const sql=source('supabase/migrations/20261222000400_enforce_school_lifecycle_access.sql');
+  const sql=source('supabase/migrations/20261223000200_enforce_school_lifecycle_access.sql');
   assert.match(sql,/join public\.virtual_schools vs[\s\S]*vs\.status = 'active'/);
   assert.match(sql,/sm\.status = 'active'/);
   assert.match(sql,/school_owner[\s\S]*school_admin[\s\S]*academic_director[\s\S]*coordinator/);
