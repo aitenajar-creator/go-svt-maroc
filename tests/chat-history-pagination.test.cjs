@@ -14,6 +14,7 @@ test('older history uses the oldest visible timestamp, deduplicates records and 
  const html=source('chat.html');
  assert.match(html,/async function loadOlderMessages\(\)/);
  assert.match(html,/\.or\('created_at\.lt\.'\+oldest\.created_at\+',and\(created_at\.eq\.'\+oldest\.created_at\+',id\.lt\.'\+oldest\.id\+'\)'\)/);\n assert.match(html,/\.order\('created_at',\{ascending:false\}\)\.order\('id',\{ascending:false\}\)/);
+ assert.match(html,/from\('chat_group_messages'\).*?order\('created_at',\{ascending:false\}\)\.order\('id',\{ascending:false\}\)\.limit\(100\)/s);
  assert.match(html,/const unique=\[\.\.\.new Map\(combined\.map\(m=>\[m\.id,m\]\)\)\.values\(\)\]/);
  assert.match(html,/renderMessages\(unique,mergedReadIds,token,true\)/);
  assert.match(html,/if\(preserveScroll\)el\.scrollTop=el\.scrollHeight-oldHeight\+oldTop/);
