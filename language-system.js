@@ -5277,7 +5277,7 @@
     "خدمات المنصة الجديدة:": {fr:"Services de la nouvelle plateforme :",en:"New platform services:"},
     "أنشطة بانتظار المزامنة:": {fr:"Activités en attente de synchronisation :",en:"Activities awaiting synchronization:"},
     "نتيجة محفوظة:": {fr:"Résultat enregistré :",en:"Saved result:"},
-    "مهارة مشتركة": {fr:"Compétence partagée",en:"Shared skill"}
+    "مهارة مشتركة": {fr:"Compétence partagée",en:"Shared skill"},
     'التطبيق المدرسي الموحد': {fr:'Application scolaire unifiée',en:'Unified school app'},
     'مدرستك الافتراضية،': {fr:'Votre école virtuelle,',en:'Your virtual school,'},
     'في متناول يدك.': {fr:'à portée de main.',en:'within reach.'},
