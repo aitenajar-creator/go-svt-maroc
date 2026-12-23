@@ -124,3 +124,34 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+
+/* Final workspace pass: full-width authenticated workspace and compact entry state */
+@media(min-width:901px){
+  body:has(#dashboard:not(.hidden)) .app{width:auto;max-width:none;margin:0 286px 0 0;padding:18px clamp(24px,3vw,56px) 48px}
+  [dir=ltr] body:has(#dashboard:not(.hidden)) .app{margin:0 0 0 286px}
+  body:has(#dashboard:not(.hidden)) .hero{display:none}
+  body:has(#dashboard:not(.hidden)) .top{min-height:82px}
+  body:has(#dashboard:not(.hidden)) #dashboard{margin-top:8px;min-height:calc(100vh - 130px);padding:clamp(24px,2.4vw,38px);border-radius:28px}
+  body:has(#dashboard:not(.hidden)) .welcome{padding-bottom:24px}
+  body:has(#dashboard:not(.hidden)) .welcome h2{font-size:clamp(22px,2vw,30px)}
+  body:has(#dashboard:not(.hidden)) #chats-view{padding-top:20px}
+  body:has(#dashboard:not(.hidden)) .chat-caption{padding:0 4px 14px}
+  body:has(#dashboard:not(.hidden)) .chat-frame{height:calc(100vh - 300px);min-height:580px;max-height:900px}
+  body:has(#dashboard:not(.hidden)) #school-view{padding-top:24px}
+  body:has(#dashboard:not(.hidden)) #school-view .grid{grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+  body:has(#dashboard:not(.hidden)) .tile{min-height:178px;padding:24px}
+  body:has(#dashboard:not(.hidden)) #notifications-view,body:has(#dashboard:not(.hidden)) #account-view{max-width:1050px;margin:22px auto 0}
+  #premium-sidebar{width:270px}
+  body:has(#dashboard:not(.hidden)) .app{margin-right:298px}
+  [dir=ltr] body:has(#dashboard:not(.hidden)) .app{margin-left:298px}
+}
+@media(max-width:900px){
+  body:has(#dashboard:not(.hidden)) .hero{display:none}
+  body:has(#dashboard:not(.hidden)) .app{padding-top:8px}
+  body:has(#dashboard:not(.hidden)) .top{padding-bottom:10px}
+  body:has(#dashboard:not(.hidden)) #dashboard{margin-top:8px}
+}
+#premium-sidebar button:focus-visible,#premium-toolbar button:focus-visible{outline:3px solid #b9d4ff;outline-offset:3px}
+#tiles .tile[hidden]{display:none!important}
+@media(min-width:901px){#premium-sidebar .side-foot{margin-bottom:8px}}
