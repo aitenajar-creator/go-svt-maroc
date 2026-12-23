@@ -154,7 +154,7 @@ if(recent){
 }
 }
 const t3=(ar,fr,en)=>{const lang=window.GOSVTLanguage?.get?.()||'ar';return lang==='fr'?fr:lang==='en'?en:ar;};
-function roleTiles(roleSet){
+function roleTiles(roleSet,canManageFinance=false){
  const out=[];
  if(roleSet.has('student'))out.push(
   tile('📚',t3('فضاء التلميذ','Espace élève','Student space'),t3('الدروس والواجبات والنتائج والحصص','Cours, devoirs, résultats et séances','Lessons, assignments, results and sessions'),'/school-student.html'),
@@ -169,7 +169,7 @@ function roleTiles(roleSet){
   tile('🏫',t3('إدارة المؤسسة','Administration scolaire','School administration'),t3('المؤسسة والأقسام والخدمات المدرسية','Établissement, classes et services scolaires','School, classes and school services'),'/school-direction.html'),
   tile('🧭',t3('إدارة الأقسام والتسجيلات','Gestion des classes et inscriptions','Classes and enrollment management'),t3('الأعضاء والدعوات والتسجيلات والتكليفات','Membres, invitations, inscriptions et affectations','Members, invitations, enrollment and assignments'),'/school-admin.html')
  );
- if(roleSet.has('schoolAdmin')||roleSet.has('financeManager'))out.push(tile('📊',t3('الإدارة المالية','Gestion financière','Finance management'),t3('تسجيل المداخيل والمصاريف وتتبع الرصيد وسجل العمليات','Enregistrer les recettes et dépenses, suivre le solde et le journal','Record income and expenses, track balances and review the ledger'),'/school-finance.html'));
+ if(canManageFinance||roleSet.has('financeManager'))out.push(tile('📊',t3('الإدارة المالية','Gestion financière','Finance management'),t3('تسجيل المداخيل والمصاريف وتتبع الرصيد وسجل العمليات','Enregistrer les recettes et dépenses, suivre le solde et le journal','Record income and expenses, track balances and review the ledger'),'/school-finance.html'));
  out.push(tile('💬',t3('المراسلات المدرسية','Messagerie scolaire','School messaging'),t3('المحادثات المباشرة مع أعضاء المؤسسة','Échanges directs avec les membres de l’établissement','Direct conversations with school members'),'/chat.html?v=20261223-10'));
  return out.length?out.join(''):tile('🌐',t3('الموقع الرئيسي','Site principal','Main website'),t3('الدروس والموارد التعليمية','Cours et ressources pédagogiques','Lessons and learning resources'),'/');
 }
@@ -287,6 +287,7 @@ if(requestId!==sessionLoadGeneration||currentUser?.id!==user.id)return;
 if(error)throw error;if(membershipError)throw membershipError;
 const membershipRoles=(memberships||[]).map(x=>String(x.role||'').toLowerCase());
 const roleSet=new Set();
+ let canManageFinance=membershipRoles.some(x=>['school_owner','school_admin'].includes(x));
 if(membershipRoles.includes('guardian'))roleSet.add('guardian');
 if(membershipRoles.includes('teacher'))roleSet.add('teacher');
 if(membershipRoles.includes('student'))roleSet.add('student');
@@ -302,7 +303,7 @@ currentProfile=profile||null;
 $('role-label').textContent=[...roleSet].map(x=>roles[x]||x).join(' / ')||'مستخدم';
 if(requestId!==sessionLoadGeneration||currentUser?.id!==user.id)return;
 currentRoleSet=new Set(roleSet);
-$('tiles').innerHTML=roleTiles(roleSet);
+$('tiles').innerHTML=roleTiles(roleSet,canManageFinance);
 loadPlatformManagementEntry(user);
 $('role-notice').innerHTML='';
 updateOverview([]);
