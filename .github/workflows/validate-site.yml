@@ -82,10 +82,10 @@ jobs:
 
       - name: Build science media catalogue
         run: python3 _tools/build_science_media.py
-      - name: Build and verify real photographic microscope identity
+      - name: Build and verify the previously generated microscope identity
         run: |
-          python3 -m pip install --disable-pip-version-check cairosvg
           python3 -m py_compile _tools/build_brand_microscope.py
+          test -s assets/brand/microscope-generated.jpg
           python3 _tools/build_brand_microscope.py
           python3 -m json.tool microscope-attribution.json > /dev/null
           test -s gosvt-microscope.svg
