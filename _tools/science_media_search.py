@@ -79,7 +79,7 @@ def collect_search_items(query, api):
     return search_items, search_rank
 
 
-def fetch_imageinfo_pages(titles, api, batch_size=20):
+def fetch_imageinfo_pages(titles, api, batch_size=10):
     """Fetch image metadata in bounded title batches to avoid oversized URLs."""
     if batch_size < 1:
         raise ValueError("batch_size must be positive")
