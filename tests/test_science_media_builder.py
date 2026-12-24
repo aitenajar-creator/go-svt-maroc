@@ -77,8 +77,8 @@ class ScienceMediaFallbackTests(unittest.TestCase):
             }}}
 
         titles = [f"File:science-{index}.jpg" for index in range(47)]
-        pages = fetch_imageinfo_pages(titles, fake_api, batch_size=20)
-        self.assertEqual([len(batch) for batch in calls], [20, 20, 7])
+        pages = fetch_imageinfo_pages(titles, fake_api)
+        self.assertEqual([len(batch) for batch in calls], [10, 10, 10, 10, 7])
         self.assertEqual([page["title"] for page in pages], titles)
         self.assertTrue(all(len("|".join(batch)) < 500 for batch in calls))
 
