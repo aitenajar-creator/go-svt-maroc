@@ -13,7 +13,9 @@ test('school administration, teacher workspace and messaging share one responsiv
  for(const html of [admin,teacher,chat])assert.match(html,/school-operations-experience\.css\?v=20261224-v1/);
  assert.match(admin,/school-main/);
  assert.match(admin,/assets\/brand\/microscope-generated\.jpg/);
+ assert.match(admin,/href="\/chat\.html">المراسلات المدرسية/);
  assert.match(teacher,/assets\/brand\/microscope-generated\.jpg/);
+ assert.match(teacher,/href="\/chat\.html"/);
  assert.match(chat,/class="chat-brand"/);
  assert.match(chat,/assets\/brand\/microscope-generated\.jpg/);
  assert.match(css,/\.ops-skip-link:focus/);
