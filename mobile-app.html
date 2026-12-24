@@ -60,7 +60,7 @@
 <section id="chats-view" class="app-view chat-view">
 <div class="chat-caption">مراسلاتك المدرسية في واجهة واحدة. تظهر المحادثات المسموح بها وفق عضويتك في المؤسسة.</div>
 <div class="chat-caption"><a class="secondary" href="/platform-messages.html" data-lang-ar="مراسلة إدارة المنصة" data-lang-fr="Contacter la direction de la plateforme" data-lang-en="Message platform management">مراسلة إدارة المنصة</a></div>
-<p id="chat-frame-status" class="chat-frame-status" role="status" aria-live="polite">جارٍ تجهيز مساحة المحادثات...</p><iframe id="chat-frame" class="chat-frame" title="المراسلات المدرسية" loading="lazy" referrerpolicy="same-origin"></iframe><a id="chat-frame-link" class="chat-frame-link" href="/chat.html?v=20261224-whatsapp-composer-v1" target="_blank" rel="noopener">فتح المحادثات في صفحة مستقلة</a>
+<p id="chat-frame-status" class="chat-frame-status" role="status" aria-live="polite">جارٍ تجهيز مساحة المحادثات...</p><iframe id="chat-frame" class="chat-frame" title="المراسلات المدرسية" loading="lazy" referrerpolicy="same-origin"></iframe><a id="chat-frame-link" class="chat-frame-link" href="/chat.html?v=20261224-chat-office-files-v1" target="_blank" rel="noopener">فتح المحادثات في صفحة مستقلة</a>
 </section>
 <section id="school-view" class="app-view school-view hidden">
 <p class="muted">خدمات المدرسة الافتراضية المتاحة حسب صفتك وعضويتك.</p>
@@ -98,7 +98,7 @@ function ensureChatFrameLoaded(user=currentUser){
 if(!user)return;
 const frame=$('chat-frame');
 if(!frame)return;
-const src='/chat.html?embedded=1&v=20261224-whatsapp-composer-v1';
+const src='/chat.html?embedded=1&v=20261224-chat-office-files-v1';
 if(frame.dataset.userId!==user.id||!frame.getAttribute('src')){
 frame.dataset.userId=user.id;
 setChatFrameStatus('جارٍ تحميل المحادثات...');
@@ -171,7 +171,7 @@ function roleTiles(roleSet,canAccessFinance=false){
   tile('🧭',t3('إدارة الأقسام والتسجيلات','Gestion des classes et inscriptions','Classes and enrollment management'),t3('الأعضاء والدعوات والتسجيلات والتكليفات','Membres, invitations, inscriptions et affectations','Members, invitations, enrollment and assignments'),'/school-admin.html')
  );
  if(canAccessFinance)out.push(tile('📊',t3('الإدارة المالية','Gestion financière','Finance management'),t3('تسجيل المداخيل والمصاريف وتتبع الرصيد وسجل العمليات','Enregistrer les recettes et dépenses, suivre le solde et le journal','Record income and expenses, track balances and review the ledger'),'/school-finance.html'));
- out.push(tile('💬',t3('المراسلات المدرسية','Messagerie scolaire','School messaging'),t3('المحادثات المباشرة مع أعضاء المؤسسة','Échanges directs avec les membres de l’établissement','Direct conversations with school members'),'/chat.html?v=20261224-whatsapp-composer-v1'));
+ out.push(tile('💬',t3('المراسلات المدرسية','Messagerie scolaire','School messaging'),t3('المحادثات المباشرة مع أعضاء المؤسسة','Échanges directs avec les membres de l’établissement','Direct conversations with school members'),'/chat.html?v=20261224-chat-office-files-v1'));
  return out.length?out.join(''):tile('🌐',t3('الموقع الرئيسي','Site principal','Main website'),t3('الدروس والموارد التعليمية','Cours et ressources pédagogiques','Lessons and learning resources'),'/');
 }
 async function loadPlatformManagementEntry(user){
