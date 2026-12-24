@@ -41,5 +41,7 @@ test('mobile school app retains one header language control',()=>{
   assert.match(html,/language-system\.js\?v=20261224-unified-language-v1/);
 });
 
-test('premium workspace uses the microscope mark in header and sidebar',()=>{const html=source('mobile-app.html');const premium=source('mobile-app-premium.js');assert.match(html,/class="logo" aria-hidden="true"><svg/);assert.match(premium,/class="side-mark" aria-hidden="true"><svg/);assert.doesNotMatch(html,/⚗/);assert.doesNotMatch(premium,/⚗/);});
+test('premium workspace uses the microscope mark in header and sidebar',()=>{const html=source('mobile-app.html');const premium=source('mobile-app-premium.js');assert.match(html,/class="logo" aria-hidden="true"><svg/);assert.match(html,/class="home-emblem" aria-hidden="true"><img src="\/gosvt-microscope\.svg"/);assert.match(premium,/class="side-mark" aria-hidden="true"><svg/);assert.doesNotMatch(html,/⚗/);assert.doesNotMatch(premium,/⚗/);});
 test('language system binds the existing workspace dropdown and does not inject another control',()=>{const js=source('language-system.js');assert.match(js,/getElementById\('workspace-language'\)/);assert.match(js,/workspaceSelector\.addEventListener\('change', function \(\) \{ setLanguage\(workspaceSelector\.value\); \}\)/);});
+
+test('installed school app manifest uses the shared microscope SVG icon',()=>{const manifest=JSON.parse(source('mobile-app.webmanifest'));assert.deepEqual(manifest.icons,[{src:'/gosvt-microscope.svg',sizes:'any',type:'image/svg+xml',purpose:'any'}]);});
