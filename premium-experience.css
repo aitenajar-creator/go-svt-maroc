@@ -11,7 +11,7 @@ body{background:var(--gs-paper);color:var(--gs-ink);font-family:'Cairo',sans-ser
 .logo{flex:0 0 auto;display:flex;flex-direction:column;gap:.1rem}
 .logo h1{display:flex;align-items:center;gap:.55rem;font-size:1.42rem;font-weight:900;letter-spacing:-.04em;color:#fff}
 .logo p{font-size:.72rem;letter-spacing:.04em;color:#c6e2d3}
-.gs-brand-mark{width:31px;height:31px;color:#eac36f;flex:0 0 auto}
+.gs-brand-mark{width:42px;height:42px;border-radius:12px;object-fit:cover;display:block;flex:0 0 auto;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 .main-nav{min-width:0;flex:1}
 .main-nav>ul{justify-content:center;gap:.16rem;flex-wrap:nowrap;white-space:nowrap}
 .main-nav a,.nav-more-btn{font-size:.82rem;padding:.55rem .72rem;border-radius:999px;color:#e6f4ec}
