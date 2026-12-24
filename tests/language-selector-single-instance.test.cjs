@@ -54,11 +54,13 @@ test('mobile workspace mounts its only language selector before the language sys
  const premiumAt=html.indexOf('mobile-app-premium.js');
  const languageAt=html.indexOf('language-system.js');
  assert.ok(premiumAt>=0 && languageAt>premiumAt,'premium toolbar must exist before language-system initialization');
- assert.equal((html.match(/language-system\\.js/g)||[]).length,1,'language system must load exactly once');
- assert.doesNotMatch(html,/<script src="\\/language-system\\.js"><\\/script>/);
+ assert.equal((html.match(/language-system\.js/g)||[]).length,1,'language system must load exactly once');
+ assert.doesNotMatch(html,/<script src="\/language-system\.js"><\/script>/);
 });
 test('brand microscope depicts recognizable laboratory instrument components',()=>{
  const svg=source('gosvt-microscope.svg');
  for(const part of ['binocular eyepieces','objective barrels','stage','focusing knobs','foot / base']) assert.ok(svg.includes(part),'missing: '+part);
- assert.match(svg,/<title id="title">GO SVT Maroc — microscope de laboratoire<\\/title>/);
+ assert.match(svg,/<title id="title">GO SVT Maroc — microscope de laboratoire<\/title>/);
 });
+
+test('deferred language system waits for DOMContentLoaded so the premium toolbar is mounted first',()=>{const js=source('language-system.js');assert.match(js,/document\.readyState === 'loading' \|\| document\.readyState === 'interactive'[\s\S]*?addEventListener\('DOMContentLoaded', boot/);});
