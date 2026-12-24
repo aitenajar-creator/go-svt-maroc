@@ -30,7 +30,7 @@ test('student, teacher and school administration workspaces stay within common p
             const char=template[i];
             if(char==='('){depth++;hasTrack=true;continue;}
             if(char===')'){depth=Math.max(0,depth-1);continue;}
-            if(/\\s/.test(char)&&depth===0){if(hasTrack){columnCount++;hasTrack=false;}continue;}
+            if(/\s/.test(char)&&depth===0){if(hasTrack){columnCount++;hasTrack=false;}continue;}
             hasTrack=true;
           }
           if(hasTrack)columnCount++;
