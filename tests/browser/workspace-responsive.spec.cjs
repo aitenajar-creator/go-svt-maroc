@@ -23,13 +23,11 @@ test('student, teacher and school administration workspaces stay within common p
         const template=layout?getComputedStyle(layout).gridTemplateColumns:null;
         // CSS grid tracks may contain spaces inside functions such as minmax(0px, 1fr).
         // Count only separators at the top level, not spaces inside function arguments.
-        let columnCount=0,depth=0,insideQuote='';
+        let columnCount=0,depth=0;
         if(template){
           let hasTrack=false;
           for(let i=0;i<template.length;i++){
             const char=template[i];
-            if(insideQuote){if(char===insideQuote&&template[i-1]!=='\\\\')insideQuote='';continue;}
-            if(char==='"'||char==="\\'"){insideQuote=char;continue;}
             if(char==='('){depth++;hasTrack=true;continue;}
             if(char===')'){depth=Math.max(0,depth-1);continue;}
             if(/\\s/.test(char)&&depth===0){if(hasTrack){columnCount++;hasTrack=false;}continue;}
