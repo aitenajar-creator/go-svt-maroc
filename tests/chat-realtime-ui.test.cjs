@@ -43,3 +43,28 @@ test('stale class-group loads cannot overwrite a newly selected thread',()=>{
   assert.match(html,/async function openGroup\(id\)\{\s*const g=groups\.find\(x=>x\.id===id\);if\(!g\)return;const token=\+\+threadLoadToken;await stopChannel\(\);/);
   assert.match(html,/async function loadGroupMessages\(token=threadLoadToken\).*?activeGroup\?\.id!==groupId/s);
 });
+
+test('send guard recognizes the active direct conversation when no group is selected',()=>{
+  const html=source('chat.html');
+  const match=html.match(/const sameThread=\(\)=>([^;]+);/);
+  assert.ok(match,'sendMessage must define a thread identity guard');
+  const sameThread=new Function('sameSession','active','activeGroup','conversationId','groupId','return ('+match[1]+');');
+  assert.equal(sameThread(()=>true,{id:'conversation-1'},null,'conversation-1',null),true);
+  assert.equal(sameThread(()=>true,{id:'conversation-2'},null,'conversation-1',null),false);
+});
+
+test('send guard recognizes the active class group when no direct conversation is selected',()=>{
+  const html=source('chat.html');
+  const match=html.match(/const sameThread=\(\)=>([^;]+);/);
+  assert.ok(match,'sendMessage must define a thread identity guard');
+  const sameThread=new Function('sameSession','active','activeGroup','conversationId','groupId','return ('+match[1]+');');
+  assert.equal(sameThread(()=>true,null,{id:'group-1'},null,'group-1'),true);
+  assert.equal(sameThread(()=>true,null,{id:'group-2'},null,'group-1'),false);
+});
+
+test('mobile app iframe and standalone chat link request the repaired chat asset version',()=>{
+  const html=source('mobile-app.html');
+  assert.match(html,/\/chat\.html\?embedded=1&v=20261224-chat-thread-guard-v2/);
+  assert.match(html,/\/chat\.html\?v=20261224-chat-thread-guard-v2/);
+});
+
