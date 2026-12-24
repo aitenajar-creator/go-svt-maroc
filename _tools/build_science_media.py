@@ -9,7 +9,7 @@ import hashlib
 import mimetypes
 import time
 import urllib.parse
-from science_media_search import collect_search_items, fetch_imageinfo_pages
+from science_media_search import collect_search_items, fetch_imageinfo_pages, is_candidate_relevant
 import urllib.request
 from pathlib import Path
 
@@ -84,32 +84,12 @@ for query in QUERIES:
             metadata = info.get("extmetadata") or {}
             description = plain(metadata.get("ImageDescription"))
             searchable = (page.get("title", "") + " " + description).lower()
-            # Microscopy queries must pass both subject and method checks.
-            # Otherwise search relevance can return unrelated photos or diagrams.
-            if any(token in query.lower() for token in ("microscopy", "microscope", "micrograph", "histology")):
-                subject_rules = {
-                    "plant cell": ("plant|chloroplast|elodea|leaf|cell",),
-                    "stomata": ("stoma|stomata",),
-                    "blood": ("blood|erythrocyte|leukocyte|hemoglobin|haemat",),
-                    "alveoli": ("alveol|alveolus|lung",),
-                    "onion epidermis": ("onion|allium|epiderm",),
-                    "mesophyll": ("mesophyll|leaf|chloroplast",),
-                    "animal tissue": ("animal|tissue|histolog|cell",),
-                    "epithelial": ("epithel|epiderm|tissue",),
-                    "muscle tissue": ("muscle|myocyte|tissue",),
-                    "neuron": ("neuron|neuronal|nerve|nervous",),
-                    "mitosis": ("mitos|divis|chromosom|root tip",),
-                }
-                import re
-                subject = next((pattern for key, (pattern,) in subject_rules.items() if key in query.lower()), None)
-                microscopy_pattern = r"microscop|micrograph|histolog|electron microscope|light microscope"
-                # Require method + biological subject + usable attribution/licensing metadata.
-                license_name = plain(metadata.get("LicenseShortName"))
-                author_name = plain(metadata.get("Artist")) or plain(metadata.get("Credit"))
-                if (not re.search(microscopy_pattern, searchable) or
-                    (subject and not re.search(subject, searchable)) or
-                    not license_name or not author_name):
-                    continue
+            license_name = plain(metadata.get("LicenseShortName"))
+            author_name = plain(metadata.get("Artist")) or plain(metadata.get("Credit"))
+            if not is_candidate_relevant(
+                query, page.get("title", ""), description, license_name, author_name
+            ):
+                continue
             candidates.append({
                 "search_rank": search_rank.get(page.get("title", ""), 999),
                 "title": page.get("title", ""),
