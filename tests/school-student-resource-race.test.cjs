@@ -11,8 +11,9 @@ test('student class resources discard stale reads after switching class or accou
   assert.match(loader,/const activeClass=state\.activeClass/);
   assert.match(loader,/const classId=activeClass\.id,schoolId=activeClass\.school_id,userId=state\.user\.id/);
   assert.match(loader,/\.eq\('school_id',schoolId\)\.eq\('class_id',classId\)/);
-  assert.equal((loader.match(/state\.user\?\.id!==userId\|\|state\.activeClass\?\.id!==classId/g)||[]).length,2,
+  assert.equal((loader.match(/resourceRequestId!==resourceLoadRequest/g)||[]).length,2,
     'identity is checked after the database read and after signed URL creation');
+  assert.match(loader,/resourceRequestId=\+\+resourceLoadRequest/);
   assert.match(loader,/state\.resources=signedResources/);
 });
 
@@ -25,6 +26,7 @@ test('student class resources receive signed links during the initial class load
   const loader=code.slice(start,end);
   assert.match(loader,/const signedResources=await Promise\.all\(\(resources\|\|\[\]\)\.map/);
   assert.match(loader,/storage\.from\(RESOURCE_BUCKET\)\.createSignedUrl\(resource\.storage_path,600\)/);
+  assert.match(loader,/resourceRequestId=\+\+resourceLoadRequest/);
   assert.match(loader,/state\.resources=signedResources/);
-  assert.match(loader,/if\(requestId!==classLoadRequest\|\|state\.activeClass\?\.id!==c\.id\)return;state\.resources=signedResources/);
+  assert.match(loader,/if\(resourceRequestId===resourceLoadRequest\)state\.resources=signedResources/);
 });
