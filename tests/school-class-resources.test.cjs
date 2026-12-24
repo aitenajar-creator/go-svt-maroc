@@ -70,3 +70,17 @@ test('teacher resource upload aborts safely when the active account or assignmen
  assert.match(teacher,/event==='SIGNED_OUT'\|\|\(state\.user\?\.id&&nextId&&nextId!==state\.user\.id\)/);
  assert.match(teacher,/assignmentLoadRequest\+\+;state\.user=null;state\.assignment=null/);
 });
+
+test('teacher resource publish and delete stay scoped to the active assignment and session',()=>{
+ const teacher=read('teacher-school.js');
+ const start=teacher.indexOf('async function toggleResource(id){');
+ const end=teacher.indexOf('async function loadLessonPlans(',start);
+ assert.ok(start>=0&&end>start,'publish and delete handlers exist');
+ const actions=teacher.slice(start,end);
+ assert.match(actions,/requestId=assignmentLoadRequest,teacherId=state\.user\?\.id/);
+ assert.match(actions,/\.eq\('teacher_assignment_id',a\.id\)/);
+ assert.match(actions,/isCurrentAssignment\(a,requestId\)/);
+ assert.match(actions,/state\.user\?\.id!==teacherId/);
+ assert.match(actions,/await loadResources\(requestId\)/);
+ assert.match(actions,/if\(!isCurrentAssignment\(a,requestId\)\|\|state\.user\?\.id!==teacherId\)return/);
+});
