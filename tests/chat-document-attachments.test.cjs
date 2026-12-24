@@ -12,6 +12,8 @@ test('chat upload validates file extensions, normalizes MIME and enforces the 50
   const html=source('chat.html');
   for(const ext of ['docx','xlsx','pptx','doc','xls','ppt','pdf','odt','ods','odp','txt','csv','rtf','zip'])assert.ok(html.includes(ext+':'),`missing MIME mapping for ${ext}`);
   assert.match(html,/file\.size>52428800/);
+  assert.match(html,/createSignedUrl\(m\.attachment_path,3600\)/,'signed attachment links remain valid long enough to open later');
+  assert.doesNotMatch(html,/createSignedUrl\(m\.attachment_path,120\)/,'avoid two-minute attachment link expiry');
   assert.match(html,/contentType:uploadMime/);
   assert.match(html,/attachment_mime:uploadMime/);
   assert.match(html,/tus-js-client@4\.3\.1\/dist\/tus\.min\.js/);
