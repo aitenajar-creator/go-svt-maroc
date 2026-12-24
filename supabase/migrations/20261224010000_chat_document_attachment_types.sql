@@ -16,11 +16,18 @@ declare
     'application/vnd.oasis.opendocument.presentation',
     'text/plain','text/csv','application/rtf','application/zip'
   ];
+  updated_rows integer;
 begin
   update storage.buckets
      set allowed_mime_types = allowed_types,
          file_size_limit = 10485760
-   where id = 'chat-attachments';
+   where id = 'chat-attachments'
+     and public = false;
+
+  get diagnostics updated_rows = row_count;
+  if updated_rows <> 1 then
+    raise exception 'Expected exactly one existing private chat-attachments bucket; found % matching rows. No chat attachment constraints were changed.', updated_rows;
+  end if;
 end;
 $$;
 
