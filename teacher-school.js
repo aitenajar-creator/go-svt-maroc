@@ -140,5 +140,5 @@ $('ts-homework-list').addEventListener('click',e=>{const open=e.target.closest('
 $('ts-homework-submission-list').addEventListener('click',e=>{const save=e.target.closest('[data-save-homework-grade]');if(save)action(save,()=>saveHomeworkGrade(save));});
 $('ts-assessment-list').addEventListener('click',e=>{const edit=e.target.closest('[data-edit-scores]'),pub=e.target.closest('[data-publish]');if(edit)action(edit,()=>openScores(edit.dataset.editScores));if(pub)action(pub,()=>publish(pub.dataset.publish));});
 client.auth.getUser().then(({data,error})=>{if(error)throw error;if(data.user)boot(data.user).catch(e=>{$('ts-login-message').textContent=e.message;$('ts-login-message').classList.add('error');});}).catch(e=>{$('ts-login-message').textContent=e.message;});
-client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){state.user=null;$('ts-dashboard').hidden=true;$('ts-login').hidden=false;$('ts-signout').hidden=true;}});
+client.auth.onAuthStateChange((event,session)=>{const nextId=session?.user?.id||null;if(event==='SIGNED_OUT'||(state.user?.id&&nextId&&nextId!==state.user.id)){assignmentLoadRequest++;state.user=null;state.assignment=null;state.assignments=[];state.resources=[];$('ts-dashboard').hidden=true;$('ts-login').hidden=false;$('ts-signout').hidden=true;}});
 })();
