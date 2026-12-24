@@ -53,13 +53,13 @@ button,a,input,select{font:inherit;outline-offset:3px}button:focus-visible,a:foc
 body:not(.is-authenticated) #premium-sidebar,body:not(.is-authenticated) #premium-toolbar{display:none!important}
 @media(min-width:901px){
  body:not(.is-authenticated) .app{width:min(100%,620px);max-width:620px;margin:0 auto;padding:18px 24px 36px}
- body:has(#dashboard:not(.hidden)) .app{width:auto;max-width:none;margin:0 300px 0 0;padding:18px clamp(24px,3vw,52px) 46px}
- body:has(#dashboard:not(.hidden)) .hero{display:none}body:has(#dashboard:not(.hidden)) .top{min-height:82px}
- body:has(#dashboard:not(.hidden)) #dashboard{margin-top:8px;padding:clamp(24px,2.5vw,40px);border-radius:28px}
- body:has(#dashboard:not(.hidden)) .welcome{padding-bottom:25px}
- body:has(#dashboard:not(.hidden)) #notifications-view,body:has(#dashboard:not(.hidden)) #account-view{max-width:1100px;margin:22px auto 0}
- body:has(#dashboard:not(.hidden)) #school-view .grid{grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:19px}
- body:has(#dashboard:not(.hidden)) #school-view .tile{min-height:184px;padding:24px}
+ body.workspace-authenticated .app{width:auto;max-width:none;margin:0 300px 0 0;padding:18px clamp(24px,3vw,52px) 46px}
+ body.workspace-authenticated .hero{display:none}body.workspace-authenticated .top{min-height:82px}
+ body.workspace-authenticated #dashboard{margin-top:8px;padding:clamp(24px,2.5vw,40px);border-radius:28px}
+ body.workspace-authenticated .welcome{padding-bottom:25px}
+ body.workspace-authenticated #notifications-view,body.workspace-authenticated #account-view{max-width:1100px;margin:22px auto 0}
+ body.workspace-authenticated #school-view .grid{grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:19px}
+ body.workspace-authenticated #school-view .tile{min-height:184px;padding:24px}
  #premium-sidebar{width:278px}
 }
 @media(max-width:900px){
@@ -83,7 +83,7 @@ body:not(.is-authenticated) #premium-sidebar,body:not(.is-authenticated) #premiu
 }
 @media(min-width:901px){.app-nav{display:none!important}}
 [dir=ltr] #premium-sidebar{inset:0 auto 0 0;box-shadow:-8px 0 34px rgba(8,37,31,.12)}[dir=ltr] .app{margin:0 0 0 300px}[dir=ltr] #premium-sidebar button{text-align:left}[dir=ltr] #premium-toolbar input{padding:11px 16px 11px 44px}[dir=ltr] #premium-toolbar .search-icon{right:auto;left:15px}
-@media(min-width:901px){[dir=ltr] body:has(#dashboard:not(.hidden)) .app{margin:0 0 0 300px}}@media(max-width:900px){[dir=ltr] .app{margin:0}}
+@media(min-width:901px){[dir=ltr] body.workspace-authenticated .app{margin:0 0 0 300px}}@media(max-width:900px){[dir=ltr] .app{margin:0}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 /* Unified role-aware home dashboard */
@@ -111,7 +111,7 @@ body:not(.is-authenticated) #premium-sidebar,body:not(.is-authenticated) #premiu
 @media(max-width:900px){.overview-columns{grid-template-columns:1fr}.overview-stats{gap:8px}.overview-stat{padding:13px}.home-hero{min-height:145px;padding:22px}.home-emblem{width:65px;height:65px;border-radius:20px;font-size:32px}}
 @media(max-width:560px){.overview-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.overview-stat{padding:11px 9px}.overview-stat span{font-size:9px}.overview-stat strong{font-size:21px}.overview-stat small{font-size:9px}.home-quick-links{grid-template-columns:repeat(2,minmax(0,1fr))}.overview-panel{padding:14px}.home-hero{gap:10px}.home-emblem{width:53px;height:53px;font-size:26px}.home-hero h2{font-size:20px}}
 @media(max-width:360px){.home-emblem{display:none}.overview-stats{gap:6px}.overview-stat{padding:10px 7px}}
-@media(min-width:901px){body:has(#dashboard:not(.hidden)) #home-view{padding-top:2px}}
+@media(min-width:901px){body.workspace-authenticated #home-view{padding-top:2px}}
 
 
 /* GO SVT Maroc — workspace design system v2 */
@@ -128,7 +128,7 @@ html{scroll-padding-top:96px}body{overflow-x:hidden}.app{isolation:isolate}.top{
 #premium-sidebar button{min-height:52px;border-radius:15px;font-size:13px}#premium-sidebar button .side-icon{width:32px;height:32px;font-size:18px}
 #premium-toolbar{gap:12px}#premium-toolbar .search-wrap{max-width:620px}#premium-toolbar input{height:48px;background:#fff}#premium-toolbar select{min-height:44px;cursor:pointer}#premium-toolbar .tool-user{max-width:210px}
 .skip-link{position:fixed;z-index:100;top:8px;inset-inline-start:8px;transform:translateY(-160%);padding:10px 14px;border-radius:10px;background:#fff;color:#0b4935;border:2px solid #d7b45f;font-size:12px;font-weight:900;text-decoration:none;box-shadow:0 8px 24px #08291f30}.skip-link:focus{transform:translateY(0)}
-@media(min-width:901px){body:has(#dashboard:not(.hidden)) .app{width:auto;max-width:none;margin:0 286px 0 0;padding-inline:clamp(26px,3.2vw,56px)}[dir=ltr] body:has(#dashboard:not(.hidden)) .app{margin:0 0 0 286px}#premium-sidebar{width:286px}body:has(#dashboard:not(.hidden)) #dashboard{padding:clamp(26px,2.8vw,44px)}body:has(#dashboard:not(.hidden)) .home-view{max-width:1480px;margin-inline:auto}body:has(#dashboard:not(.hidden)) #school-view .grid{grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}}
+@media(min-width:901px){body.workspace-authenticated .app{width:auto;max-width:none;margin:0 286px 0 0;padding-inline:clamp(26px,3.2vw,56px)}[dir=ltr] body.workspace-authenticated .app{margin:0 0 0 286px}#premium-sidebar{width:286px}body.workspace-authenticated #dashboard{padding:clamp(26px,2.8vw,44px)}body.workspace-authenticated .home-view{max-width:1480px;margin-inline:auto}body.workspace-authenticated #school-view .grid{grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}}
 @media(max-width:900px){.app{padding-top:8px}.top{gap:10px}#premium-toolbar{gap:8px}#premium-toolbar .search-wrap{min-width:0}#premium-toolbar input{min-width:0}#dashboard{padding-bottom:10px}.welcome{gap:10px}.app-nav{padding:6px}.app-nav button{min-width:0;white-space:nowrap}.chat-frame{width:100%;max-width:100%}}
 @media(max-width:560px){.top{min-height:60px}.brand{font-size:15px}.brand small{font-size:10px}.install{padding:8px 10px;font-size:11px}.welcome{align-items:flex-start}.welcome h2{line-height:1.45}.home-hero{min-height:136px;padding:18px}.home-kicker{font-size:9px}.home-hero p{max-width:36ch}.overview-stat{min-height:105px;justify-content:center}.overview-stat span{line-height:1.55}.overview-stat small{line-height:1.45}.overview-panel{min-height:0}.home-quick-tile{min-height:112px}.app-nav button{min-height:52px}}
 @media(max-width:360px){.app{padding-inline:8px}.panel{padding:12px}.app-nav{width:calc(100% - 14px);gap:3px;padding:5px}.app-nav button{font-size:9px;padding-inline:1px}.nav-icon{font-size:17px}.overview-stats{grid-template-columns:1fr 1fr}.overview-stat:last-child{grid-column:1/-1}#premium-toolbar select{min-width:78px}}
