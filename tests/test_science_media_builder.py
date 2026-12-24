@@ -108,6 +108,35 @@ class ScienceMediaFallbackTests(unittest.TestCase):
         self.assertTrue(all(len(batch) <= 2 for batch in accepted))
 
 
+    def test_imageinfo_non_414_errors_are_not_retried_or_hidden(self):
+        calls = []
+
+        class ServerError(Exception):
+            code = 503
+
+        def failing_api(params):
+            calls.append(params["titles"])
+            raise ServerError("Service unavailable")
+
+        with self.assertRaises(ServerError):
+            fetch_imageinfo_pages(["File:a.jpg", "File:b.jpg"], failing_api)
+        self.assertEqual(len(calls), 1)
+
+    def test_single_title_414_is_propagated_without_infinite_retry(self):
+        calls = []
+
+        class UriTooLong(Exception):
+            code = 414
+
+        def failing_api(params):
+            calls.append(params["titles"])
+            raise UriTooLong("URI Too Long")
+
+        with self.assertRaises(UriTooLong):
+            fetch_imageinfo_pages(["File:an-unusually-long-title.jpg"], failing_api)
+        self.assertEqual(calls, ["File:an-unusually-long-title.jpg"])
+
+
     def test_imageinfo_batch_size_must_be_positive(self):
         with self.assertRaises(ValueError):
             fetch_imageinfo_pages(["File:test.jpg"], lambda _: {}, batch_size=0)
