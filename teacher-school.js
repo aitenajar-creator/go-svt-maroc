@@ -34,7 +34,7 @@ async function createResource(e){
  e.preventDefault();const a=state.assignment,requestId=assignmentLoadRequest,teacherId=state.user?.id,url=$('ts-resource-url').value.trim(),file=$('ts-resource-file').files[0]||null;
  if(!a||!teacherId)throw new Error('انتهت جلسة الأستاذ أو لم يتم اختيار قسم نشط. أعد تسجيل الدخول والمحاولة.');
  const operationIsCurrent=()=>isCurrentAssignment(a,requestId)&&state.user?.id===teacherId;
- const cleanupUploadedFile=async()=>{if(!storagePath||state.user?.id!==teacherId)return null;const result=await client.storage.from(RESOURCE_BUCKET).remove([storagePath]);return result.error||null;};
+ const cleanupUploadedFile=async()=>{if(!storagePath)return null;const result=await client.storage.from(RESOURCE_BUCKET).remove([storagePath]);return result.error||null;};
  if(Boolean(url)===Boolean(file))throw new Error('أدخل رابطاً خارجياً أو اختر ملفاً واحداً للرفع.');
  if(url&&!/^https:\/\//i.test(url))throw new Error('يجب أن يبدأ الرابط الخارجي بـ HTTPS.');
  if(file&&file.size<1)throw new Error('الملف فارغ. اختر ملفاً يحتوي على بيانات.');
