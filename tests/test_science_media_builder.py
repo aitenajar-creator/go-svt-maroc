@@ -141,6 +141,42 @@ class ScienceMediaFallbackTests(unittest.TestCase):
 
 
 
+    def test_search_skips_documents_and_media_without_consuming_candidate_budget(self):
+        calls = []
+
+        def fake_api(params):
+            query = params["srsearch"]
+            calls.append(query)
+            if query == "human blood cells microscopy":
+                results = [
+                    {"title": f"File:document-{index}.pdf"} for index in range(18)
+                ] + [
+                    {"title": f"File:primary-{index}.jpg"} for index in range(20)
+                ]
+            else:
+                results = [
+                    {"title": f"File:audio-{index}.ogg"} for index in range(4)
+                ] + [
+                    {"title": f"File:fallback-{index}.jpg"} for index in range(20)
+                ]
+            return {"query": {"search": results}}
+
+        items, ranks = collect_search_items(
+            "human blood cells microscopy", fake_api, max_results=10
+        )
+        titles = [item["title"] for item in items]
+        self.assertEqual(len(items), 10)
+        self.assertEqual(titles, [
+            f"File:primary-{index}.jpg" for index in range(5)
+        ] + [
+            f"File:fallback-{index}.jpg" for index in range(5)
+        ])
+        self.assertEqual(len(ranks), 10)
+        self.assertEqual(calls, [
+            "human blood cells microscopy",
+            "blood cells microscope photograph",
+        ])
+
     def test_alias_search_reserves_half_the_budget_for_specific_fallbacks(self):
         calls = []
 
