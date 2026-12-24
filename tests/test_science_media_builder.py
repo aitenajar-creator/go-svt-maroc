@@ -99,35 +99,52 @@ class ScienceMediaFallbackTests(unittest.TestCase):
 
 
 
-    def test_alias_search_caps_candidates_and_skips_unneeded_fallback_calls(self):
+    def test_alias_search_reserves_half_the_budget_for_specific_fallbacks(self):
         calls = []
 
         def fake_api(params):
-            calls.append(params["srsearch"])
+            query = params["srsearch"]
+            calls.append(query)
+            prefix = "primary" if query == "human blood cells microscopy" else "fallback"
             return {"query": {"search": [
-                {"title": f"File:primary-{index}.jpg"} for index in range(50)
+                {"title": f"File:{prefix}-{index}.jpg"} for index in range(50)
             ]}}
 
         items, ranks = collect_search_items(
             "human blood cells microscopy", fake_api, max_results=50
         )
+        titles = [item["title"] for item in items]
         self.assertEqual(len(items), 50)
         self.assertEqual(len(ranks), 50)
-        self.assertEqual(calls, ["human blood cells microscopy"])
+        self.assertEqual(calls, [
+            "human blood cells microscopy",
+            "blood cells microscope photograph",
+        ])
+        self.assertEqual(titles[:25], [f"File:primary-{index}.jpg" for index in range(25)])
+        self.assertEqual(titles[25:], [f"File:fallback-{index}.jpg" for index in range(25)])
+        self.assertLess(ranks["File:primary-24.jpg"], ranks["File:fallback-0.jpg"])
 
     def test_default_search_budget_is_thirty_candidates(self):
         calls = []
 
         def fake_api(params):
-            calls.append(params["srsearch"])
+            query = params["srsearch"]
+            calls.append(query)
+            prefix = "primary" if query == "human blood cells microscopy" else "fallback"
             return {"query": {"search": [
-                {"title": f"File:default-budget-{index}.jpg"} for index in range(50)
+                {"title": f"File:{prefix}-{index}.jpg"} for index in range(50)
             ]}}
 
         items, ranks = collect_search_items("human blood cells microscopy", fake_api)
+        titles = [item["title"] for item in items]
         self.assertEqual(len(items), 30)
         self.assertEqual(len(ranks), 30)
-        self.assertEqual(calls, ["human blood cells microscopy"])
+        self.assertEqual(calls, [
+            "human blood cells microscopy",
+            "blood cells microscope photograph",
+        ])
+        self.assertEqual(titles[:15], [f"File:primary-{index}.jpg" for index in range(15)])
+        self.assertEqual(titles[15:], [f"File:fallback-{index}.jpg" for index in range(15)])
 
     def test_alias_search_rejects_non_positive_result_limit(self):
         with self.assertRaises(ValueError):
