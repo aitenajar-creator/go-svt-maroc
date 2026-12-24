@@ -53,6 +53,7 @@ test('teacher can upload private files and students receive short-lived signed a
  assert.match(teacher,/upsert:false/);
  assert.match(student,/createSignedUrl\(r\.storage_path,600\)/);
  assert.match(student,/is_published',true/);
+ assert.match(student,/resourceRequestId=\+\+resourceLoadRequest/);
 });
 
 test('teacher resource upload aborts safely when the active account or assignment changes',()=>{
@@ -73,6 +74,7 @@ test('teacher resource upload aborts safely when the active account or assignmen
 
 test('teacher resource publish and delete stay scoped to the active assignment and session',()=>{
  const teacher=read('teacher-school.js');
+ assert.match(teacher,/resourceRequestId=\+\+resourceLoadRequest/);
  const start=teacher.indexOf('async function toggleResource(id){');
  const end=teacher.indexOf('async function loadLessonPlans(',start);
  assert.ok(start>=0&&end>start,'publish and delete handlers exist');
