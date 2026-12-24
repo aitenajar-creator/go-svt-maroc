@@ -4,10 +4,41 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "_tools"))
-from science_media_search import FALLBACK_QUERIES, collect_search_items, fetch_imageinfo_pages
+from science_media_search import (FALLBACK_QUERIES, collect_search_items, fetch_imageinfo_pages, is_candidate_relevant)
 
 
 class ScienceMediaFallbackTests(unittest.TestCase):
+
+    def test_scientific_screen_rejects_wrong_organ_and_non_human_specimens(self):
+        cases = [
+            ("human heart anatomy specimen", "Dog heart specimen", "", "CC BY 4.0", "Photographer", False),
+            ("human lungs respiratory system anatomy specimen", "Crane throat structure", "", "CC BY 4.0", "Photographer", False),
+            ("human kidneys urinary system anatomy specimen", "Human digestive tract", "", "CC BY 4.0", "Photographer", False),
+            ("human heart anatomy specimen", "Human heart anatomical specimen", "", "CC BY 4.0", "Photographer", True),
+        ]
+        for query, title, description, license_name, author, expected in cases:
+            with self.subTest(title=title):
+                self.assertEqual(
+                    is_candidate_relevant(query, title, description, license_name, author),
+                    expected,
+                )
+
+    def test_scientific_screen_requires_attribution_and_license(self):
+        self.assertFalse(is_candidate_relevant(
+            "human heart anatomy specimen", "Human heart specimen", "",
+            "CC BY 4.0", "",))
+        self.assertFalse(is_candidate_relevant(
+            "human heart anatomy specimen", "Human heart specimen", "",
+            "", "Photographer",))
+
+    def test_scientific_screen_requires_microscopy_method_and_subject(self):
+        self.assertFalse(is_candidate_relevant(
+            "human neuron histology microscopy micrograph",
+            "Human neuron illustration", "", "CC BY 4.0", "Photographer"))
+        self.assertTrue(is_candidate_relevant(
+            "human neuron histology microscopy micrograph",
+            "Human neuron histology micrograph", "", "CC BY 4.0", "Photographer"))
+
     def test_missing_microscopy_topics_have_specific_search_aliases(self):
         expected = (
             "plant cell microscopy chloroplast",
