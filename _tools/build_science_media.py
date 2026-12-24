@@ -9,7 +9,7 @@ import hashlib
 import mimetypes
 import time
 import urllib.parse
-from science_media_search import collect_search_items, fetch_imageinfo_pages, is_candidate_relevant
+from science_media_search import collect_search_items, fetch_imageinfo_pages, candidate_rejection_reason
 import urllib.request
 from pathlib import Path
 
@@ -72,22 +72,28 @@ for query in QUERIES:
             continue
         pages = fetch_imageinfo_pages(titles, api)
         candidates = []
+        rejection_counts = {}
         for page in pages:
             info = (page.get("imageinfo") or [{}])[0]
             mime = info.get("mime", "")
             if not mime.startswith("image/") or mime in ("image/svg+xml", "image/vnd.djvu"):
+                rejection_counts["unsupported_image_format"] = rejection_counts.get("unsupported_image_format", 0) + 1
                 continue
             if not (info.get("thumburl") or info.get("url")):
+                rejection_counts["missing_image_url"] = rejection_counts.get("missing_image_url", 0) + 1
                 continue
             if int(info.get("width", 0)) < 240 or int(info.get("height", 0)) < 160:
+                rejection_counts["below_minimum_resolution"] = rejection_counts.get("below_minimum_resolution", 0) + 1
                 continue
             metadata = info.get("extmetadata") or {}
             description = plain(metadata.get("ImageDescription"))
             license_name = plain(metadata.get("LicenseShortName"))
             author_name = plain(metadata.get("Artist")) or plain(metadata.get("Credit"))
-            if not is_candidate_relevant(
+            rejection_reason = candidate_rejection_reason(
                 query, page.get("title", ""), description, license_name, author_name
-            ):
+            )
+            if rejection_reason:
+                rejection_counts[rejection_reason] = rejection_counts.get(rejection_reason, 0) + 1
                 continue
             candidates.append({
                 "search_rank": search_rank.get(page.get("title", ""), 999),
@@ -107,6 +113,8 @@ for query in QUERIES:
                 "is_micrograph": bool(any(token in query.lower() for token in ("microscopy", "microscope", "micrograph", "histology")) and license_name and author_name),
                 "metadata_screened": bool(any(token in query.lower() for token in ("microscopy", "microscope", "micrograph", "histology")) and license_name and author_name),
             })
+        if rejection_counts:
+            print("SCREENING REJECTIONS:", query, json.dumps(rejection_counts, sort_keys=True))
         # Keep Commons relevance first; use resolution only to break ties.
         candidates.sort(key=lambda item: (
             item.get("search_rank", 999),
