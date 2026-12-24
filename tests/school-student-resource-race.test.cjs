@@ -15,6 +15,8 @@ test('student class resources discard stale reads after switching class or accou
     'identity is checked after the database read and after signed URL creation');
   assert.match(loader,/resourceRequestId=\+\+resourceLoadRequest/);
   assert.match(loader,/state\.resources=signedResources/);
+  assert.ok(loader.indexOf('resourceRequestId!==resourceLoadRequest')<loader.indexOf('if(error)throw error'),
+    'stale resource query failures are discarded before they can surface in the active class');
 });
 
 
