@@ -41,7 +41,7 @@ test('mobile school app retains one header language control',()=>{
   assert.match(premium,/id="workspace-language"/);
   assert.match(premium,/workspace-language.*applyLanguage/);
   assert.ok(html.includes("/mobile-app-premium.js?v=20261224-microscope-v1"));
-  assert.match(html,/language-system\.js\?v=20261224-unified-language-v1/);
+  assert.ok(html.includes('/language-system.js?v=20261224-microscope-language-v2'));
 });
 
 test('premium workspace uses the microscope mark in header and sidebar',()=>{const html=source('mobile-app.html');const premium=source('mobile-app-premium.js');assert.match(html,/class="logo" aria-hidden="true"><svg/);assert.match(html,/class="home-emblem" aria-hidden="true"><img src="\/gosvt-microscope\.svg"/);assert.match(premium,/class="side-mark" aria-hidden="true"><svg/);assert.doesNotMatch(html,/⚗/);assert.doesNotMatch(premium,/⚗/);});
