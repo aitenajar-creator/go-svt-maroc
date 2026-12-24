@@ -48,6 +48,8 @@ alter table public.chat_messages
       attachment_path is not null
       and attachment_name is not null
       and char_length(attachment_name) between 1 and 120
+      and attachment_mime is not null
+      and attachment_size is not null
       and attachment_mime = any (array[
         'image/jpeg'::text,
         'image/png'::text,
@@ -89,6 +91,8 @@ alter table public.chat_group_messages
       attachment_path is not null
       and attachment_name is not null
       and char_length(attachment_name) between 1 and 120
+      and attachment_mime is not null
+      and attachment_size is not null
       and attachment_mime = any (array[
         'image/jpeg'::text,
         'image/png'::text,
