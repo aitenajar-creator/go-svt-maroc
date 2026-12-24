@@ -50,7 +50,10 @@ button,a,input,select{font:inherit;outline-offset:3px}button:focus-visible,a:foc
 #premium-toolbar .tool-user{max-width:230px;overflow:hidden;padding:10px 13px;border:1px solid #e0eae2;border-radius:13px;background:#fff;color:#496653;font-size:11px;font-weight:800;text-overflow:ellipsis;white-space:nowrap}
 .search-status{margin:10px 2px 0;padding:11px 14px;border:1px solid #dbe9dc;border-radius:12px;background:#f2f8f2;color:#3f684b;font-size:12px;line-height:1.8}.search-status[hidden]{display:none!important}
 .foot{text-align:center;padding:22px 0 8px;color:#84958a;font-size:10px}
-body:not(.is-authenticated) #premium-sidebar,body:not(.is-authenticated) #premium-toolbar{display:none!important}
+body:not(.is-authenticated) #premium-sidebar{display:none!important}
+/* Keep the single language selector available before sign-in; hide only authenticated workspace tools. */
+body:not(.is-authenticated) #premium-toolbar{display:flex!important}
+body:not(.is-authenticated) #premium-toolbar .search-wrap,body:not(.is-authenticated) #premium-toolbar .tool-user{display:none!important}
 @media(min-width:901px){
  body:not(.is-authenticated) .app{width:min(100%,620px);max-width:620px;margin:0 auto;padding:18px 24px 36px}
  body.workspace-authenticated .app{width:auto;max-width:none;margin:0 300px 0 0;padding:18px clamp(24px,3vw,52px) 46px}
