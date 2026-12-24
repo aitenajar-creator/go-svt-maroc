@@ -265,7 +265,7 @@ async function sendMessage(){
    const expectedMime=fileTypes[extension];
    if(!expectedMime)throw new Error('نوع الملف غير مدعوم. الأنواع المتاحة: الصور وPDF وWord وExcel وPowerPoint وOpenDocument وTXT وCSV وRTF وZIP.');
    if(file.type&&file.type!=='application/octet-stream'&&file.type!==expectedMime&&!(extension==='csv'&&file.type==='application/vnd.ms-excel'))throw new Error('امتداد الملف ونوعه لا يتطابقان. اختر الملف الأصلي دون تغيير امتداده.');
-   if(file.size<1||file.size>262144000)throw new Error('الحد الأقصى لحجم المرفق 250 ميغابايت.');
+   if(file.size<1||file.size>52428800)throw new Error('الحد الأقصى لحجم المرفق 50 ميغابايت (الخطة المجانية).');
    const clean=(file.name||'attachment').replace(/[\\/:*?"<>|]/g,'_').slice(0,100)||'attachment';
    const uploadMime=expectedMime;
    const ext=extension;
