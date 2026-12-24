@@ -5685,6 +5685,6 @@
   window.addEventListener('storage', function (event) {
     if ((event.key === STORAGE_KEY || event.key === 'gosvt-lang') && LANGS.indexOf(event.newValue) >= 0 && event.newValue !== current) setLanguage(event.newValue);
   });
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+  if (document.readyState === 'loading' || document.readyState === 'interactive') document.addEventListener('DOMContentLoaded', boot, { once: true });
   else boot();
 })();
