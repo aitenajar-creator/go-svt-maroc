@@ -77,6 +77,48 @@ body {
     font-size: 1.8rem;
     margin-bottom: 0.2rem;
 }
+.logo h1.gs-brand-lockup {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: .8rem;
+    direction: ltr;
+    line-height: 1;
+    white-space: nowrap;
+}
+.gs-brand-mark {
+    display: block;
+    width: 58px;
+    height: 58px;
+    flex: 0 0 58px;
+    object-fit: cover;
+    border: 1.5px solid rgba(233, 199, 125, .95);
+    border-radius: 17px;
+    box-shadow: 0 5px 15px rgba(5, 31, 23, .24);
+    background: #0b3027;
+}
+.gs-brand-name {
+    display: inline-block;
+    color: #fff;
+    font-size: clamp(1.35rem, 2.1vw, 1.8rem);
+    font-weight: 800;
+    letter-spacing: -.035em;
+    text-shadow: 0 2px 8px rgba(5, 31, 23, .2);
+}
+.gs-brand-go {
+    color: #f0d59a;
+}
+.logo p {
+    margin-inline-start: 74px;
+    margin-top: -.15rem;
+}
+@media (max-width: 640px) {
+    .logo h1.gs-brand-lockup { gap: .55rem; }
+    .gs-brand-mark { width: 46px; height: 46px; flex-basis: 46px; border-radius: 14px; }
+    .gs-brand-name { font-size: 1.22rem; letter-spacing: -.025em; }
+    .logo p { margin-inline-start: 58px; font-size: .76rem; }
+}
 
 .logo p {
     font-size: 0.9rem;
