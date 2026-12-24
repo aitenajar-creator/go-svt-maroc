@@ -46,9 +46,9 @@ test('mobile school app retains one header language control',()=>{
 
 test('premium workspace uses the microscope mark in header and sidebar',()=>{
  const html=source('mobile-app.html'); const premium=source('mobile-app-premium.js');
- assert.ok(html.includes('class="logo" aria-hidden="true"><img src="/gosvt-microscope.svg"'));
- assert.ok(html.includes('class="home-emblem" aria-hidden="true"><img src="/gosvt-microscope.svg"'));
- assert.ok(premium.includes('class="side-mark" aria-hidden="true"><img src="/gosvt-microscope.svg"'));
+ assert.ok(html.includes('class="logo" aria-hidden="true"><img src="/assets/brand/microscope-generated.jpg"'));
+ assert.ok(html.includes('class="home-emblem" aria-hidden="true"><img src="/assets/brand/microscope-generated.jpg"'));
+ assert.ok(premium.includes('class="side-mark" aria-hidden="true"><img src="/assets/brand/microscope-generated.jpg"'));
  assert.doesNotMatch(html,/⚗/); assert.doesNotMatch(premium,/⚗/);
 });
 test('language system binds the existing workspace dropdown and does not inject another control',()=>{const js=source('language-system.js');assert.match(js,/getElementById\('workspace-language'\)/);assert.match(js,/workspaceSelector\.addEventListener\('change', function \(\) \{ setLanguage\(workspaceSelector\.value\); \}\)/);});
