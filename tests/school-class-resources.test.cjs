@@ -84,3 +84,16 @@ test('teacher resource publish and delete stay scoped to the active assignment a
  assert.match(actions,/await loadResources\(requestId\)/);
  assert.match(actions,/if\(!isCurrentAssignment\(a,requestId\)\|\|state\.user\?\.id!==teacherId\)return/);
 });
+
+test('teacher portal boot stops stale account hydration after sign-out or account switch',()=>{
+ const teacher=read('teacher-school.js');
+ assert.match(teacher,/teacherBootRequest=0/);
+ const start=teacher.indexOf('async function boot(user){');
+ const end=teacher.indexOf('async function loadAssignment(',start);
+ assert.ok(start>=0&&end>start,'teacher boot handler exists');
+ const boot=teacher.slice(start,end);
+ assert.match(boot,/const bootRequest=\+\+teacherBootRequest/);
+ assert.match(boot,/isCurrentBoot=\(\)=>teacherBootRequest===bootRequest&&state\.user\?\.id===user\.id/);
+ assert.equal((boot.match(/if\(!isCurrentBoot\(\)\)return/g)||[]).length,3,'boot checks session after each awaited account-data stage');
+ assert.match(teacher,/teacherBootRequest\+\+;assignmentLoadRequest\+\+;state\.user=null/);
+});
