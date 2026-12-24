@@ -4,7 +4,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "_tools"))
-from science_media_search import (FALLBACK_QUERIES, collect_search_items, fetch_imageinfo_pages, is_candidate_relevant)
+from science_media_search import (FALLBACK_QUERIES, collect_search_items, fetch_imageinfo_pages, is_candidate_relevant, candidate_rejection_reason)
 
 
 class ScienceMediaFallbackTests(unittest.TestCase):
@@ -22,6 +22,17 @@ class ScienceMediaFallbackTests(unittest.TestCase):
                     is_candidate_relevant(query, title, description, license_name, author),
                     expected,
                 )
+
+    def test_scientific_screen_exposes_actionable_rejection_reasons(self):
+        self.assertEqual(candidate_rejection_reason(
+            "human heart anatomy specimen", "Dog heart specimen", "",
+            "CC BY 4.0", "Photographer"), "non_human_specimen")
+        self.assertEqual(candidate_rejection_reason(
+            "human lungs respiratory system anatomy specimen", "Crane throat structure", "",
+            "CC BY 4.0", "Photographer"), "topic_mismatch")
+        self.assertEqual(candidate_rejection_reason(
+            "human heart anatomy specimen", "Human heart specimen", "",
+            "CC BY 4.0", ""), "missing_license_or_author")
 
     def test_scientific_screen_requires_attribution_and_license(self):
         self.assertFalse(is_candidate_relevant(
