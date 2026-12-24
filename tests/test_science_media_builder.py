@@ -1,8 +1,10 @@
 from pathlib import Path
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = (ROOT / "_tools" / "build_science_media.py").read_text(encoding="utf-8")
+sys.path.insert(0, str(ROOT / "_tools"))
+from science_media_search import FALLBACK_QUERIES, collect_search_items
 
 
 class ScienceMediaFallbackTests(unittest.TestCase):
@@ -19,20 +21,55 @@ class ScienceMediaFallbackTests(unittest.TestCase):
         )
         for query in expected:
             with self.subTest(query=query):
-                self.assertIn(f'"{query}": [', SOURCE)
+                self.assertTrue(FALLBACK_QUERIES[query])
 
-    def test_alias_search_deduplicates_titles_and_keeps_primary_query_priority(self):
-        self.assertIn("search_queries = [query, *FALLBACK_QUERIES.get(query, [])]", SOURCE)
-        self.assertIn("seen_titles = set()", SOURCE)
-        self.assertIn("if not title or title in seen_titles:", SOURCE)
-        self.assertIn("search_rank[title] = query_index * 1000 + index", SOURCE)
+    def test_alias_search_deduplicates_titles_and_prioritizes_primary_results(self):
+        calls = []
 
-    def test_aliases_do_not_weaken_microscopy_subject_and_attribution_screening(self):
-        self.assertIn("microscopy_pattern = r", SOURCE)
-        self.assertIn("(subject and not re.search(subject, searchable))", SOURCE)
-        self.assertIn("not license_name or not author_name", SOURCE)
-        self.assertIn("candidates.sort(key=lambda item:", SOURCE)
-        self.assertIn('item.get("search_rank", 999)', SOURCE)
+        def fake_api(params):
+            query = params["srsearch"]
+            calls.append(query)
+            results = {
+                "human blood smear microscope red white blood cells": [
+                    {"title": "File:Primary blood micrograph.jpg"},
+                    {"title": "File:Shared micrograph.jpg"},
+                ],
+                "blood smear light microscopy micrograph": [
+                    {"title": "File:Shared micrograph.jpg"},
+                    {"title": "File:Alias blood micrograph.jpg"},
+                ],
+                "erythrocytes leukocytes blood film microscope": [
+                    {"title": "File:Alias blood micrograph.jpg"},
+                    {"title": "File:Second alias micrograph.jpg"},
+                ],
+            }
+            return {"query": {"search": results[query]}}
+
+        items, ranks = collect_search_items(
+            "human blood smear microscope red white blood cells", fake_api
+        )
+        titles = [item["title"] for item in items]
+        self.assertEqual(calls, [
+            "human blood smear microscope red white blood cells",
+            "blood smear light microscopy micrograph",
+            "erythrocytes leukocytes blood film microscope",
+        ])
+        self.assertEqual(titles, [
+            "File:Primary blood micrograph.jpg",
+            "File:Shared micrograph.jpg",
+            "File:Alias blood micrograph.jpg",
+            "File:Second alias micrograph.jpg",
+        ])
+        self.assertEqual(ranks["File:Primary blood micrograph.jpg"], 0)
+        self.assertEqual(ranks["File:Shared micrograph.jpg"], 1)
+        self.assertGreater(ranks["File:Alias blood micrograph.jpg"], 1)
+
+    def test_search_aliases_do_not_remove_builder_scientific_screening(self):
+        source = (ROOT / "_tools" / "build_science_media.py").read_text(encoding="utf-8")
+        self.assertIn("microscopy_pattern = r", source)
+        self.assertIn("(subject and not re.search(subject, searchable))", source)
+        self.assertIn("not license_name or not author_name", source)
+        self.assertIn('"search_rank", 999', source)
 
 
 if __name__ == "__main__":
