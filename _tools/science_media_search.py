@@ -146,6 +146,9 @@ def collect_search_items(query, api, max_results=30):
     search_items = []
     search_rank = {}
     seen_titles = set()
+    # Reserve half the bounded metadata budget for aliases so broad primary
+    # searches cannot crowd out more specific microscopy/anatomy terms.
+    primary_limit = max(1, max_results // 2)
     for query_index, search_query in enumerate(search_queries):
         search = api({
             "action": "query", "format": "json", "list": "search",
@@ -159,9 +162,9 @@ def collect_search_items(query, api, max_results=30):
             search_items.append(item)
             # All primary-query hits rank ahead of aliases; aliases only widen discovery.
             search_rank[title] = query_index * 1000 + index
-            if len(search_items) >= max_results:
+            if len(search_items) >= (primary_limit if query_index == 0 else max_results):
                 break
-        # Primary-query results already fill the metadata budget; avoid extra API calls.
+        # The primary query has a reserved share; aliases fill the remaining budget.
         if len(search_items) >= max_results:
             break
     return search_items, search_rank
