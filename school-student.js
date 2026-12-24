@@ -86,8 +86,8 @@ async function loadClassResources(){
  if(!activeClass||!state.user)return;
  const classId=activeClass.id,schoolId=activeClass.school_id,userId=state.user.id,resourceRequestId=++resourceLoadRequest;
  const {data,error}=await client.from('school_class_resources').select('id,title,lesson_topic,description,resource_type,resource_url,storage_path,file_name,created_at').eq('school_id',schoolId).eq('class_id',classId).eq('is_published',true).order('created_at',{ascending:false});
- if(error)throw error;
  if(state.user?.id!==userId||state.activeClass?.id!==classId||state.activeClass?.school_id!==schoolId||resourceRequestId!==resourceLoadRequest)return;
+ if(error)throw error;
  const signedResources=await Promise.all((data||[]).map(async r=>{
   if(!r.storage_path)return r;
   const {data:signed,error:signedError}=await client.storage.from(RESOURCE_BUCKET).createSignedUrl(r.storage_path,600);
