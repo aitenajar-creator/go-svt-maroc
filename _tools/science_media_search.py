@@ -202,3 +202,64 @@ def fetch_imageinfo_pages(titles, api, batch_size=10):
     for start in range(0, len(titles), batch_size):
         fetch_batch(titles[start:start + batch_size])
     return pages
+
+def is_candidate_relevant(query, title, description, license_name, author_name):
+    """Require a topic match and usable attribution/licensing before cataloguing."""
+    import re
+
+    if not str(license_name or "").strip() or not str(author_name or "").strip():
+        return False
+
+    searchable = f"{title or ''} {description or ''}".lower()
+    normalized_query = query.lower()
+
+    topic_rules = {
+        "human heart": r"heart|cardiac|cardiovascular",
+        "human lungs": r"lung|pulmonary|respiratory",
+        "human digestive system": r"digestive|gastrointestinal|stomach|intestin|duoden",
+        "human brain spinal cord": r"brain|cerebr|encephal|spinal cord|medulla",
+        "human kidneys": r"kidney|renal|urinary",
+        "human skeleton": r"skeleton|skeletal|bone",
+        "dna": r"\bdna\b|deoxyribonucleic|double helix",
+        "fossils": r"fossil|paleontolog",
+        "forest ecosystem": r"forest|woodland|ecosystem",
+        "geological rock outcrop": r"rock|geolog|outcrop|strat",
+        "green leaf": r"leaf|leaves|foliage|venation",
+    }
+    rule = next((pattern for key, pattern in topic_rules.items() if key in normalized_query), None)
+    if rule and not re.search(rule, searchable):
+        return False
+
+    # Reject explicitly non-human specimens in queries that request human anatomy.
+    if any(key in normalized_query for key in ("human heart", "human lungs", "human digestive",
+                                                "human brain", "human kidneys", "human skeleton")):
+        non_human = r"\b(dog|canine|cat|feline|horse|equine|cow|bovine|sheep|ovine|pig|porcine|rat|mouse|rabbit|avian)\b"
+        if re.search(non_human, searchable):
+            return False
+
+    microscopy_query = any(token in normalized_query for token in
+                           ("microscopy", "microscope", "micrograph", "histology"))
+    if microscopy_query:
+        microscopy_pattern = r"microscop|micrograph|histolog|electron microscope|light microscope"
+        if not re.search(microscopy_pattern, searchable):
+            return False
+        microscopy_subject_rules = {
+            "plant cell": r"plant|chloroplast|elodea|leaf|cell",
+            "stomata": r"stoma|stomata",
+            "blood": r"blood|erythrocyte|leukocyte|hemoglobin|haemat",
+            "alveoli": r"alveol|alveolus|lung",
+            "onion epidermis": r"onion|allium|epiderm",
+            "mesophyll": r"mesophyll|leaf|chloroplast",
+            "animal tissue": r"animal|tissue|histolog|cell",
+            "epithelial": r"epithel|epiderm|tissue",
+            "muscle tissue": r"muscle|myocyte|tissue",
+            "neuron": r"neuron|neuronal|nerve|nervous",
+            "mitosis": r"mitos|divis|chromosom|root tip",
+        }
+        subject = next((pattern for key, pattern in microscopy_subject_rules.items()
+                        if key in normalized_query), None)
+        if subject and not re.search(subject, searchable):
+            return False
+
+    return True
+
