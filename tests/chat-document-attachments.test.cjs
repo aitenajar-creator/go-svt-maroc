@@ -17,10 +17,12 @@ test('chat upload validates file extensions, normalizes MIME and preserves the 1
   assert.match(html,/file\.type!=='application\/octet-stream'/);
 });
 
-test('chat document attachment migration updates the private bucket and group message MIME constraint',()=>{
+test('chat document attachment migration updates only an existing private bucket and keeps the 10 MiB cap',()=>{
   const sql=source('supabase/migrations/20261224010000_chat_document_attachment_types.sql');
   for(const mime of ['application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation','application/vnd.oasis.opendocument.text','text/csv'])assert.ok(sql.includes(mime),`missing ${mime}`);
-  assert.match(sql,/where id = 'chat-attachments'/);
+  assert.match(sql,/where id = 'chat-attachments'[\s\S]*?and public = false/);
+  assert.match(sql,/get diagnostics updated_rows = row_count/);
+  assert.match(sql,/if updated_rows <> 1 then[\s\S]*?raise exception/);
   assert.match(sql,/file_size_limit = 10485760/);
   assert.match(sql,/alter table public\.chat_messages[\s\S]*?chat_messages_attachment_consistency/);
   assert.match(sql,/alter table public\.chat_group_messages[\s\S]*?chat_group_messages_attachment_consistency/);
