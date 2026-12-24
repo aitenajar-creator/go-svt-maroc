@@ -69,11 +69,6 @@ FALLBACK_QUERIES = {
         "paleontology fossil photograph",
         "fossilized organism specimen",
     ],
-    "plant cell light microscopy real micrograph": [
-        "Elodea cells chloroplasts microscope",
-        "plant cell micrograph chloroplast",
-        "plant cells microscopy photograph",
-    ],
     "green leaf macro photography leaf veins": [
         "leaf venation macro photograph",
         "green leaf close up veins photography",
@@ -103,31 +98,6 @@ FALLBACK_QUERIES = {
         "temperate forest ecosystem field photograph",
         "forest biodiversity nature photography",
         "woodland ecosystem habitat photograph",
-    ],
-    "plant cell microscopy chloroplast": [
-        "Elodea cells chloroplasts microscope",
-        "plant cell chloroplast micrograph",
-        "chloroplasts in leaf cells microscopy",
-    ],
-    "lung alveoli histology microscopy": [
-        "alveolar lung histology slide microscope",
-        "lung alveoli histological section",
-        "pulmonary alveoli micrograph",
-    ],
-    "leaf mesophyll chloroplast microscope": [
-        "palisade mesophyll microscope slide",
-        "spongy mesophyll chloroplast micrograph",
-        "leaf cross section microscopy",
-    ],
-    "mitosis onion root tip microscope micrograph": [
-        "onion root tip mitotic figures microscope",
-        "mitosis root meristem histological slide",
-        "plant mitosis micrograph chromosomes",
-    ],
-    "human neuron histology microscopy micrograph": [
-        "nervous tissue neuron histological slide",
-        "multipolar neuron microscope image",
-        "neurons histological staining micrograph",
     ],
 }
 
