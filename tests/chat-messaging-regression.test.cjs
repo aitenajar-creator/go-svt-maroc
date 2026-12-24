@@ -29,7 +29,7 @@ test('message submission guards account and thread changes and cleans up orphane
 });
 
 test('chat page inline application script parses without executing browser actions',()=>{
- const scripts=[...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)].map(match=>match[1]);
+ const scripts=[...html.matchAll(/<script>\\s*([\\s\\S]*?)<\\/script>/g)].map(match=>match[1]);
  const app=scripts.find(script=>script.includes('let user=null,sessionEpoch=0'));
  assert.ok(app,'main chat application script exists');
  assert.doesNotThrow(()=>new Function(app));
