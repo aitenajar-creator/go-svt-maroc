@@ -69,7 +69,7 @@ test('teacher resource upload aborts safely when the active account or assignmen
  assert.match(upload,/if\(!operationIsCurrent\(\)\)return/);
  assert.match(upload,/created_by:teacherId/);
  assert.match(teacher,/event==='SIGNED_OUT'\|\|\(state\.user\?\.id&&nextId&&nextId!==state\.user\.id\)/);
- assert.match(teacher,/assignmentLoadRequest\+\+;state\.user=null;state\.assignment=null/);
+ assert.match(teacher,/assignmentLoadRequest\+\+;resourceLoadRequest\+\+;state\.user=null;state\.assignment=null/);
 });
 
 test('teacher resource publish and delete stay scoped to the active assignment and session',()=>{
@@ -97,7 +97,7 @@ test('teacher portal boot stops stale account hydration after sign-out or accoun
  assert.match(boot,/const bootRequest=\+\+teacherBootRequest/);
  assert.match(boot,/isCurrentBoot=\(\)=>teacherBootRequest===bootRequest&&state\.user\?\.id===user\.id/);
  assert.equal((boot.match(/if\(!isCurrentBoot\(\)\)return/g)||[]).length,3,'boot checks session after each awaited account-data stage');
- assert.match(teacher,/teacherBootRequest\+\+;assignmentLoadRequest\+\+;state\.user=null/);
+ assert.match(teacher,/teacherBootRequest\+\+;assignmentLoadRequest\+\+;resourceLoadRequest\+\+;state\.user=null/);
 });
 
 test('teacher login suppresses stale boot errors after the session has changed',()=>{
