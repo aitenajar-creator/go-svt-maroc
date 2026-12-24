@@ -18,6 +18,15 @@ class ScienceMediaFallbackTests(unittest.TestCase):
             "human epithelial tissue histology microscope",
             "human muscle tissue histology microscopy",
             "human neuron histology microscopy micrograph",
+            "human blood cells microscopy",
+            "human heart anatomy specimen",
+            "fossils biodiversity paleontology",
+            "green leaf macro photography leaf veins",
+            "human lungs respiratory system anatomy specimen",
+            "human heart cardiovascular anatomy specimen",
+            "human brain spinal cord anatomy specimen",
+            "DNA molecule model scientific photography",
+            "forest ecosystem biodiversity field photography",
         )
         for query in expected:
             with self.subTest(query=query):
