@@ -82,6 +82,30 @@ class ScienceMediaFallbackTests(unittest.TestCase):
         self.assertEqual([page["title"] for page in pages], titles)
         self.assertTrue(all(len("|".join(batch)) < 500 for batch in calls))
 
+
+    def test_imageinfo_batches_split_again_when_commons_returns_414(self):
+        calls = []
+
+        class UriTooLong(Exception):
+            code = 414
+
+        def fake_api(params):
+            batch = params["titles"].split("|")
+            calls.append(batch)
+            if len(batch) > 2:
+                raise UriTooLong("URI Too Long")
+            return {"query": {"pages": {
+                str(index): {"title": title}
+                for index, title in enumerate(batch)
+            }}}
+
+        titles = [f"File:long-science-title-{index}.jpg" for index in range(7)]
+        pages = fetch_imageinfo_pages(titles, fake_api, batch_size=7)
+        self.assertEqual([page["title"] for page in pages], titles)
+        self.assertTrue(any(len(batch) == 7 for batch in calls))
+        self.assertTrue(all(len(batch) <= 2 for batch in calls if len(batch) < 7))
+
+
     def test_imageinfo_batch_size_must_be_positive(self):
         with self.assertRaises(ValueError):
             fetch_imageinfo_pages(["File:test.jpg"], lambda _: {}, batch_size=0)
