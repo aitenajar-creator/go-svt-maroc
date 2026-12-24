@@ -24,6 +24,48 @@ begin
 end;
 $$;
 
+
+alter table public.chat_messages
+  drop constraint if exists chat_messages_attachment_consistency;
+
+alter table public.chat_messages
+  add constraint chat_messages_attachment_consistency check (
+    (
+      attachment_path is null
+      and attachment_name is null
+      and attachment_mime is null
+      and attachment_size is null
+    )
+    or
+    (
+      attachment_path is not null
+      and attachment_name is not null
+      and char_length(attachment_name) between 1 and 120
+      and attachment_mime = any (array[
+        'image/jpeg'::text,
+        'image/png'::text,
+        'image/webp'::text,
+        'image/gif'::text,
+        'application/pdf'::text,
+        'application/msword'::text,
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document'::text,
+        'application/vnd.ms-excel'::text,
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'::text,
+        'application/vnd.ms-powerpoint'::text,
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation'::text,
+        'application/vnd.oasis.opendocument.text'::text,
+        'application/vnd.oasis.opendocument.spreadsheet'::text,
+        'application/vnd.oasis.opendocument.presentation'::text,
+        'text/plain'::text,
+        'text/csv'::text,
+        'application/rtf'::text,
+        'application/zip'::text
+      ])
+      and attachment_size between 1 and 10485760
+      and attachment_path like (conversation_id::text || '/%')
+    )
+  );
+
 alter table public.chat_group_messages
   drop constraint if exists chat_group_messages_attachment_consistency;
 
