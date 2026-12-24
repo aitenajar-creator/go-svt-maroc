@@ -54,3 +54,17 @@ test('teacher can upload private files and students receive short-lived signed a
  assert.match(student,/createSignedUrl\(r\.storage_path,600\)/);
  assert.match(student,/is_published',true/);
 });
+
+test('teacher resource upload aborts safely when the active account or assignment changes',()=>{
+ const teacher=read('teacher-school.js');
+ const start=teacher.indexOf('async function createResource(e){');
+ const end=teacher.indexOf('async function toggleResource(',start);
+ assert.ok(start>=0&&end>start,'resource upload handler exists');
+ const upload=teacher.slice(start,end);
+ assert.match(upload,/requestId=assignmentLoadRequest,teacherId=state\.user\?\.id/);
+ assert.match(upload,/operationIsCurrent=\(\)=>isCurrentAssignment\(a,requestId\)&&state\.user\?\.id===teacherId/);
+ assert.match(upload,/if\(!operationIsCurrent\(\)\)[\s\S]*cleanupUploadedFile\(\)[\s\S]*لم يتم إنشاء سجل جديد/);
+ assert.match(upload,/if\(error\)\{[\s\S]*cleanupUploadedFile\(\)/);
+ assert.match(upload,/if\(!operationIsCurrent\(\)\)return/);
+ assert.match(upload,/created_by:teacherId/);
+});
