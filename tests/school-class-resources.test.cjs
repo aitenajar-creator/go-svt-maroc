@@ -67,4 +67,6 @@ test('teacher resource upload aborts safely when the active account or assignmen
  assert.match(upload,/if\(error\)\{[\s\S]*cleanupUploadedFile\(\)/);
  assert.match(upload,/if\(!operationIsCurrent\(\)\)return/);
  assert.match(upload,/created_by:teacherId/);
+ assert.match(teacher,/event==='SIGNED_OUT'\|\|\(state\.user\?\.id&&nextId&&nextId!==state\.user\.id\)/);
+ assert.match(teacher,/assignmentLoadRequest\+\+;state\.user=null;state\.assignment=null/);
 });
