@@ -14,6 +14,11 @@ test('chat upload validates file extensions, normalizes MIME and enforces the 25
   assert.match(html,/file\.size>262144000/);
   assert.match(html,/contentType:uploadMime/);
   assert.match(html,/attachment_mime:uploadMime/);
+  assert.match(html,/tus-js-client@4\.3\.1\/dist\/tus\.min\.js/);
+  assert.match(html,/new window\.tus\.Upload/);
+  assert.match(html,/chunkSize:6\*1024\*1024/);
+  assert.match(html,/upload\.findPreviousUploads\(\)/);
+  assert.match(html,/جار رفع المرفق/);
   assert.match(html,/file\.type!=='application\/octet-stream'/);
 });
 
