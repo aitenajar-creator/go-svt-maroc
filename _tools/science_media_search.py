@@ -138,8 +138,10 @@ FALLBACK_QUERIES = {
 }
 
 
-def collect_search_items(query, api):
-    """Return unique Commons search results, keeping original-query relevance first."""
+def collect_search_items(query, api, max_results=50):
+    """Return bounded unique Commons results, keeping original-query relevance first."""
+    if max_results < 1:
+        raise ValueError("max_results must be positive")
     search_queries = [query, *FALLBACK_QUERIES.get(query, [])]
     search_items = []
     search_rank = {}
@@ -157,6 +159,11 @@ def collect_search_items(query, api):
             search_items.append(item)
             # All primary-query hits rank ahead of aliases; aliases only widen discovery.
             search_rank[title] = query_index * 1000 + index
+            if len(search_items) >= max_results:
+                break
+        # Primary-query results already fill the metadata budget; avoid extra API calls.
+        if len(search_items) >= max_results:
+            break
     return search_items, search_rank
 
 
