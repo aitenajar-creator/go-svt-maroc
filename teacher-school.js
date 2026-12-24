@@ -66,8 +66,29 @@ async function createResource(e){
  if(!operationIsCurrent())return;
  $('ts-resource-form').reset();await loadResources(requestId);msg(file?'تم رفع الملف وإضافته كمسودة. انشره ليصبح متاحاً لتلاميذ القسم.':'تمت إضافة الرابط كمسودة. انشره ليظهر لتلاميذ القسم.');
 }
-async function toggleResource(id){const r=state.resources.find(x=>x.id===id);if(!r)return;const {error}=await client.from('school_class_resources').update({is_published:!r.is_published,updated_at:new Date().toISOString()}).eq('id',id);if(error)throw error;await loadResources();msg(r.is_published?'تم إيقاف نشر المورد.':'تم نشر المورد لتلاميذ القسم النشطين.');}
-async function deleteResource(id){if(!confirm('هل تريد حذف هذا المورد؟'))return;const r=state.resources.find(x=>x.id===id);const {error}=await client.from('school_class_resources').delete().eq('id',id);if(error)throw error;let storageError=null;if(r?.storage_path){const result=await client.storage.from(RESOURCE_BUCKET).remove([r.storage_path]);storageError=result.error;}await loadResources();msg(storageError?'حُذف سجل المورد، لكن تعذر حذف الملف من التخزين: '+storageError.message:'تم حذف المورد'+(r?.storage_path?' وملفه من التخزين.':'.'),Boolean(storageError));}
+async function toggleResource(id){
+ const a=state.assignment,requestId=assignmentLoadRequest,teacherId=state.user?.id,r=state.resources.find(x=>x.id===id);
+ if(!a||!teacherId||!r||!isCurrentAssignment(a,requestId))return;
+ const {error}=await client.from('school_class_resources').update({is_published:!r.is_published,updated_at:new Date().toISOString()}).eq('id',id).eq('teacher_assignment_id',a.id);
+ if(error)throw error;
+ if(!isCurrentAssignment(a,requestId)||state.user?.id!==teacherId)return;
+ await loadResources(requestId);
+ if(isCurrentAssignment(a,requestId)&&state.user?.id===teacherId)msg(r.is_published?'تم إيقاف نشر المورد.':'تم نشر المورد لتلاميذ القسم النشطين.');
+}
+async function deleteResource(id){
+ const a=state.assignment,requestId=assignmentLoadRequest,teacherId=state.user?.id,r=state.resources.find(x=>x.id===id);
+ if(!a||!teacherId||!r||!isCurrentAssignment(a,requestId))return;
+ if(!confirm('هل تريد حذف هذا المورد؟'))return;
+ if(!isCurrentAssignment(a,requestId)||state.user?.id!==teacherId)return;
+ const {error}=await client.from('school_class_resources').delete().eq('id',id).eq('teacher_assignment_id',a.id);
+ if(error)throw error;
+ let storageError=null;
+ if(r.storage_path){const result=await client.storage.from(RESOURCE_BUCKET).remove([r.storage_path]);storageError=result.error;}
+ if(!isCurrentAssignment(a,requestId)||state.user?.id!==teacherId)return;
+ await loadResources(requestId);
+ if(!isCurrentAssignment(a,requestId)||state.user?.id!==teacherId)return;
+ msg(storageError?'حُذف سجل المورد، لكن تعذر حذف الملف من التخزين: '+storageError.message:'تم حذف المورد'+(r.storage_path?' وملفه من التخزين.':'.'),Boolean(storageError));
+}
 
 async function loadLessonPlans(requestId=assignmentLoadRequest){const a=state.assignment;if(!a)return;const {data,error}=await client.from('school_teacher_lesson_plans').select('id,title,lesson_topic,learning_objectives,prerequisites,learning_situation,lesson_steps,didactic_materials,assessment_method,updated_at').eq('teacher_assignment_id',a.id).order('updated_at',{ascending:false});if(!isCurrentAssignment(a,requestId))return;if(error)throw error;state.lessonPlans=data||[];$('ts-plan-list').innerHTML=state.lessonPlans.length?state.lessonPlans.map(p=>'<article class="ts-plan-card"><div class="ts-plan-card-head"><div><strong>'+esc(p.title)+'</strong><small>'+esc(p.lesson_topic||'جذاذة تربوية')+' · آخر تحديث '+esc((p.updated_at||'').slice(0,10))+'</small></div><button type="button" class="ts-secondary" data-plan-open="'+p.id+'">عرض الجذاذة</button></div><div class="ts-plan-preview">'+esc(p.learning_objectives||'لم تُحدد الأهداف بعد.')+'</div><button type="button" class="ts-danger-link" data-plan-delete="'+p.id+'">حذف الجذاذة</button></article>').join(''):'<div class="ts-empty">لا توجد جذاذات محفوظة لهذا الإسناد بعد. ابدأ بإنشاء جذاذة جديدة.</div>';}
 function localDateTimeValue(date){const d=new Date(date.getTime()-date.getTimezoneOffset()*60000);return d.toISOString().slice(0,16);}
