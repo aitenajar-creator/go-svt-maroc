@@ -37,6 +37,10 @@ translateText(document.body);
 }
 function setup(){
 const main=document.querySelector('main.app');if(!main)return;
+const dashboard=document.getElementById('dashboard');
+const syncWorkspaceState=()=>document.body.classList.toggle('workspace-authenticated',!!dashboard&&!dashboard.classList.contains('hidden'));
+syncWorkspaceState();
+if(dashboard&&'MutationObserver' in window)new MutationObserver(syncWorkspaceState).observe(dashboard,{attributes:true,attributeFilter:['class']});
 const side=document.createElement('aside');side.id='premium-sidebar';
 side.innerHTML='<div class="side-brand"><span class="side-mark" aria-hidden="true"><img src="/assets/brand/microscope-generated.jpg" alt=""></span><span class="side-name">GO SVT Maroc<small>SCIENCE · LEARNING · PROGRESS</small></span></div><nav aria-label="Main navigation"><button class="active" data-premium-view="home"><span class="side-icon" aria-hidden="true">⌂</span><span>الرئيسية</span></button><button data-premium-view="school"><span class="side-icon" aria-hidden="true">🏫</span><span>المدرسة</span></button><button data-premium-view="chats"><span class="side-icon" aria-hidden="true">💬</span><span>المحادثات</span></button><button data-premium-view="notifications"><span class="side-icon" aria-hidden="true">🔔</span><span>التنبيهات</span><span id="premium-notification-badge" class="side-badge hidden">0</span></button><button data-premium-view="account"><span class="side-icon" aria-hidden="true">👤</span><span>حسابي</span></button></nav><div class="side-foot">معاً من أجل مدرسة متصلة وناجحة<br>GO SVT Maroc · منصة تربوية</div>';
 document.body.insertBefore(side,main);
