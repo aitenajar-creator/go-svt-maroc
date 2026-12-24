@@ -97,3 +97,9 @@ test('teacher portal boot stops stale account hydration after sign-out or accoun
  assert.equal((boot.match(/if\(!isCurrentBoot\(\)\)return/g)||[]).length,3,'boot checks session after each awaited account-data stage');
  assert.match(teacher,/teacherBootRequest\+\+;assignmentLoadRequest\+\+;state\.user=null/);
 });
+
+test('teacher login suppresses stale boot errors after the session has changed',()=>{
+ const teacher=read('teacher-school.js');
+ assert.match(teacher,/await boot\(data\.user\)\.catch\(error=>\{if\(state\.user\?\.id===data\.user\.id\)throw error;\}\)/);
+ assert.match(teacher,/boot\(data\.user\)\.catch\(e=>\{if\(state\.user\?\.id!==data\.user\.id\)return;/);
+});
