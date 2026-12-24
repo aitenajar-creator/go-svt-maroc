@@ -203,12 +203,12 @@ def fetch_imageinfo_pages(titles, api, batch_size=10):
         fetch_batch(titles[start:start + batch_size])
     return pages
 
-def is_candidate_relevant(query, title, description, license_name, author_name):
+def candidate_rejection_reason(query, title, description, license_name, author_name):
     """Require a topic match and usable attribution/licensing before cataloguing."""
     import re
 
     if not str(license_name or "").strip() or not str(author_name or "").strip():
-        return False
+        return "missing_license_or_author"
 
     searchable = f"{title or ''} {description or ''}".lower()
     normalized_query = query.lower()
@@ -228,21 +228,21 @@ def is_candidate_relevant(query, title, description, license_name, author_name):
     }
     rule = next((pattern for key, pattern in topic_rules.items() if key in normalized_query), None)
     if rule and not re.search(rule, searchable):
-        return False
+        return "topic_mismatch"
 
     # Reject explicitly non-human specimens in queries that request human anatomy.
     if any(key in normalized_query for key in ("human heart", "human lungs", "human digestive",
                                                 "human brain", "human kidneys", "human skeleton")):
         non_human = r"\b(dog|canine|cat|feline|horse|equine|cow|bovine|sheep|ovine|pig|porcine|rat|mouse|rabbit|avian)\b"
         if re.search(non_human, searchable):
-            return False
+            return "non_human_specimen"
 
     microscopy_query = any(token in normalized_query for token in
                            ("microscopy", "microscope", "micrograph", "histology"))
     if microscopy_query:
         microscopy_pattern = r"microscop|micrograph|histolog|electron microscope|light microscope"
         if not re.search(microscopy_pattern, searchable):
-            return False
+            return "microscopy_method_missing"
         microscopy_subject_rules = {
             "plant cell": r"plant|chloroplast|elodea|leaf|cell",
             "stomata": r"stoma|stomata",
@@ -259,7 +259,12 @@ def is_candidate_relevant(query, title, description, license_name, author_name):
         subject = next((pattern for key, pattern in microscopy_subject_rules.items()
                         if key in normalized_query), None)
         if subject and not re.search(subject, searchable):
-            return False
+            return "microscopy_subject_mismatch"
 
-    return True
+    return None
+
+
+def is_candidate_relevant(query, title, description, license_name, author_name):
+    """Boolean convenience wrapper around the diagnostic screening result."""
+    return candidate_rejection_reason(query, title, description, license_name, author_name) is None
 
