@@ -115,6 +115,20 @@ class ScienceMediaFallbackTests(unittest.TestCase):
         self.assertEqual(len(ranks), 50)
         self.assertEqual(calls, ["human blood cells microscopy"])
 
+    def test_default_search_budget_is_thirty_candidates(self):
+        calls = []
+
+        def fake_api(params):
+            calls.append(params["srsearch"])
+            return {"query": {"search": [
+                {"title": f"File:default-budget-{index}.jpg"} for index in range(50)
+            ]}}
+
+        items, ranks = collect_search_items("human blood cells microscopy", fake_api)
+        self.assertEqual(len(items), 30)
+        self.assertEqual(len(ranks), 30)
+        self.assertEqual(calls, ["human blood cells microscopy"])
+
     def test_alias_search_rejects_non_positive_result_limit(self):
         with self.assertRaises(ValueError):
             collect_search_items("human blood cells microscopy", lambda _: {}, max_results=0)
