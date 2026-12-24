@@ -18,6 +18,9 @@ test('chat upload validates file extensions, normalizes MIME and enforces the 25
   assert.match(html,/new window\.tus\.Upload/);
   assert.match(html,/chunkSize:6\*1024\*1024/);
   assert.match(html,/upload\.findPreviousUploads\(\)/);
+  assert.match(html,/item\.metadata\?\.bucketName==='chat-attachments'/);
+  assert.match(html,/oldPath\.startsWith\(expectedPrefix\)/);
+  assert.match(html,/uploadedPath=resumable\.metadata\.objectName/);
   assert.match(html,/جار رفع المرفق/);
   assert.match(html,/file\.type!=='application\/octet-stream'/);
 });
