@@ -32,6 +32,6 @@ test('chat frame loads the shared language system and refreshes its cache key',(
   const html=source('chat.html');
   assert.match(html,/language-system\.js\?v=20261224-unified-language-v1/);
   const mobile=source('mobile-app.html');
-  assert.match(mobile,/chat\.html\?embedded=1&v=20261224-chat-office-files-v1/);
-  assert.match(mobile,/chat\.html\?v=20261224-chat-office-files-v1/);
+  assert.match(mobile,/chat\.html\?embedded=1&v=20261224-chat-large-files-v2/);
+  assert.match(mobile,/chat\.html\?v=20261224-chat-large-files-v2/);
 });
