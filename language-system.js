@@ -5277,7 +5277,127 @@
     "خدمات المنصة الجديدة:": {fr:"Services de la nouvelle plateforme :",en:"New platform services:"},
     "أنشطة بانتظار المزامنة:": {fr:"Activités en attente de synchronisation :",en:"Activities awaiting synchronization:"},
     "نتيجة محفوظة:": {fr:"Résultat enregistré :",en:"Saved result:"},
-    "مهارة مشتركة": {fr:"Compétence partagée",en:"Shared skill"}
+    "مهارة مشتركة": {fr:"Compétence partagée",en:"Shared skill"},
+    'التطبيق المدرسي الموحد': {fr:'Application scolaire unifiée',en:'Unified school app'},
+    'مدرستك الافتراضية،': {fr:'Votre école virtuelle,',en:'Your virtual school,'},
+    'في متناول يدك.': {fr:'à portée de main.',en:'within reach.'},
+    'فضاء واحد للتعلم والتدريس والتواصل المدرسي، بواجهة تتكيف مع صلاحيات حسابك.': {fr:'Un espace unique pour apprendre, enseigner et communiquer avec votre établissement, avec une interface adaptée aux autorisations de votre compte.',en:'One place to learn, teach, and communicate with your school, with an interface adapted to your account permissions.'},
+    'الرئيسية': {fr:'Accueil',en:'Home'},
+    'المدرسة': {fr:'École',en:'School'},
+    'المحادثات': {fr:'Conversations',en:'Chats'},
+    'التنبيهات': {fr:'Notifications',en:'Notifications'},
+    'حسابي': {fr:'Mon compte',en:'My account'},
+    'استعمل حسابك الحالي في GO SVT Maroc.': {fr:'Utilisez votre compte GO SVT Maroc actuel.',en:'Use your existing GO SVT Maroc account.'},
+    'الدخول إلى التطبيق': {fr:'Accéder à l’application',en:'Sign in to the app'},
+    'مرحباً بك': {fr:'Bienvenue',en:'Welcome'},
+    'مرحباً،': {fr:'Bonjour,',en:'Hello,'},
+    'الحساب': {fr:'Compte',en:'Account'},
+    'ملخص الحساب': {fr:'Résumé du compte',en:'Account overview'},
+    'الخدمات المتاحة': {fr:'Services disponibles',en:'Available services'},
+    'حسب صلاحيات حسابك': {fr:'Selon les autorisations de votre compte',en:'Based on your account permissions'},
+    'التنبيهات غير المقروءة': {fr:'Notifications non lues',en:'Unread notifications'},
+    'آخر مستجدات المؤسسة': {fr:'Dernières actualités de l’établissement',en:'Latest school updates'},
+    'نوع الحساب': {fr:'Type de compte',en:'Account type'},
+    'مساحة العمل الحالية': {fr:'Espace de travail actuel',en:'Current workspace'},
+    'وصول سريع': {fr:'Accès rapide',en:'Quick access'},
+    'خدماتك الأساسية': {fr:'Vos services essentiels',en:'Your main services'},
+    'آخر المستجدات': {fr:'Dernières actualités',en:'Latest updates'},
+    'عرض الكل': {fr:'Tout afficher',en:'View all'},
+    'جارٍ تجهيز خدمات حسابك...': {fr:'Préparation des services de votre compte…',en:'Preparing your account services…'},
+    'ستظهر هنا آخر تنبيهاتك.': {fr:'Vos dernières notifications apparaîtront ici.',en:'Your latest notifications will appear here.'},
+    'جارٍ تحميل التنبيهات...': {fr:'Chargement des notifications…',en:'Loading notifications…'},
+    'لا توجد خدمات مرتبطة بهذا الحساب حالياً.': {fr:'Aucun service n’est actuellement associé à ce compte.',en:'No services are currently linked to this account.'},
+    'لا توجد مستجدات حالياً. ستظهر هنا التنبيهات الجديدة.': {fr:'Aucune actualité pour le moment. Les nouvelles notifications apparaîtront ici.',en:'No updates yet. New notifications will appear here.'},
+    'فتح التفاصيل': {fr:'Voir les détails',en:'View details'},
+    'تحديد كمقروء': {fr:'Marquer comme lu',en:'Mark as read'},
+    'تعذر الاتصال الفوري بالتنبيهات؛ يمكنك تحديثها يدوياً.': {fr:'La connexion en temps réel aux notifications a échoué ; vous pouvez les actualiser manuellement.',en:'Live notification updates are unavailable; you can refresh them manually.'},
+    'لا توجد تنبيهات جديدة.': {fr:'Aucune nouvelle notification.',en:'No new notifications.'},
+    'تثبيت التطبيق': {fr:'Installer l’application',en:'Install app'},
+    'هذا المتصفح لا يدعم إشعارات الويب': {fr:'Ce navigateur ne prend pas en charge les notifications web',en:'This browser does not support web notifications'},
+    'يمكنك متابعة التنبيهات داخل التطبيق.': {fr:'Vous pouvez consulter les notifications dans l’application.',en:'You can view notifications inside the app.'},
+    'تعذر فحص إعدادات الإشعارات:': {fr:'Impossible de vérifier les paramètres de notification :',en:'Could not check notification settings:'},
+    'تعذر تحميل التنبيهات؛ يمكنك المحاولة مجدداً.': {fr:'Impossible de charger les notifications ; vous pouvez réessayer.',en:'Could not load notifications; you can try again.'},
+    'تعذر الاتصال بخدمة المدرسة.': {fr:'Impossible de se connecter au service scolaire.',en:'Could not connect to the school service.'},
+    'جارٍ تحديد نوع الحساب...': {fr:'Identification du type de compte…',en:'Identifying account type…'},
+    'مساحتك المدرسية، في مكان واحد': {fr:'Votre espace scolaire, au même endroit',en:'Your school space, all in one place'},
+    'تابع خدماتك وتواصل مع مؤسستك من لوحة واحدة.': {fr:'Suivez vos services et communiquez avec votre établissement depuis un seul tableau de bord.',en:'Track your services and communicate with your school from one dashboard.'},
+    'تابع آخر المستجدات والخدمات المرتبطة بحسابك.': {fr:'Suivez les actualités et les services associés à votre compte.',en:'Follow the latest updates and services linked to your account.'},
+    'إدارة الحساب': {fr:'Gestion du compte',en:'Account management'},
+    'تسجيل الخروج': {fr:'Se déconnecter',en:'Sign out'},
+    'تحديث': {fr:'Actualiser',en:'Refresh'},
+    'إعادة المحاولة': {fr:'Réessayer',en:'Try again'},
+    'المراسلات المدرسية': {fr:'Messagerie scolaire',en:'School messaging'},
+    'المحادثات المباشرة مع أعضاء المؤسسة': {fr:'Conversations directes avec les membres de l’établissement',en:'Direct conversations with school members'},
+    'افتح المحادثات': {fr:'Ouvrir les conversations',en:'Open chats'},
+    'فضاء التلميذ': {fr:'Espace élève',en:'Student space'},
+    'فضاء الأستاذ': {fr:'Espace enseignant',en:'Teacher space'},
+    'فضاء ولي الأمر': {fr:'Espace parent',en:'Parent space'},
+    'إدارة المؤسسة': {fr:'Administration scolaire',en:'School administration'},
+    'الإدارة المالية': {fr:'Gestion financière',en:'Finance management'},
+    'المراسلات المدرسية الآمنة': {fr:'Messagerie scolaire sécurisée',en:'Secure school messaging'},
+    'العودة إلى التطبيق': {fr:'Retour à l’application',en:'Back to the app'},
+    'المحادثات': {fr:'Conversations',en:'Conversations'},
+    'محادثة جديدة': {fr:'Nouvelle conversation',en:'New conversation'},
+    'مجموعات الأقسام': {fr:'Groupes de classe',en:'Class groups'},
+    'محادثاتك المدرسية المباشرة': {fr:'Vos conversations scolaires directes',en:'Your direct school conversations'},
+    'البحث في المحادثات': {fr:'Rechercher des conversations',en:'Search conversations'},
+    'ابحث في المحادثات...': {fr:'Rechercher des conversations…',en:'Search conversations…'},
+    'ابحث عن أستاذ أو تلميذ...': {fr:'Rechercher un enseignant ou un élève…',en:'Search for a teacher or student…'},
+    'محادثاتك المدرسية الآمنة': {fr:'Vos conversations scolaires sécurisées',en:'Your secure school conversations'},
+    'محادثة مباشرة': {fr:'Conversation directe',en:'Direct conversation'},
+    'مجموعات الأقسام': {fr:'Groupes de classe',en:'Class groups'},
+    'مجموعات الأقسام المسموح بها': {fr:'Groupes de classe autorisés',en:'Available class groups'},
+    'اختر محادثة': {fr:'Choisissez une conversation',en:'Select a conversation'},
+    'الرسائل محمية بصلاحيات المؤسسة': {fr:'Les messages sont protégés par les autorisations de l’établissement',en:'Messages are protected by school permissions'},
+    'غير متصل': {fr:'Hors ligne',en:'Offline'},
+    'متصل الآن': {fr:'En ligne',en:'Online'},
+    'تعذر الاتصال': {fr:'Connexion impossible',en:'Connection failed'},
+    'انتهت مهلة الاتصال': {fr:'Délai de connexion dépassé',en:'Connection timed out'},
+    'جارٍ الاتصال': {fr:'Connexion en cours',en:'Connecting'},
+    'اكتب رسالة مدرسية...': {fr:'Écrivez un message scolaire…',en:'Write a school message…'},
+    'إرسال': {fr:'Envoyer',en:'Send'},
+    'اختر محادثة من القائمة لعرض الرسائل.': {fr:'Choisissez une conversation dans la liste pour afficher les messages.',en:'Choose a conversation from the list to view messages.'},
+    'لا توجد رسائل بعد. ابدأ بكتابة رسالة.': {fr:'Aucun message pour le moment. Commencez à écrire.',en:'No messages yet. Start writing a message.'},
+    'لا توجد رسائل تطابق عبارة البحث.': {fr:'Aucun message ne correspond à votre recherche.',en:'No messages match your search.'},
+    'تحميل الرسائل الأقدم': {fr:'Charger les anciens messages',en:'Load older messages'},
+    'جارٍ تحميل الرسائل...': {fr:'Chargement des messages…',en:'Loading messages…'},
+    'جارٍ تحميل المحادثات...': {fr:'Chargement des conversations…',en:'Loading conversations…'},
+    'جارٍ تحميل جهات التواصل المسموح بها...': {fr:'Chargement des contacts autorisés…',en:'Loading permitted contacts…'},
+    'لا توجد محادثات أو مجموعات متاحة حالياً.': {fr:'Aucune conversation ni aucun groupe disponible pour le moment.',en:'No conversations or groups are available right now.'},
+    'يمكنك بدء محادثة مباشرة أو فتح مجموعات الأقسام المسموح بها.': {fr:'Vous pouvez démarrer une conversation directe ou ouvrir les groupes de classe autorisés.',en:'You can start a direct conversation or open permitted class groups.'},
+    'يكتب الآن…': {fr:'Écrit…',en:'Typing…'},
+    'جارٍ إنهاء الجلسة بأمان...': {fr:'Fermeture sécurisée de la session…',en:'Signing out securely…'},
+    'تم تسجيل الخروج.': {fr:'Vous êtes déconnecté.',en:'You have signed out.'},
+    'تم تحميل مجموعات الأقسام المتاحة.': {fr:'Les groupes de classe disponibles ont été chargés.',en:'Available class groups loaded.'},
+    'لا توجد مجموعات متاحة لهذا الحساب بعد.': {fr:'Aucun groupe n’est encore disponible pour ce compte.',en:'No groups are available for this account yet.'},
+    'تعذر إرسال الرسالة.': {fr:'Impossible d’envoyer le message.',en:'Could not send the message.'},
+    'تعذر تحديث الطرف الآخر لحظياً.': {fr:'Le message a été enregistré, mais la mise à jour en temps réel du destinataire a échoué.',en:'The message was saved, but the recipient could not be updated in real time.'},
+    'تم عرض الرسائل، لكن تعذر تحديث حالة القراءة.': {fr:'Les messages sont affichés, mais leur statut de lecture n’a pas pu être mis à jour.',en:'Messages are displayed, but read status could not be updated.'},
+    'تعذر تحديث حالة قراءة بعض رسائل المجموعة.': {fr:'Le statut de lecture de certains messages du groupe n’a pas pu être mis à jour.',en:'Read status for some group messages could not be updated.'},
+    'تعذر تحديث حالة قراءة الرسائل الأقدم.': {fr:'Le statut de lecture des anciens messages n’a pas pu être mis à jour.',en:'Read status for older messages could not be updated.'},
+    'تعذر تحميل الرسائل الأقدم.': {fr:'Impossible de charger les anciens messages.',en:'Could not load older messages.'},
+    'تعذر إتاحة المرفق حالياً': {fr:'Pièce jointe indisponible pour le moment',en:'Attachment is currently unavailable'},
+    'مرفق': {fr:'Pièce jointe',en:'Attachment'},
+    'عضو': {fr:'Membre',en:'Member'},
+    'عضو مدرسي': {fr:'Membre de l’établissement',en:'School member'},
+    'تلميذ': {fr:'Élève',en:'Student'},
+    'أستاذ': {fr:'Enseignant',en:'Teacher'},
+    'أستاذ الأبناء': {fr:'Enseignant de vos enfants',en:'Your children’s teacher'},
+    'محادثة جديدة': {fr:'Nouvelle conversation',en:'New conversation'},
+    'البحث داخل الرسائل': {fr:'Rechercher dans les messages',en:'Search messages'},
+    'ابحث في الرسائل المحمّلة...': {fr:'Rechercher dans les messages chargés…',en:'Search loaded messages…'},
+    'البحث في الرسائل': {fr:'Rechercher dans les messages',en:'Search messages'},
+    'العودة إلى المحادثات': {fr:'Retour aux conversations',en:'Back to conversations'},
+    'الرسائل محمية بصلاحيات المؤسسة': {fr:'Les messages sont protégés par les autorisations de l’établissement',en:'Messages are protected by school permissions'},
+    'تم إرسال الرسالة.': {fr:'Message envoyé.',en:'Message sent.'},
+    'جارٍ تهيئة خدمة المحادثات...': {fr:'Initialisation de la messagerie…',en:'Initializing messaging…'},
+    'تعذر الاتصال بقاعدة البيانات.': {fr:'Impossible de se connecter à la base de données.',en:'Could not connect to the database.'},
+    'تعذر تشغيل واجهة المحادثات:': {fr:'Impossible de démarrer la messagerie :',en:'Could not start messaging:'},
+    'تسجيل الدخول': {fr:'Se connecter',en:'Sign in'},
+    'الدخول': {fr:'Connexion',en:'Sign in'},
+    'يسمح فقط بصور JPG وPNG وWEBP وملفات PDF.': {fr:'Seules les images JPG, PNG et WEBP ainsi que les fichiers PDF sont autorisés.',en:'Only JPG, PNG, WEBP images and PDF files are allowed.'},
+    'الحد الأقصى لحجم المرفق 10 ميغابايت.': {fr:'La taille maximale de la pièce jointe est de 10 Mo.',en:'The maximum attachment size is 10 MB.'},
+    'تغير الحساب قبل اكتمال الإرسال. لم تُرسل الرسالة؛ أعد المحاولة من الحساب الحالي.': {fr:'Le compte a changé avant la fin de l’envoi. Le message n’a pas été envoyé ; réessayez avec le compte actuel.',en:'The account changed before sending completed. The message was not sent; retry from the current account.'},
   };
 
   function getLanguage() {
@@ -5348,39 +5468,51 @@
       }
       if (val == null && lang === 'ar') val = arabicSource;
       if (val != null) {
-        if (el.children.length === 0) el.textContent = val;
-        else {
+        if (el.children.length === 0) {
+          if (el.textContent !== val) el.textContent = val;
+        } else {
           var directText = Array.prototype.filter.call(el.childNodes, function (node) { return node.nodeType === 3; });
-          if (directText.length) { directText[0].nodeValue = val; directText.slice(1).forEach(function (node) { node.nodeValue = ''; }); }
-          else el.insertBefore(document.createTextNode(val), el.firstChild);
+          if (directText.length) {
+            if (directText[0].nodeValue !== val) directText[0].nodeValue = val;
+            directText.slice(1).forEach(function (node) { if (node.nodeValue !== '') node.nodeValue = ''; });
+          } else el.insertBefore(document.createTextNode(val), el.firstChild);
         }
       }
     }
     if (el.tagName === 'INPUT' && /^(button|submit|reset)$/i.test(el.type)) {
       var inputOriginal = el.getAttribute('data-gosvt-original-value');
-      if (inputOriginal == null) {
+      var lastInputValue = el.getAttribute('data-gosvt-last-value');
+      if (inputOriginal == null || (lastInputValue != null && el.value !== lastInputValue)) {
         inputOriginal = el.value;
         el.setAttribute('data-gosvt-original-value', inputOriginal);
       }
       el.value = translate(inputOriginal, lang);
+      el.setAttribute('data-gosvt-last-value', el.value);
     }
     ['placeholder','title','aria-label'].forEach(function (name) {
       if (el.hasAttribute(name)) {
         var original = el.getAttribute('data-gosvt-original-' + name);
-        if (original == null) {
-          original = el.getAttribute(name);
+        var lastApplied = el.getAttribute('data-gosvt-last-' + name);
+        var currentValue = el.getAttribute(name);
+        if (original == null || (lastApplied != null && currentValue !== lastApplied)) {
+          original = currentValue;
           el.setAttribute('data-gosvt-original-' + name, original);
         }
-        el.setAttribute(name, translate(original, lang));
+        var translatedValue = translate(original, lang);
+        if (currentValue !== translatedValue) el.setAttribute(name, translatedValue);
+        if (lastApplied !== translatedValue) el.setAttribute('data-gosvt-last-' + name, translatedValue);
       }
     });
     if (el.tagName === 'OPTION') {
       var optionOriginal = el.getAttribute('data-gosvt-original-label');
-      if (optionOriginal == null) {
-        optionOriginal = el.textContent.trim();
+      var lastOptionLabel = el.getAttribute('data-gosvt-last-label');
+      var currentOptionLabel = el.textContent.trim();
+      if (optionOriginal == null || (lastOptionLabel != null && currentOptionLabel !== lastOptionLabel)) {
+        optionOriginal = currentOptionLabel;
         el.setAttribute('data-gosvt-original-label', optionOriginal);
       }
       el.textContent = translate(optionOriginal, lang);
+      el.setAttribute('data-gosvt-last-label', el.textContent);
     }
     Array.prototype.forEach.call(el.children || [], function (child) { applyElement(child, lang); });
   }
@@ -5430,20 +5562,40 @@
     if (selector) selector.value = lang;
     var languageLabel = document.querySelector('#gosvt-language-control .gosvt-language-label span');
     if (languageLabel) languageLabel.textContent = labels[lang];
+    updateLanguageButton();
     document.dispatchEvent(new CustomEvent('gosvt:languagechange', { detail: { language: lang } }));
+  }
+  function nextLanguage(lang) {
+    var index = LANGS.indexOf(lang);
+    return LANGS[(index + 1) % LANGS.length];
+  }
+  function updateLanguageButton() {
+    var button = document.querySelector('.lang-switcher');
+    if (!button) return;
+    var label = button.querySelector('#lang-btn-text, [data-language-label]') || button.querySelector('span');
+    var next = nextLanguage(current);
+    var nextLabels = { ar: 'Français', fr: 'English', en: 'العربية' };
+    if (label) label.textContent = nextLabels[current];
+    else button.textContent = nextLabels[current];
+    button.setAttribute('aria-label', current === 'ar' ? 'Changer la langue : français' : (current === 'fr' ? 'Change language: English' : 'تغيير اللغة: العربية'));
+    button.title = button.getAttribute('aria-label');
   }
   function mountSelector() {
     if (!document.body || document.getElementById('gosvt-language-control')) return;
-    // Replace the former two-language homepage button to avoid showing
-    // two competing language controls in the same header.
-    var legacyButton = document.querySelector('.lang-switcher');
-    if (legacyButton) legacyButton.remove();
+    // Keep the established header control. Do not inject a second yellow control.
+    var existingButton = document.querySelector('.lang-switcher');
+    if (existingButton) {
+      existingButton.type = 'button';
+      existingButton.addEventListener('click', function () { setLanguage(nextLanguage(current)); });
+      updateLanguageButton();
+      return;
+    }
     var wrap = document.createElement('div');
     wrap.id = 'gosvt-language-control';
     wrap.setAttribute('aria-label', current === 'ar' ? 'اختيار اللغة' : (current === 'fr' ? 'Sélecteur de langue' : 'Language selector'));
     wrap.innerHTML = '<label for="gosvt-language-select" class="gosvt-language-label">🌐 <span>' + labels[current] + '</span></label><select id="gosvt-language-select"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select>';
     var style = document.createElement('style');
-    style.textContent = '#gosvt-language-control{position:relative;inset:auto;z-index:2;display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;max-width:100%;margin-inline-start:10px;padding:6px 10px;border:1px solid rgba(24,60,43,.18);border-radius:8px;background:#ffc107;color:#183c2b;box-shadow:0 2px 7px rgba(24,60,43,.12);font:700 13px/1.25 system-ui,sans-serif;vertical-align:middle;transition:background-color .2s,box-shadow .2s}#gosvt-language-control:hover{background:#ffb300;box-shadow:0 3px 9px rgba(24,60,43,.16)}#gosvt-language-control select{width:auto;max-width:112px;min-width:0;border:0;border-radius:5px;background:transparent;color:#183c2b;padding:3px 2px;font:inherit;font-weight:700;cursor:pointer}#gosvt-language-control select option{background:#fff;color:#183c2b}#gosvt-language-control select:focus-visible{outline:2px solid #183c2b;outline-offset:2px}#gosvt-language-control .gosvt-language-label{white-space:nowrap}@media(max-width:520px){#gosvt-language-control{gap:3px;margin-inline-start:5px;padding:5px 7px;font-size:12px}#gosvt-language-control .gosvt-language-label span{display:none}#gosvt-language-control select{max-width:92px}}body[data-gosvt-language="ar"]{--gosvt-language-dir:rtl}';
+    style.textContent = '#gosvt-language-control{position:relative;inset:auto;z-index:2;display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;max-width:100%;margin-inline-start:10px;padding:6px 10px;border:1px solid rgba(24,60,43,.18);border-radius:8px;background:#174b38;color:#fff;box-shadow:0 2px 7px rgba(24,60,43,.12);font:700 13px/1.25 system-ui,sans-serif;vertical-align:middle;transition:background-color .2s,box-shadow .2s}#gosvt-language-control:hover{background:#23694c;box-shadow:0 3px 9px rgba(24,60,43,.16)}#gosvt-language-control select{width:auto;max-width:112px;min-width:0;border:0;border-radius:5px;background:transparent;color:#fff;padding:3px 2px;font:inherit;font-weight:700;cursor:pointer}#gosvt-language-control select option{background:#fff;color:#183c2b}#gosvt-language-control select:focus-visible{outline:2px solid #183c2b;outline-offset:2px}#gosvt-language-control .gosvt-language-label{white-space:nowrap}@media(max-width:520px){#gosvt-language-control{gap:3px;margin-inline-start:5px;padding:5px 7px;font-size:12px}#gosvt-language-control .gosvt-language-label span{display:none}#gosvt-language-control select{max-width:92px}}body[data-gosvt-language="ar"]{--gosvt-language-dir:rtl}';
     document.head.appendChild(style);
     // Prefer the real header action area so the language picker participates
     // in layout instead of floating above and obscuring page content.
@@ -5470,6 +5622,12 @@
         Promise.resolve().then(function () {
           queued = false;
           records.forEach(function (record) {
+            // Re-translate dynamic placeholders, titles and accessible labels
+            // when application code changes attributes after the initial pass.
+            if (record.type === 'attributes' && record.target) {
+              applyElement(record.target, current);
+              return;
+            }
             // Re-translate text updated in place by app scripts/frameworks.
             if (record.type === 'characterData' && record.target && record.target.parentElement) {
               var changed = record.target;
@@ -5507,10 +5665,13 @@
           });
         });
       });
-      observer.observe(document.body, { childList: true, characterData: true, subtree: true });
+      observer.observe(document.body, { childList: true, characterData: true, attributes: true, attributeFilter: ['placeholder','title','aria-label','data-ar','data-fr','data-en','data-lang-ar','data-lang-fr','data-lang-en'], subtree: true });
     }
   }
   window.GOSVTLanguage = { get: function () { return current; }, set: setLanguage, t: function (value) { return translate(value, current); }, languages: LANGS.slice() };
+  window.addEventListener('storage', function (event) {
+    if ((event.key === STORAGE_KEY || event.key === 'gosvt-lang') && LANGS.indexOf(event.newValue) >= 0 && event.newValue !== current) setLanguage(event.newValue);
+  });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
   else boot();
 })();

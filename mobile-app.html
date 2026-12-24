@@ -30,7 +30,7 @@
 </head>
 <body>
 <main class="app">
-<header class="top"><div class="brand"><span class="logo">⚗</span><span>GO SVT Maroc<small>التطبيق المدرسي الموحد</small></span></div><button id="install" class="install" type="button" hidden>تثبيت التطبيق</button></header>
+<header class="top"><div class="brand"><span class="logo">⚗</span><span>GO SVT Maroc<small>التطبيق المدرسي الموحد</small></span></div><button class="install lang-switcher" type="button"><span id="lang-btn-text">Français</span></button><button id="install" class="install" type="button" hidden>تثبيت التطبيق</button></header>
 <section class="hero"><div class="eyebrow">VIRTUAL SCHOOL · ONE APP</div><h1>مدرستك الافتراضية،<br>في متناول يدك.</h1><p>فضاء واحد للتعلم والتدريس والتواصل المدرسي، بواجهة تتكيف مع صلاحيات حسابك.</p></section>
 <section id="login" class="panel hidden"><h2>تسجيل الدخول</h2><p class="muted">استعمل حسابك الحالي في GO SVT Maroc.</p><form id="login-form"><label class="field"><span>البريد الإلكتروني</span><input id="email" type="email" autocomplete="username" required></label><label class="field"><span>كلمة المرور</span><input id="password" type="password" autocomplete="current-password" required></label><button class="primary" id="login-button">الدخول إلى التطبيق</button></form><p id="login-status" class="status" role="status"></p></section>
 <section id="dashboard" class="panel hidden">
@@ -60,7 +60,7 @@
 <section id="chats-view" class="app-view chat-view">
 <div class="chat-caption">مراسلاتك المدرسية في واجهة واحدة. تظهر المحادثات المسموح بها وفق عضويتك في المؤسسة.</div>
 <div class="chat-caption"><a class="secondary" href="/platform-messages.html" data-lang-ar="مراسلة إدارة المنصة" data-lang-fr="Contacter la direction de la plateforme" data-lang-en="Message platform management">مراسلة إدارة المنصة</a></div>
-<p id="chat-frame-status" class="chat-frame-status" role="status" aria-live="polite">جارٍ تجهيز مساحة المحادثات...</p><iframe id="chat-frame" class="chat-frame" title="المراسلات المدرسية" loading="lazy" referrerpolicy="same-origin"></iframe><a id="chat-frame-link" class="chat-frame-link" href="/chat.html?v=20261223-10" target="_blank" rel="noopener">فتح المحادثات في صفحة مستقلة</a>
+<p id="chat-frame-status" class="chat-frame-status" role="status" aria-live="polite">جارٍ تجهيز مساحة المحادثات...</p><iframe id="chat-frame" class="chat-frame" title="المراسلات المدرسية" loading="lazy" referrerpolicy="same-origin"></iframe><a id="chat-frame-link" class="chat-frame-link" href="/chat.html?v=20261224-chat-composer-i18n-v1" target="_blank" rel="noopener">فتح المحادثات في صفحة مستقلة</a>
 </section>
 <section id="school-view" class="app-view school-view hidden">
 <p class="muted">خدمات المدرسة الافتراضية المتاحة حسب صفتك وعضويتك.</p>
@@ -98,7 +98,7 @@ function ensureChatFrameLoaded(user=currentUser){
 if(!user)return;
 const frame=$('chat-frame');
 if(!frame)return;
-const src='/chat.html?embedded=1&v=20261223-10';
+const src='/chat.html?embedded=1&v=20261224-chat-composer-i18n-v1';
 if(frame.dataset.userId!==user.id||!frame.getAttribute('src')){
 frame.dataset.userId=user.id;
 setChatFrameStatus('جارٍ تحميل المحادثات...');
@@ -143,12 +143,13 @@ if(quick){
  if(!tiles.length)quick.innerHTML='<p class="muted">لا توجد خدمات مرتبطة بهذا الحساب حالياً.</p>';
  else quick.replaceChildren(...tiles.slice(0,4).map(tile=>{const copy=tile.cloneNode(true);copy.classList.add('home-quick-tile');return copy;}));
 }
+const lang=window.GOSVTLanguage?.get?.()||'ar',locale=lang==='fr'?'fr-FR':lang==='en'?'en-GB':'ar-MA';
 const unreadCount=(notifications||[]).filter(item=>!item.read_at).length;
 const unread=$('overview-unread');if(unread)unread.textContent=String(unreadCount);
 if(recent){
  const items=(notifications||[]).slice(0,3);
  recent.innerHTML=items.length?items.map(item=>{
- const title=esc(item.title||'تنبيه مدرسي'),body=esc(item.message||''),date=esc(new Date(item.created_at).toLocaleString('ar-MA',{dateStyle:'medium',timeStyle:'short'}));
+ const title=esc(item.title||'تنبيه مدرسي'),body=esc(item.message||''),date=esc(new Date(item.created_at).toLocaleString(locale,{dateStyle:'medium',timeStyle:'short'}));
  return '<article class="home-notice"><span class="home-notice-dot '+(!item.read_at?'unread':'')+'"></span><div><strong>'+title+'</strong><p>'+body+'</p><small>'+date+'</small></div></article>';
  }).join(''):'<p class="muted">لا توجد مستجدات حالياً. ستظهر هنا التنبيهات الجديدة.</p>';
 }
@@ -170,7 +171,7 @@ function roleTiles(roleSet,canAccessFinance=false){
   tile('🧭',t3('إدارة الأقسام والتسجيلات','Gestion des classes et inscriptions','Classes and enrollment management'),t3('الأعضاء والدعوات والتسجيلات والتكليفات','Membres, invitations, inscriptions et affectations','Members, invitations, enrollment and assignments'),'/school-admin.html')
  );
  if(canAccessFinance)out.push(tile('📊',t3('الإدارة المالية','Gestion financière','Finance management'),t3('تسجيل المداخيل والمصاريف وتتبع الرصيد وسجل العمليات','Enregistrer les recettes et dépenses, suivre le solde et le journal','Record income and expenses, track balances and review the ledger'),'/school-finance.html'));
- out.push(tile('💬',t3('المراسلات المدرسية','Messagerie scolaire','School messaging'),t3('المحادثات المباشرة مع أعضاء المؤسسة','Échanges directs avec les membres de l’établissement','Direct conversations with school members'),'/chat.html?v=20261223-10'));
+ out.push(tile('💬',t3('المراسلات المدرسية','Messagerie scolaire','School messaging'),t3('المحادثات المباشرة مع أعضاء المؤسسة','Échanges directs avec les membres de l’établissement','Direct conversations with school members'),'/chat.html?v=20261224-chat-composer-i18n-v1'));
  return out.length?out.join(''):tile('🌐',t3('الموقع الرئيسي','Site principal','Main website'),t3('الدروس والموارد التعليمية','Cours et ressources pédagogiques','Lessons and learning resources'),'/');
 }
 async function loadPlatformManagementEntry(user){
@@ -319,7 +320,7 @@ await bindNotificationRealtime(user.id,requestId);
 if(requestId!==sessionLoadGeneration||currentUser?.id!==user.id)return;
 refreshPushControl().catch(error=>pushStatus('تعذر فحص إعدادات الإشعارات: '+error.message,true));
 }
-document.addEventListener('gosvt:languagechange',()=>{if(!currentUser||!currentRoleSet.size)return;$('tiles').innerHTML=roleTiles(currentRoleSet,currentCanAccessFinance);loadPlatformManagementEntry(currentUser);updateOverview(latestNotifications);});
+document.addEventListener('gosvt:languagechange',()=>{if(!currentUser||!currentRoleSet.size)return;$('tiles').innerHTML=roleTiles(currentRoleSet,currentCanAccessFinance);loadPlatformManagementEntry(currentUser);loadNotifications(currentUser.id).catch(error=>message('dashboard-status',error.message));});
 function base64UrlToUint8Array(value){
 const padding='='.repeat((4-value.length%4)%4),base64=(value+padding).replace(/-/g,'+').replace(/_/g,'/'),raw=atob(base64),output=new Uint8Array(raw.length);
 for(let i=0;i<raw.length;i++)output[i]=raw.charCodeAt(i);
@@ -412,4 +413,5 @@ boot().catch(e=>{$('login').classList.remove('hidden');$('dashboard').classList.
 })();
 </script>
 <script src="/mobile-app-premium.js?v=20261223-13"></script>
+<script src="/language-system.js?v=20261224-unified-language-v1" defer></script>
 </body></html>

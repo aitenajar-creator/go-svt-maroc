@@ -23,8 +23,8 @@ test('unified school app starts in the role-aware home dashboard with the premiu
   assert.match(html,/home-quick-links/);
   assert.match(html,/home-recent-notifications/);
   assert.doesNotMatch(html,/setActiveView\('chats'\)/);
-  assert.match(html,/embedded=1&v=20261223-10/);
-  assert.match(html,/href="\/chat\.html\?v=20261223-10"/);
+  assert.match(html,/embedded=1&v=20261224-chat-composer-i18n-v1/);
+  assert.match(html,/href="\/chat\.html\?v=20261224-chat-composer-i18n-v1"/);
   assert.match(html,/out\.push\(tile\('💬',t3\('المراسلات المدرسية'/);;
   assert.doesNotMatch(html,/chat\.html\?v=20261223-8/);
 
