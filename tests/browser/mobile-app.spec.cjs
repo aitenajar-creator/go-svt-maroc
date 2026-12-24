@@ -84,7 +84,10 @@ test('workspace shell stays focused on sign-in and exposes useful search feedbac
   await page.setViewportSize({width:1280,height:900});
   await page.goto('/mobile-app.html');
   await expect(page.locator('#premium-sidebar')).toBeHidden();
-  await expect(page.locator('#premium-toolbar')).toBeHidden();
+  await expect(page.locator('#premium-toolbar')).toBeVisible();
+  await expect(page.locator('#workspace-language')).toBeVisible();
+  await expect(page.locator('#premium-toolbar .search-wrap')).toBeHidden();
+  await expect(page.locator('#premium-toolbar .tool-user')).toBeHidden();
   await page.locator('#email').fill('student@example.invalid');
   await page.locator('#password').fill('fixture-password');
   await page.locator('#login-button').click();
