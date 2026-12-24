@@ -1,5 +1,5 @@
 -- Expand private school-chat attachments to common document formats.
--- Keep the existing private bucket, folder layout, membership RLS and 10 MiB cap.
+-- Keep the existing private bucket, folder layout, membership RLS and 250 MiB cap.
 do $$
 declare
   allowed_types text[] := array[
@@ -20,7 +20,7 @@ declare
 begin
   update storage.buckets
      set allowed_mime_types = allowed_types,
-         file_size_limit = 10485760
+         file_size_limit = 262144000
    where id = 'chat-attachments'
      and public = false;
 
@@ -70,7 +70,7 @@ alter table public.chat_messages
         'application/rtf'::text,
         'application/zip'::text
       ])
-      and attachment_size between 1 and 10485760
+      and attachment_size between 1 and 262144000
       and attachment_path like (conversation_id::text || '/%')
     )
   );
@@ -113,7 +113,7 @@ alter table public.chat_group_messages
         'application/rtf'::text,
         'application/zip'::text
       ])
-      and attachment_size between 1 and 10485760
+      and attachment_size between 1 and 262144000
       and attachment_path like ('groups/' || group_id::text || '/' || sender_id::text || '/%')
       and cardinality(string_to_array(attachment_path, '/')) = 4
     )
