@@ -77,3 +77,22 @@ def collect_search_items(query, api):
             # All primary-query hits rank ahead of aliases; aliases only widen discovery.
             search_rank[title] = query_index * 1000 + index
     return search_items, search_rank
+
+
+def fetch_imageinfo_pages(titles, api, batch_size=20):
+    """Fetch image metadata in bounded title batches to avoid oversized URLs."""
+    if batch_size < 1:
+        raise ValueError("batch_size must be positive")
+    pages = []
+    for start in range(0, len(titles), batch_size):
+        batch = titles[start:start + batch_size]
+        if not batch:
+            continue
+        response = api({
+            "action": "query", "format": "json", "prop": "imageinfo",
+            "titles": "|".join(batch),
+            "iiprop": "url|extmetadata|size|mime",
+            "iiurlwidth": 900,
+        })
+        pages.extend(response.get("query", {}).get("pages", {}).values())
+    return pages
