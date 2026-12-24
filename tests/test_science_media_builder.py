@@ -4,7 +4,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "_tools"))
-from science_media_search import FALLBACK_QUERIES, collect_search_items
+from science_media_search import FALLBACK_QUERIES, collect_search_items, fetch_imageinfo_pages
 
 
 class ScienceMediaFallbackTests(unittest.TestCase):
@@ -63,6 +63,28 @@ class ScienceMediaFallbackTests(unittest.TestCase):
         self.assertEqual(ranks["File:Primary blood micrograph.jpg"], 0)
         self.assertEqual(ranks["File:Shared micrograph.jpg"], 1)
         self.assertGreater(ranks["File:Alias blood micrograph.jpg"], 1)
+
+
+    def test_imageinfo_requests_are_chunked_and_all_pages_are_combined(self):
+        calls = []
+
+        def fake_api(params):
+            titles = params["titles"].split("|")
+            calls.append(titles)
+            return {"query": {"pages": {
+                str(index): {"title": title}
+                for index, title in enumerate(titles)
+            }}}
+
+        titles = [f"File:science-{index}.jpg" for index in range(47)]
+        pages = fetch_imageinfo_pages(titles, fake_api, batch_size=20)
+        self.assertEqual([len(batch) for batch in calls], [20, 20, 7])
+        self.assertEqual([page["title"] for page in pages], titles)
+        self.assertTrue(all(len("|".join(batch)) < 500 for batch in calls))
+
+    def test_imageinfo_batch_size_must_be_positive(self):
+        with self.assertRaises(ValueError):
+            fetch_imageinfo_pages(["File:test.jpg"], lambda _: {}, batch_size=0)
 
     def test_search_aliases_do_not_remove_builder_scientific_screening(self):
         source = (ROOT / "_tools" / "build_science_media.py").read_text(encoding="utf-8")
