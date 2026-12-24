@@ -247,7 +247,7 @@ async function sendMessage(){
  sendingMessage=true;button.disabled=true;attachButton.disabled=true;status('');
  let uploadedPath=null;
  const sameSession=()=>sessionEpoch===sendEpoch&&user?.id===senderId;
- const sameThread=()=>sameSession()&&active?.id===conversationId&&activeGroup?.id===groupId;
+ const sameThread=()=>sameSession()&&(active?.id??null)===conversationId&&(activeGroup?.id??null)===groupId;
  try{
   let meta={};
   if(file){
