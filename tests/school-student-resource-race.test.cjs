@@ -30,3 +30,20 @@ test('student class resources receive signed links during the initial class load
   assert.match(loader,/state\.resources=signedResources/);
   assert.match(loader,/if\(resourceRequestId===resourceLoadRequest\)state\.resources=signedResources/);
 });
+
+
+test('student portal boot ignores stale account hydration after sign-out or account switch',()=>{
+  const code=source('school-student.js');
+  assert.match(code,/studentBootRequest=0/);
+  const start=code.indexOf('async function boot(user){');
+  const end=code.indexOf('async function loadClass(){',start);
+  assert.ok(start>=0&&end>start,'student boot handler exists');
+  const boot=code.slice(start,end);
+  assert.match(boot,/const bootRequest=\+\+studentBootRequest/);
+  assert.match(boot,/isCurrentBoot=\(\)=>studentBootRequest===bootRequest&&state\.user\?\.id===user\.id/);
+  assert.equal((boot.match(/if\(!isCurrentBoot\(\)\)return/g)||[]).length,3,
+    'boot verifies the account after each awaited membership, roster and profile stage');
+  assert.match(boot,/catch\(error\)\{\s*if\(!isCurrentBoot\(\)\)return/);
+  assert.match(code,/studentBootRequest\+\+;classLoadRequest\+\+;resourceLoadRequest\+\+;resetAdditionalLearning\(\);state\.user=null/);
+  assert.match(code,/event==='SIGNED_OUT'\|\|\(state\.user\?\.id&&nextId&&nextId!==state\.user\.id\)/);
+});
