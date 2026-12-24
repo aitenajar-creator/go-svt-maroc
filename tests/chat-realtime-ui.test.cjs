@@ -25,7 +25,7 @@ test('remote typing indicator automatically expires and restores the active thre
 
 test('typing events are wired to the composer and both conversation channel types',()=>{
   const html=source('chat.html');
-  assert.match(html,/\$\('message-body'\)\.addEventListener\('input',handleComposerTyping\)/);
+  assert.match(html,/\$\('message-body'\)\.addEventListener\('input',\(\)=>\{handleComposerTyping\(\);syncComposerState\(\);\}\)/);
   assert.match(html,/\.on\('broadcast',\{event:'typing'\},showTyping\)/);
   assert.equal((html.match(/\.on\('broadcast',\{event:'typing'\},showTyping\)/g)||[]).length,2);
 });
