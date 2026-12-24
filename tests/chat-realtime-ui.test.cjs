@@ -81,6 +81,7 @@ test('WhatsApp-style composer exposes attachment preview and removes selected fi
 test('WhatsApp-style send control activates only for a selected thread with text or an attachment',()=>{
   const html=source('chat.html');
   assert.ok(html.includes('const threadOpen=!!(active||activeGroup)'));
+  assert.ok(html.includes('form.hidden=!threadOpen'));
   assert.ok(html.includes("$('send').disabled=!threadOpen||(!body.value.trim()&&!file)||sendingMessage"));
   assert.ok(html.includes("اختر محادثة لبدء المراسلة..."));
   assert.ok(html.includes("$('message-body').addEventListener('input',()=>{handleComposerTyping();syncComposerState();})"));
