@@ -138,6 +138,18 @@ FALLBACK_QUERIES = {
 }
 
 
+NON_IMAGE_EXTENSIONS = {
+    "pdf", "djvu", "ogg", "ogv", "mp3", "wav", "flac", "mid", "midi",
+    "mp4", "m4v", "mov", "avi", "webm", "mpeg", "mpg",
+}
+
+
+def _is_obvious_non_image_file(title):
+    """Skip known document/audio/video files before spending imageinfo budget."""
+    suffix = str(title or "").rsplit(".", 1)[-1].lower() if "." in str(title or "") else ""
+    return suffix in NON_IMAGE_EXTENSIONS
+
+
 def collect_search_items(query, api, max_results=30):
     """Return bounded unique Commons results, keeping original-query relevance first."""
     if max_results < 1:
@@ -156,7 +168,7 @@ def collect_search_items(query, api, max_results=30):
         })
         for index, item in enumerate(search.get("query", {}).get("search", [])):
             title = item.get("title")
-            if not title or title in seen_titles:
+            if not title or title in seen_titles or _is_obvious_non_image_file(title):
                 continue
             seen_titles.add(title)
             search_items.append(item)
