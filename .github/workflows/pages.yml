@@ -73,11 +73,9 @@ jobs:
         run: python3 _tools/build_seo.py
       - name: Build verified Wikimedia Commons science image catalogue
         run: python3 _tools/build_science_media.py
-      # The same Commons source is selected and embedded into every brand icon.
-      - name: Build licensed photographic microscope identity and PWA icons
-        run: |
-          python3 -m pip install --disable-pip-version-check cairosvg
-          python3 _tools/build_brand_microscope.py
+      # Reuse the microscope visual generated earlier for GO SVT Maroc.
+      - name: Build shared generated microscope identity and PWA icons
+        run: python3 _tools/build_brand_microscope.py
       - name: Build factual student learning catalog
         run: python3 _tools/build_student_catalog.py
       - name: Validate student catalog source files
