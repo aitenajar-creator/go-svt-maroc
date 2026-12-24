@@ -64,8 +64,8 @@ test('send guard recognizes the active class group when no direct conversation i
 
 test('mobile app iframe and standalone chat link request the repaired chat asset version',()=>{
   const html=source('mobile-app.html');
-  assert.match(html,/\/chat\.html\?embedded=1&v=20261224-whatsapp-composer-v1/);
-  assert.match(html,/\/chat\.html\?v=20261224-whatsapp-composer-v1/);
+  assert.match(html,/\/chat\.html\?embedded=1&v=20261224-chat-large-files-v2/);
+  assert.match(html,/\/chat\.html\?v=20261224-chat-large-files-v2/);
 });
 
 
