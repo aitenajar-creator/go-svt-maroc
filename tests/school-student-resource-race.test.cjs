@@ -43,8 +43,8 @@ test('student portal boot ignores stale account hydration after sign-out or acco
   const boot=code.slice(start,end);
   assert.match(boot,/const bootRequest=\+\+studentBootRequest/);
   assert.match(boot,/isCurrentBoot=\(\)=>studentBootRequest===bootRequest&&state\.user\?\.id===user\.id/);
-  assert.equal((boot.match(/if\(!isCurrentBoot\(\)\)return/g)||[]).length,3,
-    'boot verifies the account after each awaited membership, roster and profile stage');
+  assert.equal((boot.match(/if\(!isCurrentBoot\(\)\)return/g)||[]).length,4,
+    'boot verifies the account after each awaited membership, roster and profile stage and suppresses stale errors');
   assert.match(boot,/catch\(error\)\{\s*if\(!isCurrentBoot\(\)\)return/);
   assert.match(code,/studentBootRequest\+\+;classLoadRequest\+\+;resourceLoadRequest\+\+;resetAdditionalLearning\(\);state\.user=null/);
   assert.match(code,/event==='SIGNED_OUT'\|\|\(state\.user\?\.id&&nextId&&nextId!==state\.user\.id\)/);
