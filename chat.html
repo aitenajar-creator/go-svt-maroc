@@ -75,7 +75,7 @@ window.addEventListener('error',event=>showChatBootError(event.message||'تعذ�
 window.addEventListener('unhandledrejection',event=>showChatBootError(event.reason?.message||String(event.reason||'فشل طلب غير متوقع')));
 })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/supabase-config.js?v=20261125-review1"></script><script src="/language-system.js?v=20261224-unified-language-v1" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/supabase-config.js?v=20261125-review1"></script><script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script><script src="/language-system.js?v=20261224-unified-language-v1" defer></script>
 <script>
 (()=>{'use strict';const $=id=>document.getElementById(id),db=window.supabaseClient;let user=null,sessionEpoch=0,sendingMessage=false,active=null,activeGroup=null,channel=null,channelSubscribed=false,threadLoadToken=0,conversations=[],groups=[],searchTerm='',typingStopTimer=null,remoteTypingTimer=null,lastTypingAt=0,remoteTyping=false,currentMessageRows=[],messageSearch='',contactsMode=false,availableContacts=[],hasOlderMessages=false,loadingOlderMessages=false,currentReadIds=new Set();
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -265,13 +265,35 @@ async function sendMessage(){
    const expectedMime=fileTypes[extension];
    if(!expectedMime)throw new Error('نوع الملف غير مدعوم. الأنواع المتاحة: الصور وPDF وWord وExcel وPowerPoint وOpenDocument وTXT وCSV وRTF وZIP.');
    if(file.type&&file.type!=='application/octet-stream'&&file.type!==expectedMime&&!(extension==='csv'&&file.type==='application/vnd.ms-excel'))throw new Error('امتداد الملف ونوعه لا يتطابقان. اختر الملف الأصلي دون تغيير امتداده.');
-   if(file.size<1||file.size>10485760)throw new Error('الحد الأقصى لحجم المرفق 10 ميغابايت.');
+   if(file.size<1||file.size>262144000)throw new Error('الحد الأقصى لحجم المرفق 250 ميغابايت.');
    const clean=(file.name||'attachment').replace(/[\\/:*?"<>|]/g,'_').slice(0,100)||'attachment';
    const uploadMime=expectedMime;
    const ext=extension;
    uploadedPath=(groupId?'groups/'+groupId:conversationId)+'/'+senderId+'/'+crypto.randomUUID()+'.'+ext;
-   const upload=await db.storage.from('chat-attachments').upload(uploadedPath,file,{contentType:uploadMime,upsert:false});
-   if(upload.error)throw upload.error;
+   if(!window.tus?.Upload)throw new Error('تعذر تحميل مكوّن الرفع المجزأ. حدّث الصفحة وحاول مجددًا.');
+   const {data:sessionData,error:sessionError}=await db.auth.getSession();
+   if(sessionError)throw sessionError;
+   const accessToken=sessionData?.session?.access_token;
+   if(!accessToken)throw new Error('انتهت جلسة الدخول. سجّل الدخول مجددًا قبل رفع الملف.');
+   const projectRef=new URL(db.supabaseUrl).hostname.split('.')[0];
+   await new Promise((resolve,reject)=>{
+    const upload=new window.tus.Upload(file,{
+     endpoint:'https://'+projectRef+'.storage.supabase.co/storage/v1/upload/resumable',
+     retryDelays:[0,3000,5000,10000,20000],
+     headers:{authorization:'Bearer '+accessToken,apikey:db.supabaseKey},
+     uploadDataDuringCreation:true,
+     removeFingerprintOnSuccess:true,
+     chunkSize:6*1024*1024,
+     metadata:{bucketName:'chat-attachments',objectName:uploadedPath,contentType:uploadMime,cacheControl:'3600'},
+     onError:error=>reject(error),
+     onProgress:(uploaded,total)=>status('جار رفع المرفق: '+Math.floor(uploaded/total*100)+'% ('+Math.ceil(uploaded/1048576)+' / '+Math.ceil(total/1048576)+' ميغابايت)'),
+     onSuccess:()=>resolve()
+    });
+    upload.findPreviousUploads().then(previous=>{
+     if(previous.length)upload.resumeFromPreviousUpload(previous[0]);
+     upload.start();
+    }).catch(reject);
+   });
    meta={attachment_path:uploadedPath,attachment_name:clean,attachment_mime:uploadMime,attachment_size:file.size};
   }
   if(!sameSession())throw new Error('تغير الحساب قبل اكتمال الإرسال. لم تُرسل الرسالة؛ أعد المحاولة من الحساب الحالي.');
