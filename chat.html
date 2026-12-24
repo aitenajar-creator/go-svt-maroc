@@ -290,7 +290,19 @@ async function sendMessage(){
      onSuccess:()=>resolve()
     });
     upload.findPreviousUploads().then(previous=>{
-     if(previous.length)upload.resumeFromPreviousUpload(previous[0]);
+     const expectedPrefix=(groupId?'groups/'+groupId:conversationId)+'/'+senderId+'/';
+     const expectedSegments=groupId?4:3;
+     const resumable=previous.find(item=>{
+      const oldPath=item.metadata?.objectName;
+      return item.metadata?.bucketName==='chat-attachments'
+       &&typeof oldPath==='string'
+       &&oldPath.startsWith(expectedPrefix)
+       &&oldPath.split('/').length===expectedSegments;
+     });
+     if(resumable){
+      uploadedPath=resumable.metadata.objectName;
+      upload.resumeFromPreviousUpload(resumable);
+     }
      upload.start();
     }).catch(reject);
    });
