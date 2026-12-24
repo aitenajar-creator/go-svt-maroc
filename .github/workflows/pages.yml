@@ -74,6 +74,8 @@ jobs:
       - name: Build verified Wikimedia Commons science image catalogue
         run: python3 _tools/build_science_media.py
       # Reuse the microscope visual generated earlier for GO SVT Maroc.
+      - name: Install image processing dependency for brand icons
+        run: python3 -m pip install --disable-pip-version-check Pillow
       - name: Build shared generated microscope identity and PWA icons
         run: python3 _tools/build_brand_microscope.py
       - name: Build factual student learning catalog
