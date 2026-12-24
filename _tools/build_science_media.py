@@ -44,7 +44,64 @@ QUERIES = [
     "human epithelial tissue histology microscope",
     "human muscle tissue histology microscopy",
     "human neuron histology microscopy micrograph",
+
 ]
+
+# Search aliases broaden Commons discovery without relaxing the scientific checks.
+# The original query remains the catalogue key and controls subject/method validation.
+FALLBACK_QUERIES = {
+    "plant cell microscopy chloroplast": [
+        "Elodea leaf cells chloroplast light microscope micrograph",
+        "plant cells chloroplast light microscopy",
+    ],
+    "leaf stomata scanning electron microscopy": [
+        "stomata scanning electron micrograph",
+        "leaf stomata SEM microscopy",
+    ],
+    "lung alveoli histology microscopy": [
+        "lung alveolar tissue histology micrograph",
+        "alveoli histology light microscopy",
+    ],
+    "plant cell light microscopy real micrograph": [
+        "plant cells light microscope micrograph",
+        "Elodea plant cell light microscopy",
+    ],
+    "leaf stomata light microscope": [
+        "stomata light microscopy micrograph",
+        "leaf stomata microscope photograph",
+    ],
+    "human blood smear microscope red white blood cells": [
+        "blood smear light microscopy micrograph",
+        "erythrocytes leukocytes blood film microscope",
+    ],
+    "leaf mesophyll chloroplast microscope": [
+        "leaf mesophyll cells chloroplast light micrograph",
+        "palisade mesophyll microscopy",
+    ],
+    "human lung alveoli histology microscope micrograph": [
+        "alveolar lung tissue histology microscope",
+    ],
+    "animal tissue histology light microscopy micrograph": [
+        "animal tissue histology micrograph",
+        "animal cells light microscope histology",
+    ],
+    "mitosis onion root tip microscope micrograph": [
+        "onion root tip mitosis micrograph",
+        "mitotic cells root tip light microscopy",
+    ],
+    "human epithelial tissue histology microscope": [
+        "epithelial tissue histology micrograph",
+        "human epithelium light microscopy",
+    ],
+    "human muscle tissue histology microscopy": [
+        "skeletal muscle tissue histology micrograph",
+        "muscle fibers light microscope histology",
+    ],
+    "human neuron histology microscopy micrograph": [
+        "neuron histology micrograph",
+        "nervous tissue neurons light microscopy",
+    ],
+}
 
 def api(params):
     url = API + "?" + urllib.parse.urlencode(params)
@@ -63,13 +120,24 @@ cache_dir = Path('science-media-cache')
 cache_dir.mkdir(parents=True, exist_ok=True)
 for query in QUERIES:
     try:
-        search = api({
-            "action": "query", "format": "json", "list": "search",
-            "srnamespace": 6, "srsearch": query, "srlimit": 50,
-        })
-        search_items = [item for item in search.get("query", {}).get("search", []) if item.get("title")]
+        search_queries = [query, *FALLBACK_QUERIES.get(query, [])]
+        search_items = []
+        search_rank = {}
+        seen_titles = set()
+        for query_index, search_query in enumerate(search_queries):
+            search = api({
+                "action": "query", "format": "json", "list": "search",
+                "srnamespace": 6, "srsearch": search_query, "srlimit": 50,
+            })
+            for index, item in enumerate(search.get("query", {}).get("search", [])):
+                title = item.get("title")
+                if not title or title in seen_titles:
+                    continue
+                seen_titles.add(title)
+                search_items.append(item)
+                # All primary-query hits rank ahead of aliases; aliases only widen discovery.
+                search_rank[title] = query_index * 1000 + index
         titles = [item.get("title") for item in search_items]
-        search_rank = {item.get("title"): index for index, item in enumerate(search_items)}
         if not titles:
             catalogue[query] = {"error": "No matching files found on Wikimedia Commons"}
             print("NO RESULTS:", query)
