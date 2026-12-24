@@ -5560,6 +5560,8 @@
     applyTextNodes(document.body, lang);
     var selector = document.getElementById('gosvt-language-select');
     if (selector) selector.value = lang;
+    var workspaceSelector = document.getElementById('workspace-language');
+    if (workspaceSelector) workspaceSelector.value = lang;
     var languageLabel = document.querySelector('#gosvt-language-control .gosvt-language-label span');
     if (languageLabel) languageLabel.textContent = labels[lang];
     updateLanguageButton();
@@ -5583,6 +5585,15 @@
   function mountSelector() {
     if (!document.body || document.getElementById('gosvt-language-control')) return;
     // Keep the established header control. Do not inject a second yellow control.
+    var workspaceSelector = document.getElementById('workspace-language');
+    if (workspaceSelector) {
+      workspaceSelector.value = current;
+      if (workspaceSelector.dataset.gosvtLanguageBound !== 'true') {
+        workspaceSelector.addEventListener('change', function () { setLanguage(workspaceSelector.value); });
+        workspaceSelector.dataset.gosvtLanguageBound = 'true';
+      }
+      return;
+    }
     var existingButton = document.querySelector('.lang-switcher');
     if (existingButton) {
       existingButton.type = 'button';
