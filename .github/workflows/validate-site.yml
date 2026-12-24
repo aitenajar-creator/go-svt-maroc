@@ -80,6 +80,8 @@ jobs:
       - name: Generate SEO pages
         run: python3 _tools/build_seo.py
 
+      - name: Test screened scientific media search fallbacks
+        run: python3 -m unittest discover -s tests -p 'test_science_media_builder.py' -v
       - name: Build science media catalogue
         run: python3 _tools/build_science_media.py
       - name: Install image processing dependency for brand icon validation
