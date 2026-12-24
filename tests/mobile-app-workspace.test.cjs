@@ -6,8 +6,8 @@ test('unified school app starts in the role-aware home dashboard with the premiu
   const html=source('mobile-app.html');
   const css=source('mobile-app-premium.css');
   const premium=source('mobile-app-premium.js');
-  assert.match(html,/mobile-app-premium\.js\?v=20261224-workspace-v2/);
-  assert.match(html,/mobile-app-premium\.css\?v=20261224-workspace-v2/);
+  assert.match(html,/mobile-app-premium\.js\?v=20261224-workspace-v3/);
+  assert.match(html,/mobile-app-premium\.css\?v=20261224-workspace-v3/);
   assert.match(html,/<button type="button" class="active" data-view="home">/);
   assert.match(html,/id="home-view" class="app-view home-view"/);
   assert.match(html,/class="skip-link" href="#main-content"/);
