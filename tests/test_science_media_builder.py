@@ -269,11 +269,18 @@ class ScienceMediaFallbackTests(unittest.TestCase):
             fetch_imageinfo_pages(["File:test.jpg"], lambda _: {}, batch_size=0)
 
     def test_search_aliases_do_not_remove_builder_scientific_screening(self):
-        source = (ROOT / "_tools" / "build_science_media.py").read_text(encoding="utf-8")
-        self.assertIn("microscopy_pattern = r", source)
-        self.assertIn("(subject and not re.search(subject, searchable))", source)
-        self.assertIn("not license_name or not author_name", source)
-        self.assertIn('"search_rank", 999', source)
+        builder = (ROOT / "_tools" / "build_science_media.py").read_text(encoding="utf-8")
+        screening = (ROOT / "_tools" / "science_media_search.py").read_text(encoding="utf-8")
+
+        # The builder must invoke the shared strict screen for every candidate;
+        # the detailed rules intentionally live in the helper, not duplicated here.
+        self.assertIn("candidate_rejection_reason", builder)
+        self.assertIn("rejection_reason = candidate_rejection_reason(", builder)
+        self.assertIn("if rejection_reason:", builder)
+        self.assertIn("not license_name or not author_name", screening)
+        self.assertIn('"microscopy_method_missing"', screening)
+        self.assertIn('"microscopy_subject_mismatch"', screening)
+        self.assertIn('"search_rank", 999', builder)
 
 
 if __name__ == "__main__":
