@@ -34,9 +34,9 @@ test('unified school app starts in the role-aware home dashboard with the premiu
   assert.match(css,/workspace design system v2/);
   assert.match(css,/\.skip-link:focus/);
   assert.match(css,/margin:0 286px 0 0/);
-  assert.doesNotMatch(css,/:has\\(/);
-  assert.match(css,/body\\.workspace-authenticated/);
-  assert.match(premium,/workspace-authenticated/);
+  assert.ok(!css.includes(':has('));
+  assert.ok(css.includes('body.workspace-authenticated'));
+  assert.ok(premium.includes('workspace-authenticated'));
   assert.match(css,/\.app-nav\{position:fixed/);
   assert.match(css,/grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
   assert.match(css,/\.home-hero/);
