@@ -40,7 +40,7 @@ test('mobile school app retains one header language control',()=>{
   const premium=source('mobile-app-premium.js');
   assert.match(premium,/id="workspace-language"/);
   assert.match(premium,/workspace-language.*applyLanguage/);
-  assert.match(html,/mobile-app-premium\\.js\\?v=20261224-microscope-v1/);
+  assert.ok(html.includes("/mobile-app-premium.js?v=20261224-microscope-v1"));
   assert.match(html,/language-system\.js\?v=20261224-unified-language-v1/);
 });
 
