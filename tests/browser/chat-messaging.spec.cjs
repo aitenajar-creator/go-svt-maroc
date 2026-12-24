@@ -102,9 +102,39 @@ test('chat browser flow opens a real thread, renders history and sends a message
  await expect(page.locator('#message-body')).toBeEnabled();
  await page.locator('#message-body').fill('رسالة جديدة من اختبار المتصفح');
  await expect(page.locator('#send')).toBeEnabled();
- await page.locator('#message-form button[type="submit"]').click();
+ await page.locator('#message-body').press('Enter');
  await expect(page.locator('#messages')).toContainText('رسالة جديدة من اختبار المتصفح');
  await expect(page.locator('#message-body')).toHaveValue('');
  await expect.poll(()=>page.evaluate(()=>window.__chatFixture.sent.length)).toBe(1);
  await expect(page.locator('#messages .bubble.mine')).toContainText('رسالة جديدة من اختبار المتصفح');
+});
+
+
+test('mobile chat navigation returns to the conversation list and restores the active thread',async({page})=>{
+ await prepareChat(page);
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/chat.html');
+ await expect(page.locator('#messaging')).toBeVisible();
+ await page.locator('#conversation-list [data-id]').click();
+ await expect(page.locator('#thread-title')).toHaveText('أستاذ الاختبار');
+ await expect(page.locator('#messaging')).toHaveClass(/mobile-thread-open/);
+ await expect(page.locator('.thread-panel')).toBeVisible();
+ await page.locator('#back-to-chats').click();
+ await expect(page.locator('#messaging')).not.toHaveClass(/mobile-thread-open/);
+ await expect(page.locator('.list-panel')).toBeVisible();
+ await page.locator('#conversation-list [data-id]').click();
+ await expect(page.locator('#thread-title')).toHaveText('أستاذ الاختبار');
+ await expect(page.locator('#message-body')).toBeEnabled();
+});
+
+test('conversation search filters the visible list without changing the active account session',async({page})=>{
+ await prepareChat(page);
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/chat.html');
+ await expect(page.locator('#conversation-list')).toContainText('أستاذ الاختبار');
+ await page.locator('#conversation-search').fill('اسم غير موجود');
+ await expect(page.locator('#conversation-list')).toContainText('لا توجد محادثات');
+ await page.locator('#conversation-search').fill('أستاذ الاختبار');
+ await expect(page.locator('#conversation-list')).toContainText('أستاذ الاختبار');
+ await expect(page.locator('#messaging')).toBeVisible();
 });
