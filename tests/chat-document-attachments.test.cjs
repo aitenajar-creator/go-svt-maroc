@@ -22,6 +22,8 @@ test('chat document attachment migration updates the private bucket and group me
   for(const mime of ['application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation','application/vnd.oasis.opendocument.text','text/csv'])assert.ok(sql.includes(mime),`missing ${mime}`);
   assert.match(sql,/where id = 'chat-attachments'/);
   assert.match(sql,/file_size_limit = 10485760/);
+  assert.match(sql,/alter table public\.chat_messages[\s\S]*?chat_messages_attachment_consistency/);
+  assert.match(sql,/alter table public\.chat_group_messages[\s\S]*?chat_group_messages_attachment_consistency/);
   assert.match(sql,/attachment_size between 1 and 10485760/);
   assert.match(sql,/attachment_path like \('groups\/'/);
 });
