@@ -45,9 +45,7 @@ QUERIES = [
     "human epithelial tissue histology microscope",
     "human muscle tissue histology microscopy",
     "human neuron histology microscopy micrograph",
-
 ]
-
 
 def api(params):
     url = API + "?" + urllib.parse.urlencode(params)
@@ -63,9 +61,11 @@ def plain(value):
 
 catalogue = {}
 cache_dir = Path('science-media-cache')
-cache_dir.mkdir(parent        search_items, search_rank = collect_search_items(query, api)
+cache_dir.mkdir(parents=True, exist_ok=True)
+for query in QUERIES:
+    try:
+        search_items, search_rank = collect_search_items(query, api)
         titles = [item.get("title") for item in search_items]
-titles = [item.get("title") for item in search_items]
         if not titles:
             catalogue[query] = {"error": "No matching files found on Wikimedia Commons"}
             print("NO RESULTS:", query)
