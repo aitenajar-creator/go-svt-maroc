@@ -68,11 +68,11 @@ test('student class switching ignores stale asynchronous results from a previous
 test('student portal applies the shared responsive workspace system and real microscope brand',()=>{
  const html=read('school-student.html');
  const css=read('school-workspace-design.css');
- assert.match(html,/school-workspace-design\\.css\\?v=20261224-v1/);
- assert.match(html,/sw-skip-link/);
- assert.match(html,/assets\\/brand\\/microscope-generated\\.jpg/);
- assert.match(css,/overflow-x:auto/);
- assert.match(css,/grid-template-columns:258px minmax\\(0,1fr\\)/);
- assert.match(css,/prefers-reduced-motion:reduce/);
- assert.match(css,/focus-visible/);
+ assert.ok(html.includes('school-workspace-design.css?v=20261224-v1'));
+ assert.ok(html.includes('sw-skip-link'));
+ assert.ok(html.includes('assets/brand/microscope-generated.jpg'));
+ assert.ok(css.includes('overflow-x:auto'));
+ assert.ok(css.includes('grid-template-columns:258px minmax(0,1fr)'));
+ assert.ok(css.includes('prefers-reduced-motion:reduce'));
+ assert.ok(css.includes('focus-visible'));
 });
