@@ -1,0 +1,27 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {source}=require('./helpers.cjs');
+
+test('chat attachment picker offers office, PDF and common document formats',()=>{
+  const html=source('chat.html');
+  const input=html.match(/<input id="attachment"[^>]+>/)?.[0]||'';
+  for(const ext of ['.pdf','.doc','.docx','.xls','.xlsx','.ppt','.pptx','.odt','.ods','.odp','.txt','.csv','.rtf','.zip'])assert.ok(input.includes(ext),`missing ${ext} from picker`);
+});
+
+test('chat upload validates file extensions, normalizes MIME and preserves the 10 MiB cap',()=>{
+  const html=source('chat.html');
+  for(const ext of ['docx','xlsx','pptx','doc','xls','ppt','pdf','odt','ods','odp','txt','csv','rtf','zip'])assert.ok(html.includes(ext+':'),`missing MIME mapping for ${ext}`);
+  assert.match(html,/file\.size>10485760/);
+  assert.match(html,/contentType:uploadMime/);
+  assert.match(html,/attachment_mime:uploadMime/);
+  assert.match(html,/file\.type!=='application\/octet-stream'/);
+});
+
+test('chat document attachment migration updates the private bucket and group message MIME constraint',()=>{
+  const sql=source('supabase/migrations/20261224010000_chat_document_attachment_types.sql');
+  for(const mime of ['application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation','application/vnd.oasis.opendocument.text','text/csv'])assert.ok(sql.includes(mime),`missing ${mime}`);
+  assert.match(sql,/where id = 'chat-attachments'/);
+  assert.match(sql,/file_size_limit = 10485760/);
+  assert.match(sql,/attachment_size between 1 and 10485760/);
+  assert.match(sql,/attachment_path like \('groups\/'/);
+});
