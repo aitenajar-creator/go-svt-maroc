@@ -350,7 +350,7 @@ a{color:var(--ac)}
 .w{max-width:960px;margin:0 auto;padding:0 20px}
 .hd{background:linear-gradient(135deg,#2d5a27,#4f8a3f);padding:.8rem 0}
 .hd .w{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
-.brand{color:#fff;font-weight:700;font-size:1.25rem;text-decoration:none}
+.brand{color:#fff;font-weight:700;font-size:1.25rem;text-decoration:none;display:inline-flex;align-items:center;gap:.65rem}.brand img{width:42px;height:42px;display:block;object-fit:cover;border-radius:11px;border:1px solid #e9c77d}
 .nav a{color:#fff;margin-inline-start:1.1rem;text-decoration:none;font-size:.95rem}
 .nav a:hover{text-decoration:underline}
 .crumbs{font-size:.85rem;color:var(--mut);margin:1rem 0 0}
@@ -451,7 +451,7 @@ def shell(lang, crumbs, body, other_lang_url=None):
     cr = " › ".join(f'<a href="{e(h)}">{e(t)}</a>' if h else e(t) for t, h in crumbs)
     return f"""<body>
 <header class="hd"><div class="w">
-<a class="brand" href="/">🔬 {BRAND}</a>
+<a class="brand" href="/"><img src="/gosvt-microscope.svg" alt="" aria-hidden="true"> {BRAND}</a>
 <nav class="nav"><a href="/">{u['home']}</a><a href="/{OUT}/">{u['hub']}</a>{sw}</nav>
 </div></header>
 <main class="w">
