@@ -138,7 +138,7 @@ FALLBACK_QUERIES = {
 }
 
 
-def collect_search_items(query, api, max_results=50):
+def collect_search_items(query, api, max_results=30):
     """Return bounded unique Commons results, keeping original-query relevance first."""
     if max_results < 1:
         raise ValueError("max_results must be positive")
