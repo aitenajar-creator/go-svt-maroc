@@ -80,19 +80,34 @@ def collect_search_items(query, api):
 
 
 def fetch_imageinfo_pages(titles, api, batch_size=10):
-    """Fetch image metadata in bounded title batches to avoid oversized URLs."""
+    """Fetch image metadata in bounded batches, splitting again on HTTP 414."""
     if batch_size < 1:
         raise ValueError("batch_size must be positive")
     pages = []
-    for start in range(0, len(titles), batch_size):
-        batch = titles[start:start + batch_size]
+
+    def fetch_batch(batch):
         if not batch:
-            continue
-        response = api({
-            "action": "query", "format": "json", "prop": "imageinfo",
-            "titles": "|".join(batch),
-            "iiprop": "url|extmetadata|size|mime",
-            "iiurlwidth": 900,
-        })
+            return
+        response = None
+        try:
+            response = api({
+                "action": "query", "format": "json", "prop": "imageinfo",
+                "titles": "|".join(batch),
+                "iiprop": "url|extmetadata|size|mime",
+                "iiurlwidth": 900,
+            })
+        except Exception as error:
+            # Commons may reject even a nominally small batch when titles are
+            # unusually long. Split only URL-too-long errors; surface others.
+            status = getattr(error, "code", None) or getattr(error, "status", None)
+            if status != 414 or len(batch) == 1:
+                raise
+            midpoint = len(batch) // 2
+            fetch_batch(batch[:midpoint])
+            fetch_batch(batch[midpoint:])
+            return
         pages.extend(response.get("query", {}).get("pages", {}).values())
+
+    for start in range(0, len(titles), batch_size):
+        fetch_batch(titles[start:start + batch_size])
     return pages
