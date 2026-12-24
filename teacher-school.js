@@ -31,7 +31,10 @@ async function loadResources(requestId=assignmentLoadRequest){
  $('ts-resource-list').innerHTML=state.resources.length?state.resources.map(r=>'<article class="ts-row"><div><strong>'+esc(r.title)+'</strong><small>'+esc(r.lesson_topic||'مورد عام')+' · '+labels[r.resource_type]+'</small><small>'+esc(r.description||'')+'</small>'+(r.file_name?'<small>📎 '+esc(r.file_name)+' · '+(Math.max(1,Math.round((r.file_size||0)/1024)))+' كيلوبايت</small>':'')+(r.resource_url?'<a href="'+esc(r.resource_url)+'" target="_blank" rel="noopener noreferrer">فتح الرابط ↗</a>':'')+(r.storage_path&&r.signed_url?'<a href="'+esc(r.signed_url)+'" target="_blank" rel="noopener noreferrer">فتح الملف ↗</a>':r.storage_path?'<small>تعذر إنشاء رابط مؤقت للملف.</small>':'')+'</div><div><span class="ts-status">'+(r.is_published?'منشور للتلاميذ':'مسودة')+'</span><button type="button" class="ts-secondary" data-resource-publish="'+r.id+'">'+(r.is_published?'إيقاف النشر':'نشر')+'</button> <button type="button" class="ts-danger-link" data-resource-delete="'+r.id+'">حذف</button></div></article>').join(''):'<div class="ts-empty">لم تضف موارد لهذا القسم بعد.</div>';
 }
 async function createResource(e){
- e.preventDefault();const a=state.assignment,url=$('ts-resource-url').value.trim(),file=$('ts-resource-file').files[0]||null;
+ e.preventDefault();const a=state.assignment,requestId=assignmentLoadRequest,teacherId=state.user?.id,url=$('ts-resource-url').value.trim(),file=$('ts-resource-file').files[0]||null;
+ if(!a||!teacherId)throw new Error('انتهت جلسة الأستاذ أو لم يتم اختيار قسم نشط. أعد تسجيل الدخول والمحاولة.');
+ const operationIsCurrent=()=>isCurrentAssignment(a,requestId)&&state.user?.id===teacherId;
+ const cleanupUploadedFile=async()=>{if(!storagePath||state.user?.id!==teacherId)return null;const result=await client.storage.from(RESOURCE_BUCKET).remove([storagePath]);return result.error||null;};
  if(Boolean(url)===Boolean(file))throw new Error('أدخل رابطاً خارجياً أو اختر ملفاً واحداً للرفع.');
  if(url&&!/^https:\/\//i.test(url))throw new Error('يجب أن يبدأ الرابط الخارجي بـ HTTPS.');
  if(file&&file.size<1)throw new Error('الملف فارغ. اختر ملفاً يحتوي على بيانات.');
@@ -44,11 +47,24 @@ async function createResource(e){
   storagePath=a.school_id+'/'+a.id+'/'+id+'/'+crypto.randomUUID()+'-'+safeName;
   const {error:uploadError}=await client.storage.from(RESOURCE_BUCKET).upload(storagePath,file,{contentType:mime,cacheControl:'3600',upsert:false});
   if(uploadError)throw uploadError;
+  if(!operationIsCurrent()){
+   const cleanupError=await cleanupUploadedFile();
+   throw new Error(cleanupError?'تغير الحساب أو القسم أثناء الرفع، وتعذر تنظيف الملف المؤقت: '+cleanupError.message:'تغير الحساب أو القسم أثناء الرفع؛ أوقفنا إنشاء المورد ولم نربطه بالقسم الجديد.');
+  }
  }
- const row={id,school_id:a.school_id,class_id:a.class_id,teacher_assignment_id:a.id,title:$('ts-resource-title').value.trim(),lesson_topic:$('ts-resource-topic').value.trim(),resource_type:$('ts-resource-type').value,resource_url:url||null,storage_path:storagePath,file_name:file?.name||null,file_size:file?.size||null,mime_type:file?resourceFileType(file):null,description:$('ts-resource-description').value.trim(),created_by:state.user.id};
+ const row={id,school_id:a.school_id,class_id:a.class_id,teacher_assignment_id:a.id,title:$('ts-resource-title').value.trim(),lesson_topic:$('ts-resource-topic').value.trim(),resource_type:$('ts-resource-type').value,resource_url:url||null,storage_path:storagePath,file_name:file?.name||null,file_size:file?.size||null,mime_type:file?resourceFileType(file):null,description:$('ts-resource-description').value.trim(),created_by:teacherId};
+ if(!operationIsCurrent()){
+  const cleanupError=await cleanupUploadedFile();
+  throw new Error(cleanupError?'تغير الحساب أو القسم قبل حفظ المورد وتعذر تنظيف الملف: '+cleanupError.message:'تغير الحساب أو القسم قبل حفظ المورد؛ لم يتم إنشاء سجل جديد.');
+ }
  const {error}=await client.from('school_class_resources').insert(row);
- if(error){if(storagePath)await client.storage.from(RESOURCE_BUCKET).remove([storagePath]);throw error;}
- $('ts-resource-form').reset();await loadResources();msg(file?'تم رفع الملف وإضافته كمسودة. انشره ليصبح متاحاً لتلاميذ القسم.':'تمت إضافة الرابط كمسودة. انشره ليظهر لتلاميذ القسم.');
+ if(error){
+  const cleanupError=await cleanupUploadedFile();
+  if(cleanupError)throw new Error(error.message+' · وتعذر حذف الملف المؤقت: '+cleanupError.message);
+  throw error;
+ }
+ if(!operationIsCurrent())return;
+ $('ts-resource-form').reset();await loadResources(requestId);msg(file?'تم رفع الملف وإضافته كمسودة. انشره ليصبح متاحاً لتلاميذ القسم.':'تمت إضافة الرابط كمسودة. انشره ليظهر لتلاميذ القسم.');
 }
 async function toggleResource(id){const r=state.resources.find(x=>x.id===id);if(!r)return;const {error}=await client.from('school_class_resources').update({is_published:!r.is_published,updated_at:new Date().toISOString()}).eq('id',id);if(error)throw error;await loadResources();msg(r.is_published?'تم إيقاف نشر المورد.':'تم نشر المورد لتلاميذ القسم النشطين.');}
 async function deleteResource(id){if(!confirm('هل تريد حذف هذا المورد؟'))return;const r=state.resources.find(x=>x.id===id);const {error}=await client.from('school_class_resources').delete().eq('id',id);if(error)throw error;let storageError=null;if(r?.storage_path){const result=await client.storage.from(RESOURCE_BUCKET).remove([r.storage_path]);storageError=result.error;}await loadResources();msg(storageError?'حُذف سجل المورد، لكن تعذر حذف الملف من التخزين: '+storageError.message:'تم حذف المورد'+(r?.storage_path?' وملفه من التخزين.':'.'),Boolean(storageError));}
