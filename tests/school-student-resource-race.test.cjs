@@ -49,3 +49,18 @@ test('student portal boot ignores stale account hydration after sign-out or acco
   assert.match(code,/studentBootRequest\+\+;classLoadRequest\+\+;resourceLoadRequest\+\+;resetAdditionalLearning\(\);state\.user=null/);
   assert.match(code,/event==='SIGNED_OUT'\|\|\(state\.user\?\.id&&nextId&&nextId!==state\.user\.id\)/);
 });
+
+
+test('initial class load ignores a superseded resource query error without aborting class data',()=>{
+  const code=source('school-student.js');
+  const start=code.indexOf('async function loadClass(){');
+  const end=code.indexOf('async function loadLiveSessions(){',start);
+  assert.ok(start>=0&&end>start,'class loader exists');
+  const loader=code.slice(start,end);
+  assert.match(loader,/resourceRequestId=\+\+resourceLoadRequest/);
+  assert.match(loader,/if\(resourceRequestId===resourceLoadRequest&&resourceError\)throw resourceError/);
+  assert.ok(loader.indexOf('resourceRequestId===resourceLoadRequest&&resourceError')<
+    loader.indexOf('const signedResources='),
+    'only the current resource request may fail the class load');
+  assert.match(loader,/if\(resourceRequestId===resourceLoadRequest\)state\.resources=signedResources/);
+});
