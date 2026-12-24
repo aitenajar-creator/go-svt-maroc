@@ -82,6 +82,8 @@ jobs:
 
       - name: Build science media catalogue
         run: python3 _tools/build_science_media.py
+      - name: Install image processing dependency for brand icon validation
+        run: python3 -m pip install --disable-pip-version-check Pillow
       - name: Build and verify the previously generated microscope identity
         run: |
           python3 -m py_compile _tools/build_brand_microscope.py
@@ -96,7 +98,7 @@ jobs:
       - name: Retain generated microscope identity preview and attribution
         uses: actions/upload-artifact@v4
         with:
-          name: photographic-microscope-brand-preview
+          name: generated-microscope-brand-preview
           path: |
             gosvt-microscope.svg
             android-chrome-192x192.png
