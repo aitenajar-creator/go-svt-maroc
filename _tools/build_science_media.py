@@ -9,7 +9,7 @@ import hashlib
 import mimetypes
 import time
 import urllib.parse
-from science_media_search import collect_search_items
+from science_media_search import collect_search_items, fetch_imageinfo_pages
 import urllib.request
 from pathlib import Path
 
@@ -70,13 +70,9 @@ for query in QUERIES:
             catalogue[query] = {"error": "No matching files found on Wikimedia Commons"}
             print("NO RESULTS:", query)
             continue
-        details = api({
-            "action": "query", "format": "json", "prop": "imageinfo",
-            "titles": "|".join(titles), "iiprop": "url|extmetadata|size|mime",
-            "iiurlwidth": 900,
-        })
+        pages = fetch_imageinfo_pages(titles, api)
         candidates = []
-        for page in details.get("query", {}).get("pages", {}).values():
+        for page in pages:
             info = (page.get("imageinfo") or [{}])[0]
             mime = info.get("mime", "")
             if not mime.startswith("image/") or mime in ("image/svg+xml", "image/vnd.djvu"):
