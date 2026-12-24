@@ -32,6 +32,19 @@ class ScienceMediaFallbackTests(unittest.TestCase):
             with self.subTest(query=query):
                 self.assertTrue(FALLBACK_QUERIES[query])
 
+
+    def test_every_builder_topic_has_fallback_search_terms(self):
+        import ast
+        builder = ast.parse((ROOT / "_tools" / "build_science_media.py").read_text(encoding="utf-8"))
+        queries_node = next(node.value for node in builder.body
+                            if isinstance(node, ast.Assign)
+                            and any(isinstance(target, ast.Name) and target.id == "QUERIES"
+                                    for target in node.targets))
+        builder_queries = ast.literal_eval(queries_node)
+        self.assertEqual(set(builder_queries), set(FALLBACK_QUERIES),
+                         "every catalogue topic must have explicit fallback terms and no stale registry entries")
+        self.assertTrue(all(FALLBACK_QUERIES[query] for query in builder_queries))
+
     def test_fallback_query_registry_has_no_duplicate_keys(self):
         import ast
         source = (ROOT / "_tools" / "science_media_search.py").read_text(encoding="utf-8")
