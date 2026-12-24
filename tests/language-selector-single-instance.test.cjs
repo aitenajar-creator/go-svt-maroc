@@ -36,6 +36,10 @@ test('language system retranslates dynamic placeholders and accessible labels af
 
 test('mobile school app retains one header language control',()=>{
   const html=source('mobile-app.html');
-  assert.match(html,/class="install lang-switcher"/);
+  assert.doesNotMatch(html,/class="install lang-switcher"/);
+  assert.match(html,/id="workspace-language"/);
   assert.match(html,/language-system\.js\?v=20261224-unified-language-v1/);
 });
+
+test('premium workspace uses the microscope mark in header and sidebar',()=>{const html=source('mobile-app.html');const premium=source('mobile-app-premium.js');assert.match(html,/class="logo" aria-hidden="true"><svg/);assert.match(premium,/class="side-mark" aria-hidden="true"><svg/);assert.doesNotMatch(html,/⚗/);assert.doesNotMatch(premium,/⚗/);});
+test('language system binds the existing workspace dropdown and does not inject another control',()=>{const js=source('language-system.js');assert.match(js,/getElementById\('workspace-language'\)/);assert.match(js,/workspaceSelector\.addEventListener\('change', function \(\) \{ setLanguage\(workspaceSelector\.value\); \}\)/);});
