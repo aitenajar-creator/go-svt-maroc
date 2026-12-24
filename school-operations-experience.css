@@ -1,0 +1,86 @@
+/* GO SVT Maroc — coherent school operations workspace */
+:root{--ops-ink:#193b31;--ops-muted:#71847a;--ops-line:#dfe9e2;--ops-soft:#f3f8f4;--ops-green:#17664a;--ops-green-dark:#124b37}
+html{scroll-behavior:smooth}
+body{color:var(--ops-ink)}
+:where(button,a,input,select,textarea):focus-visible{outline:3px solid #78b895!important;outline-offset:2px}
+:where(.topbar,.ts-header,.top){position:relative}
+:where(.topbar,.ts-header){min-height:70px}
+:where(.brand-mark,.ts-mark,.ts-side-brand>span){overflow:hidden}
+.brand-mark{background:#e8f2eb!important;border:1px solid var(--ops-line)}
+.brand-mark img,.ops-brand-image{display:block;width:100%;height:100%;object-fit:cover}
+.topbar .brand-mark{width:46px;height:46px;border-radius:14px}
+.wrap{max-width:1240px}
+.hero{position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;inset:0 66% 0 0;background:linear-gradient(90deg,#ffffff00,#ffffff14);pointer-events:none}
+.panel,.ts-panel,.ts-card,.pm-card{box-shadow:0 8px 26px rgba(24,61,43,.055);border-color:var(--ops-line)}
+:where(.panel,.ts-panel,.ts-card,.pm-card){scroll-margin-top:18px}
+:where(.school-picker,.ts-toolbar,.directory-controls,.ts-panel-head,.section-head){gap:12px}
+:where(.school-picker select,.directory-controls select,.directory-controls input,.operation-form input,.operation-form select,.ts-form input,.ts-form select,.ts-form textarea,.ts-toolbar input,.ts-toolbar select){min-height:42px}
+:where(.list-item,.directory-person,.ts-row,.ts-att-row,.ts-homework-submission){transition:border-color .16s ease,background-color .16s ease}
+:where(.list-item,.directory-person,.ts-row):hover{border-color:#c6dccd}
+:where(.primary,.ts-primary,.secondary,.ts-secondary,.quiet,.directory-action){transition:background-color .16s ease,border-color .16s ease,transform .16s ease}
+:where(.primary,.ts-primary):hover{background:#12563d}
+:where(.secondary,.ts-secondary,.quiet,.directory-action):hover{border-color:#b9d2c1}
+:where(.stats,.ts-stats){align-items:stretch}
+:where(.stat,.ts-stats article){min-width:0}
+:where(.stat strong,.ts-stats strong){font-variant-numeric:tabular-nums}
+:where(.list,.directory-list,.ts-list){min-width:0}
+:where(.list-item,.directory-person,.ts-row){overflow-wrap:anywhere}
+.ts-header .sw-brand-image{width:44px;height:44px;object-fit:cover;border-radius:13px}
+.ts-side-brand>span{width:48px;height:48px;border-radius:14px}
+.ts-side-brand .sw-brand-image{width:100%;height:100%;object-fit:cover;border-radius:14px}
+.ts-mark{padding:0;background:#fff!important}
+.ts-mark img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.ts-side-nav{max-height:calc(100vh - 150px);overflow:auto;overscroll-behavior:contain}
+.ts-content{min-width:0}
+.ts-form,.class-forms{align-items:start}
+.ts-form>div,.operation-form{min-width:0}
+.ts-form input,.ts-form select,.ts-form textarea,.operation-form input,.operation-form select{max-width:100%}
+.ts-panel-head>div{min-width:0}
+.ts-panel-head h2,.section-head h2{line-height:1.55}
+.ts-empty,.ss-empty{line-height:1.9}
+.chat-app,.app{max-width:1180px}
+.chat-app{width:min(100%,1180px)}
+.chat-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.chat-brand img{width:42px;height:42px;object-fit:cover;border-radius:13px;background:#e8f2eb}
+.chat-brand small{display:block}
+.chat-app .layout{grid-template-columns:minmax(290px,360px) minmax(0,1fr)}
+.chat-app .panel{min-width:0}
+.chat-app .messages{overscroll-behavior:contain}
+.chat-app .composer textarea{min-width:0}
+@media(max-width:850px){
+ .ts-layout{grid-template-columns:1fr}
+ .ts-sidebar{position:static}
+ .ts-side-nav{display:flex;overflow-x:auto;max-height:none;gap:7px;padding:2px 1px 8px;scroll-snap-type:x proximity}
+ .ts-side-nav button{flex:0 0 auto;min-width:112px;scroll-snap-align:start}
+ .ts-side-nav button .ts-nav-icon{margin:auto}
+}
+@media(max-width:700px){
+ .topbar{align-items:center;flex-wrap:wrap}
+ .top-actions{width:100%;justify-content:flex-start}
+ .hero{padding:22px}
+ .school-summary{align-items:flex-start;flex-direction:column}
+ .stats{gap:9px}
+ .stat{padding:13px}
+ .ts-header{gap:10px}
+ .ts-content>.ts-welcome{padding:18px}
+ .ts-panel,.ts-card{padding:15px}
+ .ts-form,.class-forms{grid-template-columns:1fr}
+ .ts-form .wide{grid-column:auto}
+ .ts-side-nav button{min-width:104px}
+ .chat-app{padding:0;max-width:none}
+ .chat-app .layout{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+ .topbar .brand{min-width:0}
+ .top-actions .back,.top-actions .quiet{padding:8px 10px}
+ .wrap{width:calc(100% - 16px)}
+ .hero h1{font-size:24px}
+ .ts-header>div{gap:7px}
+ .ts-header>div>*{max-width:100%}
+ .ts-side-nav button{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
