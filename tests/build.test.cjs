@@ -27,3 +27,5 @@ test('service-worker release stamping is deterministic and includes assets and w
     fs.appendFileSync(path.join(dir,'sw.js'),'\n// revised worker logic\n');assert.notEqual(build(),changed);
   }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
+
+test('main site and generated SEO pages use the shared microscope SVG brand icon',()=>{const html=fs.readFileSync(path.join(root,'index.html'),'utf8');const seo=fs.readFileSync(path.join(root,'_tools/build_seo.py'),'utf8');const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.webmanifest'),'utf8'));const worker=fs.readFileSync(path.join(root,'sw.js'),'utf8');assert.match(html,/rel="icon" type="image\/svg\+xml" href="\/gosvt-microscope\.svg"/);assert.match(seo,/rel="icon" type="image\/svg\+xml" href="\/gosvt-microscope\.svg"/);assert.equal(manifest.icons[0].src,'/gosvt-microscope.svg');assert.match(worker,/\/gosvt-microscope\.svg/);});

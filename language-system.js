@@ -5407,6 +5407,8 @@
       // Migrate the former homepage language preference without losing it.
       var legacy = localStorage.getItem('gosvt-lang');
       if (LANGS.indexOf(legacy) >= 0) return legacy;
+      var appPreference = localStorage.getItem('gosvt-app-language');
+      if (LANGS.indexOf(appPreference) >= 0) return appPreference;
     } catch (e) {}
     return 'ar';
   }
@@ -5550,7 +5552,7 @@
   function setLanguage(lang) {
     if (LANGS.indexOf(lang) < 0) return;
     current = lang;
-    try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) {}
+    try { localStorage.setItem(STORAGE_KEY, lang); localStorage.setItem('gosvt-app-language', lang); } catch (e) {}
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
     var languageControl = document.getElementById('gosvt-language-control');
@@ -5560,6 +5562,8 @@
     applyTextNodes(document.body, lang);
     var selector = document.getElementById('gosvt-language-select');
     if (selector) selector.value = lang;
+    var workspaceSelector = document.getElementById('workspace-language');
+    if (workspaceSelector) workspaceSelector.value = lang;
     var languageLabel = document.querySelector('#gosvt-language-control .gosvt-language-label span');
     if (languageLabel) languageLabel.textContent = labels[lang];
     updateLanguageButton();
@@ -5583,6 +5587,15 @@
   function mountSelector() {
     if (!document.body || document.getElementById('gosvt-language-control')) return;
     // Keep the established header control. Do not inject a second yellow control.
+    var workspaceSelector = document.getElementById('workspace-language');
+    if (workspaceSelector) {
+      workspaceSelector.value = current;
+      if (workspaceSelector.dataset.gosvtLanguageBound !== 'true') {
+        workspaceSelector.addEventListener('change', function () { setLanguage(workspaceSelector.value); });
+        workspaceSelector.dataset.gosvtLanguageBound = 'true';
+      }
+      return;
+    }
     var existingButton = document.querySelector('.lang-switcher');
     if (existingButton) {
       existingButton.type = 'button';
