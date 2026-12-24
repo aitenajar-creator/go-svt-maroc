@@ -15,3 +15,16 @@ test('student class resources discard stale reads after switching class or accou
     'identity is checked after the database read and after signed URL creation');
   assert.match(loader,/state\.resources=signedResources/);
 });
+
+
+test('student class resources receive signed links during the initial class load',()=>{
+  const code=source('school-student.js');
+  const start=code.indexOf('async function loadClass(){');
+  const end=code.indexOf('async function loadLiveSessions(){',start);
+  assert(start>=0&&end>start,'class loader exists');
+  const loader=code.slice(start,end);
+  assert.match(loader,/const signedResources=await Promise\.all\(\(resources\|\|\[\]\)\.map/);
+  assert.match(loader,/storage\.from\(RESOURCE_BUCKET\)\.createSignedUrl\(resource\.storage_path,600\)/);
+  assert.match(loader,/state\.resources=signedResources/);
+  assert.match(loader,/if\(requestId!==classLoadRequest\|\|state\.activeClass\?\.id!==c\.id\)return;state\.resources=signedResources/);
+});
