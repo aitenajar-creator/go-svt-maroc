@@ -32,6 +32,17 @@ class ScienceMediaFallbackTests(unittest.TestCase):
             with self.subTest(query=query):
                 self.assertTrue(FALLBACK_QUERIES[query])
 
+    def test_fallback_query_registry_has_no_duplicate_keys(self):
+        import ast
+        source = (ROOT / "_tools" / "science_media_search.py").read_text(encoding="utf-8")
+        module = ast.parse(source)
+        registry = next(node.value for node in module.body
+                        if isinstance(node, ast.Assign)
+                        and any(isinstance(target, ast.Name) and target.id == "FALLBACK_QUERIES"
+                                for target in node.targets))
+        keys = [ast.literal_eval(key) for key in registry.keys]
+        self.assertEqual(len(keys), len(set(keys)), "duplicate dict keys silently discard fallback aliases")
+
     def test_alias_search_deduplicates_titles_and_prioritizes_primary_results(self):
         calls = []
 
