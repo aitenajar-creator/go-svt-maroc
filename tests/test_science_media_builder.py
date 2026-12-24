@@ -98,6 +98,27 @@ class ScienceMediaFallbackTests(unittest.TestCase):
         self.assertGreater(ranks["File:Alias blood micrograph.jpg"], 1)
 
 
+
+    def test_alias_search_caps_candidates_and_skips_unneeded_fallback_calls(self):
+        calls = []
+
+        def fake_api(params):
+            calls.append(params["srsearch"])
+            return {"query": {"search": [
+                {"title": f"File:primary-{index}.jpg"} for index in range(50)
+            ]}}
+
+        items, ranks = collect_search_items(
+            "human blood cells microscopy", fake_api, max_results=50
+        )
+        self.assertEqual(len(items), 50)
+        self.assertEqual(len(ranks), 50)
+        self.assertEqual(calls, ["human blood cells microscopy"])
+
+    def test_alias_search_rejects_non_positive_result_limit(self):
+        with self.assertRaises(ValueError):
+            collect_search_items("human blood cells microscopy", lambda _: {}, max_results=0)
+
     def test_imageinfo_requests_are_chunked_and_all_pages_are_combined(self):
         calls = []
 
