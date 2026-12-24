@@ -8,7 +8,7 @@ test('chat attachment picker offers office, PDF and common document formats',()=
   for(const ext of ['.pdf','.doc','.docx','.xls','.xlsx','.ppt','.pptx','.odt','.ods','.odp','.txt','.csv','.rtf','.zip'])assert.ok(input.includes(ext),`missing ${ext} from picker`);
 });
 
-test('chat upload validates file extensions, normalizes MIME and preserves the 250 MiB cap',()=>{
+test('chat upload validates file extensions, normalizes MIME and enforces the 250 MiB cap with resumable TUS',()=>{
   const html=source('chat.html');
   for(const ext of ['docx','xlsx','pptx','doc','xls','ppt','pdf','odt','ods','odp','txt','csv','rtf','zip'])assert.ok(html.includes(ext+':'),`missing MIME mapping for ${ext}`);
   assert.match(html,/file\.size>262144000/);
