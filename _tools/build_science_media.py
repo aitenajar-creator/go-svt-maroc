@@ -83,7 +83,6 @@ for query in QUERIES:
                 continue
             metadata = info.get("extmetadata") or {}
             description = plain(metadata.get("ImageDescription"))
-            searchable = (page.get("title", "") + " " + description).lower()
             license_name = plain(metadata.get("LicenseShortName"))
             author_name = plain(metadata.get("Artist")) or plain(metadata.get("Credit"))
             if not is_candidate_relevant(
