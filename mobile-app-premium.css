@@ -93,7 +93,7 @@ body:not(.is-authenticated) #premium-sidebar,body:not(.is-authenticated) #premiu
 .home-kicker{color:#e5d19a;font-size:10px;font-weight:900;letter-spacing:.13em}
 .home-hero h2{margin:9px 0 5px;color:#fff;font-size:clamp(21px,2.3vw,30px);font-weight:900}
 .home-hero p{margin:0;color:#d7e8dc;font-size:12px;line-height:1.9}
-.home-emblem{display:grid;place-items:center;width:84px;height:84px;flex:0 0 auto;border:1px solid #e9d29a70;border-radius:26px;background:#ffffff12;color:#f1d99e;font-size:42px;box-shadow:inset 0 0 0 8px #ffffff08}
+.home-emblem{display:grid;place-items:center;width:84px;height:84px;flex:0 0 auto;border:1px solid #e9d29a70;border-radius:26px;background:#ffffff12;box-shadow:inset 0 0 0 8px #ffffff08}.home-emblem img{width:48px;height:48px;display:block}
 .overview-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:16px 0}
 .overview-stat{display:flex;min-width:0;flex-direction:column;gap:5px;padding:16px 18px;border:1px solid #e1eae2;border-radius:17px;background:#fff;box-shadow:0 7px 20px #0b302708}
 .overview-stat span{color:#718278;font-size:11px;font-weight:800}.overview-stat strong{color:#104634;font-size:25px;font-weight:900;line-height:1.2}.overview-stat small{color:#94a198;font-size:10px}
