@@ -68,3 +68,20 @@ test('mobile app iframe and standalone chat link request the repaired chat asset
   assert.match(html,/\/chat\.html\?v=20261224-chat-thread-guard-v2/);
 });
 
+
+
+test('WhatsApp-style composer exposes attachment preview and removes selected files',()=>{
+  const html=source('chat.html');
+  assert.match(html,/<div id="attachment-preview" class="attachment-preview" hidden aria-live="polite"><\\/div>/);
+  assert.match(html,/function syncComposerState\\(\\)[\\s\\S]*?preview\\.innerHTML=.*remove-attachment/);
+  assert.match(html,/attachment-preview'\\)\\.addEventListener\\('click',[\\s\\S]*?\\$\\('attachment'\\)\\.value=''/);
+  assert.match(html,/\\$\\('attach'\\)\\.addEventListener\\('click',\\(\\)=>\\$\\('attachment'\\)\\.click\\(\\)\\)/);
+});
+
+test('WhatsApp-style send control activates only for a selected thread with text or an attachment',()=>{
+  const html=source('chat.html');
+  assert.match(html,/const threadOpen=!!\\(active\\|\\|activeGroup\\)/);
+  assert.match(html,/\\$\\('send'\\)\\.disabled=!threadOpen\\|\\|\\(!body\\.value\\.trim\\(\\)&&!file\\)\\|\\|sendingMessage/);
+  assert.match(html,/body\\.placeholder=threadOpen\\?'اكتب رسالة مدرسية\\.\\.\\.':'اختر محادثة لبدء المراسلة\\.\\.\\.'/);
+  assert.match(html,/\\$\\('message-body'\\)\\.addEventListener\\('input',\\(\\)=>\\{handleComposerTyping\\(\\);syncComposerState\\(\\);\\}\\)/);
+});
