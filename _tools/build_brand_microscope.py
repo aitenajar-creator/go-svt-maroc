@@ -69,7 +69,7 @@ def choose_photo():
     if not found:
         raise RuntimeError("Wikimedia Commons returned no microscope photo candidates")
 
-    titles = list(found)
+    titles = list(found)[:50]
     details = request_json({
         "action": "query", "format": "json", "prop": "imageinfo",
         "titles": "|".join(titles), "iiprop": "url|extmetadata|size|mime",
