@@ -62,3 +62,9 @@ test('send guard recognizes the active class group when no direct conversation i
   assert.equal(sameThread(()=>true,null,{id:'group-2'},null,'group-1'),false);
 });
 
+test('mobile app iframe and standalone chat link request the repaired chat asset version',()=>{
+  const html=source('mobile-app.html');
+  assert.match(html,/\/chat\.html\?embedded=1&v=20261224-chat-thread-guard-v2/);
+  assert.match(html,/\/chat\.html\?v=20261224-chat-thread-guard-v2/);
+});
+
