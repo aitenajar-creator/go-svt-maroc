@@ -54,6 +54,81 @@ FALLBACK_QUERIES = {
         "neuron histology micrograph",
         "nervous tissue neurons light microscopy",
     ],
+    "human blood cells microscopy": [
+        "blood cells microscope photograph",
+        "human blood smear microscopy",
+        "erythrocytes leukocytes micrograph",
+    ],
+    "human heart anatomy specimen": [
+        "human heart anatomical specimen photograph",
+        "dissected human heart anatomy",
+        "heart anatomy museum specimen",
+    ],
+    "fossils biodiversity paleontology": [
+        "fossil specimen natural history museum",
+        "paleontology fossil photograph",
+        "fossilized organism specimen",
+    ],
+    "plant cell light microscopy real micrograph": [
+        "Elodea cells chloroplasts microscope",
+        "plant cell micrograph chloroplast",
+        "plant cells microscopy photograph",
+    ],
+    "green leaf macro photography leaf veins": [
+        "leaf venation macro photograph",
+        "green leaf close up veins photography",
+        "leaf surface macro photography",
+    ],
+    "human lungs respiratory system anatomy specimen": [
+        "human lungs anatomical specimen photograph",
+        "lung anatomy museum specimen",
+        "respiratory system anatomical model photograph",
+    ],
+    "human heart cardiovascular anatomy specimen": [
+        "human heart anatomical model photograph",
+        "heart dissection specimen",
+        "cardiovascular anatomy specimen",
+    ],
+    "human brain spinal cord anatomy specimen": [
+        "human brain anatomical specimen photograph",
+        "brain spinal cord anatomy model",
+        "brain dissection specimen",
+    ],
+    "DNA molecule model scientific photography": [
+        "DNA double helix physical model photograph",
+        "DNA molecular model museum photograph",
+        "Watson Crick DNA model",
+    ],
+    "forest ecosystem biodiversity field photography": [
+        "temperate forest ecosystem field photograph",
+        "forest biodiversity nature photography",
+        "woodland ecosystem habitat photograph",
+    ],
+    "plant cell microscopy chloroplast": [
+        "Elodea cells chloroplasts microscope",
+        "plant cell chloroplast micrograph",
+        "chloroplasts in leaf cells microscopy",
+    ],
+    "lung alveoli histology microscopy": [
+        "alveolar lung histology slide microscope",
+        "lung alveoli histological section",
+        "pulmonary alveoli micrograph",
+    ],
+    "leaf mesophyll chloroplast microscope": [
+        "palisade mesophyll microscope slide",
+        "spongy mesophyll chloroplast micrograph",
+        "leaf cross section microscopy",
+    ],
+    "mitosis onion root tip microscope micrograph": [
+        "onion root tip mitotic figures microscope",
+        "mitosis root meristem histological slide",
+        "plant mitosis micrograph chromosomes",
+    ],
+    "human neuron histology microscopy micrograph": [
+        "nervous tissue neuron histological slide",
+        "multipolar neuron microscope image",
+        "neurons histological staining micrograph",
+    ],
 }
 
 
