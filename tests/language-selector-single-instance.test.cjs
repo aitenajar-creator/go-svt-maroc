@@ -40,11 +40,33 @@ test('mobile school app retains one header language control',()=>{
   const premium=source('mobile-app-premium.js');
   assert.match(premium,/id="workspace-language"/);
   assert.match(premium,/workspace-language.*applyLanguage/);
-  assert.ok(html.includes("/mobile-app-premium.js?v=20261224-microscope-v1"));
-  assert.ok(html.includes('/language-system.js?v=20261224-microscope-language-v2'));
+  assert.ok(html.includes("/mobile-app-premium.js?v=20261224-real-microscope-v1"));
+  assert.ok(html.includes('/language-system.js?v=20261224-single-language-v3'));
 });
 
-test('premium workspace uses the microscope mark in header and sidebar',()=>{const html=source('mobile-app.html');const premium=source('mobile-app-premium.js');assert.match(html,/class="logo" aria-hidden="true"><svg/);assert.match(html,/class="home-emblem" aria-hidden="true"><img src="\/gosvt-microscope\.svg"/);assert.match(premium,/class="side-mark" aria-hidden="true"><svg/);assert.doesNotMatch(html,/⚗/);assert.doesNotMatch(premium,/⚗/);});
+test('premium workspace uses the microscope mark in header and sidebar',()=>{
+ const html=source('mobile-app.html'); const premium=source('mobile-app-premium.js');
+ assert.ok(html.includes('class="logo" aria-hidden="true"><img src="/gosvt-microscope.svg"'));
+ assert.ok(html.includes('class="home-emblem" aria-hidden="true"><img src="/gosvt-microscope.svg"'));
+ assert.ok(premium.includes('class="side-mark" aria-hidden="true"><img src="/gosvt-microscope.svg"'));
+ assert.doesNotMatch(html,/⚗/); assert.doesNotMatch(premium,/⚗/);
+});
 test('language system binds the existing workspace dropdown and does not inject another control',()=>{const js=source('language-system.js');assert.match(js,/getElementById\('workspace-language'\)/);assert.match(js,/workspaceSelector\.addEventListener\('change', function \(\) \{ setLanguage\(workspaceSelector\.value\); \}\)/);});
 
 test('installed school app manifest uses the shared microscope SVG icon',()=>{const manifest=JSON.parse(source('mobile-app.webmanifest'));assert.deepEqual(manifest.icons,[{src:'/gosvt-microscope.svg',sizes:'any',type:'image/svg+xml',purpose:'any'}]);});
+
+test('mobile workspace mounts its only language selector before the language system boots',()=>{
+ const html=source('mobile-app.html');
+ const premiumAt=html.indexOf('mobile-app-premium.js');
+ const languageAt=html.indexOf('language-system.js');
+ assert.ok(premiumAt>=0 && languageAt>premiumAt,'premium toolbar must exist before language-system initialization');
+ assert.equal((html.match(/language-system\.js/g)||[]).length,1,'language system must load exactly once');
+ assert.ok(!html.includes('<script src="/language-system.js"></script>'));
+});
+test('brand microscope depicts recognizable laboratory instrument components',()=>{
+ const svg=source('gosvt-microscope.svg');
+ for(const part of ['binocular eyepieces','objective barrels','stage','focusing knobs','foot / base']) assert.ok(svg.includes(part),'missing: '+part);
+ assert.ok(svg.includes('<title id="title">GO SVT Maroc — microscope de laboratoire</title>'));
+});
+
+test('deferred language system waits for DOMContentLoaded so the premium toolbar is mounted first',()=>{const js=source('language-system.js');assert.match(js,/document\.readyState === 'loading' \|\| document\.readyState === 'interactive'[\s\S]*?addEventListener\('DOMContentLoaded', boot/);});
