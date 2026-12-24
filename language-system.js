@@ -5407,6 +5407,8 @@
       // Migrate the former homepage language preference without losing it.
       var legacy = localStorage.getItem('gosvt-lang');
       if (LANGS.indexOf(legacy) >= 0) return legacy;
+      var appPreference = localStorage.getItem('gosvt-app-language');
+      if (LANGS.indexOf(appPreference) >= 0) return appPreference;
     } catch (e) {}
     return 'ar';
   }
@@ -5550,7 +5552,7 @@
   function setLanguage(lang) {
     if (LANGS.indexOf(lang) < 0) return;
     current = lang;
-    try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) {}
+    try { localStorage.setItem(STORAGE_KEY, lang); localStorage.setItem('gosvt-app-language', lang); } catch (e) {}
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
     var languageControl = document.getElementById('gosvt-language-control');
