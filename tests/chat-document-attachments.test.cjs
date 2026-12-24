@@ -26,6 +26,8 @@ test('chat document attachment migration updates only an existing private bucket
   assert.match(sql,/file_size_limit = 10485760/);
   assert.match(sql,/alter table public\.chat_messages[\s\S]*?chat_messages_attachment_consistency/);
   assert.match(sql,/alter table public\.chat_group_messages[\s\S]*?chat_group_messages_attachment_consistency/);
+  assert.equal((sql.match(/attachment_mime is not null/g)||[]).length,2,'both individual and group attachments must require a MIME type');
+  assert.equal((sql.match(/attachment_size is not null/g)||[]).length,2,'both individual and group attachments must require a file size');
   assert.match(sql,/attachment_size between 1 and 10485760/);
   assert.match(sql,/attachment_path like \('groups\/'/);
 });
