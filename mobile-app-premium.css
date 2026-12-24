@@ -133,3 +133,5 @@ html{scroll-padding-top:96px}body{overflow-x:hidden}.app{isolation:isolate}.top{
 @media(max-width:560px){.top{min-height:60px}.brand{font-size:15px}.brand small{font-size:10px}.install{padding:8px 10px;font-size:11px}.welcome{align-items:flex-start}.welcome h2{line-height:1.45}.home-hero{min-height:136px;padding:18px}.home-kicker{font-size:9px}.home-hero p{max-width:36ch}.overview-stat{min-height:105px;justify-content:center}.overview-stat span{line-height:1.55}.overview-stat small{line-height:1.45}.overview-panel{min-height:0}.home-quick-tile{min-height:112px}.app-nav button{min-height:52px}}
 @media(max-width:360px){.app{padding-inline:8px}.panel{padding:12px}.app-nav{width:calc(100% - 14px);gap:3px;padding:5px}.app-nav button{font-size:9px;padding-inline:1px}.nav-icon{font-size:17px}.overview-stats{grid-template-columns:1fr 1fr}.overview-stat:last-child{grid-column:1/-1}#premium-toolbar select{min-width:78px}}
 @media(prefers-reduced-motion:reduce){.overview-stat,.install,.secondary{transition:none!important}}
+
+#premium-sidebar .side-mark img{object-fit:cover;border-radius:12px}.home-emblem img{height:48px;object-fit:cover;border-radius:10px}
