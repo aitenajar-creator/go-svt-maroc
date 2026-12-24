@@ -99,6 +99,42 @@ FALLBACK_QUERIES = {
         "forest biodiversity nature photography",
         "woodland ecosystem habitat photograph",
     ],
+
+    "onion epidermis cells light microscopy": [
+        "onion epidermal cells light microscope micrograph",
+        "Allium cepa epidermis microscopy",
+        "onion skin cells microscope photograph",
+    ],
+    "human digestive system anatomy specimen": [
+        "human digestive system anatomical specimen photograph",
+        "digestive tract anatomy museum specimen",
+        "human digestive organs anatomy model photograph",
+    ],
+    "human kidneys urinary system anatomy specimen": [
+        "human kidney anatomical specimen photograph",
+        "kidney anatomy museum specimen",
+        "urinary system anatomical model photograph",
+    ],
+    "human skeleton bones anatomy specimen": [
+        "human skeleton anatomical specimen photograph",
+        "human bone anatomy museum specimen",
+        "human skeletal system anatomical model photograph",
+    ],
+    "DNA double helix molecular model photograph": [
+        "DNA double helix physical molecular model photograph",
+        "DNA helix molecular model museum",
+        "DNA molecule educational model photograph",
+    ],
+    "DNA molecular structure physical model": [
+        "DNA molecular structure physical model photograph",
+        "DNA double helix model close up",
+        "DNA molecule physical model",
+    ],
+    "geological rock outcrop field photograph": [
+        "geological outcrop field photograph",
+        "rock strata field geology photograph",
+        "geological formation exposed rock outcrop",
+    ],
 }
 
 
