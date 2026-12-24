@@ -73,11 +73,14 @@ for query in QUERIES:
         pages = fetch_imageinfo_pages(titles, api)
         candidates = []
         rejection_counts = {}
+        unsupported_mime_counts = {}
         for page in pages:
             info = (page.get("imageinfo") or [{}])[0]
             mime = info.get("mime", "")
             if not mime.startswith("image/") or mime in ("image/svg+xml", "image/vnd.djvu"):
                 rejection_counts["unsupported_image_format"] = rejection_counts.get("unsupported_image_format", 0) + 1
+                mime_key = mime or "missing_mime"
+                unsupported_mime_counts[mime_key] = unsupported_mime_counts.get(mime_key, 0) + 1
                 continue
             if not (info.get("thumburl") or info.get("url")):
                 rejection_counts["missing_image_url"] = rejection_counts.get("missing_image_url", 0) + 1
@@ -115,6 +118,8 @@ for query in QUERIES:
             })
         if rejection_counts:
             print("SCREENING REJECTIONS:", query, json.dumps(rejection_counts, sort_keys=True))
+        if unsupported_mime_counts:
+            print("UNSUPPORTED MIME TYPES:", query, json.dumps(unsupported_mime_counts, sort_keys=True))
         # Keep Commons relevance first; use resolution only to break ties.
         candidates.sort(key=lambda item: (
             item.get("search_rank", 999),
