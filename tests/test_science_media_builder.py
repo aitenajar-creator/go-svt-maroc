@@ -19,6 +19,9 @@ class ScienceMediaFallbackTests(unittest.TestCase):
             ("human lungs respiratory system anatomy specimen", "Frog lung anatomy specimen", "", "CC BY 4.0", "Photographer", False),
             ("human heart anatomy specimen", "Impala heart 01", "", "CC BY 4.0", "Photographer", False),
             ("human kidneys urinary system anatomy specimen", "Mammal kidneys specimen", "", "CC BY 4.0", "Photographer", False),
+            ("human digestive system anatomy specimen", "Sea urchin internal digestive anatomy", "", "CC BY 4.0", "Photographer", False),
+            ("human digestive system anatomy specimen", "Echinoderm digestive tract specimen", "", "CC BY 4.0", "Photographer", False),
+            ("human digestive system anatomy specimen", "Octopus internal anatomy", "", "CC BY 4.0", "Photographer", False),
             ("human skeleton bones anatomy specimen", "Comparative Anatomy skeleton", "", "CC BY 4.0", "Photographer", False),
             ("human kidneys urinary system anatomy specimen", "Human digestive tract", "", "CC BY 4.0", "Photographer", False),
             ("human heart anatomy specimen", "Human heart anatomical specimen", "", "CC BY 4.0", "Photographer", True),
@@ -40,6 +43,9 @@ class ScienceMediaFallbackTests(unittest.TestCase):
         self.assertEqual(candidate_rejection_reason(
             "human heart anatomy specimen", "Human heart specimen", "",
             "CC BY 4.0", ""), "missing_license_or_author")
+        self.assertEqual(candidate_rejection_reason(
+            "human digestive system anatomy specimen", "Sea urchin internal anatomy", "",
+            "CC BY 4.0", "Photographer"), "non_human_specimen")
 
     def test_scientific_screen_requires_attribution_and_license(self):
         self.assertFalse(is_candidate_relevant(
