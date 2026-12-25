@@ -471,8 +471,10 @@ class ScienceMediaFallbackTests(unittest.TestCase):
         original_sleep = science_media_search.time.sleep
         science_media_search.time.sleep = delays.append
         try:
+            # One recovered candidate is enough to verify the retry path;
+            # a larger budget would correctly continue through fallback aliases.
             items, ranks = collect_search_items(
-                "human blood cells microscopy", fake_api, max_results=10
+                "human blood cells microscopy", fake_api, max_results=1
             )
         finally:
             science_media_search.time.sleep = original_sleep
