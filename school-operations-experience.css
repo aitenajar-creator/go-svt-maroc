@@ -3,7 +3,7 @@
 html{scroll-behavior:smooth}
 body{color:var(--ops-ink)}
 :where(button,a,input,select,textarea):focus-visible{outline:3px solid #78b895!important;outline-offset:2px}
-:where(.topbar,.ts-header,.top){position:relative}
+:where(.topbar,.top){position:relative}
 :where(.topbar,.ts-header){min-height:70px}
 :where(.brand-mark,.ts-mark,.ts-side-brand>span){overflow:hidden}
 .brand-mark{background:#e8f2eb!important;border:1px solid var(--ops-line)}
