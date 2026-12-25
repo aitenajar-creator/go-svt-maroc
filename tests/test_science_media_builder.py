@@ -17,6 +17,9 @@ class ScienceMediaFallbackTests(unittest.TestCase):
             ("human brain spinal cord anatomy specimen", "Fish brain anatomy specimen", "", "CC BY 4.0", "Photographer", False),
             ("human skeleton bones anatomy specimen", "Deer skeleton specimen", "", "CC BY 4.0", "Photographer", False),
             ("human lungs respiratory system anatomy specimen", "Frog lung anatomy specimen", "", "CC BY 4.0", "Photographer", False),
+            ("human heart anatomy specimen", "Impala heart 01", "", "CC BY 4.0", "Photographer", False),
+            ("human kidneys urinary system anatomy specimen", "Mammal kidneys specimen", "", "CC BY 4.0", "Photographer", False),
+            ("human skeleton bones anatomy specimen", "Comparative Anatomy skeleton", "", "CC BY 4.0", "Photographer", False),
             ("human kidneys urinary system anatomy specimen", "Human digestive tract", "", "CC BY 4.0", "Photographer", False),
             ("human heart anatomy specimen", "Human heart anatomical specimen", "", "CC BY 4.0", "Photographer", True),
         ]
