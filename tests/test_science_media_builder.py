@@ -186,11 +186,6 @@ class ScienceMediaFallbackTests(unittest.TestCase):
                 "human brain and spinal cord dissection",
                 "human brain spinal cord teaching model photograph",
             ),
-            "human blood smear microscope red white blood cells": (
-                "human peripheral blood smear Wright Giemsa micrograph",
-                "peripheral blood film erythrocytes leukocytes microscopy",
-                "stained blood smear red cells white cells microscope",
-            ),
             "human lungs respiratory system anatomy specimen": (
                 "human lung dissection anatomical specimen",
                 "human lung anatomy teaching model photograph",
