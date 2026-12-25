@@ -371,9 +371,16 @@ def candidate_rejection_reason(query, title, description, license_name, author_n
     # Generic teaching slides should not silently select disease-specific specimens.
     # Such images can be useful in pathology lessons, but they misrepresent a normal
     # blood-cell or epithelial-tissue reference image when the query is generic.
-    generic_blood_cells = normalized_query == "human blood cells microscopy"
+    generic_blood_cells = normalized_query in {
+        "human blood cells microscopy",
+        "human blood smear microscope red white blood cells",
+    }
     generic_epithelium = normalized_query == "human epithelial tissue histology microscope"
-    disease_specific = r"\b(malaria|plasmodium|infected|cancer|carcinoma|tumou?r|neoplasm|metastatic|metastasis)\b"
+    disease_specific = (
+        r"\b(malaria|plasmodium|infected|cancer|carcinoma|tumou?r|neoplasm|"
+        r"metastatic|metastasis|anisocytosis|poikilocytosis|sickle[\s-]?cell|"
+        r"leukemia|leukaemia|thalassemia|anaemia|anemia)\b"
+    )
     if (generic_blood_cells or generic_epithelium) and re.search(disease_specific, searchable):
         return "disease_specific_specimen"
 
