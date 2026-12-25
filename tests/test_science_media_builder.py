@@ -119,6 +119,34 @@ class ScienceMediaFallbackTests(unittest.TestCase):
                 self.assertTrue(FALLBACK_QUERIES[query])
 
 
+    def test_human_neuron_search_rejects_explicit_non_human_specimens(self):
+        self.assertEqual(
+            candidate_rejection_reason(
+                "human neuron histology microscopy micrograph",
+                "Cerebellar cortex of cat, H&E, x100",
+                "Purkinje neurons in cat cerebellum",
+                "CC BY 4.0", "Photographer"
+            ),
+            "non_human_specimen",
+        )
+
+    def test_human_blood_smear_rejects_unicellular_eukaryote_micrographs(self):
+        self.assertEqual(
+            candidate_rejection_reason(
+                "human blood smear microscope red white blood cells",
+                "The Microscopic Diversity of Unicellular Eukaryotes",
+                "A histology preparation; unrelated blood reference in the notes",
+                "CC BY 4.0", "Photographer"
+            ),
+            "blood_smear_subject_mismatch",
+        )
+        self.assertIsNone(candidate_rejection_reason(
+            "human blood smear microscope red white blood cells",
+            "Human blood smear with erythrocytes and leukocytes",
+            "Blood film under light microscopy",
+            "CC BY 4.0", "Photographer"
+        ))
+
     def test_missing_neuron_and_human_organ_topics_have_specific_aliases(self):
         expected_aliases = {
             "human neuron histology microscopy micrograph": (
