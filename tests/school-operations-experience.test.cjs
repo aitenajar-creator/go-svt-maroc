@@ -25,7 +25,6 @@ test('school administration, teacher workspace and messaging share one responsiv
  assert.match(css,/prefers-reduced-motion:reduce/);
  assert.match(css,/\.ts-side-nav/);
  assert.doesNotMatch(css,/:where\([^)]*\.ts-header[^)]*\)\{position:relative/);
- assert.doesNotMatch(css,/:where\([^)]*\.ts-header[^)]*\)\{position:relative/);
  assert.match(css,/\.chat-app \.layout/);
  assert.match(css,/grid-template-columns:minmax\(290px,360px\) minmax\(0,1fr\)/);
 });
