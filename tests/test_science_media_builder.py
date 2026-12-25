@@ -135,7 +135,7 @@ class ScienceMediaFallbackTests(unittest.TestCase):
             candidate_rejection_reason(
                 "human blood smear microscope red white blood cells",
                 "The Microscopic Diversity of Unicellular Eukaryotes",
-                "A histology preparation; unrelated blood reference in the notes",
+                "Blood film preparation of unicellular eukaryotes",
                 "CC BY 4.0", "Photographer"
             ),
             "blood_smear_subject_mismatch",
