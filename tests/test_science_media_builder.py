@@ -158,6 +158,42 @@ class ScienceMediaFallbackTests(unittest.TestCase):
             "CC BY 4.0", "Photographer",
         ))
 
+    def test_expanded_fallback_aliases_cover_previous_catalogue_gaps(self):
+        expected = {
+            "human blood cells microscopy": (
+                "human blood film light microscopy",
+                "human peripheral blood cells microscope",
+                "blood smear stained erythrocytes leukocytes",
+            ),
+            "human blood smear microscope red white blood cells": (
+                "human blood film stained microscope",
+                "human peripheral blood smear microscopy",
+                "blood smear erythrocytes leukocytes stained",
+            ),
+            "human epithelial tissue histology microscope": (
+                "human skin epidermis histology micrograph",
+                "human intestinal mucosa histology microscope",
+                "human tracheal epithelium histology",
+            ),
+            "human muscle tissue histology microscopy": (
+                "human skeletal muscle histology micrograph",
+                "human cardiac muscle histology microscopy",
+                "skeletal muscle cross section histology microscope",
+            ),
+            "mitosis onion root tip microscope micrograph": (
+                "onion root tip cells mitosis stained microscope",
+                "Allium root tip mitotic figures light microscopy",
+            ),
+            "leaf mesophyll chloroplast microscope": (
+                "leaf cross section palisade spongy mesophyll microscope",
+                "chloroplasts in leaf cells light microscopy",
+            ),
+        }
+        for query, aliases in expected.items():
+            with self.subTest(query=query):
+                for alias in aliases:
+                    self.assertIn(alias, FALLBACK_QUERIES[query])
+
     def test_human_neuron_search_rejects_explicit_non_human_specimens(self):
         self.assertEqual(
             candidate_rejection_reason(
