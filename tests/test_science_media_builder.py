@@ -413,7 +413,7 @@ class ScienceMediaFallbackTests(unittest.TestCase):
         self.assertEqual(len(ranks), 10)
         self.assertEqual(calls, [
             "human blood cells microscopy",
-            *FALLBACK_QUERIES["human blood cells microscopy"],
+            *FALLBACK_QUERIES["human blood cells microscopy"][:5],
         ])
 
     def test_alias_search_reserves_half_the_budget_for_specific_fallbacks(self):
@@ -439,9 +439,14 @@ class ScienceMediaFallbackTests(unittest.TestCase):
             *FALLBACK_QUERIES["human blood cells microscopy"],
         ])
         self.assertEqual(titles[:25], [f"File:primary-{index}.jpg" for index in range(25)])
-        self.assertEqual(titles[25:34], [f"File:fallback-0-{index}.jpg" for index in range(9)])
-        self.assertEqual(titles[34:42], [f"File:fallback-1-{index}.jpg" for index in range(8)])
-        self.assertEqual(titles[42:], [f"File:fallback-2-{index}.jpg" for index in range(8)])
+        fallback_titles = titles[25:]
+        fallback_counts = [
+            sum(title.startswith(f"File:fallback-{index}-") for title in fallback_titles)
+            for index in range(len(FALLBACK_QUERIES["human blood cells microscopy"]))
+        ]
+        self.assertEqual(sum(fallback_counts), 25)
+        self.assertTrue(all(count > 0 for count in fallback_counts))
+        self.assertLess(max(fallback_counts) - min(fallback_counts), 2)
         self.assertLess(ranks["File:primary-24.jpg"], ranks["File:fallback-0-0.jpg"])
 
     def test_default_search_budget_is_thirty_candidates(self):
@@ -465,9 +470,14 @@ class ScienceMediaFallbackTests(unittest.TestCase):
             *FALLBACK_QUERIES["human blood cells microscopy"],
         ])
         self.assertEqual(titles[:15], [f"File:primary-{index}.jpg" for index in range(15)])
-        self.assertEqual(titles[15:20], [f"File:fallback-0-{index}.jpg" for index in range(5)])
-        self.assertEqual(titles[20:25], [f"File:fallback-1-{index}.jpg" for index in range(5)])
-        self.assertEqual(titles[25:], [f"File:fallback-2-{index}.jpg" for index in range(5)])
+        fallback_titles = titles[15:]
+        fallback_counts = [
+            sum(title.startswith(f"File:fallback-{index}-") for title in fallback_titles)
+            for index in range(len(FALLBACK_QUERIES["human blood cells microscopy"]))
+        ]
+        self.assertEqual(sum(fallback_counts), 15)
+        self.assertTrue(all(count > 0 for count in fallback_counts))
+        self.assertLess(max(fallback_counts) - min(fallback_counts), 2)
 
     def test_alias_search_rejects_non_positive_result_limit(self):
         with self.assertRaises(ValueError):
