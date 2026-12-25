@@ -74,6 +74,17 @@ class ScienceMediaFallbackTests(unittest.TestCase):
             "Blood film under light microscopy",
             "CC BY 4.0", "Photographer"
         ))
+        for fluid_title in (
+            "Wright stained smear of ascitic fluid microscopy",
+            "Pleural fluid cells stained for microscopy",
+            "Peritoneal fluid smear preparation",
+        ):
+            with self.subTest(title=fluid_title):
+                self.assertEqual(candidate_rejection_reason(
+                    "human blood smear microscope red white blood cells",
+                    fluid_title, "Microscopic fluid preparation",
+                    "CC BY 4.0", "Photographer",
+                ), "blood_smear_subject_mismatch")
 
     def test_plant_cell_screen_does_not_accept_generic_animal_or_human_cells(self):
         for title in (
@@ -154,6 +165,22 @@ class ScienceMediaFallbackTests(unittest.TestCase):
                 "motor neuron histology micrograph",
                 "cerebellum Purkinje neuron histology",
             ),
+            "human blood smear microscope red white blood cells": (
+                "human peripheral blood smear Wright Giemsa micrograph",
+                "peripheral blood film erythrocytes leukocytes microscopy",
+                "stained blood smear red cells white cells microscope",
+                "human peripheral blood film stained microscope",
+                "normal peripheral blood smear erythrocytes leukocytes",
+                "Wright Giemsa peripheral blood smear human",
+                "blood smear hematology peripheral blood cells microscope",
+            ),
+            "human heart anatomy specimen": (
+                "human heart dissection photograph anatomy lab",
+                "human heart anatomical teaching specimen",
+                "human heart cross section anatomical model",
+                "human cardiac anatomy physical model photograph",
+                "human heart museum anatomical specimen",
+            ),
             "human brain spinal cord anatomy specimen": (
                 "human central nervous system anatomical specimen",
                 "human brain and spinal cord dissection",
@@ -184,6 +211,10 @@ class ScienceMediaFallbackTests(unittest.TestCase):
                 "human kidney anatomy specimen photograph",
                 "human kidney cross section teaching model",
                 "human urinary system anatomy model photograph",
+                "human kidney anatomical teaching specimen",
+                "human renal anatomy museum specimen",
+                "human kidney cross section anatomical photograph",
+                "human urinary tract anatomy teaching model",
             ),
         }
         for query, aliases in expected_aliases.items():
