@@ -26,6 +26,9 @@ FALLBACK_QUERIES = {
     "human blood smear microscope red white blood cells": [
         "blood smear light microscopy micrograph",
         "erythrocytes leukocytes blood film microscope",
+        "human peripheral blood smear Wright Giemsa micrograph",
+        "peripheral blood film erythrocytes leukocytes microscopy",
+        "stained blood smear red cells white cells microscope",
     ],
     "leaf mesophyll chloroplast microscope": [
         "leaf mesophyll cells chloroplast light micrograph",
@@ -84,6 +87,9 @@ FALLBACK_QUERIES = {
         "human thoracic organs anatomy model",
         "human lung dissection anatomical specimen",
         "human lung anatomy teaching model photograph",
+        "human lung cross section teaching model photograph",
+        "human respiratory system torso anatomy model",
+        "human lung anatomical specimen dissection",
     ],
     "human heart cardiovascular anatomy specimen": [
         "human heart anatomical model photograph",
@@ -94,6 +100,9 @@ FALLBACK_QUERIES = {
         "human brain anatomical specimen photograph",
         "brain spinal cord anatomy model",
         "brain dissection specimen",
+        "human central nervous system anatomical specimen",
+        "human brain and spinal cord dissection",
+        "human brain spinal cord teaching model photograph",
     ],
     "DNA molecule model scientific photography": [
         "DNA double helix physical model photograph",
@@ -118,6 +127,9 @@ FALLBACK_QUERIES = {
         "human digestive organs anatomy model photograph",
         "human digestive tract anatomical dissection",
         "human digestive organs teaching model photograph",
+        "human gastrointestinal tract anatomy specimen",
+        "human digestive organs dissection anatomy",
+        "human torso digestive organs anatomical model",
     ],
     "human kidneys urinary system anatomy specimen": [
         "human kidney anatomical specimen photograph",
@@ -126,6 +138,9 @@ FALLBACK_QUERIES = {
         "human renal anatomy specimen photograph",
         "human kidney dissection anatomical specimen",
         "human renal system teaching model photograph",
+        "human kidney anatomy specimen photograph",
+        "human kidney cross section teaching model",
+        "human urinary system anatomy model photograph",
     ],
     "human skeleton bones anatomy specimen": [
         "human skeleton anatomical specimen photograph",
