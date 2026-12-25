@@ -319,6 +319,16 @@ def candidate_rejection_reason(query, title, description, license_name, author_n
     if rule and not re.search(rule, searchable):
         return "topic_mismatch"
 
+    # A blood-smear result must not be a generic unicellular-eukaryote
+    # micrograph, even if its long description happens to contain "blood".
+    if "blood smear" in normalized_query and re.search(
+        r"unicellular eukaryot|protozoa|amoeba|paramecium|yeast|alga(?:e)?|"
+        r"ascitic fluid|pleural fluid|peritoneal fluid|cerebrospinal fluid|"
+        r"synovial fluid|body fluid|effusion",
+        searchable,
+    ):
+        return "blood_smear_subject_mismatch"
+
     microscopy_query = any(token in normalized_query for token in
                            ("microscopy", "microscope", "micrograph", "histology"))
     if microscopy_query:
@@ -347,16 +357,6 @@ def candidate_rejection_reason(query, title, description, license_name, author_n
                         if key in normalized_query), None)
         if subject and not re.search(subject, searchable):
             return "microscopy_subject_mismatch"
-
-    # A blood-smear result must not be a generic unicellular-eukaryote
-    # micrograph, even if its long description happens to contain "blood".
-    if "blood smear" in normalized_query and re.search(
-        r"unicellular eukaryot|protozoa|amoeba|paramecium|yeast|alga(?:e)?|"
-        r"ascitic fluid|pleural fluid|peritoneal fluid|cerebrospinal fluid|"
-        r"synovial fluid|body fluid|effusion",
-        searchable,
-    ):
-        return "blood_smear_subject_mismatch"
 
     return None
 
