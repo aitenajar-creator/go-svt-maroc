@@ -14,6 +14,9 @@ FALLBACK_QUERIES = {
     "lung alveoli histology microscopy": [
         "lung alveolar tissue histology micrograph",
         "alveoli histology light microscopy",
+        "human lung alveolar septa H&E histology",
+        "pulmonary alveoli histological section microscope",
+        "alveolar sacs lung tissue histopathology microscopy",
     ],
     "plant cell light microscopy real micrograph": [
         "plant cells light microscope micrograph",
@@ -22,6 +25,9 @@ FALLBACK_QUERIES = {
     "leaf stomata light microscope": [
         "stomata light microscopy micrograph",
         "leaf stomata microscope photograph",
+        "stomatal apparatus epidermal peel light microscopy",
+        "stomata epidermal peel microscope image",
+        "leaf epidermis guard cells stomata light micrograph",
     ],
     "human blood smear microscope red white blood cells": [
         "blood smear light microscopy micrograph",
@@ -37,6 +43,9 @@ FALLBACK_QUERIES = {
     "leaf mesophyll chloroplast microscope": [
         "leaf mesophyll cells chloroplast light micrograph",
         "palisade mesophyll microscopy",
+        "palisade parenchyma chloroplasts light microscopy",
+        "spongy mesophyll chloroplast microscope micrograph",
+        "leaf transverse section mesophyll chloroplasts microscopy",
     ],
     "human lung alveoli histology microscope micrograph": [
         "alveolar lung tissue histology microscope",
@@ -48,10 +57,18 @@ FALLBACK_QUERIES = {
     "mitosis onion root tip microscope micrograph": [
         "onion root tip mitosis micrograph",
         "mitotic cells root tip light microscopy",
+        "Allium cepa root meristem mitotic stages microscopy",
+        "onion root meristem cells mitotic division micrograph",
+        "root tip squash preparation mitosis light microscope",
+        "onion root tip prophase metaphase anaphase telophase micrograph",
     ],
     "human epithelial tissue histology microscope": [
         "epithelial tissue histology micrograph",
         "human epithelium light microscopy",
+        "human stratified squamous epithelium histology micrograph",
+        "human simple columnar epithelium histology microscope",
+        "human epithelial lining histological section light microscopy",
+        "human epidermis histology stained microscope slide",
     ],
     "human muscle tissue histology microscopy": [
         "skeletal muscle tissue histology micrograph",
@@ -63,6 +80,11 @@ FALLBACK_QUERIES = {
         "multipolar neuron histology microscope",
         "motor neuron histology micrograph",
         "cerebellum Purkinje neuron histology",
+        "human motor neuron histology micrograph",
+        "human cerebral cortex pyramidal neurons histology",
+        "human cerebellum Purkinje cells histology",
+        "human spinal cord anterior horn motor neurons histology",
+        "Nissl stained human brain neurons microscopy",
     ],
     "human blood cells microscopy": [
         "blood cells microscope photograph",
