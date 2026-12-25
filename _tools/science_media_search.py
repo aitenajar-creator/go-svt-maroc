@@ -264,7 +264,9 @@ def candidate_rejection_reason(query, title, description, license_name, author_n
             r"fish|shark|salmon|trout|frog|toad|amphibian|reptile|"
             r"snake|lizard|turtle|tortoise|crocodile|alligator|"
             r"monkey|primate|chimpanzee|gorilla|orangutan|elephant|"
-            r"dolphin|whale|seal|sea lion|bat|fox|wolf|bear|lion|tiger|impala|"\n            r"mammal|comparative anatomy|veterinary|ruminant|ungulate|marsupial|rodent|"\n            r"cetacean|canid|felid|mustelid|lagomorph)\b"
+            r"dolphin|whale|seal|sea lion|bat|fox|wolf|bear|lion|tiger|impala|"
+            r"mammal|comparative anatomy|veterinary|ruminant|ungulate|marsupial|rodent|"
+            r"cetacean|canid|felid|mustelid|lagomorph)\b"
         )
         if re.search(non_human, searchable):
             return "non_human_specimen"
