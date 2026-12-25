@@ -334,7 +334,9 @@ def candidate_rejection_reason(query, title, description, license_name, author_n
     # A blood-smear result must not be a generic unicellular-eukaryote
     # micrograph, even if its long description happens to contain "blood".
     if "blood smear" in normalized_query and re.search(
-        r"unicellular eukaryot|protozoa|amoeba|paramecium|yeast|alga(?:e)?",
+        r"unicellular eukaryot|protozoa|amoeba|paramecium|yeast|alga(?:e)?|"
+        r"ascitic fluid|pleural fluid|peritoneal fluid|cerebrospinal fluid|"
+        r"synovial fluid|body fluid|effusion",
         searchable,
     ):
         return "blood_smear_subject_mismatch"
