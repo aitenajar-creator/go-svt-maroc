@@ -175,6 +175,49 @@ class ScienceMediaFallbackTests(unittest.TestCase):
             "CC BY 4.0", "Photographer",
         ))
 
+    def test_archive_pages_are_not_specimen_photographs(self):
+        cases = (
+            (
+                "fossils biodiversity paleontology",
+                "A report on the Cretaceous paleontology of New Jersey (Page 965) BHL17942033.jpg",
+            ),
+            (
+                "human skeleton bones anatomy specimen",
+                "Bulletin of the Warren Anatomical Museum (1910) (14740156466).jpg",
+            ),
+        )
+        for query, title in cases:
+            with self.subTest(title=title):
+                self.assertEqual(
+                    candidate_rejection_reason(
+                        query, title, "Digitized archive scan",
+                        "CC BY 4.0", "Photographer",
+                    ),
+                    "documentary_scan_not_specimen",
+                )
+
+        self.assertIsNone(candidate_rejection_reason(
+            "fossils biodiversity paleontology",
+            "Ammonite fossil specimen photograph",
+            "Fossil specimen in a natural history collection",
+            "CC BY 4.0", "Photographer",
+        ))
+
+    def test_epithelial_topic_rejects_dermal_collagen_without_epithelium(self):
+        self.assertEqual(candidate_rejection_reason(
+            "human epithelial tissue histology microscope",
+            "Histology of collagen of skin - low magnification",
+            "Human skin connective tissue under light microscopy",
+            "CC BY 4.0", "Photographer",
+        ), "microscopy_subject_mismatch")
+
+        self.assertIsNone(candidate_rejection_reason(
+            "human epithelial tissue histology microscope",
+            "Human epidermis epithelium histology micrograph",
+            "Normal epithelial tissue under light microscopy",
+            "CC BY 4.0", "Photographer",
+        ))
+
     def test_human_epithelial_and_muscle_searches_reject_explicit_non_human_specimens(self):
         cases = (
             ("human epithelial tissue histology microscope", "Mouse intestinal epithelium histology"),
