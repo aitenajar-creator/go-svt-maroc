@@ -278,7 +278,9 @@ def candidate_rejection_reason(query, title, description, license_name, author_n
         if not re.search(microscopy_pattern, searchable):
             return "microscopy_method_missing"
         microscopy_subject_rules = {
-            "plant cell": r"plant|chloroplast|elodea|leaf|cell",
+            # A generic occurrence of "cell" is not enough: it can match
+            # animal or human micrographs returned for a plant-cell query.
+            "plant cell": r"plant|chloroplast|elodea|leaf",
             "stomata": r"stoma|stomata",
             "blood": r"blood|erythrocyte|leukocyte|hemoglobin|haemat",
             "alveoli": r"alveol|alveolus|lung",
