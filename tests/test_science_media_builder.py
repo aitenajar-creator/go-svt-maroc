@@ -62,6 +62,18 @@ class ScienceMediaFallbackTests(unittest.TestCase):
         self.assertTrue(is_candidate_relevant(
             "human neuron histology microscopy micrograph",
             "Human neuron histology micrograph", "", "CC BY 4.0", "Photographer"))
+        self.assertEqual(candidate_rejection_reason(
+            "human blood smear microscope red white blood cells",
+            "The Microscopic Diversity of Unicellular Eukaryotes",
+            "Histological preparation stained with haematoxylin",
+            "CC BY 4.0", "Photographer"
+        ), "microscopy_subject_mismatch")
+        self.assertIsNone(candidate_rejection_reason(
+            "human blood smear microscope red white blood cells",
+            "Human blood smear with erythrocytes and leukocytes",
+            "Blood film under light microscopy",
+            "CC BY 4.0", "Photographer"
+        ))
 
     def test_plant_cell_screen_does_not_accept_generic_animal_or_human_cells(self):
         for title in (
