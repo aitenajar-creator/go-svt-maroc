@@ -154,17 +154,36 @@ class ScienceMediaFallbackTests(unittest.TestCase):
                 "motor neuron histology micrograph",
                 "cerebellum Purkinje neuron histology",
             ),
+            "human brain spinal cord anatomy specimen": (
+                "human central nervous system anatomical specimen",
+                "human brain and spinal cord dissection",
+                "human brain spinal cord teaching model photograph",
+            ),
+            "human blood smear microscope red white blood cells": (
+                "human peripheral blood smear Wright Giemsa micrograph",
+                "peripheral blood film erythrocytes leukocytes microscopy",
+                "stained blood smear red cells white cells microscope",
+            ),
             "human lungs respiratory system anatomy specimen": (
                 "human lung dissection anatomical specimen",
                 "human lung anatomy teaching model photograph",
+                "human lung cross section teaching model photograph",
+                "human respiratory system torso anatomy model",
+                "human lung anatomical specimen dissection",
             ),
             "human digestive system anatomy specimen": (
                 "human digestive tract anatomical dissection",
                 "human digestive organs teaching model photograph",
+                "human gastrointestinal tract anatomy specimen",
+                "human digestive organs dissection anatomy",
+                "human torso digestive organs anatomical model",
             ),
             "human kidneys urinary system anatomy specimen": (
                 "human kidney dissection anatomical specimen",
                 "human renal system teaching model photograph",
+                "human kidney anatomy specimen photograph",
+                "human kidney cross section teaching model",
+                "human urinary system anatomy model photograph",
             ),
         }
         for query, aliases in expected_aliases.items():
@@ -215,7 +234,7 @@ class ScienceMediaFallbackTests(unittest.TestCase):
                     {"title": "File:Second alias micrograph.jpg"},
                 ],
             }
-            return {"query": {"search": results[query]}}
+            return {"query": {"search": results.get(query, [])}}
 
         items, ranks = collect_search_items(
             "human blood smear microscope red white blood cells", fake_api
@@ -223,8 +242,7 @@ class ScienceMediaFallbackTests(unittest.TestCase):
         titles = [item["title"] for item in items]
         self.assertEqual(calls, [
             "human blood smear microscope red white blood cells",
-            "blood smear light microscopy micrograph",
-            "erythrocytes leukocytes blood film microscope",
+            *FALLBACK_QUERIES["human blood smear microscope red white blood cells"],
         ])
         self.assertEqual(titles, [
             "File:Primary blood micrograph.jpg",
