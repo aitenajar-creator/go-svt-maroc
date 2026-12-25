@@ -319,10 +319,9 @@ def candidate_rejection_reason(query, title, description, license_name, author_n
     if rule and not re.search(rule, searchable):
         return "topic_mismatch"
 
-    # A blood-smear result must not be a generic unicellular-eukaryote
-    # micrograph, even if its long description happens to contain "blood".
+    # Reject body-fluid preparations before the generic microscopy gate so
+    # they receive the blood-smear-specific diagnostic reason.
     if "blood smear" in normalized_query and re.search(
-        r"unicellular eukaryot|protozoa|amoeba|paramecium|yeast|alga(?:e)?|"
         r"ascitic fluid|pleural fluid|peritoneal fluid|cerebrospinal fluid|"
         r"synovial fluid|body fluid|effusion",
         searchable,
@@ -357,6 +356,14 @@ def candidate_rejection_reason(query, title, description, license_name, author_n
                         if key in normalized_query), None)
         if subject and not re.search(subject, searchable):
             return "microscopy_subject_mismatch"
+
+    # A blood film description mentioning unicellular eukaryotes is not
+    # sufficient evidence of a human peripheral blood smear.
+    if "blood smear" in normalized_query and re.search(
+        r"unicellular eukaryot|protozoa|amoeba|paramecium|yeast|alga(?:e)?",
+        searchable,
+    ):
+        return "blood_smear_subject_mismatch"
 
     return None
 
