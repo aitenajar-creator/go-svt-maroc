@@ -186,6 +186,34 @@ class ScienceMediaFallbackTests(unittest.TestCase):
                 "human brain and spinal cord dissection",
                 "human brain spinal cord teaching model photograph",
             ),
+            "leaf stomata light microscope": (
+                "stomatal apparatus epidermal peel light microscopy",
+                "stomata epidermal peel microscope image",
+                "leaf epidermis guard cells stomata light micrograph",
+            ),
+            "leaf mesophyll chloroplast microscope": (
+                "palisade parenchyma chloroplasts light microscopy",
+                "spongy mesophyll chloroplast microscope micrograph",
+            ),
+            "mitosis onion root tip microscope micrograph": (
+                "Allium cepa root meristem mitotic stages microscopy",
+                "onion root meristem cells mitotic division micrograph",
+                "root tip squash preparation mitosis light microscope",
+            ),
+            "human epithelial tissue histology microscope": (
+                "human stratified squamous epithelium histology micrograph",
+                "human simple columnar epithelium histology microscope",
+                "human epidermis histology stained microscope slide",
+            ),
+            "human neuron histology microscopy micrograph": (
+                "human motor neuron histology micrograph",
+                "human cerebral cortex pyramidal neurons histology",
+                "human cerebellum Purkinje cells histology",
+            ),
+            "lung alveoli histology microscopy": (
+                "human lung alveolar septa H&E histology",
+                "pulmonary alveoli histological section microscope",
+            ),
             "human lungs respiratory system anatomy specimen": (
                 "human lung dissection anatomical specimen",
                 "human lung anatomy teaching model photograph",
