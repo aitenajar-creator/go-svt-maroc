@@ -107,6 +107,8 @@ class ScienceMediaFallbackTests(unittest.TestCase):
             "fossils biodiversity paleontology",
             "green leaf macro photography leaf veins",
             "human lungs respiratory system anatomy specimen",
+            "human digestive system anatomy specimen",
+            "human kidneys urinary system anatomy specimen",
             "human heart cardiovascular anatomy specimen",
             "human brain spinal cord anatomy specimen",
             "DNA molecule model scientific photography",
