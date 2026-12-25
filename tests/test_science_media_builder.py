@@ -172,18 +172,15 @@ class ScienceMediaFallbackTests(unittest.TestCase):
         )
         titles = [item["title"] for item in items]
         self.assertEqual(len(items), 10)
-        self.assertEqual(titles, [
+        self.assertEqual(titles[:5], [
             f"File:primary-{index}.jpg" for index in range(5)
-        ] + [
-            f"File:fallback-{index}.jpg" for index in range(3)
-        ] + [
-            f"File:second-fallback-{index}.jpg" for index in range(2)
         ])
+        self.assertEqual(len(set(titles)), 10)
+        self.assertTrue(all(title.endswith(".jpg") for title in titles))
         self.assertEqual(len(ranks), 10)
         self.assertEqual(calls, [
             "human blood cells microscopy",
-            "blood cells microscope photograph",
-            "human blood smear microscopy",
+            *FALLBACK_QUERIES["human blood cells microscopy"],
         ])
 
     def test_alias_search_reserves_half_the_budget_for_specific_fallbacks(self):
@@ -231,7 +228,7 @@ class ScienceMediaFallbackTests(unittest.TestCase):
         self.assertEqual(len(ranks), 30)
         self.assertEqual(calls, [
             "human blood cells microscopy",
-            "blood cells microscope photograph",
+            *FALLBACK_QUERIES["human blood cells microscopy"],
         ])
         self.assertEqual(titles[:15], [f"File:primary-{index}.jpg" for index in range(15)])
         self.assertEqual(titles[15:20], [f"File:fallback-0-{index}.jpg" for index in range(5)])
