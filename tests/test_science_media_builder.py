@@ -57,6 +57,23 @@ class ScienceMediaFallbackTests(unittest.TestCase):
             "human neuron histology microscopy micrograph",
             "Human neuron histology micrograph", "", "CC BY 4.0", "Photographer"))
 
+    def test_plant_cell_screen_does_not_accept_generic_animal_or_human_cells(self):
+        for title in (
+            "Human epithelial cells light microscopy",
+            "Animal cells histology micrograph",
+            "Mammalian cell light microscope image",
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(candidate_rejection_reason(
+                    "plant cell microscopy chloroplast", title, "",
+                    "CC BY 4.0", "Photographer"
+                ), "microscopy_subject_mismatch")
+        self.assertIsNone(candidate_rejection_reason(
+            "plant cell microscopy chloroplast",
+            "Elodea leaf plant cells with chloroplasts light micrograph",
+            "", "CC BY 4.0", "Photographer"
+        ))
+
     def test_missing_microscopy_topics_have_specific_search_aliases(self):
         expected = (
             "plant cell microscopy chloroplast",
