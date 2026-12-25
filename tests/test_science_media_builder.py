@@ -192,7 +192,8 @@ class ScienceMediaFallbackTests(unittest.TestCase):
         def fake_api(params):
             query = params["srsearch"]
             calls.append(query)
-            prefix = "primary" if query == "human blood cells microscopy" else "fallback"
+            aliases = FALLBACK_QUERIES["human blood cells microscopy"]
+            prefix = "primary" if query == "human blood cells microscopy" else f"fallback-{aliases.index(query)}"
             return {"query": {"search": [
                 {"title": f"File:{prefix}-{index}.jpg"} for index in range(50)
             ]}}
@@ -205,11 +206,13 @@ class ScienceMediaFallbackTests(unittest.TestCase):
         self.assertEqual(len(ranks), 50)
         self.assertEqual(calls, [
             "human blood cells microscopy",
-            "blood cells microscope photograph",
+            *FALLBACK_QUERIES["human blood cells microscopy"],
         ])
         self.assertEqual(titles[:25], [f"File:primary-{index}.jpg" for index in range(25)])
-        self.assertEqual(titles[25:], [f"File:fallback-{index}.jpg" for index in range(25)])
-        self.assertLess(ranks["File:primary-24.jpg"], ranks["File:fallback-0.jpg"])
+        self.assertEqual(titles[25:34], [f"File:fallback-0-{index}.jpg" for index in range(9)])
+        self.assertEqual(titles[34:42], [f"File:fallback-1-{index}.jpg" for index in range(8)])
+        self.assertEqual(titles[42:], [f"File:fallback-2-{index}.jpg" for index in range(8)])
+        self.assertLess(ranks["File:primary-24.jpg"], ranks["File:fallback-0-0.jpg"])
 
     def test_default_search_budget_is_thirty_candidates(self):
         calls = []
@@ -231,7 +234,9 @@ class ScienceMediaFallbackTests(unittest.TestCase):
             "blood cells microscope photograph",
         ])
         self.assertEqual(titles[:15], [f"File:primary-{index}.jpg" for index in range(15)])
-        self.assertEqual(titles[15:], [f"File:fallback-{index}.jpg" for index in range(15)])
+        self.assertEqual(titles[15:20], [f"File:fallback-0-{index}.jpg" for index in range(5)])
+        self.assertEqual(titles[20:25], [f"File:fallback-1-{index}.jpg" for index in range(5)])
+        self.assertEqual(titles[25:], [f"File:fallback-2-{index}.jpg" for index in range(5)])
 
     def test_alias_search_rejects_non_positive_result_limit(self):
         with self.assertRaises(ValueError):
