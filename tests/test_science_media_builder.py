@@ -217,7 +217,8 @@ class ScienceMediaFallbackTests(unittest.TestCase):
         def fake_api(params):
             query = params["srsearch"]
             calls.append(query)
-            prefix = "primary" if query == "human blood cells microscopy" else "fallback"
+            aliases = FALLBACK_QUERIES["human blood cells microscopy"]
+            prefix = "primary" if query == "human blood cells microscopy" else f"fallback-{aliases.index(query)}"
             return {"query": {"search": [
                 {"title": f"File:{prefix}-{index}.jpg"} for index in range(50)
             ]}}
