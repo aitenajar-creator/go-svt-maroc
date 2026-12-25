@@ -279,7 +279,7 @@ def collect_search_items(query, api, max_results=30):
         # throttling or backend instability. Retry empty pages before treating
         # them as genuine zero-result queries; never relax candidate screening.
         search = api(params)
-        for retry_index, delay in enumerate((0.5, 1.5), start=1):
+        for retry_index, delay in enumerate((0.5, 1.5, 3.0), start=1):
             results = search.get("query", {}).get("search", [])
             if results:
                 break
