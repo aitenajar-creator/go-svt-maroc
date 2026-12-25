@@ -302,7 +302,7 @@ def candidate_rejection_reason(query, title, description, license_name, author_n
     # Reject explicitly non-human specimens in queries that request human anatomy.
     if any(key in normalized_query for key in ("human heart", "human lungs", "human digestive",
                                                 "human brain", "human kidneys", "human skeleton",
-                                                "human neuron", "human blood")):
+                                                "human neuron", "human blood", "human epithelial", "human muscle")):
         # Commons search often returns comparative anatomy and veterinary
         # specimens. Exclude explicit non-human taxa while allowing generic
         # anatomy photographs whose metadata does not identify a species.
