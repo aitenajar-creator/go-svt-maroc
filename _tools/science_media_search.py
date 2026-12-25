@@ -76,8 +76,9 @@ FALLBACK_QUERIES = {
     ],
     "human lungs respiratory system anatomy specimen": [
         "human lungs anatomical specimen photograph",
-        "lung anatomy museum specimen",
-        "respiratory system anatomical model photograph",
+        "human respiratory system anatomical model photograph",
+        "human lungs medical teaching model photograph",
+        "human thoracic organs anatomy model",
     ],
     "human heart cardiovascular anatomy specimen": [
         "human heart anatomical model photograph",
@@ -107,13 +108,15 @@ FALLBACK_QUERIES = {
     ],
     "human digestive system anatomy specimen": [
         "human digestive system anatomical specimen photograph",
-        "digestive tract anatomy museum specimen",
+        "human digestive system torso anatomical model",
+        "human gastrointestinal tract teaching model photograph",
         "human digestive organs anatomy model photograph",
     ],
     "human kidneys urinary system anatomy specimen": [
         "human kidney anatomical specimen photograph",
-        "kidney anatomy museum specimen",
-        "urinary system anatomical model photograph",
+        "human kidney anatomy medical teaching model",
+        "human urinary system anatomical model photograph",
+        "human renal anatomy specimen photograph",
     ],
     "human skeleton bones anatomy specimen": [
         "human skeleton anatomical specimen photograph",
