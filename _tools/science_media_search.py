@@ -53,6 +53,9 @@ FALLBACK_QUERIES = {
     "human neuron histology microscopy micrograph": [
         "neuron histology micrograph",
         "nervous tissue neurons light microscopy",
+        "multipolar neuron histology microscope",
+        "motor neuron histology micrograph",
+        "cerebellum Purkinje neuron histology",
     ],
     "human blood cells microscopy": [
         "blood cells microscope photograph",
@@ -79,6 +82,8 @@ FALLBACK_QUERIES = {
         "human respiratory system anatomical model photograph",
         "human lungs medical teaching model photograph",
         "human thoracic organs anatomy model",
+        "human lung dissection anatomical specimen",
+        "human lung anatomy teaching model photograph",
     ],
     "human heart cardiovascular anatomy specimen": [
         "human heart anatomical model photograph",
@@ -111,12 +116,16 @@ FALLBACK_QUERIES = {
         "human digestive system torso anatomical model",
         "human gastrointestinal tract teaching model photograph",
         "human digestive organs anatomy model photograph",
+        "human digestive tract anatomical dissection",
+        "human digestive organs teaching model photograph",
     ],
     "human kidneys urinary system anatomy specimen": [
         "human kidney anatomical specimen photograph",
         "human kidney anatomy medical teaching model",
         "human urinary system anatomical model photograph",
         "human renal anatomy specimen photograph",
+        "human kidney dissection anatomical specimen",
+        "human renal system teaching model photograph",
     ],
     "human skeleton bones anatomy specimen": [
         "human skeleton anatomical specimen photograph",
