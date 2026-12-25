@@ -387,7 +387,11 @@ class ScienceMediaFallbackTests(unittest.TestCase):
                     {"title": "File:Second alias micrograph.jpg"},
                 ],
             }
-            return {"query": {"search": results.get(query, [])}}
+            # A non-empty non-image response keeps this test focused on alias
+            # ordering/deduplication rather than the separate empty-page retry.
+            return {"query": {"search": results.get(query, [
+                {"title": "File:ignored-reference-document.pdf"}
+            ])}}
 
         items, ranks = collect_search_items(
             "human blood smear microscope red white blood cells", fake_api
