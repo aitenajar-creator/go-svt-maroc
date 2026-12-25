@@ -233,23 +233,6 @@ def candidate_rejection_reason(query, title, description, license_name, author_n
     searchable = f"{title or ''} {description or ''}".lower()
     normalized_query = query.lower()
 
-    topic_rules = {
-        "human heart": r"heart|cardiac|cardiovascular",
-        "human lungs": r"lung|pulmonary|respiratory",
-        "human digestive system": r"digestive|gastrointestinal|stomach|intestin|duoden",
-        "human brain spinal cord": r"brain|cerebr|encephal|spinal cord|medulla",
-        "human kidneys": r"kidney|renal|urinary",
-        "human skeleton": r"skeleton|skeletal|bone",
-        "dna": r"\bdna\b|deoxyribonucleic|double helix",
-        "fossils": r"fossil|paleontolog",
-        "forest ecosystem": r"forest|woodland|ecosystem",
-        "geological rock outcrop": r"rock|geolog|outcrop|strat",
-        "green leaf": r"leaf|leaves|foliage|venation",
-    }
-    rule = next((pattern for key, pattern in topic_rules.items() if key in normalized_query), None)
-    if rule and not re.search(rule, searchable):
-        return "topic_mismatch"
-
     # Reject explicitly non-human specimens in queries that request human anatomy.
     if any(key in normalized_query for key in ("human heart", "human lungs", "human digestive",
                                                 "human brain", "human kidneys", "human skeleton")):
@@ -272,6 +255,24 @@ def candidate_rejection_reason(query, title, description, license_name, author_n
         )
         if re.search(non_human, searchable):
             return "non_human_specimen"
+
+
+    topic_rules = {
+        "human heart": r"heart|cardiac|cardiovascular",
+        "human lungs": r"lung|pulmonary|respiratory",
+        "human digestive system": r"digestive|gastrointestinal|stomach|intestin|duoden",
+        "human brain spinal cord": r"brain|cerebr|encephal|spinal cord|medulla",
+        "human kidneys": r"kidney|renal|urinary",
+        "human skeleton": r"skeleton|skeletal|bone",
+        "dna": r"\bdna\b|deoxyribonucleic|double helix",
+        "fossils": r"fossil|paleontolog",
+        "forest ecosystem": r"forest|woodland|ecosystem",
+        "geological rock outcrop": r"rock|geolog|outcrop|strat",
+        "green leaf": r"leaf|leaves|foliage|venation",
+    }
+    rule = next((pattern for key, pattern in topic_rules.items() if key in normalized_query), None)
+    if rule and not re.search(rule, searchable):
+        return "topic_mismatch"
 
     microscopy_query = any(token in normalized_query for token in
                            ("microscopy", "microscope", "micrograph", "histology"))
