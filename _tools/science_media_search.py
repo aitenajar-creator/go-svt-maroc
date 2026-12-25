@@ -1,5 +1,7 @@
 """Deterministic Wikimedia Commons search expansion for science media."""
 
+import time
+
 
 
 FALLBACK_QUERIES = {
@@ -269,10 +271,20 @@ def collect_search_items(query, api, max_results=30):
         else:
             aliases_left = len(search_queries) - query_index
             query_limit = max(1, (remaining_budget + aliases_left - 1) // aliases_left)
-        search = api({
+        params = {
             "action": "query", "format": "json", "list": "search",
             "srnamespace": 6, "srsearch": search_query, "srlimit": 50,
-        })
+        }
+        # Commons occasionally returns an empty search page during transient
+        # throttling or backend instability. Retry empty pages before treating
+        # them as genuine zero-result queries; never relax candidate screening.
+        search = api(params)
+        for retry_index, delay in enumerate((0.5, 1.5), start=1):
+            results = search.get("query", {}).get("search", [])
+            if results:
+                break
+            time.sleep(delay)
+            search = api(params)
         accepted_for_query = 0
         for index, item in enumerate(search.get("query", {}).get("search", [])):
             title = item.get("title")
