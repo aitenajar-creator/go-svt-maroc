@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24T22:56:26+00:00",
+  "updated_at": "2026-12-25T06:02:01+00:00",
   "discovery_source": "https://alwadifa-maroc.com/rss",
   "items": [
     {
@@ -39,7 +39,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-24T22:56:26+00:00",
+      "last_seen_at": "2026-12-25T06:02:01+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -112,7 +112,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-24T22:56:26+00:00",
+      "last_seen_at": "2026-12-25T06:02:01+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -185,7 +185,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-24T22:56:26+00:00",
+      "last_seen_at": "2026-12-25T06:02:01+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -262,7 +262,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-24T22:56:26+00:00",
+      "last_seen_at": "2026-12-25T06:02:01+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -331,7 +331,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-24T22:56:26+00:00",
+      "last_seen_at": "2026-12-25T06:02:01+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -400,7 +400,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-24T22:56:26+00:00",
+      "last_seen_at": "2026-12-25T06:02:01+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -469,7 +469,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-24T22:56:26+00:00",
+      "last_seen_at": "2026-12-25T06:02:01+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -554,76 +554,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-24T22:56:26+00:00",
-      "verification_status": "pending_manual_verification",
-      "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
-    },
-    {
-      "candidate_id": "alwadifa-23961",
-      "title_ar": "لوائح المترشحات والمترشحين المدعوين لاجتياز الاختبارات الشفوية لمباريات ولوج سلك تأهيل أطر التدريس بالمراكز الجهوية لمهن التربية والتكوين – دورة نونبر 2026",
-      "summary_ar": "إعلان عن لوائح المترشحات والمترشحين المدعوين لاجتياز الاختبارات الشفوية لمباريات ولوج سلك تأهيل أطر التدريس بالمراكز الجهوية لمهن التربية والتكوين – دورة نونبر 2026",
-      "date": "2026-12-10",
-      "discovery_source": "https://alwadifa-maroc.com/offre/show/id/23961",
-      "discovery_feed": "https://alwadifa-maroc.com/rss",
-      "official_links": [
-        {
-          "label_ar": "الاطلاع على الإعلان",
-          "url": "https://www.men.gov.ma/Annonce101226_01"
-        },
-        {
-          "label_ar": "تحميل اللائحة",
-          "url": "https://www.men.gov.ma/Liste_Or_AREFTTH"
-        },
-        {
-          "label_ar": "تحميل اللائحة",
-          "url": "https://www.men.gov.ma/Liste_Or_AREFOR"
-        },
-        {
-          "label_ar": "تحميل اللائحة",
-          "url": "https://www.men.gov.ma/Liste_Or_AREFFM"
-        },
-        {
-          "label_ar": "تحميل اللائحة",
-          "url": "https://www.men.gov.ma/Liste_Or_AREFRSK"
-        },
-        {
-          "label_ar": "تحميل اللائحة",
-          "url": "https://www.men.gov.ma/Liste_Or_AREFBMK"
-        },
-        {
-          "label_ar": "تحميل اللائحة",
-          "url": "https://www.men.gov.ma/Liste_Or_AREFCS"
-        },
-        {
-          "label_ar": "تحميل اللائحة",
-          "url": "https://www.men.gov.ma/Liste_Or_AREFMS"
-        },
-        {
-          "label_ar": "تحميل اللائحة",
-          "url": "https://www.men.gov.ma/Liste_Or_AREFDT"
-        },
-        {
-          "label_ar": "تحميل اللائحة",
-          "url": "https://www.men.gov.ma/Liste_Or_AREFSM"
-        },
-        {
-          "label_ar": "تحميل اللائحة",
-          "url": "https://www.men.gov.ma/Liste_Or_AREFGON"
-        },
-        {
-          "label_ar": "تحميل اللائحة",
-          "url": "https://www.men.gov.ma/Liste_Or_AREFLSH"
-        },
-        {
-          "label_ar": "تحميل اللائحة",
-          "url": "https://www.men.gov.ma/Liste_Or_AREFDOD"
-        }
-      ],
-      "discovery_detail_status": "fetched",
-      "review_status": "pending_review",
-      "review_notes": "",
-      "reviewed_at": null,
-      "last_seen_at": "2026-12-24T22:56:26+00:00",
+      "last_seen_at": "2026-12-25T06:02:01+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     }
