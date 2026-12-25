@@ -387,7 +387,7 @@ def candidate_rejection_reason(query, title, description, license_name, author_n
     # A scanned book/catalogue page is not a specimen photograph. Commons
     # search frequently ranks digitized archive pages for fossils and skeletons.
     if any(key in normalized_query for key in ("fossils", "human skeleton")) and re.search(
-        r"\\b(page|plate|bulletin|report|journal|volume|book|catalogue|catalog)\\b",
+        r"\b(page|plate|bulletin|report|journal|volume|book|catalogue|catalog)\b",
         (title or "").lower(),
     ):
         return "documentary_scan_not_specimen"
