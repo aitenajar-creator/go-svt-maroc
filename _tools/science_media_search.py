@@ -384,6 +384,14 @@ def candidate_rejection_reason(query, title, description, license_name, author_n
     if (generic_blood_cells or generic_epithelium) and re.search(disease_specific, searchable):
         return "disease_specific_specimen"
 
+    # A scanned book/catalogue page is not a specimen photograph. Commons
+    # search frequently ranks digitized archive pages for fossils and skeletons.
+    if any(key in normalized_query for key in ("fossils", "human skeleton")) and re.search(
+        r"\\b(page|plate|bulletin|report|journal|volume|book|catalogue|catalog)\\b",
+        (title or "").lower(),
+    ):
+        return "documentary_scan_not_specimen"
+
     topic_rules = {
         "human heart": r"heart|cardiac|cardiovascular",
         "human lungs": r"lung|pulmonary|respiratory",
@@ -429,7 +437,7 @@ def candidate_rejection_reason(query, title, description, license_name, author_n
             "onion epidermis": r"onion|allium|epiderm",
             "mesophyll": r"mesophyll|leaf|chloroplast",
             "animal tissue": r"animal|tissue|histolog|cell",
-            "epithelial": r"epithel|epiderm|tissue",
+            "epithelial": r"epithel|epiderm|mucosa",
             "muscle tissue": r"muscle|myocyte|tissue",
             "neuron": r"neuron|neuronal|nerve|nervous",
             "mitosis": r"mitos|divis|chromosom|root tip",
