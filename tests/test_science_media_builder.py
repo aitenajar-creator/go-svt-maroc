@@ -13,6 +13,10 @@ class ScienceMediaFallbackTests(unittest.TestCase):
         cases = [
             ("human heart anatomy specimen", "Dog heart specimen", "", "CC BY 4.0", "Photographer", False),
             ("human lungs respiratory system anatomy specimen", "Crane throat structure", "", "CC BY 4.0", "Photographer", False),
+            ("human heart anatomy specimen", "Goat heart dissection specimen", "", "CC BY 4.0", "Photographer", False),
+            ("human brain spinal cord anatomy specimen", "Fish brain anatomy specimen", "", "CC BY 4.0", "Photographer", False),
+            ("human skeleton bones anatomy specimen", "Deer skeleton specimen", "", "CC BY 4.0", "Photographer", False),
+            ("human lungs respiratory system anatomy specimen", "Frog lung anatomy specimen", "", "CC BY 4.0", "Photographer", False),
             ("human kidneys urinary system anatomy specimen", "Human digestive tract", "", "CC BY 4.0", "Photographer", False),
             ("human heart anatomy specimen", "Human heart anatomical specimen", "", "CC BY 4.0", "Photographer", True),
         ]
