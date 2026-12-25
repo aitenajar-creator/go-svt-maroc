@@ -158,27 +158,36 @@ def collect_search_items(query, api, max_results=30):
     search_items = []
     search_rank = {}
     seen_titles = set()
-    # Reserve half the bounded metadata budget for aliases so broad primary
-    # searches cannot crowd out more specific microscopy/anatomy terms.
+    # Keep the primary query prominent, then distribute the remaining budget
+    # across every fallback alias. A single broad alias must not crowd out
+    # other independent formulations of the same scientific topic.
     primary_limit = max(1, max_results // 2)
     for query_index, search_query in enumerate(search_queries):
+        remaining_queries = len(search_queries) - query_index
+        remaining_budget = max_results - len(search_items)
+        if remaining_budget <= 0:
+            break
+        if query_index == 0:
+            query_limit = primary_limit
+        else:
+            aliases_left = len(search_queries) - query_index
+            query_limit = max(1, (remaining_budget + aliases_left - 1) // aliases_left)
         search = api({
             "action": "query", "format": "json", "list": "search",
             "srnamespace": 6, "srsearch": search_query, "srlimit": 50,
         })
+        accepted_for_query = 0
         for index, item in enumerate(search.get("query", {}).get("search", [])):
             title = item.get("title")
             if not title or title in seen_titles or _is_obvious_non_image_file(title):
                 continue
             seen_titles.add(title)
             search_items.append(item)
-            # All primary-query hits rank ahead of aliases; aliases only widen discovery.
+            accepted_for_query += 1
+            # Primary-query hits rank ahead of aliases; alias order breaks later ties.
             search_rank[title] = query_index * 1000 + index
-            if len(search_items) >= (primary_limit if query_index == 0 else max_results):
+            if accepted_for_query >= query_limit or len(search_items) >= max_results:
                 break
-        # The primary query has a reserved share; aliases fill the remaining budget.
-        if len(search_items) >= max_results:
-            break
     return search_items, search_rank
 
 
