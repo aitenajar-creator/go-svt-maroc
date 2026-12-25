@@ -163,7 +163,6 @@ def collect_search_items(query, api, max_results=30):
     # other independent formulations of the same scientific topic.
     primary_limit = max(1, max_results // 2)
     for query_index, search_query in enumerate(search_queries):
-        remaining_queries = len(search_queries) - query_index
         remaining_budget = max_results - len(search_items)
         if remaining_budget <= 0:
             break
