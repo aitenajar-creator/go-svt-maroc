@@ -542,6 +542,42 @@ class ScienceMediaFallbackTests(unittest.TestCase):
         ])
         self.assertEqual(ranks["File:Recovered blood smear.jpg"], 0)
 
+    def test_empty_commons_search_page_uses_all_backoff_retries(self):
+        calls = []
+        delays = []
+        responses = [
+            {"query": {"search": []}},
+            {"query": {"search": []}},
+            {"query": {"search": []}},
+            {"query": {"search": [{"title": "File:Recovered after backoff.jpg"}]}},
+        ]
+
+        def fake_api(params):
+            calls.append(params["srsearch"])
+            return responses.pop(0)
+
+        import science_media_search
+        original_sleep = science_media_search.time.sleep
+        science_media_search.time.sleep = delays.append
+        try:
+            items, ranks = collect_search_items(
+                "human blood cells microscopy", fake_api, max_results=1
+            )
+        finally:
+            science_media_search.time.sleep = original_sleep
+
+        self.assertEqual(calls, [
+            "human blood cells microscopy",
+            "human blood cells microscopy",
+            "human blood cells microscopy",
+            "human blood cells microscopy",
+        ])
+        self.assertEqual(delays, [0.5, 1.5, 3.0])
+        self.assertEqual([item["title"] for item in items], [
+            "File:Recovered after backoff.jpg"
+        ])
+        self.assertEqual(ranks["File:Recovered after backoff.jpg"], 0)
+
     def test_alias_search_reserves_half_the_budget_for_specific_fallbacks(self):
         calls = []
 
