@@ -169,12 +169,15 @@ class ScienceMediaFallbackTests(unittest.TestCase):
         self.assertEqual(titles, [
             f"File:primary-{index}.jpg" for index in range(5)
         ] + [
-            f"File:fallback-{index}.jpg" for index in range(5)
+            f"File:fallback-{index}.jpg" for index in range(3)
+        ] + [
+            f"File:fallback-{index}.jpg" for index in range(2)
         ])
         self.assertEqual(len(ranks), 10)
         self.assertEqual(calls, [
             "human blood cells microscopy",
             "blood cells microscope photograph",
+            "human blood smear microscopy",
         ])
 
     def test_alias_search_reserves_half_the_budget_for_specific_fallbacks(self):
