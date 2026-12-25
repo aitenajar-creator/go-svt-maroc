@@ -247,7 +247,8 @@ def candidate_rejection_reason(query, title, description, license_name, author_n
 
     # Reject explicitly non-human specimens in queries that request human anatomy.
     if any(key in normalized_query for key in ("human heart", "human lungs", "human digestive",
-                                                "human brain", "human kidneys", "human skeleton")):
+                                                "human brain", "human kidneys", "human skeleton",
+                                                "human neuron", "human blood")):
         # Commons search often returns comparative anatomy and veterinary
         # specimens. Exclude explicit non-human taxa while allowing generic
         # anatomy photographs whose metadata does not identify a species.
@@ -297,6 +298,9 @@ def candidate_rejection_reason(query, title, description, license_name, author_n
             # animal or human micrographs returned for a plant-cell query.
             "plant cell": r"plant|chloroplast|elodea|leaf",
             "stomata": r"stoma|stomata",
+            # Blood-smear searches must resolve to blood cells or a blood film,
+            # not merely an unrelated title whose description mentions blood.
+            "blood smear": r"blood smear|blood film|erythrocyte|erythrocytes|leukocyte|leukocytes|red blood cell|white blood cell|hematology|haematology",
             "blood": r"blood|erythrocyte|leukocyte|hemoglobin|haemoglobin|hematology|haematology|hematocyte|haematocyte",
             "alveoli": r"alveol|alveolus|lung",
             "onion epidermis": r"onion|allium|epiderm",
@@ -311,6 +315,14 @@ def candidate_rejection_reason(query, title, description, license_name, author_n
                         if key in normalized_query), None)
         if subject and not re.search(subject, searchable):
             return "microscopy_subject_mismatch"
+
+    # A blood-smear result must not be a generic unicellular-eukaryote
+    # micrograph, even if its long description happens to contain "blood".
+    if "blood smear" in normalized_query and re.search(
+        r"unicellular eukaryot|protozoa|amoeba|paramecium|yeast|alga(?:e)?",
+        searchable,
+    ):
+        return "blood_smear_subject_mismatch"
 
     return None
 
