@@ -130,6 +130,34 @@ class ScienceMediaFallbackTests(unittest.TestCase):
                 self.assertTrue(FALLBACK_QUERIES[query])
 
 
+    def test_human_epithelial_and_muscle_searches_reject_explicit_non_human_specimens(self):
+        cases = (
+            ("human epithelial tissue histology microscope", "Mouse intestinal epithelium histology"),
+            ("human muscle tissue histology microscopy", "Rabbit skeletal muscle histology"),
+        )
+        for query, title in cases:
+            with self.subTest(query=query, title=title):
+                self.assertEqual(
+                    candidate_rejection_reason(
+                        query, title, "Histology micrograph",
+                        "CC BY 4.0", "Photographer",
+                    ),
+                    "non_human_specimen",
+                )
+
+        self.assertIsNone(candidate_rejection_reason(
+            "human epithelial tissue histology microscope",
+            "Human stratified squamous epithelium histology micrograph",
+            "Human tissue section under light microscopy",
+            "CC BY 4.0", "Photographer",
+        ))
+        self.assertIsNone(candidate_rejection_reason(
+            "human muscle tissue histology microscopy",
+            "Human skeletal muscle fibers histology micrograph",
+            "Human tissue section under light microscopy",
+            "CC BY 4.0", "Photographer",
+        ))
+
     def test_human_neuron_search_rejects_explicit_non_human_specimens(self):
         self.assertEqual(
             candidate_rejection_reason(
