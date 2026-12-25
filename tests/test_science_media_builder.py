@@ -119,6 +119,31 @@ class ScienceMediaFallbackTests(unittest.TestCase):
                 self.assertTrue(FALLBACK_QUERIES[query])
 
 
+    def test_missing_neuron_and_human_organ_topics_have_specific_aliases(self):
+        expected_aliases = {
+            "human neuron histology microscopy micrograph": (
+                "multipolar neuron histology microscope",
+                "motor neuron histology micrograph",
+                "cerebellum Purkinje neuron histology",
+            ),
+            "human lungs respiratory system anatomy specimen": (
+                "human lung dissection anatomical specimen",
+                "human lung anatomy teaching model photograph",
+            ),
+            "human digestive system anatomy specimen": (
+                "human digestive tract anatomical dissection",
+                "human digestive organs teaching model photograph",
+            ),
+            "human kidneys urinary system anatomy specimen": (
+                "human kidney dissection anatomical specimen",
+                "human renal system teaching model photograph",
+            ),
+        }
+        for query, aliases in expected_aliases.items():
+            with self.subTest(query=query):
+                self.assertTrue(set(aliases).issubset(FALLBACK_QUERIES[query]))
+
+
     def test_every_builder_topic_has_fallback_search_terms(self):
         import ast
         builder = ast.parse((ROOT / "_tools" / "build_science_media.py").read_text(encoding="utf-8"))
