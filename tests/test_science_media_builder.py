@@ -130,6 +130,41 @@ class ScienceMediaFallbackTests(unittest.TestCase):
                 self.assertTrue(FALLBACK_QUERIES[query])
 
 
+    def test_generic_blood_and_epithelial_topics_reject_disease_specific_images(self):
+        cases = (
+            (
+                "human blood cells microscopy",
+                "Red blood cells infected with malaria",
+                "Plasmodium parasites in erythrocytes",
+            ),
+            (
+                "human epithelial tissue histology microscope",
+                "Sequential sections of colon epithelium near a cancer",
+                "Reduced expression of DNA repair markers near a cancer",
+            ),
+        )
+        for query, title, description in cases:
+            with self.subTest(query=query):
+                self.assertEqual(
+                    candidate_rejection_reason(
+                        query, title, description, "CC BY 4.0", "Photographer"
+                    ),
+                    "disease_specific_specimen",
+                )
+
+        self.assertIsNone(candidate_rejection_reason(
+            "human blood cells microscopy",
+            "Human peripheral blood smear with erythrocytes and leukocytes",
+            "Normal human blood film under light microscopy",
+            "CC BY 4.0", "Photographer",
+        ))
+        self.assertIsNone(candidate_rejection_reason(
+            "human epithelial tissue histology microscope",
+            "Human stratified squamous epithelium histology micrograph",
+            "Normal human epithelial tissue under light microscopy",
+            "CC BY 4.0", "Photographer",
+        ))
+
     def test_human_epithelial_and_muscle_searches_reject_explicit_non_human_specimens(self):
         cases = (
             ("human epithelial tissue histology microscope", "Mouse intestinal epithelium histology"),
