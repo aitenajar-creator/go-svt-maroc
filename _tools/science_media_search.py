@@ -284,7 +284,7 @@ def candidate_rejection_reason(query, title, description, license_name, author_n
             # animal or human micrographs returned for a plant-cell query.
             "plant cell": r"plant|chloroplast|elodea|leaf",
             "stomata": r"stoma|stomata",
-            "blood": r"blood|erythrocyte|leukocyte|hemoglobin|haemat",
+            "blood": r"blood|erythrocyte|leukocyte|hemoglobin|haemoglobin|hematology|haematology|hematocyte|haematocyte",
             "alveoli": r"alveol|alveolus|lung",
             "onion epidermis": r"onion|allium|epiderm",
             "mesophyll": r"mesophyll|leaf|chloroplast",
