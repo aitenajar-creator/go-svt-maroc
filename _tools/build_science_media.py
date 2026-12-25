@@ -64,7 +64,15 @@ cache_dir = Path('science-media-cache')
 cache_dir.mkdir(parents=True, exist_ok=True)
 for query in QUERIES:
     try:
-        search_items, search_rank = collect_search_items(query, api)
+        # Strict anatomy screening rejects many comparative/veterinary Commons hits.
+        # Give human organ and peripheral-blood queries a wider candidate pool.
+        expanded_search = any(token in query.lower() for token in (
+            "human heart", "human lungs", "human digestive", "human brain",
+            "human kidneys", "human blood smear",
+        ))
+        search_items, search_rank = collect_search_items(
+            query, api, max_results=60 if expanded_search else 30
+        )
         titles = [item.get("title") for item in search_items]
         if not titles:
             catalogue[query] = {"error": "No matching files found on Wikimedia Commons"}
