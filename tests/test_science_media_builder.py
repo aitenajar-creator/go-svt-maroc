@@ -153,11 +153,17 @@ class ScienceMediaFallbackTests(unittest.TestCase):
                 ] + [
                     {"title": f"File:primary-{index}.jpg"} for index in range(20)
                 ]
-            else:
+            elif query == "blood cells microscope photograph":
                 results = [
                     {"title": f"File:audio-{index}.ogg"} for index in range(4)
                 ] + [
                     {"title": f"File:fallback-{index}.jpg"} for index in range(20)
+                ]
+            else:
+                results = [
+                    {"title": f"File:other-audio-{index}.ogg"} for index in range(2)
+                ] + [
+                    {"title": f"File:second-fallback-{index}.jpg"} for index in range(20)
                 ]
             return {"query": {"search": results}}
 
@@ -171,7 +177,7 @@ class ScienceMediaFallbackTests(unittest.TestCase):
         ] + [
             f"File:fallback-{index}.jpg" for index in range(3)
         ] + [
-            f"File:fallback-{index}.jpg" for index in range(2)
+            f"File:second-fallback-{index}.jpg" for index in range(2)
         ])
         self.assertEqual(len(ranks), 10)
         self.assertEqual(calls, [
