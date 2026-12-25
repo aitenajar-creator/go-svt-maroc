@@ -138,6 +138,16 @@ class ScienceMediaFallbackTests(unittest.TestCase):
                 "Plasmodium parasites in erythrocytes",
             ),
             (
+                "human blood cells microscopy",
+                "Human Blood (Child) with Anisocytosis",
+                "Peripheral blood smear showing anisocytosis",
+            ),
+            (
+                "human blood smear microscope red white blood cells",
+                "Peripheral blood film with sickle cells",
+                "Sickle-cell disease morphology in erythrocytes",
+            ),
+            (
                 "human epithelial tissue histology microscope",
                 "Sequential sections of colon epithelium near a cancer",
                 "Reduced expression of DNA repair markers near a cancer",
