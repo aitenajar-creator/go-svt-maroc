@@ -68,7 +68,10 @@ for query in QUERIES:
         # Give human organ and peripheral-blood queries a wider candidate pool.
         expanded_search = any(token in query.lower() for token in (
             "human heart", "human lungs", "human digestive", "human brain",
-            "human kidneys", "human blood smear",
+            "human kidneys", "human blood smear", "human neuron",
+            "human epithelial", "human muscle", "mitosis onion root tip",
+            "leaf stomata light microscope", "leaf mesophyll chloroplast",
+            "lung alveoli histology",
         ))
         search_items, search_rank = collect_search_items(
             query, api, max_results=60 if expanded_search else 30
