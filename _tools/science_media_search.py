@@ -253,7 +253,19 @@ def candidate_rejection_reason(query, title, description, license_name, author_n
     # Reject explicitly non-human specimens in queries that request human anatomy.
     if any(key in normalized_query for key in ("human heart", "human lungs", "human digestive",
                                                 "human brain", "human kidneys", "human skeleton")):
-        non_human = r"\b(dog|canine|cat|feline|horse|equine|cow|bovine|sheep|ovine|pig|porcine|rat|mouse|rabbit|avian)\b"
+        # Commons search often returns comparative anatomy and veterinary
+        # specimens. Exclude explicit non-human taxa while allowing generic
+        # anatomy photographs whose metadata does not identify a species.
+        non_human = (
+            r"\b(dog|canine|cat|feline|horse|equine|cow|bovine|sheep|ovine|"
+            r"goat|caprine|deer|cervid|elk|moose|pig|porcine|boar|swine|"
+            r"rat|mouse|mice|rabbit|hare|guinea pig|hamster|squirrel|"
+            r"crane|bird|avian|chicken|hen|rooster|turkey|duck|goose|"
+            r"fish|shark|salmon|trout|frog|toad|amphibian|reptile|"
+            r"snake|lizard|turtle|tortoise|crocodile|alligator|"
+            r"monkey|primate|chimpanzee|gorilla|orangutan|elephant|"
+            r"dolphin|whale|seal|sea lion|bat|fox|wolf|bear|lion|tiger)\b"
+        )
         if re.search(non_human, searchable):
             return "non_human_specimen"
 
