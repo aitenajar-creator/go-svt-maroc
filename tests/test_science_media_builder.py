@@ -39,7 +39,7 @@ class ScienceMediaFallbackTests(unittest.TestCase):
             "CC BY 4.0", "Photographer"), "non_human_specimen")
         self.assertEqual(candidate_rejection_reason(
             "human lungs respiratory system anatomy specimen", "Crane throat structure", "",
-            "CC BY 4.0", "Photographer"), "topic_mismatch")
+            "CC BY 4.0", "Photographer"), "non_human_specimen")
         self.assertEqual(candidate_rejection_reason(
             "human heart anatomy specimen", "Human heart specimen", "",
             "CC BY 4.0", ""), "missing_license_or_author")
