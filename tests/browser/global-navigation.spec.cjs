@@ -385,17 +385,30 @@ test('laboratory mobile navigation closes on Escape and outside clicks with sync
 test('phase 2 visual review captures desktop and mobile navigation states',async({page})=>{
   const fs=require('node:fs');
   fs.mkdirSync('test-results/browser/phase-2-visual-review',{recursive:true});
-  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  const heroImageUrl='https://images.unsplash.com/photo-1576086213369-97a306d36557?auto=format&fit=crop&w=1200&q=88';
+  const heroImageFixture='<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#123d32"/><stop offset="1" stop-color="#6f9b75"/></linearGradient><radialGradient id="lens"><stop stop-color="#d8f0e2"/><stop offset=".55" stop-color="#4c8a78"/><stop offset="1" stop-color="#183f39"/></radialGradient></defs><rect width="1200" height="800" fill="url(#bg)"/><g fill="none" stroke="#e8d19a" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" opacity=".92"><path d="M515 170l190 190-95 95-190-190z"/><path d="M610 455l-90 170h300"/><path d="M430 625h490"/></g><circle cx="690" cy="330" r="92" fill="url(#lens)" stroke="#e8d19a" stroke-width="18"/><circle cx="690" cy="330" r="35" fill="#d8f0e2" opacity=".7"/><g fill="#d8f0e2" opacity=".55"><circle cx="190" cy="160" r="10"/><circle cx="1010" cy="190" r="16"/><circle cx="960" cy="610" r="12"/><circle cx="240" cy="610" r="18"/></g></svg>';
+  await page.route('**/*',route=>{
+    const requestUrl=new URL(route.request().url());
+    if(requestUrl.origin==='http://127.0.0.1:8765') return route.continue();
+    if(requestUrl.origin==='https://images.unsplash.com' && requestUrl.pathname==='/photo-1576086213369-97a306d36557'){
+      return route.fulfill({status:200,contentType:'image/svg+xml',body:heroImageFixture});
+    }
+    return route.abort();
+  });
 
   await page.setViewportSize({width:1440,height:1000});
   await page.goto('/index.html');
   await expect(page.locator('.header')).toBeVisible();
   await expect(page.locator('#primary-navigation')).toBeVisible();
+  const heroImage=page.locator('.gs-hero-photo');
+  await expect.poll(()=>heroImage.evaluate(image=>image.complete && image.naturalWidth>0)).toBe(true);
   await page.screenshot({path:'test-results/browser/phase-2-visual-review/header-desktop.png'});
 
   await page.setViewportSize({width:390,height:844});
   await page.reload();
+  await expect.poll(()=>heroImage.evaluate(image=>image.complete && image.naturalWidth>0)).toBe(true);
   const menuButton=page.locator('.mobile-menu-btn');
+  await page.screenshot({path:'test-results/browser/phase-2-visual-review/header-mobile-closed.png'});
   await menuButton.click();
   await expect(page.locator('#primary-navigation')).toBeVisible();
   await expect(menuButton).toHaveAttribute('aria-expanded','true');
