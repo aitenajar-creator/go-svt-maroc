@@ -52,7 +52,22 @@ test('Escape closes the open group and restores focus to the menu control',async
   const teachers=page.locator('[aria-controls="nav-teachers-menu"]');
   await teachers.click();
   await expect(teachers).toHaveAttribute('aria-expanded','true');
+  await page.evaluate(()=>{
+    document.addEventListener('keydown',event=>{
+      if(event.key==='Escape') window.__gosvtEscapeBefore={
+        navActive:document.querySelector('#primary-navigation')?.classList.contains('active'),
+        activeElement:document.activeElement?.outerHTML
+      };
+    },{capture:true});
+  });
   await page.keyboard.press('Escape');
+  console.log('NAV_ESCAPE_FOCUS_DIAGNOSTIC',await page.evaluate(()=>({
+    before:window.__gosvtEscapeBefore,
+    activeElement:document.activeElement?.outerHTML,
+    navActive:document.querySelector('#primary-navigation')?.classList.contains('active'),
+    buttonDisplay:getComputedStyle(document.querySelector('.mobile-menu-btn')).display,
+    buttonTabIndex:document.querySelector('.mobile-menu-btn')?.tabIndex
+  })));
   await expect(teachers).toHaveAttribute('aria-expanded','false');
   await expect(page.locator('#nav-teachers-menu')).toBeHidden();
   await expect(page.locator('#primary-navigation')).toBeHidden();
