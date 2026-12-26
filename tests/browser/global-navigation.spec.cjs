@@ -374,6 +374,9 @@ test('laboratory mobile navigation closes on Escape and outside clicks with sync
   await menuButton.click();
   await expect(nav).toBeVisible();
   const firstLink=nav.locator('a[href]').first();
+  // Keep this document mounted while checking the delegated close handler;
+  // the real navigation destination may not contain the laboratory header.
+  await firstLink.evaluate(link=>link.addEventListener('click',event=>event.preventDefault(),{once:true,capture:true}));
   await firstLink.click();
   await expect(nav).toBeHidden();
   await expect(menuButton).toHaveAttribute('aria-expanded','false');
