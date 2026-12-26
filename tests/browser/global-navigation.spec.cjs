@@ -422,12 +422,17 @@ test('mobile quick tools do not cover the homepage hero learning actions',async(
   await page.goto('/index.html');
   const tools=page.locator('body:has(.gs-hero) .gs-fab-group');
   const actions=page.locator('.gs-hero .hero-buttons');
+  const visual=page.locator('.gs-hero .gs-hero-visual');
   await expect(tools).toBeVisible();
   await expect(actions).toBeVisible();
+  await expect(visual).toBeVisible();
   const toolsBox=await tools.boundingBox();
   const actionsBox=await actions.boundingBox();
+  const visualBox=await visual.boundingBox();
   expect(toolsBox).not.toBeNull();
   expect(actionsBox).not.toBeNull();
+  expect(visualBox).not.toBeNull();
+  expect(toolsBox.y+toolsBox.height).toBeLessThan(visualBox.y);
   expect(toolsBox.y+toolsBox.height).toBeLessThan(actionsBox.y);
   await page.locator('.mobile-menu-btn').click();
   await expect(tools).toBeHidden();
