@@ -94,14 +94,17 @@ test('navigation accessibility labels follow Arabic and French language changes'
   await page.goto('/index.html');
   const menuButton=page.locator('.mobile-menu-btn');
   const nav=page.locator('#primary-navigation');
+  await expect(nav).toHaveAttribute('aria-label','Navigation principale');
+  await expect(menuButton).toHaveAttribute('aria-label','Ouvrir le menu principal');
+  await menuButton.click();
+  await expect(menuButton).toHaveAttribute('aria-label','Fermer le menu principal');
+  await page.locator('.lang-switcher').click();
   await expect(nav).toHaveAttribute('aria-label','التنقل الرئيسي');
   await expect(menuButton).toHaveAttribute('aria-label','فتح القائمة الرئيسية');
   await menuButton.click();
   await expect(menuButton).toHaveAttribute('aria-label','إغلاق القائمة الرئيسية');
   await page.locator('.lang-switcher').click();
   await expect(nav).toHaveAttribute('aria-label','Navigation principale');
-  await expect(menuButton).toHaveAttribute('aria-label','Fermer le menu principal');
-  await menuButton.click();
   await expect(menuButton).toHaveAttribute('aria-label','Ouvrir le menu principal');
 });
 
