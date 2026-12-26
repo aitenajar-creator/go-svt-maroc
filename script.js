@@ -1165,8 +1165,11 @@ function setupNavigation() {
 
         // Return focus to a visible control: the menu button on mobile,
         // or the submenu trigger on desktop (where the menu button is hidden).
-        if (mobileMenuWasOpen && menuButton && window.getComputedStyle(menuButton).display !== 'none') {
-            menuButton.focus();
+        if (mobileMenuWasOpen && menuButton) {
+            // The menu was opened through the mobile control, so restore focus
+            // to that control after closing the navigation, without relying on
+            // a computed-style check that can be stale during responsive changes.
+            menuButton.focus({ preventScroll: true });
         } else if (openToggle) {
             openToggle.focus();
         }
