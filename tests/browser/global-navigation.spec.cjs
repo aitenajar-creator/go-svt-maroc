@@ -256,6 +256,13 @@ test('independent school and management workspaces expose keyboard skip navigati
     expect(new URL(page.url()).pathname, path+' should remain on the requested document').toBe(path);
     const documentHtml=await response.text();
     expect(documentHtml, path+' HTML response should contain skip-link markup').toContain('class="a11y-skip-link"');
+    const domState=await page.evaluate(()=>({
+      href:location.href,
+      title:document.title,
+      skipCount:document.querySelectorAll('.a11y-skip-link').length,
+      bodyStart:document.body?.innerHTML.slice(0,500)||''
+    }));
+    expect(domState.skipCount, path+' parsed DOM should retain the skip link: '+JSON.stringify(domState)).toBe(1);
     const skip=page.locator('.a11y-skip-link');
     const main=page.locator('#'+id);
     await expect(skip, path+' should expose a keyboard skip link').toHaveAttribute('href','#'+id);
