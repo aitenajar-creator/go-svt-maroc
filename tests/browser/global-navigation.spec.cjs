@@ -1,0 +1,61 @@
+const {test,expect}=require('@playwright/test');
+
+test('global navigation preserves every destination and groups related journeys',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  await page.goto('/index.html');
+  const nav=page.locator('#primary-navigation');
+  await expect(nav).toBeVisible();
+  const expected=[
+    '#accueil','#cours','#exercices','#examens','#quiz','#resumes','#student-space',
+    'platform.html','/mobile-app.html','/professional-exam/','teacher-public-library.html',
+    'teacher-community.html','/svt/','#fiches','#revision','#documents','#ressources',
+    '#divers','/laboratory.html','/education-updates.html','#contact'
+  ];
+  const actual=await nav.locator('a').evaluateAll(links=>links.map(link=>link.getAttribute('href')));
+  expect(actual).toHaveLength(expected.length);
+  for(const href of expected) expect(actual.filter(value=>value===href)).toHaveLength(1);
+  await expect(nav.locator('.nav-group')).toHaveCount(4);
+});
+
+test('mobile menu and nested navigation expose accurate accessible states',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/index.html');
+  const nav=page.locator('#primary-navigation');
+  const menuButton=page.locator('.mobile-menu-btn');
+  await expect(menuButton).toBeVisible();
+  await expect(menuButton).toHaveAttribute('aria-expanded','false');
+  await expect(nav).toBeHidden();
+  await menuButton.click();
+  await expect(menuButton).toHaveAttribute('aria-expanded','true');
+  await expect(nav).toBeVisible();
+
+  const learning=nav.locator('[aria-controls="nav-learning-menu"]');
+  const submenu=nav.locator('#nav-learning-menu');
+  await expect(learning).toHaveAttribute('aria-expanded','false');
+  await expect(submenu).toBeHidden();
+  await learning.click();
+  await expect(learning).toHaveAttribute('aria-expanded','true');
+  await expect(submenu).toBeVisible();
+  await nav.locator('a[href="#cours"]').click();
+  await expect(page).toHaveURL(/#cours$/);
+  await expect(nav).toBeHidden();
+  await expect(menuButton).toHaveAttribute('aria-expanded','false');
+});
+
+test('Escape closes the open group and restores focus to the menu control',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/index.html');
+  const menuButton=page.locator('.mobile-menu-btn');
+  await menuButton.click();
+  const teachers=page.locator('[aria-controls="nav-teachers-menu"]');
+  await teachers.click();
+  await expect(teachers).toHaveAttribute('aria-expanded','true');
+  await page.keyboard.press('Escape');
+  await expect(teachers).toHaveAttribute('aria-expanded','false');
+  await expect(page.locator('#nav-teachers-menu')).toBeHidden();
+  await expect(page.locator('#primary-navigation')).toBeHidden();
+  await expect(menuButton).toHaveAttribute('aria-expanded','false');
+  await expect(menuButton).toBeFocused();
+});
