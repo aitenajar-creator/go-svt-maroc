@@ -263,6 +263,10 @@ test('independent school and management workspaces expose keyboard skip navigati
       bodyStart:document.body?.innerHTML.slice(0,500)||''
     }));
     expect(domState.skipCount, path+' parsed DOM should retain the skip link: '+JSON.stringify(domState)).toBe(1);
+    if(path==='/school-guardian.html'){
+      expect(domState.title).toBe('فضاء ولي الأمر | GO SVT Maroc');
+      await expect(page.getByRole('navigation',{name:'أقسام فضاء ولي الأمر'})).toBeVisible();
+    }
     const skip=page.locator('.a11y-skip-link');
     const main=page.locator('#'+id);
     await expect(skip, path+' should expose a keyboard skip link').toHaveAttribute('href','#'+id);
