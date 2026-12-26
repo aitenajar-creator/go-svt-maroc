@@ -300,3 +300,19 @@ test('public teacher library labels its navigation and supports keyboard skip fo
   await expect(page).toHaveURL(/#main-content$/);
   await expect(main).toBeFocused();
 });
+
+test('lesson reader provides a focusable main landmark beneath its reading toolbar',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  const response=await page.goto('/lesson-reader.html');
+  expect(response?.status()).toBe(200);
+  const skip=page.locator('.a11y-skip-link');
+  const main=page.locator('#lesson-main-content');
+  await expect(page.locator('header.top')).toBeVisible();
+  await expect(skip).toHaveAttribute('href','#lesson-main-content');
+  await expect(main).toHaveAttribute('tabindex','-1');
+  await expect(main.locator('#lesson-status')).toBeVisible();
+  await skip.focus();
+  await skip.click();
+  await expect(page).toHaveURL(/#lesson-main-content$/);
+  await expect(main).toBeFocused();
+});
