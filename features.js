@@ -272,20 +272,22 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 // ===== الدفعة 3: قائمة الهاتف + الوضع الليلي =====
 
-// إغلاق قائمة الهاتف عند النقر خارجها
-document.addEventListener('click', e => {
-    const nav = document.querySelector('.main-nav');
-    if (!nav || !nav.classList.contains('active')) return;
-    if (e.target.closest('.main-nav, .mobile-menu-btn')) return;
-    nav.classList.remove('active');
-});
+// Legacy mobile navigation is retained only for pages that do not use
+// the accessible primary-navigation controller in script.js.
+if (!document.getElementById('primary-navigation')) {
+    document.addEventListener('click', e => {
+        const nav = document.querySelector('.main-nav');
+        if (!nav || !nav.classList.contains('active')) return;
+        if (e.target.closest('.main-nav, .mobile-menu-btn')) return;
+        nav.classList.remove('active');
+    });
 
-// إغلاق قائمة الهاتف بزر Escape
-document.addEventListener('keydown', e => {
-    if (e.key !== 'Escape') return;
-    const nav = document.querySelector('.main-nav');
-    if (nav) nav.classList.remove('active');
-});
+    document.addEventListener('keydown', e => {
+        if (e.key !== 'Escape') return;
+        const nav = document.querySelector('.main-nav');
+        if (nav) nav.classList.remove('active');
+    });
+}
 
 // تغيير لون شريط المتصفح على الهاتف حسب الوضع
 const baseApplyTheme = applyTheme;
