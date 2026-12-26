@@ -88,6 +88,23 @@ test('clicking the header brand closes the mobile menu and synchronizes ARIA',as
   await expect(menuButton).toHaveAttribute('aria-expanded','false');
 });
 
+test('navigation accessibility labels follow Arabic and French language changes',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/index.html');
+  const menuButton=page.locator('.mobile-menu-btn');
+  const nav=page.locator('#primary-navigation');
+  await expect(nav).toHaveAttribute('aria-label','التنقل الرئيسي');
+  await expect(menuButton).toHaveAttribute('aria-label','فتح القائمة الرئيسية');
+  await menuButton.click();
+  await expect(menuButton).toHaveAttribute('aria-label','إغلاق القائمة الرئيسية');
+  await page.locator('.lang-switcher').click();
+  await expect(nav).toHaveAttribute('aria-label','Navigation principale');
+  await expect(menuButton).toHaveAttribute('aria-label','Fermer le menu principal');
+  await menuButton.click();
+  await expect(menuButton).toHaveAttribute('aria-label','Ouvrir le menu principal');
+});
+
 test('dark-mode mobile navigation keeps an opaque readable menu surface',async({page})=>{
   await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
   await page.addInitScript(()=>localStorage.setItem('gosvt-theme','dark'));
