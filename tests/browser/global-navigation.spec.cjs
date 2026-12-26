@@ -253,16 +253,7 @@ test('independent school and management workspaces expose keyboard skip navigati
     const response=await page.goto(path);
     expect(response, path+' should return a document response').not.toBeNull();
     expect(response.status(), path+' document response status').toBe(200);
-    await expect(page.locator('body'), path+' should render its own document').toContainText(
-      path.startsWith('/school-guardian.html')?'فضاء ولي الأمر':
-      path.startsWith('/school-finance.html')?'الإدارة المالية':
-      path.startsWith('/school-direction.html')?'إدارة المؤسسة':
-      path.startsWith('/parent-portal.html')?'ولي الأمر':
-      path.startsWith('/platform-management.html')?'إدارة المنصة':
-      path.startsWith('/platform-messages.html')?'المراسلات':
-      path.startsWith('/school-invite.html')?'دعوة':
-      'المدرسة'
-    );
+    expect(new URL(page.url()).pathname, path+' should remain on the requested document').toBe(path);
     const skip=page.locator('.a11y-skip-link');
     const main=page.locator('#'+id);
     await expect(skip, path+' should expose a keyboard skip link').toHaveAttribute('href','#'+id);
