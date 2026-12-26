@@ -60,6 +60,20 @@ test('Escape closes the open group and restores focus to the menu control',async
   await expect(menuButton).toBeFocused();
 });
 
+test('dark-mode mobile navigation keeps an opaque readable menu surface',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  await page.addInitScript(()=>localStorage.setItem('gosvt-theme','dark'));
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/index.html');
+  await expect(page.locator('html')).toHaveClass(/gs-dark/);
+  const menuButton=page.locator('.mobile-menu-btn');
+  const nav=page.locator('#primary-navigation');
+  await menuButton.click();
+  await expect(nav).toBeVisible();
+  const background=await nav.evaluate(element=>getComputedStyle(element).backgroundColor);
+  expect(background,'dark-mode mobile menu must not be transparent').not.toBe('rgba(0, 0, 0, 0)');
+});
+
 test('header remains within the viewport at common responsive breakpoints',async({page})=>{
   await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
   for(const width of [320,360,390,768,769,1024,1280]){
