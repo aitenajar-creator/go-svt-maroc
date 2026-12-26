@@ -1068,9 +1068,21 @@ function navigateTo(sectionId, options = {}) {
     // full workspace render alongside the hash/class observers.
 }
 
+function closeNavigationMenus() {
+    document.querySelectorAll('.nav-group.open').forEach(group => {
+        group.classList.remove('open');
+        const button = group.querySelector('.nav-group-toggle');
+        if (button) button.setAttribute('aria-expanded', 'false');
+    });
+}
+
 function toggleMobileMenu() {
-    const nav = document.querySelector('.main-nav');
-    if (nav) nav.classList.toggle('active');
+    const nav = document.getElementById('primary-navigation');
+    const button = document.querySelector('.mobile-menu-btn');
+    if (!nav) return;
+    const isOpen = nav.classList.toggle('active');
+    if (button) button.setAttribute('aria-expanded', String(isOpen));
+    if (!isOpen) closeNavigationMenus();
 }
 
 function setupTabs() {
@@ -1092,6 +1104,22 @@ function setupNavigation() {
     document.documentElement.dataset.gosvtNavigationBound = 'true';
 
     document.addEventListener('click', function (e) {
+        const groupButton = e.target && e.target.closest
+            ? e.target.closest('.nav-group-toggle')
+            : null;
+        if (groupButton) {
+            e.preventDefault();
+            const group = groupButton.closest('.nav-group');
+            if (!group) return;
+            const shouldOpen = !group.classList.contains('open');
+            closeNavigationMenus();
+            if (shouldOpen) {
+                group.classList.add('open');
+                groupButton.setAttribute('aria-expanded', 'true');
+            }
+            return;
+        }
+
         const anchor = e.target && e.target.closest
             ? e.target.closest('a[href^="#"]')
             : null;
@@ -1101,8 +1129,38 @@ function setupNavigation() {
         const id = href.slice(1);
         if (!id || !document.getElementById(id)) return;
 
+        if (anchor.closest('.main-nav')) {
+            closeNavigationMenus();
+            const nav = document.getElementById('primary-navigation');
+            if (nav) nav.classList.remove('active');
+            const menuButton = document.querySelector('.mobile-menu-btn');
+            if (menuButton) menuButton.setAttribute('aria-expanded', 'false');
+        }
+
         e.preventDefault();
         navigateTo(id);
+    });
+
+    document.addEventListener('click', function (e) {
+        if (e.target && !e.target.closest('.header')) {
+            closeNavigationMenus();
+            const nav = document.getElementById('primary-navigation');
+            if (nav) nav.classList.remove('active');
+            const menuButton = document.querySelector('.mobile-menu-btn');
+            if (menuButton) menuButton.setAttribute('aria-expanded', 'false');
+        }
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        closeNavigationMenus();
+        const nav = document.getElementById('primary-navigation');
+        if (nav) nav.classList.remove('active');
+        const menuButton = document.querySelector('.mobile-menu-btn');
+        if (menuButton) {
+            menuButton.setAttribute('aria-expanded', 'false');
+            menuButton.focus();
+        }
     });
 
     // Keep the visible section synchronized with browser Back/Forward navigation.

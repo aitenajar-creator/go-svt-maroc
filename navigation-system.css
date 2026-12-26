@@ -1,0 +1,50 @@
+/* GO SVT Maroc — single source of truth for the global header and navigation. */
+.header{position:sticky;inset-block-start:0;z-index:1100;padding:.55rem 0;color:#fff;background:linear-gradient(105deg,rgba(12,63,48,.98),rgba(30,111,76,.96));box-shadow:0 8px 24px rgba(8,35,25,.16)}
+.header .container{display:grid;grid-template-columns:minmax(190px,auto) minmax(0,1fr) auto;grid-template-areas:"brand nav actions";align-items:center;column-gap:clamp(.65rem,1.4vw,1.25rem);row-gap:.6rem}
+.header .logo{grid-area:brand;min-width:0;max-width:100%}
+.header .logo h1{margin:0;white-space:nowrap;line-height:1.2;font-size:clamp(1.12rem,1.7vw,1.55rem)}
+.header .logo p{margin:.2rem 0 0;white-space:normal;font-size:.78rem;line-height:1.45;opacity:.9}
+.header .header-actions{grid-area:actions;display:flex;align-items:center;justify-self:end;gap:.5rem;margin:0}
+.header .lang-switcher{min-height:40px;padding:.4rem .8rem;border:1px solid rgba(255,255,255,.65);border-radius:10px;background:#fff;color:#17533c;font:700 .85rem 'Cairo',sans-serif}
+.header .mobile-menu-btn{display:none}
+.header .main-nav{grid-area:nav;display:block;min-width:0;width:100%;position:relative}
+.header .main-nav>ul{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:.2rem .3rem;margin:0;padding:0;list-style:none}
+.header .main-nav li{position:relative;min-width:0;list-style:none}
+.header .main-nav a,.header .nav-group-toggle{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:39px;padding:.38rem .58rem;border:0;border-radius:10px;color:#fff;background:transparent;text-decoration:none;font:700 .84rem/1.45 'Cairo',sans-serif;text-align:center;white-space:nowrap;cursor:pointer;transition:background-color .16s ease,color .16s ease}
+.header .main-nav a:hover,.header .main-nav a:focus-visible,.header .main-nav a.active,.header .nav-group-toggle:hover,.header .nav-group-toggle:focus-visible,.header .nav-group.open>.nav-group-toggle,.header .nav-group:has(.nav-submenu a.active)>.nav-group-toggle{color:#fff;background:rgba(255,255,255,.17)}
+.header .nav-group-toggle::after{content:"";width:7px;height:7px;flex:0 0 7px;border-inline-end:1.7px solid currentColor;border-block-end:1.7px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .16s ease}
+.header .nav-group.open>.nav-group-toggle::after{transform:translateY(2px) rotate(225deg)}
+.header .main-nav .nav-submenu{display:none;position:absolute;inset-block-start:calc(100% + 7px);inset-inline-start:0;z-index:1110;min-width:220px;max-width:min(320px,calc(100vw - 32px));max-height:min(70vh,520px);overflow:auto;overscroll-behavior:contain;margin:0;padding:.45rem;list-style:none;gap:.15rem;border:1px solid #dce9df;border-radius:13px;background:#fff;box-shadow:0 14px 34px rgba(7,38,25,.2)}
+.header .nav-group.open>.nav-submenu{display:grid;grid-template-columns:1fr}
+.header .main-nav .nav-submenu a{display:flex;width:100%;justify-content:flex-start;min-height:40px;padding:.5rem .7rem;border-radius:8px;color:#234b36;background:transparent;text-align:start;white-space:normal;overflow-wrap:anywhere}
+.header .main-nav .nav-submenu a:hover,.header .main-nav .nav-submenu a:focus-visible,.header .main-nav .nav-submenu a.active{color:#174b34;background:#eaf4ed}
+.header :focus-visible{outline:3px solid #f2cf78;outline-offset:2px}
+@media(hover:hover) and (min-width:769px){.header .nav-group:hover>.nav-submenu{display:grid}}
+@media(max-width:1100px) and (min-width:769px){.header .container{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand actions" "nav nav"}.header .main-nav>ul{justify-content:center}}
+@media(max-width:768px){
+.header{padding:.5rem 0}
+.header .container{position:relative;display:flex;flex-wrap:nowrap;justify-content:space-between;gap:.5rem}
+.header .logo{flex:1 1 auto;min-width:0}
+.header .logo h1{font-size:clamp(1.02rem,4.3vw,1.32rem)}
+.header .logo p{font-size:.7rem}
+.header .header-actions{flex:0 0 auto;gap:.4rem}
+.header .lang-switcher{min-height:39px;padding:.35rem .62rem;font-size:.78rem}
+.header .mobile-menu-btn{display:flex;flex:0 0 42px;align-items:center;justify-content:center;width:42px;height:42px;padding:8px;border:1px solid rgba(255,255,255,.4);border-radius:11px;background:rgba(255,255,255,.08);cursor:pointer}
+.header .mobile-menu-btn span{display:block;width:21px;height:2px;margin:2.5px 0;border-radius:2px;background:#fff;transition:transform .16s ease,opacity .16s ease}
+.header .mobile-menu-btn[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.header .mobile-menu-btn[aria-expanded="true"] span:nth-child(2){opacity:0}
+.header .mobile-menu-btn[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.header .main-nav{display:none;position:absolute;inset-block-start:calc(100% + 8px);inset-inline:0;z-index:1110;width:auto;max-height:min(78dvh,680px);overflow-y:auto;padding:.7rem;border:1px solid rgba(255,255,255,.18);border-radius:15px;background:#124b37;box-shadow:0 18px 38px rgba(4,30,20,.28);overscroll-behavior:contain}
+.header .main-nav.active{display:block}
+.header .main-nav>ul{display:grid;grid-template-columns:1fr;align-items:stretch;gap:.3rem}
+.header .main-nav>ul>li,.header .main-nav>ul>li>a,.header .main-nav .nav-group-toggle{width:100%}
+.header .main-nav>ul>li>a,.header .nav-group-toggle{display:flex;justify-content:space-between;min-height:44px;padding:.55rem .75rem;text-align:start;white-space:normal}
+.header .main-nav .nav-submenu{position:static;min-width:0;max-width:none;max-height:none;overflow:visible;margin:.25rem 0 .35rem;padding:.35rem;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:rgba(255,255,255,.08);box-shadow:none}
+.header .main-nav .nav-submenu a{min-height:42px;padding:.55rem .7rem;color:#fff;background:rgba(255,255,255,.06)}
+.header .main-nav .nav-submenu a:hover,.header .main-nav .nav-submenu a:focus-visible,.header .main-nav .nav-submenu a.active{color:#fff;background:rgba(255,255,255,.18)}
+}
+@media(max-width:360px){.header .logo h1{font-size:1rem}.header .logo p{font-size:.64rem}.header .lang-switcher{padding:.3rem .48rem}}
+html.gs-dark .header .nav-submenu{border-color:#314d3b;background:#17271e}
+html.gs-dark .header .nav-submenu a{color:#e2eee5}
+html.gs-dark .header .nav-submenu a:hover,html.gs-dark .header .nav-submenu a.active{background:#294735}
+@media(prefers-reduced-motion:reduce){.header *{transition:none!important}}
