@@ -6,9 +6,7 @@
   --gs-visual-gold:#f3c969;
 }
 body{background:#f4f8f5}
-.header{background:linear-gradient(105deg,rgba(12,63,48,.97),rgba(30,111,76,.92))}
 .logo h1{letter-spacing:-.035em}
-.main-nav a{border-radius:999px}
 .hero{
   position:relative;isolation:isolate;overflow:hidden;
   background-image:linear-gradient(90deg,rgba(8,48,37,.91),rgba(13,83,57,.76)),url('https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=2000&q=85');

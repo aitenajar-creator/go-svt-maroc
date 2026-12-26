@@ -126,11 +126,6 @@ html.gs-dark img, html.gs-dark video, html.gs-dark iframe { filter: invert(1) hu
 /* مساحة في أسفل الصفحة حتى لا تغطي الأزرار آخر بطاقة */
 main { padding-bottom: 80px; }
 
-/* الوصف تحت الشعار في سطر واحد على الشاشات الكبيرة */
-@media (min-width: 1200px) {
-    .header .logo { max-width: none; }
-    .header .logo p { white-space: nowrap; }
-}
 /* =========================================
    الدفعة 3: إصلاحات + الهاتف + الوضع الليلي
    ========================================= */
@@ -170,16 +165,11 @@ main { padding-bottom: 80px; }
     .card-actions > * { flex: 1; justify-content: center; text-align: center; }
 }
 
-@media (max-width: 380px) {
-    .header .logo p { display: none; }
-}
-
 /* ----- الوضع الليلي بألوان مصممة ----- */
 html.gs-dark, html.gs-dark img, html.gs-dark video, html.gs-dark iframe { filter: none; }
 html.gs-dark { color-scheme: dark; background: #0f1a12; }
 html.gs-dark body { background: #0f1a12; color: #e4ece5; }
 
-html.gs-dark .header,
 html.gs-dark .hero { background: linear-gradient(135deg, #1a3a1b, #3d5e2b); }
 html.gs-dark .features { background: #132017; }
 html.gs-dark .footer { background: #0a130c; }
@@ -235,9 +225,6 @@ html.gs-dark .gs-close { background: #2f4a35; color: #e4ece5; }
 html.gs-dark .gs-open-tab,
 html.gs-dark .contact-item a { color: #9fd89a; }
 
-@media (max-width: 768px) {
-    html.gs-dark .main-nav { background: #1a3a1b; }
-}
 /* Navigation dropdowns are maintained centrally in navigation-system.css. */
 /* ===== الدفعة 4: أدوات المراجعة ===== */
 .gs-tools {

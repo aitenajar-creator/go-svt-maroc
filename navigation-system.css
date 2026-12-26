@@ -42,7 +42,11 @@
 .header .main-nav .nav-submenu a{min-height:42px;padding:.55rem .7rem;color:#fff;background:rgba(255,255,255,.06)}
 .header .main-nav .nav-submenu a:hover,.header .main-nav .nav-submenu a:focus-visible,.header .main-nav .nav-submenu a.active{color:#fff;background:rgba(255,255,255,.18)}
 }
-@media(max-width:360px){.header .logo h1{font-size:1rem}.header .logo p{font-size:.64rem}.header .lang-switcher{padding:.3rem .48rem}}
+@media(min-width:1200px){.header .logo p{white-space:nowrap}}
+@media(max-width:380px){.header .logo p{display:none}}
+@media(max-width:360px){.header .logo h1{font-size:1rem}.header .lang-switcher{padding:.3rem .48rem}}
+html.gs-dark .header{background:linear-gradient(135deg,#1a3a1b,#3d5e2b)}
+html.gs-dark .header .main-nav{background:transparent}
 html.gs-dark .header .nav-submenu{border-color:#314d3b;background:#17271e}
 html.gs-dark .header .nav-submenu a{color:#e2eee5}
 html.gs-dark .header .nav-submenu a:hover,html.gs-dark .header .nav-submenu a.active{background:#294735}
