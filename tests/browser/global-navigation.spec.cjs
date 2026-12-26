@@ -265,3 +265,20 @@ test('independent school and management workspaces expose keyboard skip navigati
     await expect(main).toBeFocused();
   }
 });
+
+test('molecular biology laboratory keeps its own header and exposes keyboard skip navigation',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  const response=await page.goto('/student-molecular-lab.html');
+  expect(response?.status()).toBe(200);
+  const header=page.locator('.ml-header');
+  const skip=page.locator('.a11y-skip-link');
+  const main=page.locator('#ml-main-content');
+  await expect(header).toBeVisible();
+  await expect(skip).toHaveAttribute('href','#ml-main-content');
+  await expect(main).toHaveAttribute('tabindex','-1');
+  await skip.focus();
+  await expect(skip).toBeFocused();
+  await skip.click();
+  await expect(page).toHaveURL(/#ml-main-content$/);
+  await expect(main).toBeFocused();
+});
