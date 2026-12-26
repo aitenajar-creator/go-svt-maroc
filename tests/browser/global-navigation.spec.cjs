@@ -316,3 +316,18 @@ test('lesson reader provides a focusable main landmark beneath its reading toolb
   await expect(page).toHaveURL(/#lesson-main-content$/);
   await expect(main).toBeFocused();
 });
+
+test('platform hub skip link moves focus beyond the standalone header',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  const response=await page.goto('/platform.html');
+  expect(response?.status()).toBe(200);
+  const skip=page.locator('.skip');
+  const main=page.locator('#main');
+  await expect(page.locator('header.topbar')).toBeVisible();
+  await expect(skip).toHaveAttribute('href','#main');
+  await expect(main).toHaveAttribute('tabindex','-1');
+  await skip.focus();
+  await skip.click();
+  await expect(page).toHaveURL(/#main$/);
+  await expect(main).toBeFocused();
+});
