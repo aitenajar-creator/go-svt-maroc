@@ -55,7 +55,7 @@ html.gs-dark .header .nav-submenu a:hover,html.gs-dark .header .nav-submenu a.ac
 
 /* Keyboard users can bypass the navigation without changing the visual header. */
 .skip-link{
-  position:absolute;inset-block-start:-5rem;inset-inline-start:1rem;z-index:1200;
+  position:fixed;inset-block-start:-5rem;inset-inline-start:1rem;z-index:1200;
   padding:.7rem 1rem;border-radius:10px;background:#fff;color:#174b34;
   box-shadow:0 5px 18px rgba(0,0,0,.2);font-weight:800;text-decoration:none;
 }
