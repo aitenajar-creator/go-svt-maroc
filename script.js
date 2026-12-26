@@ -1145,7 +1145,10 @@ function setupNavigation() {
 
         const href = anchor.getAttribute('href') || '';
         const id = href.slice(1);
-        if (!id || !document.getElementById(id)) return;
+        const target = id ? document.getElementById(id) : null;
+        // Only section links belong to the app's section router. Anchors such
+        // as the skip link must retain native fragment navigation and focus.
+        if (!target || !target.classList.contains('section')) return;
 
         if (anchor.closest('.main-nav')) {
             closeNavigationMenus();
