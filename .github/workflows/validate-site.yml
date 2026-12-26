@@ -75,6 +75,16 @@ jobs:
       - name: Run browser regression tests with mocked services
         run: npm run test:browser
 
+      # Keep a small, reviewable visual record of the exact header states tested in CI.
+      - name: Retain phase two header review screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase-2-header-visual-review
+          path: test-results/browser/phase-2-visual-review/*.png
+          if-no-files-found: warn
+          retention-days: 14
+
       # Build the same static artifact that Pages will publish. Source checks alone
       # cannot catch Liquid/Jekyll failures or broken generated asset references.
       - name: Generate SEO pages
