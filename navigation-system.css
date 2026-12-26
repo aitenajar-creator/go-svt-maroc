@@ -47,7 +47,7 @@
 @media(max-width:380px){.header .logo p{display:none}}
 @media(max-width:360px){.header .logo h1{font-size:1rem}.header .gs-brand-lockup{gap:.4rem}.header .gs-brand-mark{width:40px;height:40px;flex-basis:40px}.header .gs-brand-name{font-size:1rem}.header .lang-switcher{padding:.3rem .48rem}}
 html.gs-dark .header{background:linear-gradient(135deg,#1a3a1b,#3d5e2b)}
-html.gs-dark .header .main-nav{background:transparent}
+@media(min-width:769px){html.gs-dark .header .main-nav{background:transparent}}
 html.gs-dark .header .nav-submenu{border-color:#314d3b;background:#17271e}
 html.gs-dark .header .nav-submenu a{color:#e2eee5}
 html.gs-dark .header .nav-submenu a:hover,html.gs-dark .header .nav-submenu a.active{background:#294735}
