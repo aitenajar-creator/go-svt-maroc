@@ -1080,4 +1080,8 @@ html.gs-dark .gs-manager-space .gs-manager-tutoring-card{background:linear-gradi
     height: 38px;
     font-size: 1rem;
   }
+  body:has(.mobile-menu-btn[aria-expanded="true"]) .gs-fab-group {
+    visibility: hidden;
+    pointer-events: none;
+  }
 }
