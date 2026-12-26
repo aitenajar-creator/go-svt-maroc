@@ -1056,8 +1056,12 @@ function navigateTo(sectionId, options = {}) {
         link.classList.toggle('active', link.getAttribute('href') === '#' + sectionId);
     });
 
-    const nav = document.querySelector('.main-nav');
-    if (nav) nav.classList.remove('active');
+    const nav = document.getElementById('primary-navigation');
+    if (nav) {
+        nav.classList.remove('active');
+        closeNavigationMenus();
+        updateMobileMenuButton(false);
+    }
 
     if (options.updateHistory !== false && location.hash !== '#' + sectionId) {
         history.pushState({ sectionId }, '', '#' + sectionId);
