@@ -1017,6 +1017,10 @@ function applyLanguage(lang) {
     document.documentElement.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
     document.documentElement.setAttribute('lang', lang);
 
+    const primaryNav = document.getElementById('primary-navigation');
+    if (primaryNav) primaryNav.setAttribute('aria-label', lang === 'ar' ? 'التنقل الرئيسي' : 'Navigation principale');
+    updateMobileMenuButton(!!(primaryNav && primaryNav.classList.contains('active')));
+
     const langBtn = document.getElementById('lang-btn-text');
     if (langBtn) langBtn.textContent = lang === 'ar' ? 'Français' : 'العربية';
 
@@ -1072,16 +1076,25 @@ function closeNavigationMenus() {
     document.querySelectorAll('.nav-group.open').forEach(group => {
         group.classList.remove('open');
         const button = group.querySelector('.nav-group-toggle');
-        if (button) button.setAttribute('aria-expanded', 'false');
+        updateMobileMenuButton(false);
     });
+}
+
+function updateMobileMenuButton(isOpen) {
+    const button = document.querySelector('.mobile-menu-btn');
+    if (!button) return;
+    button.setAttribute('aria-expanded', String(isOpen));
+    const label = currentLang === 'ar'
+        ? (isOpen ? button.dataset.menuCloseAr : button.dataset.menuOpenAr)
+        : (isOpen ? button.dataset.menuCloseFr : button.dataset.menuOpenFr);
+    if (label) button.setAttribute('aria-label', label);
 }
 
 function toggleMobileMenu() {
     const nav = document.getElementById('primary-navigation');
-    const button = document.querySelector('.mobile-menu-btn');
     if (!nav) return;
     const isOpen = nav.classList.toggle('active');
-    if (button) button.setAttribute('aria-expanded', String(isOpen));
+    updateMobileMenuButton(isOpen);
     if (!isOpen) closeNavigationMenus();
 }
 
@@ -1134,7 +1147,7 @@ function setupNavigation() {
             const nav = document.getElementById('primary-navigation');
             if (nav) nav.classList.remove('active');
             const menuButton = document.querySelector('.mobile-menu-btn');
-            if (menuButton) menuButton.setAttribute('aria-expanded', 'false');
+            updateMobileMenuButton(false);
         }
 
         e.preventDefault();
