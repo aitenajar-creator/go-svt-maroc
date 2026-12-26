@@ -1325,6 +1325,9 @@ document.addEventListener('gosvt:languagechange', function (event) {
     const lang = event && event.detail && event.detail.language;
     if (!['ar', 'fr', 'en'].includes(lang)) return;
     currentLang = lang;
+    const primaryNav = document.getElementById('primary-navigation');
+    if (primaryNav) primaryNav.setAttribute('aria-label', lang === 'ar' ? 'التنقل الرئيسي' : 'Navigation principale');
+    updateMobileMenuButton(!!(primaryNav && primaryNav.classList.contains('active')));
     storage.set('gosvt-lang', lang);
     refreshUiTexts();
     reloadAllSections();
@@ -1338,6 +1341,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const savedLang = storage.get('gosvt-lang');
     const unifiedLang = storage.get('gosvt-language');
     if (!['ar', 'fr', 'en'].includes(unifiedLang) && ['ar', 'fr', 'en'].includes(savedLang) && savedLang !== currentLang) applyLanguage(savedLang);
+    const primaryNav = document.getElementById('primary-navigation');
+    if (primaryNav) primaryNav.setAttribute('aria-label', currentLang === 'ar' ? 'التنقل الرئيسي' : 'Navigation principale');
+    updateMobileMenuButton(!!(primaryNav && primaryNav.classList.contains('active')));
 
     buildUI();
     applyTheme(storage.get('gosvt-theme') === 'dark');
