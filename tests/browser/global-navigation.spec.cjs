@@ -1,5 +1,16 @@
 const {test,expect}=require('@playwright/test');
 
+test('keyboard users can skip the global navigation to main content',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  await page.goto('/index.html');
+  await page.keyboard.press('Tab');
+  const skip=page.locator('.skip-link');
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeVisible();
+  await expect(skip).toHaveAttribute('href','#main-content');
+  await expect(page.locator('#main-content')).toHaveAttribute('tabindex','-1');
+});
+
 test('global navigation preserves every destination and groups related journeys',async({page})=>{
   await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
   await page.goto('/index.html');
