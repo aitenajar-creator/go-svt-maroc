@@ -1052,8 +1052,7 @@ function navigateTo(sectionId, options = {}) {
         link.classList.toggle('active', link.getAttribute('href') === '#' + sectionId);
     });
 
-    const nav = document.querySelector('.main-nav');
-    if (nav) nav.classList.remove('active');
+    if (typeof setMobileMenuOpen === 'function') setMobileMenuOpen(false);
 
     if (options.updateHistory !== false && location.hash !== '#' + sectionId) {
         history.pushState({ sectionId }, '', '#' + sectionId);
@@ -1068,9 +1067,18 @@ function navigateTo(sectionId, options = {}) {
     // full workspace render alongside the hash/class observers.
 }
 
+function setMobileMenuOpen(open) {
+    const nav = document.getElementById('primary-navigation');
+    const button = document.querySelector('.gs-site-header .mobile-menu-btn');
+    if (!nav || !button) return;
+    const isOpen = Boolean(open);
+    nav.classList.toggle('active', isOpen);
+    button.setAttribute('aria-expanded', String(isOpen));
+}
+
 function toggleMobileMenu() {
-    const nav = document.querySelector('.main-nav');
-    if (nav) nav.classList.toggle('active');
+    const nav = document.getElementById('primary-navigation');
+    setMobileMenuOpen(!(nav && nav.classList.contains('active')));
 }
 
 function setupTabs() {
