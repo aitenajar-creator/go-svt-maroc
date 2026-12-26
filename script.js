@@ -1327,7 +1327,7 @@ document.addEventListener('gosvt:languagechange', function (event) {
     if (!['ar', 'fr', 'en'].includes(lang)) return;
     currentLang = lang;
     const primaryNav = document.getElementById('primary-navigation');
-    if (primaryNav) primaryNav.setAttribute('aria-label', lang === 'ar' ? 'التنقل الرئيسي' : 'Navigation principale');
+    if (primaryNav) primaryNav.setAttribute('aria-label', lang === 'ar' ? 'التنقل الرئيسي' : (lang === 'en' ? 'Main navigation' : 'Navigation principale'));
     updateMobileMenuButton(!!(primaryNav && primaryNav.classList.contains('active')));
     storage.set('gosvt-lang', lang);
     refreshUiTexts();
