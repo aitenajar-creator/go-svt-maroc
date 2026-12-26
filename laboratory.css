@@ -800,3 +800,47 @@ html[dir="ltr"] .gs-watercycle-arrow{transform:rotate(180deg)}
 .gs-dark .gs-digestive-options button.is-correct{background:#244b30;border-color:#6dbb7b}
 .gs-dark .gs-digestive-options button.is-wrong{background:#512f2b;border-color:#a96a60}
 @media(max-width:560px){.gs-digestive-actions{display:grid;grid-template-columns:1fr}.gs-digestive-options{grid-template-columns:1fr 1fr}}
+
+/* Laboratory header: preserve its independent layout after global homepage CSS was scoped. */
+.gs-lab-page .header{
+  position:sticky;top:0;z-index:1000;padding:.65rem 0;
+  background:linear-gradient(105deg,rgba(12,63,48,.97),rgba(30,111,76,.92));
+}
+.gs-lab-page .header .container{
+  display:flex;flex-wrap:wrap;align-items:center;
+  column-gap:clamp(.75rem,1.8vw,1.5rem);row-gap:.65rem;
+}
+.gs-lab-page .header .logo{flex:0 0 auto;min-width:max-content}
+.gs-lab-page .header .logo h1{font-size:clamp(1.25rem,2vw,1.65rem)}
+.gs-lab-page .header .logo p{white-space:normal}
+.gs-lab-page .header .main-nav{flex:1 1 520px;min-width:0}
+.gs-lab-page .header .main-nav>ul{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.25rem .45rem
+}
+.gs-lab-page .header .main-nav>ul>li{min-width:0}
+.gs-lab-page .header .main-nav a{
+  display:inline-flex;align-items:center;justify-content:center;min-height:38px;
+  padding:.4rem .7rem;white-space:nowrap;font-size:.92rem;border-radius:999px
+}
+.gs-lab-page .header .header-actions{flex:0 0 auto;margin-inline-start:auto}
+.gs-lab-page .header .main-nav .nav-submenu{z-index:1002}
+@media(max-width:900px) and (min-width:769px){
+  .gs-lab-page .header .container{justify-content:center}
+  .gs-lab-page .header .logo{margin-inline-end:auto}
+  .gs-lab-page .header .header-actions{margin-inline-start:0}
+  .gs-lab-page .header .main-nav{order:3;flex:1 0 100%;width:100%}
+  .gs-lab-page .header .main-nav>ul{justify-content:center}
+}
+@media(max-width:768px){
+  .gs-lab-page .header .container{flex-wrap:nowrap;justify-content:space-between;gap:.5rem}
+  .gs-lab-page .header .logo{min-width:0}
+  .gs-lab-page .header .logo h1{font-size:clamp(1.05rem,4.6vw,1.45rem);line-height:1.25}
+  .gs-lab-page .header .logo p{font-size:clamp(.68rem,2.8vw,.82rem)}
+  .gs-lab-page .header .header-actions{margin-inline-start:0;gap:.45rem}
+  .gs-lab-page .header .lang-switcher{padding:.4rem .65rem;font-size:.8rem}
+  .gs-lab-page .header .main-nav{max-height:calc(100dvh - 82px);overflow-y:auto;overscroll-behavior:contain}
+}
+@media(max-width:380px){
+  .gs-lab-page .header .logo p{display:none}
+  .gs-lab-page .header .lang-switcher{padding:.35rem .5rem}
+}
