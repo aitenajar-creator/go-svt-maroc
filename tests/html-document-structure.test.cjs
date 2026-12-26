@@ -33,22 +33,22 @@ test('published HTML documents have a closed non-empty title inside a valid head
 
   for (const file of documents) {
     const source = fs.readFileSync(file, 'utf8');
-    if (!/<html\\b/i.test(source)) continue; // Ignore plain verification tokens and HTML fragments.
+    if (!/<html\b/i.test(source)) continue; // Ignore plain verification tokens and HTML fragments.
 
-    const relative = path.relative(ROOT, file).replace(/\\\\/g, '/');
-    const head = source.match(/<head\\b[^>]*>([\\s\\S]*?)<\\/head\\s*>/i);
+    const relative = path.relative(ROOT, file).replace(/\\/g, '/');
+    const head = source.match(/<head\b[^>]*>([\s\S]*?)<\/head\s*>/i);
     assert.ok(head, relative + ' must close its head before the body');
 
-    const titleOpen = [...head[1].matchAll(/<title\\b[^>]*>/gi)].length;
-    const titleClose = [...head[1].matchAll(/<\\/title\\s*>/gi)].length;
+    const titleOpen = [...head[1].matchAll(/<title\b[^>]*>/gi)].length;
+    const titleClose = [...head[1].matchAll(/<\/title\s*>/gi)].length;
     assert.equal(titleOpen, 1, relative + ' must contain exactly one title start tag in head');
     assert.equal(titleClose, 1, relative + ' must contain exactly one closing title tag in head');
 
-    const title = head[1].match(/<title\\b[^>]*>([\\s\\S]*?)<\\/title\\s*>/i)?.[1]?.trim();
+    const title = head[1].match(/<title\b[^>]*>([\s\S]*?)<\/title\s*>/i)?.[1]?.trim();
     assert.ok(title, relative + ' must have a non-empty document title');
 
-    const headEnd = source.search(/<\\/head\\s*>/i);
-    const bodyStart = source.search(/<body\\b/i);
+    const headEnd = source.search(/<\/head\s*>/i);
+    const bodyStart = source.search(/<body\b/i);
     assert.ok(bodyStart > headEnd, relative + ' must start body after the closed head');
     checked.push(relative);
   }
