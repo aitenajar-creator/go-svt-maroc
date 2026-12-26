@@ -17,9 +17,28 @@ function syncLabMenuAccessibility(isOpen){
  if(label)labMenu.setAttribute('aria-label',label);
 }
 if(labMenu&&labNav){
+ const closeLabMenu=({restoreFocus=false}={})=>{
+  labNav.classList.remove('active');
+  syncLabMenuAccessibility(false);
+  if(restoreFocus&&labMenu.getClientRects().length)labMenu.focus({preventScroll:true});
+ };
  labMenu.addEventListener('click',()=>{
   const isOpen=labNav.classList.toggle('active');
   syncLabMenuAccessibility(isOpen);
+ });
+ // Keep the mobile menu state synchronized when users navigate or click outside.
+ document.addEventListener('click',event=>{
+  const target=event.target;
+  if(!target||!target.closest)return;
+  if(target.closest('.gs-lab-page .main-nav a')){
+   closeLabMenu();
+   return;
+  }
+  if(!target.closest('.gs-lab-page .header')&&labNav.classList.contains('active'))closeLabMenu();
+ });
+ document.addEventListener('keydown',event=>{
+  if(event.key!=='Escape'||!labNav.classList.contains('active'))return;
+  closeLabMenu({restoreFocus:true});
  });
 }
 function setLang(next,syncGlobal=true){
