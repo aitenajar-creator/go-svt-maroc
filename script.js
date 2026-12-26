@@ -1076,7 +1076,7 @@ function closeNavigationMenus() {
     document.querySelectorAll('.nav-group.open').forEach(group => {
         group.classList.remove('open');
         const button = group.querySelector('.nav-group-toggle');
-        updateMobileMenuButton(false);
+        if (button) button.setAttribute('aria-expanded', 'false');
     });
 }
 
@@ -1146,7 +1146,6 @@ function setupNavigation() {
             closeNavigationMenus();
             const nav = document.getElementById('primary-navigation');
             if (nav) nav.classList.remove('active');
-            const menuButton = document.querySelector('.mobile-menu-btn');
             updateMobileMenuButton(false);
         }
 
@@ -1159,8 +1158,7 @@ function setupNavigation() {
             closeNavigationMenus();
             const nav = document.getElementById('primary-navigation');
             if (nav) nav.classList.remove('active');
-            const menuButton = document.querySelector('.mobile-menu-btn');
-            if (menuButton) menuButton.setAttribute('aria-expanded', 'false');
+            updateMobileMenuButton(false);
         }
     });
 
@@ -1174,7 +1172,7 @@ function setupNavigation() {
 
         closeNavigationMenus();
         if (nav) nav.classList.remove('active');
-        if (menuButton) menuButton.setAttribute('aria-expanded', 'false');
+        updateMobileMenuButton(false);
 
         // Return focus to a visible control: the menu button on mobile,
         // or the submenu trigger on desktop (where the menu button is hidden).
