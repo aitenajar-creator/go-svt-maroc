@@ -69,3 +69,17 @@ test('header remains within the viewport at common responsive breakpoints',async
     expect(dimensions.scroll,'header overflows at '+width+'px').toBeLessThanOrEqual(dimensions.client+1);
   }
 });
+
+test('Escape restores focus to the submenu trigger on desktop',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto('/index.html');
+  const teachers=page.locator('[aria-controls="nav-teachers-menu"]');
+  await teachers.click();
+  await expect(teachers).toHaveAttribute('aria-expanded','true');
+  await page.keyboard.press('Escape');
+  await expect(teachers).toHaveAttribute('aria-expanded','false');
+  await expect(page.locator('#nav-teachers-menu')).toBeHidden();
+  await expect(teachers).toBeFocused();
+  await expect(page.locator('.mobile-menu-btn')).toBeHidden();
+});

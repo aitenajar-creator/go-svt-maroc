@@ -1153,13 +1153,22 @@ function setupNavigation() {
 
     document.addEventListener('keydown', function (e) {
         if (e.key !== 'Escape') return;
-        closeNavigationMenus();
         const nav = document.getElementById('primary-navigation');
-        if (nav) nav.classList.remove('active');
         const menuButton = document.querySelector('.mobile-menu-btn');
-        if (menuButton) {
-            menuButton.setAttribute('aria-expanded', 'false');
+        const openToggle = document.querySelector('.nav-group.open > .nav-group-toggle');
+        const mobileMenuWasOpen = !!(nav && nav.classList.contains('active'));
+        if (!mobileMenuWasOpen && !openToggle) return;
+
+        closeNavigationMenus();
+        if (nav) nav.classList.remove('active');
+        if (menuButton) menuButton.setAttribute('aria-expanded', 'false');
+
+        // Return focus to a visible control: the menu button on mobile,
+        // or the submenu trigger on desktop (where the menu button is hidden).
+        if (mobileMenuWasOpen && menuButton && window.getComputedStyle(menuButton).display !== 'none') {
             menuButton.focus();
+        } else if (openToggle) {
+            openToggle.focus();
         }
     });
 
