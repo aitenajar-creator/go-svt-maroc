@@ -1142,7 +1142,7 @@ function setupNavigation() {
     });
 
     document.addEventListener('click', function (e) {
-        if (e.target && !e.target.closest('.header')) {
+        if (e.target && !e.target.closest('.main-nav, .mobile-menu-btn')) {
             closeNavigationMenus();
             const nav = document.getElementById('primary-navigation');
             if (nav) nav.classList.remove('active');
