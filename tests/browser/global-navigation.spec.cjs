@@ -282,3 +282,19 @@ test('molecular biology laboratory keeps its own header and exposes keyboard ski
   await expect(page).toHaveURL(/#ml-main-content$/);
   await expect(main).toBeFocused();
 });
+
+test('public teacher library labels its navigation and supports keyboard skip focus',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  const response=await page.goto('/teacher-public-library.html');
+  expect(response?.status()).toBe(200);
+  const skip=page.locator('.a11y-skip-link');
+  const nav=page.getByRole('navigation',{name:'التنقل في مكتبة الأساتذة'});
+  const main=page.locator('#main-content');
+  await expect(nav).toBeVisible();
+  await expect(skip).toHaveAttribute('href','#main-content');
+  await expect(main).toHaveAttribute('tabindex','-1');
+  await skip.focus();
+  await skip.click();
+  await expect(page).toHaveURL(/#main-content$/);
+  await expect(main).toBeFocused();
+});
