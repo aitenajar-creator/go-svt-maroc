@@ -253,7 +253,12 @@ test('independent school and management workspaces expose keyboard skip navigati
     const response=await page.goto(path);
     expect(response, path+' should return a document response').not.toBeNull();
     expect(response.status(), path+' document response status').toBe(200);
-    expect(new URL(page.url()).pathname, path+' should remain on the requested document').toBe(path);
+    const requestedUrl=new URL(path,'http://127.0.0.1:8765');
+    const currentUrl=new URL(page.url());
+    expect(currentUrl.pathname, path+' should remain on the requested document').toBe(requestedUrl.pathname);
+    if(requestedUrl.pathname==='/school-invite.html'){
+      expect(currentUrl.searchParams.get('token'),'invitation token must remain available to the invitation page').toBe('a'.repeat(64));
+    }
     const documentHtml=await response.text();
     expect(documentHtml, path+' HTML response should contain skip-link markup').toContain('class="a11y-skip-link"');
     const domState=await page.evaluate(()=>({
