@@ -429,4 +429,6 @@ test('mobile quick tools do not cover the homepage hero learning actions',async(
   expect(toolsBox).not.toBeNull();
   expect(actionsBox).not.toBeNull();
   expect(toolsBox.y+toolsBox.height).toBeLessThan(actionsBox.y);
+  await page.locator('.mobile-menu-btn').click();
+  await expect(tools).toBeHidden();
 });
