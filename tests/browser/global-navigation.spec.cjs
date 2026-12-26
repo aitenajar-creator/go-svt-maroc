@@ -59,3 +59,13 @@ test('Escape closes the open group and restores focus to the menu control',async
   await expect(menuButton).toHaveAttribute('aria-expanded','false');
   await expect(menuButton).toBeFocused();
 });
+
+test('header remains within the viewport at common responsive breakpoints',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  for(const width of [320,360,390,768,769,1024,1280]){
+    await page.setViewportSize({width,height:900});
+    await page.goto('/index.html');
+    const dimensions=await page.locator('.header').evaluate(header=>({client:header.clientWidth,scroll:header.scrollWidth}));
+    expect(dimensions.scroll,'header overflows at '+width+'px').toBeLessThanOrEqual(dimensions.client+1);
+  }
+});

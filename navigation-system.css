@@ -25,6 +25,7 @@
 .header .container{position:relative;display:flex;flex-wrap:nowrap;justify-content:space-between;gap:.5rem}
 .header .logo{flex:1 1 auto;min-width:0}
 .header .logo h1{font-size:clamp(1.02rem,4.3vw,1.32rem)}
+.header .gs-brand-name{font-size:clamp(1rem,4.1vw,1.25rem)}
 .header .logo p{font-size:.7rem}
 .header .header-actions{flex:0 0 auto;gap:.4rem}
 .header .lang-switcher{min-height:39px;padding:.35rem .62rem;font-size:.78rem}
@@ -44,7 +45,7 @@
 }
 @media(min-width:1200px){.header .logo p{white-space:nowrap}}
 @media(max-width:380px){.header .logo p{display:none}}
-@media(max-width:360px){.header .logo h1{font-size:1rem}.header .lang-switcher{padding:.3rem .48rem}}
+@media(max-width:360px){.header .logo h1{font-size:1rem}.header .gs-brand-lockup{gap:.4rem}.header .gs-brand-mark{width:40px;height:40px;flex-basis:40px}.header .gs-brand-name{font-size:1rem}.header .lang-switcher{padding:.3rem .48rem}}
 html.gs-dark .header{background:linear-gradient(135deg,#1a3a1b,#3d5e2b)}
 html.gs-dark .header .main-nav{background:transparent}
 html.gs-dark .header .nav-submenu{border-color:#314d3b;background:#17271e}
