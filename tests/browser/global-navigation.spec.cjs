@@ -115,7 +115,7 @@ test('laboratory keeps its own responsive header and mobile navigation',async({p
   await expect(nav).toBeVisible();
 });
 
-test('navigation accessibility labels follow Arabic and French language changes',async({page})=>{
+test('navigation accessibility labels follow Arabic, French and English language changes',async({page})=>{
   await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
   await page.setViewportSize({width:390,height:844});
   await page.goto('/index.html');
@@ -131,8 +131,13 @@ test('navigation accessibility labels follow Arabic and French language changes'
   await menuButton.click();
   await expect(menuButton).toHaveAttribute('aria-label','Fermer le menu principal');
   await page.locator('.lang-switcher').click();
+  await expect(nav).toHaveAttribute('aria-label','Main navigation');
+  await expect(menuButton).toHaveAttribute('aria-label','Open main menu');
+  await menuButton.click();
+  await expect(menuButton).toHaveAttribute('aria-label','Close main menu');
+  await page.locator('.lang-switcher').click();
   await expect(nav).toHaveAttribute('aria-label','التنقل الرئيسي');
-  await expect(menuButton).toHaveAttribute('aria-label','إغلاق القائمة الرئيسية');
+  await expect(menuButton).toHaveAttribute('aria-label','فتح القائمة الرئيسية');
 });
 
 test('dark-mode mobile navigation keeps an opaque readable menu surface',async({page})=>{
