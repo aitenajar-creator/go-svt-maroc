@@ -8,7 +8,13 @@ test('keyboard users can skip the global navigation to main content',async({page
   await expect(skip).toBeFocused();
   await expect(skip).toBeVisible();
   await expect(skip).toHaveAttribute('href','#main-content');
-  await expect(page.locator('#main-content')).toHaveAttribute('tabindex','-1');
+  const main=page.locator('#main-content');
+  await expect(main).toHaveAttribute('tabindex','-1');
+  await expect(page.locator('#accueil')).toHaveClass(/active/);
+  await skip.click();
+  await expect(page).toHaveURL(/#main-content$/);
+  await expect(main).toBeFocused();
+  await expect(page.locator('#accueil')).toHaveClass(/active/);
 });
 
 test('global navigation preserves every destination and groups related journeys',async({page})=>{
