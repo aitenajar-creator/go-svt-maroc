@@ -1018,7 +1018,7 @@ function applyLanguage(lang) {
     document.documentElement.setAttribute('lang', lang);
 
     const primaryNav = document.getElementById('primary-navigation');
-    if (primaryNav) primaryNav.setAttribute('aria-label', lang === 'ar' ? 'التنقل الرئيسي' : 'Navigation principale');
+    if (primaryNav) primaryNav.setAttribute('aria-label', lang === 'ar' ? 'التنقل الرئيسي' : (lang === 'en' ? 'Main navigation' : 'Navigation principale'));
     updateMobileMenuButton(!!(primaryNav && primaryNav.classList.contains('active')));
 
     const langBtn = document.getElementById('lang-btn-text');
@@ -1088,9 +1088,10 @@ function updateMobileMenuButton(isOpen) {
     const button = document.querySelector('.mobile-menu-btn');
     if (!button) return;
     button.setAttribute('aria-expanded', String(isOpen));
-    const label = currentLang === 'ar'
-        ? (isOpen ? button.dataset.menuCloseAr : button.dataset.menuOpenAr)
-        : (isOpen ? button.dataset.menuCloseFr : button.dataset.menuOpenFr);
+    const languageSuffix = currentLang === 'ar' ? 'Ar' : (currentLang === 'en' ? 'En' : 'Fr');
+    const label = isOpen
+        ? button.dataset['menuClose' + languageSuffix]
+        : button.dataset['menuOpen' + languageSuffix];
     if (label) button.setAttribute('aria-label', label);
 }
 
@@ -1342,7 +1343,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const unifiedLang = storage.get('gosvt-language');
     if (!['ar', 'fr', 'en'].includes(unifiedLang) && ['ar', 'fr', 'en'].includes(savedLang) && savedLang !== currentLang) applyLanguage(savedLang);
     const primaryNav = document.getElementById('primary-navigation');
-    if (primaryNav) primaryNav.setAttribute('aria-label', currentLang === 'ar' ? 'التنقل الرئيسي' : 'Navigation principale');
+    if (primaryNav) primaryNav.setAttribute('aria-label', currentLang === 'ar' ? 'التنقل الرئيسي' : (currentLang === 'en' ? 'Main navigation' : 'Navigation principale'));
     updateMobileMenuButton(!!(primaryNav && primaryNav.classList.contains('active')));
 
     buildUI();
