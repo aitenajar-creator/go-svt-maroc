@@ -1017,6 +1017,10 @@ function applyLanguage(lang) {
     document.documentElement.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
     document.documentElement.setAttribute('lang', lang);
 
+    const primaryNav = document.getElementById('primary-navigation');
+    if (primaryNav) primaryNav.setAttribute('aria-label', lang === 'ar' ? 'التنقل الرئيسي' : (lang === 'en' ? 'Main navigation' : 'Navigation principale'));
+    updateMobileMenuButton(!!(primaryNav && primaryNav.classList.contains('active')));
+
     const langBtn = document.getElementById('lang-btn-text');
     if (langBtn) langBtn.textContent = lang === 'ar' ? 'Français' : 'العربية';
 
@@ -1052,8 +1056,12 @@ function navigateTo(sectionId, options = {}) {
         link.classList.toggle('active', link.getAttribute('href') === '#' + sectionId);
     });
 
-    const nav = document.querySelector('.main-nav');
-    if (nav) nav.classList.remove('active');
+    const nav = document.getElementById('primary-navigation');
+    if (nav) {
+        nav.classList.remove('active');
+        closeNavigationMenus();
+        updateMobileMenuButton(false);
+    }
 
     if (options.updateHistory !== false && location.hash !== '#' + sectionId) {
         history.pushState({ sectionId }, '', '#' + sectionId);
@@ -1068,9 +1076,31 @@ function navigateTo(sectionId, options = {}) {
     // full workspace render alongside the hash/class observers.
 }
 
+function closeNavigationMenus() {
+    document.querySelectorAll('.nav-group.open').forEach(group => {
+        group.classList.remove('open');
+        const button = group.querySelector('.nav-group-toggle');
+        if (button) button.setAttribute('aria-expanded', 'false');
+    });
+}
+
+function updateMobileMenuButton(isOpen) {
+    const button = document.querySelector('.mobile-menu-btn');
+    if (!button) return;
+    button.setAttribute('aria-expanded', String(isOpen));
+    const languageSuffix = currentLang === 'ar' ? 'Ar' : (currentLang === 'en' ? 'En' : 'Fr');
+    const label = isOpen
+        ? button.dataset['menuClose' + languageSuffix]
+        : button.dataset['menuOpen' + languageSuffix];
+    if (label) button.setAttribute('aria-label', label);
+}
+
 function toggleMobileMenu() {
-    const nav = document.querySelector('.main-nav');
-    if (nav) nav.classList.toggle('active');
+    const nav = document.getElementById('primary-navigation');
+    if (!nav) return;
+    const isOpen = nav.classList.toggle('active');
+    updateMobileMenuButton(isOpen);
+    if (!isOpen) closeNavigationMenus();
 }
 
 function setupTabs() {
@@ -1092,6 +1122,22 @@ function setupNavigation() {
     document.documentElement.dataset.gosvtNavigationBound = 'true';
 
     document.addEventListener('click', function (e) {
+        const groupButton = e.target && e.target.closest
+            ? e.target.closest('.nav-group-toggle')
+            : null;
+        if (groupButton) {
+            e.preventDefault();
+            const group = groupButton.closest('.nav-group');
+            if (!group) return;
+            const shouldOpen = !group.classList.contains('open');
+            closeNavigationMenus();
+            if (shouldOpen) {
+                group.classList.add('open');
+                groupButton.setAttribute('aria-expanded', 'true');
+            }
+            return;
+        }
+
         const anchor = e.target && e.target.closest
             ? e.target.closest('a[href^="#"]')
             : null;
@@ -1099,10 +1145,55 @@ function setupNavigation() {
 
         const href = anchor.getAttribute('href') || '';
         const id = href.slice(1);
-        if (!id || !document.getElementById(id)) return;
+        const target = id ? document.getElementById(id) : null;
+        // Only section links belong to the app's section router. Anchors such
+        // as the skip link must retain native fragment navigation and focus.
+        if (!target || !target.classList.contains('section')) return;
+
+        if (anchor.closest('.main-nav')) {
+            closeNavigationMenus();
+            const nav = document.getElementById('primary-navigation');
+            if (nav) nav.classList.remove('active');
+            updateMobileMenuButton(false);
+        }
 
         e.preventDefault();
         navigateTo(id);
+    });
+
+    document.addEventListener('click', function (e) {
+        if (e.target && !e.target.closest('.main-nav, .mobile-menu-btn')) {
+            closeNavigationMenus();
+            const nav = document.getElementById('primary-navigation');
+            if (nav) nav.classList.remove('active');
+            updateMobileMenuButton(false);
+        }
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        const nav = document.getElementById('primary-navigation');
+        const menuButton = document.querySelector('.mobile-menu-btn');
+        const openToggle = document.querySelector('.nav-group.open > .nav-group-toggle');
+        const mobileMenuWasOpen = !!(nav && nav.classList.contains('active'));
+        if (!mobileMenuWasOpen && !openToggle) return;
+
+        closeNavigationMenus();
+        if (nav) nav.classList.remove('active');
+        updateMobileMenuButton(false);
+
+        // Return focus to a visible control: the menu button on mobile,
+        // or the submenu trigger on desktop (where the menu button is hidden).
+        const menuButtonVisible = !!(menuButton && menuButton.getClientRects().length &&
+            getComputedStyle(menuButton).visibility !== 'hidden');
+        if (mobileMenuWasOpen && menuButtonVisible) {
+            menuButton.focus({ preventScroll: true });
+        } else if (openToggle) {
+            openToggle.focus();
+        } else if (mobileMenuWasOpen && nav) {
+            const firstVisibleControl = nav.querySelector('a[href], button');
+            if (firstVisibleControl) firstVisibleControl.focus({ preventScroll: true });
+        }
     });
 
     // Keep the visible section synchronized with browser Back/Forward navigation.
@@ -1240,6 +1331,9 @@ document.addEventListener('gosvt:languagechange', function (event) {
     const lang = event && event.detail && event.detail.language;
     if (!['ar', 'fr', 'en'].includes(lang)) return;
     currentLang = lang;
+    const primaryNav = document.getElementById('primary-navigation');
+    if (primaryNav) primaryNav.setAttribute('aria-label', lang === 'ar' ? 'التنقل الرئيسي' : (lang === 'en' ? 'Main navigation' : 'Navigation principale'));
+    updateMobileMenuButton(!!(primaryNav && primaryNav.classList.contains('active')));
     storage.set('gosvt-lang', lang);
     refreshUiTexts();
     reloadAllSections();
@@ -1253,6 +1347,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const savedLang = storage.get('gosvt-lang');
     const unifiedLang = storage.get('gosvt-language');
     if (!['ar', 'fr', 'en'].includes(unifiedLang) && ['ar', 'fr', 'en'].includes(savedLang) && savedLang !== currentLang) applyLanguage(savedLang);
+    const primaryNav = document.getElementById('primary-navigation');
+    if (primaryNav) primaryNav.setAttribute('aria-label', currentLang === 'ar' ? 'التنقل الرئيسي' : (currentLang === 'en' ? 'Main navigation' : 'Navigation principale'));
+    updateMobileMenuButton(!!(primaryNav && primaryNav.classList.contains('active')));
 
     buildUI();
     applyTheme(storage.get('gosvt-theme') === 'dark');

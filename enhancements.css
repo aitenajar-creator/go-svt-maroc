@@ -98,22 +98,8 @@ html.gs-dark img, html.gs-dark video, html.gs-dark iframe { filter: invert(1) hu
 .gs-latest[hidden] { display: none; }
 .section-intro { text-align: center; opacity: .8; margin: 0 0 1.5rem; }
 .contact-item a { color: inherit; }
-/* ===== إصلاح رأس الصفحة ===== */
-.header .logo h1 {
-    white-space: nowrap; line-height: 1.2; margin: 0;
-    font-size: clamp(1.3rem, 2vw, 1.8rem);
-}
-.header .logo p { margin: .2rem 0 0; font-size: .85rem; line-height: 1.4; }
-.section { scroll-margin-top: 90px; }
-
-@media (min-width: 769px) {
-    .header .container { display: flex; align-items: center; gap: .5rem 1rem; }
-    .header .logo { flex: 0 0 auto; max-width: 260px; }
-    .main-nav { flex: 1 1 auto; min-width: 0; }
-    .main-nav ul { flex-wrap: wrap; gap: .2rem; }
-    .main-nav a { padding: .45rem .75rem; font-size: .95rem; }
-    .header-actions { flex: 0 0 auto; }
-}
+/* Header layout is maintained centrally in navigation-system.css. */
+.section { scroll-margin-top: 96px; }
 
 /* ===== زر التحميل ===== */
 .card-actions .download-btn {
@@ -140,11 +126,6 @@ html.gs-dark img, html.gs-dark video, html.gs-dark iframe { filter: invert(1) hu
 /* مساحة في أسفل الصفحة حتى لا تغطي الأزرار آخر بطاقة */
 main { padding-bottom: 80px; }
 
-/* الوصف تحت الشعار في سطر واحد على الشاشات الكبيرة */
-@media (min-width: 1200px) {
-    .header .logo { max-width: none; }
-    .header .logo p { white-space: nowrap; }
-}
 /* =========================================
    الدفعة 3: إصلاحات + الهاتف + الوضع الليلي
    ========================================= */
@@ -163,31 +144,8 @@ main { padding-bottom: 80px; }
 .card-actions .download-btn:hover { text-decoration: none; }
 .social-links { flex-wrap: wrap; }
 
-/* ----- زر القائمة يتحول إلى ✕ ----- */
-.mobile-menu-btn span { transform-origin: center; }
-.header:has(.main-nav.active) .mobile-menu-btn span:nth-child(1) { transform: translateY(9px) rotate(45deg); }
-.header:has(.main-nav.active) .mobile-menu-btn span:nth-child(2) { opacity: 0; }
-.header:has(.main-nav.active) .mobile-menu-btn span:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
-
 /* ----- الهاتف والأجهزة اللوحية ----- */
 @media (max-width: 768px) {
-    .header { padding: .6rem 0; }
-    .header .logo h1 { font-size: 1.25rem; }
-    .header .logo p { font-size: .75rem; }
-    .header-actions { gap: .5rem; }
-    .lang-switcher { padding: .4rem .9rem; font-size: .85rem; }
-
-    .main-nav {
-        max-height: calc(100vh - 70px); overflow-y: auto;
-        padding: .8rem; box-shadow: 0 10px 20px rgba(0,0,0,.25);
-    }
-    .main-nav ul { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
-    .main-nav a {
-        display: block; text-align: center; padding: .7rem .5rem;
-        background: rgba(255,255,255,.1);
-    }
-    .main-nav a.active { background: rgba(255,255,255,.3); }
-
     .section { padding: 1.5rem 0; min-height: auto; }
     .section-title { font-size: 1.6rem; margin-bottom: 1rem; }
     .hero { padding: 2.5rem 0; }
@@ -207,16 +165,11 @@ main { padding-bottom: 80px; }
     .card-actions > * { flex: 1; justify-content: center; text-align: center; }
 }
 
-@media (max-width: 380px) {
-    .header .logo p { display: none; }
-}
-
 /* ----- الوضع الليلي بألوان مصممة ----- */
 html.gs-dark, html.gs-dark img, html.gs-dark video, html.gs-dark iframe { filter: none; }
 html.gs-dark { color-scheme: dark; background: #0f1a12; }
 html.gs-dark body { background: #0f1a12; color: #e4ece5; }
 
-html.gs-dark .header,
 html.gs-dark .hero { background: linear-gradient(135deg, #1a3a1b, #3d5e2b); }
 html.gs-dark .features { background: #132017; }
 html.gs-dark .footer { background: #0a130c; }
@@ -272,51 +225,7 @@ html.gs-dark .gs-close { background: #2f4a35; color: #e4ece5; }
 html.gs-dark .gs-open-tab,
 html.gs-dark .contact-item a { color: #9fd89a; }
 
-@media (max-width: 768px) {
-    html.gs-dark .main-nav { background: #1a3a1b; }
-}
-/* ===== قائمة "المزيد" المنسدلة ===== */
-.nav-more { position: relative; }
-.nav-more-btn {
-    background: none; border: none; cursor: pointer; color: var(--white);
-    font: inherit; font-weight: 600; padding: .45rem .75rem;
-    border-radius: var(--border-radius); transition: var(--transition);
-}
-.nav-more-btn:hover,
-.nav-more.open > .nav-more-btn,
-.nav-more:has(a.active) > .nav-more-btn { background: rgba(255,255,255,.2); }
-
-.main-nav .nav-submenu {
-    display: none; position: absolute; top: 100%; inset-inline-start: 0; z-index: 1001;
-    flex-direction: column; gap: .2rem; min-width: 190px; padding: .4rem;
-    background: #fff; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.2);
-}
-.nav-more.open > .nav-submenu { display: flex; }
-@media (hover: hover) and (min-width: 769px) {
-    .nav-more:hover > .nav-submenu { display: flex; }
-}
-.main-nav .nav-submenu a {
-    display: block; color: var(--primary-color); white-space: nowrap; padding: .5rem .8rem;
-}
-.main-nav .nav-submenu a:hover,
-.main-nav .nav-submenu a.active { background: #e8f2e3; }
-
-/* على الهاتف: تظهر الأقسام مباشرة داخل قائمة ☰ */
-@media (max-width: 768px) {
-    .nav-more, .main-nav .nav-submenu { display: contents; }
-    .nav-more-btn { display: none; }
-    .main-nav .nav-submenu a {
-        color: var(--white); background: rgba(255,255,255,.1);
-        text-align: center; white-space: normal;
-    }
-    .main-nav .nav-submenu a.active { background: rgba(255,255,255,.3); }
-}
-
-/* الوضع الليلي */
-html.gs-dark .main-nav .nav-submenu { background: #1a2a1e; }
-html.gs-dark .main-nav .nav-submenu a { color: #9fd89a; }
-html.gs-dark .main-nav .nav-submenu a:hover,
-html.gs-dark .main-nav .nav-submenu a.active { background: #2f4a35; }
+/* Navigation dropdowns are maintained centrally in navigation-system.css. */
 /* ===== الدفعة 4: أدوات المراجعة ===== */
 .gs-tools {
     display: flex; gap: .4rem; flex-wrap: wrap;

@@ -6,10 +6,12 @@
 <meta name="theme-color" content="#174d36">
 <title>مختبر الخلية والوراثة ثلاثي الأبعاد | Go SVT Maroc</title>
 <link rel="stylesheet" href="student-molecular-lab.css?v=20261124-v1">
+<link rel="stylesheet" href="/platform-accessibility.css?v=20261226-workspace-a11y-v1">
 </head>
 <body>
+<a class="a11y-skip-link" href="#ml-main-content">تجاوز إلى المحتوى الرئيسي</a>
 <header class="ml-header"><a href="index.html#student-space" class="ml-back" data-ar="مساحة التلميذ" data-fr="Espace élève">مساحة التلميذ</a><div><strong>🔬 Go SVT Maroc</strong><span data-ar="مختبر الخلية والوراثة" data-fr="Laboratoire de la cellule et de la génétique">مختبر الخلية والوراثة</span></div><button id="ml-language" type="button">Français</button></header>
-<main class="ml-main">
+<main class="ml-main" id="ml-main-content" tabindex="-1">
 <section class="ml-intro"><p class="ml-kicker" data-ar="استكشف البنية العلمية من زوايا مختلفة" data-fr="Explorez les structures scientifiques sous différents angles">استكشف البنية العلمية من زوايا مختلفة</p><h1 data-ar="مختبر الخلية والوراثة ثلاثي الأبعاد" data-fr="Laboratoire 3D de la cellule et de la génétique">مختبر الخلية والوراثة ثلاثي الأبعاد</h1><p data-ar="دوّر النموذج، اختر البنية، واقرأ دورها. النماذج تمثيلات تعليمية مبسطة وليست صوراً مجهرية." data-fr="Faites tourner le modèle, choisissez une structure et découvrez son rôle. Les modèles sont des représentations pédagogiques simplifiées, pas des microphotographies.">دوّر النموذج، اختر البنية، واقرأ دورها. النماذج تمثيلات تعليمية مبسطة وليست صوراً مجهرية.</p></section>
 <section class="ml-lab" aria-labelledby="ml-model-title"><div class="ml-tabs" role="group" aria-label="اختيار النموذج"><button type="button" class="is-active" data-model="plant" data-ar="🌿 الخلية النباتية" data-fr="🌿 Cellule végétale">🌿 الخلية النباتية</button><button type="button" data-model="animal" data-ar="🔬 الخلية الحيوانية" data-fr="🔬 Cellule animale">🔬 الخلية الحيوانية</button><button type="button" data-model="dna" data-ar="🧬 ADN" data-fr="🧬 ADN">🧬 ADN</button></div>
 <div class="ml-view-wrap"><div id="ml-view" class="ml-view"><canvas id="ml-canvas" tabindex="0" role="img" aria-label="نموذج علمي ثلاثي الأبعاد. استخدم الأسهم للتدوير ومفتاحَي + و - للتقريب والتبعيد."></canvas><div id="ml-loading" class="ml-loading" role="status">جارٍ إعداد النموذج ثلاثي الأبعاد…</div><div class="ml-hint" data-ar="اسحب للتدوير · عجلة الفأرة للتقريب" data-fr="Glisser pour tourner · molette pour zoomer">اسحب للتدوير · عجلة الفأرة للتقريب</div></div></div>

@@ -1,0 +1,349 @@
+const {test,expect}=require('@playwright/test');
+
+test('keyboard users can skip the global navigation to main content',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  await page.goto('/index.html');
+  await page.keyboard.press('Tab');
+  const skip=page.locator('.skip-link');
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeVisible();
+  await expect(skip).toHaveAttribute('href','#main-content');
+  const main=page.locator('#main-content');
+  await expect(main).toHaveAttribute('tabindex','-1');
+  await expect(page.locator('#accueil')).toHaveClass(/active/);
+  await skip.click();
+  await expect(page).toHaveURL(/#main-content$/);
+  await expect(main).toBeFocused();
+  await expect(page.locator('#accueil')).toHaveClass(/active/);
+});
+
+test('global navigation preserves every destination and groups related journeys',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  await page.goto('/index.html');
+  const nav=page.locator('#primary-navigation');
+  await expect(nav).toBeVisible();
+  const expected=[
+    '#accueil','#cours','#exercices','#examens','#quiz','#resumes','#student-space',
+    'platform.html','/mobile-app.html','/professional-exam/','teacher-public-library.html',
+    'teacher-community.html','/svt/','#fiches','#revision','#documents','#ressources',
+    '#divers','/laboratory.html','/education-updates.html','#contact'
+  ];
+  const actual=await nav.locator('a').evaluateAll(links=>links.map(link=>link.getAttribute('href')));
+  expect(actual).toHaveLength(expected.length);
+  for(const href of expected) expect(actual.filter(value=>value===href)).toHaveLength(1);
+  await expect(nav.locator('.nav-group')).toHaveCount(4);
+});
+
+test('mobile menu and nested navigation expose accurate accessible states',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/index.html');
+  const nav=page.locator('#primary-navigation');
+  const menuButton=page.locator('.mobile-menu-btn');
+  await expect(menuButton).toBeVisible();
+  await expect(menuButton).toHaveAttribute('aria-expanded','false');
+  await expect(nav).toBeHidden();
+  await menuButton.click();
+  await expect(menuButton).toHaveAttribute('aria-expanded','true');
+  await expect(nav).toBeVisible();
+
+  const learning=nav.locator('[aria-controls="nav-learning-menu"]');
+  const submenu=nav.locator('#nav-learning-menu');
+  await expect(learning).toHaveAttribute('aria-expanded','false');
+  await expect(submenu).toBeHidden();
+  await learning.click();
+  await expect(learning).toHaveAttribute('aria-expanded','true');
+  await expect(submenu).toBeVisible();
+  await nav.locator('a[href="#cours"]').click();
+  await expect(page).toHaveURL(/#cours$/);
+  await expect(nav).toBeHidden();
+  await expect(menuButton).toHaveAttribute('aria-expanded','false');
+});
+
+test('Escape closes the open group and restores focus to the menu control',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/index.html');
+  const menuButton=page.locator('.mobile-menu-btn');
+  await menuButton.click();
+  const teachers=page.locator('[aria-controls="nav-teachers-menu"]');
+  await teachers.click();
+  await expect(teachers).toHaveAttribute('aria-expanded','true');
+  await page.keyboard.press('Escape');
+  await expect(teachers).toHaveAttribute('aria-expanded','false');
+  await expect(page.locator('#nav-teachers-menu')).toBeHidden();
+  await expect(page.locator('#primary-navigation')).toBeHidden();
+  await expect(menuButton).toHaveAttribute('aria-expanded','false');
+  await expect(menuButton).toBeFocused();
+});
+
+test('footer provides direct access to the main site workspaces',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  await page.goto('/index.html');
+  const footer=page.locator('footer.footer');
+  await expect(footer).toBeVisible();
+  const hrefs=await footer.locator('a').evaluateAll(links=>links.map(link=>link.getAttribute('href')));
+  for(const href of [
+    '#student-space','platform.html','/mobile-app.html','/laboratory.html',
+    '/education-updates.html','teacher-public-library.html','teacher-community.html',
+    '/professional-exam/','#contact'
+  ]) expect(hrefs).toContain(href);
+  await expect(footer.locator('.footer-section')).toHaveCount(5);
+});
+
+test('clicking the header brand closes the mobile menu and synchronizes ARIA',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/index.html');
+  const menuButton=page.locator('.mobile-menu-btn');
+  const nav=page.locator('#primary-navigation');
+  await menuButton.click();
+  await expect(nav).toBeVisible();
+  await expect(menuButton).toHaveAttribute('aria-expanded','true');
+  await page.locator('.header .logo').click();
+  await expect(nav).toBeHidden();
+  await expect(menuButton).toHaveAttribute('aria-expanded','false');
+});
+
+test('laboratory keeps its own responsive header and mobile navigation',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto('/laboratory.html');
+  const header=page.locator('.gs-lab-page .header');
+  const nav=header.locator('.main-nav');
+  await expect(nav).toBeVisible();
+  let dimensions=await header.evaluate(element=>({client:element.clientWidth,scroll:element.scrollWidth}));
+  expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.client+1);
+  await page.setViewportSize({width:390,height:844});
+  await expect(header.locator('#lab-menu')).toBeVisible();
+  await expect(nav).toBeHidden();
+  const menuButton=header.locator('#lab-menu');
+  await menuButton.click();
+  await expect(nav).toBeVisible();
+  await expect(menuButton).toHaveAttribute('aria-expanded','true');
+  await menuButton.click();
+  await expect(nav).toBeHidden();
+  await expect(menuButton).toHaveAttribute('aria-expanded','false');
+});
+
+test('navigation accessibility labels follow Arabic, French and English language changes',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/index.html');
+  const menuButton=page.locator('.mobile-menu-btn');
+  const nav=page.locator('#primary-navigation');
+  await expect(nav).toHaveAttribute('aria-label','التنقل الرئيسي');
+  await expect(menuButton).toHaveAttribute('aria-label','فتح القائمة الرئيسية');
+  await menuButton.click();
+  await expect(menuButton).toHaveAttribute('aria-label','إغلاق القائمة الرئيسية');
+  await page.locator('.lang-switcher').click();
+  await expect(nav).toHaveAttribute('aria-label','Navigation principale');
+  await expect(menuButton).toHaveAttribute('aria-label','Ouvrir le menu principal');
+  await menuButton.click();
+  await expect(menuButton).toHaveAttribute('aria-label','Fermer le menu principal');
+  await page.locator('.lang-switcher').click();
+  await expect(nav).toHaveAttribute('aria-label','Main navigation');
+  await expect(menuButton).toHaveAttribute('aria-label','Open main menu');
+  await menuButton.click();
+  await expect(menuButton).toHaveAttribute('aria-label','Close main menu');
+  await page.locator('.lang-switcher').click();
+  await expect(nav).toHaveAttribute('aria-label','التنقل الرئيسي');
+  await expect(menuButton).toHaveAttribute('aria-label','فتح القائمة الرئيسية');
+});
+
+test('dark-mode mobile navigation keeps an opaque readable menu surface',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  await page.addInitScript(()=>localStorage.setItem('gosvt-theme','dark'));
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/index.html');
+  await expect(page.locator('html')).toHaveClass(/gs-dark/);
+  const menuButton=page.locator('.mobile-menu-btn');
+  const nav=page.locator('#primary-navigation');
+  await menuButton.click();
+  await expect(nav).toBeVisible();
+  const background=await nav.evaluate(element=>getComputedStyle(element).backgroundColor);
+  expect(background,'dark-mode mobile menu must not be transparent').not.toBe('rgba(0, 0, 0, 0)');
+});
+
+test('header remains within the viewport at common responsive breakpoints',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  for(const width of [320,360,390,768,769,1024,1280]){
+    await page.setViewportSize({width,height:900});
+    await page.goto('/index.html');
+    const dimensions=await page.locator('.header').evaluate(header=>({client:header.clientWidth,scroll:header.scrollWidth}));
+    expect(dimensions.scroll,'header overflows at '+width+'px').toBeLessThanOrEqual(dimensions.client+1);
+  }
+});
+
+test('Escape after resizing an open mobile menu restores focus to a visible desktop control',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/index.html');
+  const menuButton=page.locator('.mobile-menu-btn');
+  const nav=page.locator('#primary-navigation');
+  await menuButton.click();
+  await expect(nav).toBeVisible();
+  await page.setViewportSize({width:1280,height:900});
+  await expect(menuButton).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(nav).toBeVisible();
+  await expect(nav).not.toHaveClass(/active/);
+  await expect(nav.locator('a[href="#accueil"]')).toBeFocused();
+});
+
+test('Escape restores focus to the submenu trigger on desktop',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto('/index.html');
+  const teachers=page.locator('[aria-controls="nav-teachers-menu"]');
+  await teachers.click();
+  await expect(teachers).toHaveAttribute('aria-expanded','true');
+  await page.keyboard.press('Escape');
+  await expect(teachers).toHaveAttribute('aria-expanded','false');
+  await expect(page.locator('#nav-teachers-menu')).toBeHidden();
+  await expect(teachers).toBeFocused();
+  await expect(page.locator('.mobile-menu-btn')).toBeHidden();
+});
+
+
+test('teacher community has a labelled workspace navigation and keyboard skip link',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  await page.goto('/teacher-community.html');
+  const skip=page.locator('.a11y-skip-link');
+  const nav=page.getByRole('navigation',{name:'التنقل داخل مجتمع الأساتذة'});
+  const main=page.locator('#tc-main-content');
+  await expect(skip).toHaveAttribute('href','#tc-main-content');
+  await expect(nav).toBeVisible();
+  await expect(main).toHaveAttribute('tabindex','-1');
+  await skip.focus();
+  await expect(skip).toBeFocused();
+  await skip.click();
+  await expect(page).toHaveURL(/#tc-main-content$/);
+  await expect(main).toBeFocused();
+});
+
+test('education update detail exposes keyboard skip navigation and keeps footer outside main',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  await page.goto('/education-update.html');
+  const skip=page.locator('.skip-content');
+  const main=page.locator('#main-content');
+  await expect(skip).toHaveAttribute('href','#main-content');
+  await expect(main).toHaveAttribute('tabindex','-1');
+  await expect(page.locator('main footer')).toHaveCount(0);
+  await expect(page.locator('body > footer')).toHaveCount(1);
+  await skip.focus();
+  await skip.click();
+  await expect(page).toHaveURL(/#main-content$/);
+  await expect(main).toBeFocused();
+});
+
+test('independent school and management workspaces expose keyboard skip navigation',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  const workspaces=[
+    ['/parent-portal.html','parent-main-content'],
+    ['/platform-management.html','pm-main-content'],
+    ['/platform-messages.html','messages-main-content'],
+    ['/school-direction.html','direction-main-content'],
+    ['/school-finance.html','finance-main-content'],
+    ['/school-guardian.html','guardian-main-content'],
+    ['/school-invite.html?token='+('a'.repeat(64)),'invite-main-content'],
+    ['/virtual-school.html','portals']
+  ];
+  for(const [path,id] of workspaces){
+    const response=await page.goto(path);
+    expect(response, path+' should return a document response').not.toBeNull();
+    expect(response.status(), path+' document response status').toBe(200);
+    const requestedUrl=new URL(path,'http://127.0.0.1:8765');
+    const currentUrl=new URL(page.url());
+    expect(currentUrl.pathname, path+' should remain on the requested document').toBe(requestedUrl.pathname);
+    if(requestedUrl.pathname==='/school-invite.html'){
+      expect(currentUrl.searchParams.get('token'),'invitation token must remain available to the invitation page').toBe('a'.repeat(64));
+    }
+    const documentHtml=await response.text();
+    expect(documentHtml, path+' HTML response should contain skip-link markup').toContain('class="a11y-skip-link"');
+    const domState=await page.evaluate(()=>({
+      href:location.href,
+      title:document.title,
+      skipCount:document.querySelectorAll('.a11y-skip-link').length,
+      bodyStart:document.body?.innerHTML.slice(0,500)||''
+    }));
+    expect(domState.skipCount, path+' parsed DOM should retain the skip link: '+JSON.stringify(domState)).toBe(1);
+    if(path==='/school-guardian.html'){
+      expect(domState.title).toBe('فضاء ولي الأمر | GO SVT Maroc');
+      await expect(page.locator('nav.sg-tabs')).toHaveAttribute('aria-label','أقسام فضاء ولي الأمر');
+    }
+    const skip=page.locator('.a11y-skip-link');
+    const main=page.locator('#'+id);
+    await expect(skip, path+' should expose a keyboard skip link').toHaveAttribute('href','#'+id);
+    await expect(main, path+' should expose a focusable main landmark').toHaveAttribute('tabindex','-1');
+    await skip.focus();
+    await expect(skip).toBeFocused();
+    await skip.click();
+    await expect(page).toHaveURL(new RegExp('#'+id+'$'));
+    await expect(main).toBeFocused();
+  }
+});
+
+test('molecular biology laboratory keeps its own header and exposes keyboard skip navigation',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  const response=await page.goto('/student-molecular-lab.html');
+  expect(response?.status()).toBe(200);
+  const header=page.locator('.ml-header');
+  const skip=page.locator('.a11y-skip-link');
+  const main=page.locator('#ml-main-content');
+  await expect(header).toBeVisible();
+  await expect(skip).toHaveAttribute('href','#ml-main-content');
+  await expect(main).toHaveAttribute('tabindex','-1');
+  await skip.focus();
+  await expect(skip).toBeFocused();
+  await skip.click();
+  await expect(page).toHaveURL(/#ml-main-content$/);
+  await expect(main).toBeFocused();
+});
+
+test('public teacher library labels its navigation and supports keyboard skip focus',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  const response=await page.goto('/teacher-public-library.html');
+  expect(response?.status()).toBe(200);
+  const skip=page.locator('.a11y-skip-link');
+  const nav=page.getByRole('navigation',{name:'التنقل في مكتبة الأساتذة'});
+  const main=page.locator('#main-content');
+  await expect(nav).toBeVisible();
+  await expect(skip).toHaveAttribute('href','#main-content');
+  await expect(main).toHaveAttribute('tabindex','-1');
+  await skip.focus();
+  await skip.click();
+  await expect(page).toHaveURL(/#main-content$/);
+  await expect(main).toBeFocused();
+});
+
+test('lesson reader provides a focusable main landmark beneath its reading toolbar',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  const response=await page.goto('/lesson-reader.html');
+  expect(response?.status()).toBe(200);
+  const skip=page.locator('.a11y-skip-link');
+  const main=page.locator('#lesson-main-content');
+  await expect(page.locator('header.top')).toBeVisible();
+  await expect(skip).toHaveAttribute('href','#lesson-main-content');
+  await expect(main).toHaveAttribute('tabindex','-1');
+  await expect(main.locator('#lesson-status')).toBeVisible();
+  await skip.focus();
+  await skip.click();
+  await expect(page).toHaveURL(/#lesson-main-content$/);
+  await expect(main).toBeFocused();
+});
+
+test('platform hub skip link moves focus beyond the standalone header',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  const response=await page.goto('/platform.html');
+  expect(response?.status()).toBe(200);
+  const skip=page.locator('.skip');
+  const main=page.locator('#main');
+  await expect(page.locator('header.topbar')).toBeVisible();
+  await expect(skip).toHaveAttribute('href','#main');
+  await expect(main).toHaveAttribute('tabindex','-1');
+  await skip.focus();
+  await skip.click();
+  await expect(page).toHaveURL(/#main$/);
+  await expect(main).toBeFocused();
+});

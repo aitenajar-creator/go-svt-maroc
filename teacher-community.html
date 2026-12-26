@@ -13,16 +13,18 @@
   <link rel="stylesheet" href="teacher-community.css?v=20261208-photo-hub-v1">
   <link rel="stylesheet" href="premium-experience.css?v=20261208-premium-home-v1">
   <link rel="stylesheet" href="live-meetings.css?v=20261207-fullscreen-stage-v1">
+  <link rel="stylesheet" href="platform-accessibility.css?v=20261226-workspace-a11y-v1">
   <script src="real-svg-icons.js" defer></script>
 </head>
 <body data-teacher-community="true">
+  <a class="a11y-skip-link" href="#tc-main-content">تجاوز إلى المحتوى الرئيسي</a>
   <header class="tc-header">
     <a class="tc-brand" href="index.html"><span class="tc-brand-mark" aria-hidden="true"><img src="/gosvt-microscope.svg" alt="" aria-hidden="true"></span><span><strong>GO SVT Maroc</strong><small>مجتمع الأساتذة</small></span></a>
-    <nav><a href="#resource-categories">تصنيفات المكتبة</a><a href="#contribute">مشاركة مورد</a><a href="index.html">الموقع الرئيسي</a></nav>
+    <nav aria-label="التنقل داخل مجتمع الأساتذة"><a href="#resource-categories">تصنيفات المكتبة</a><a href="#contribute">مشاركة مورد</a><a href="index.html">الموقع الرئيسي</a></nav>
     <div class="tc-header-actions"><a class="tc-secondary" href="platform.html" aria-label="العودة إلى بوابة المنصة" title="بوابة المنصة">بوابة</a><button id="tc-invite-friends" class="tc-invite" type="button" aria-label="دعوة الأصدقاء إلى مجتمع الأساتذة">🤝 دعوة الأصدقاء</button><button id="tc-account" class="tc-account" type="button">دخول الأساتذة</button></div>
   </header>
 
-  <main>
+  <main id="tc-main-content" tabindex="-1">
     <section class="tc-hero">
       <div class="tc-hero-copy">
         <span class="tc-kicker">COMMUNAUTÉ DES ENSEIGNANTS · SVT</span>
