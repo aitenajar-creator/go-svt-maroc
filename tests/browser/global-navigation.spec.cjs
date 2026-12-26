@@ -88,6 +88,22 @@ test('clicking the header brand closes the mobile menu and synchronizes ARIA',as
   await expect(menuButton).toHaveAttribute('aria-expanded','false');
 });
 
+test('laboratory keeps its own responsive header and mobile navigation',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto('/laboratory.html');
+  const header=page.locator('.gs-lab-page .header');
+  const nav=header.locator('.main-nav');
+  await expect(nav).toBeVisible();
+  let dimensions=await header.evaluate(element=>({client:element.clientWidth,scroll:element.scrollWidth}));
+  expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.client+1);
+  await page.setViewportSize({width:390,height:844});
+  await expect(header.locator('#lab-menu')).toBeVisible();
+  await expect(nav).toBeHidden();
+  await header.locator('#lab-menu').click();
+  await expect(nav).toBeVisible();
+});
+
 test('navigation accessibility labels follow Arabic and French language changes',async({page})=>{
   await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
   await page.setViewportSize({width:390,height:844});
