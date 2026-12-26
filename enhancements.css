@@ -1085,3 +1085,22 @@ html.gs-dark .gs-manager-space .gs-manager-tutoring-card{background:linear-gradi
     pointer-events: none;
   }
 }
+
+/* Phase 2: reserve a clear strip for mobile quick tools and balance desktop hero actions. */
+@media (min-width: 769px) {
+  body:has(.gs-hero) .gs-hero-copy .hero-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  body:has(.gs-hero) .gs-hero-copy .hero-buttons .btn {
+    width: 100%;
+    min-width: 0;
+    text-align: center;
+  }
+}
+@media (max-width: 768px) {
+  body:has(.gs-hero) .gs-hero-visual {
+    margin-top: 54px;
+  }
+}
