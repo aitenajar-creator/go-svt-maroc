@@ -111,8 +111,13 @@ test('laboratory keeps its own responsive header and mobile navigation',async({p
   await page.setViewportSize({width:390,height:844});
   await expect(header.locator('#lab-menu')).toBeVisible();
   await expect(nav).toBeHidden();
-  await header.locator('#lab-menu').click();
+  const menuButton=header.locator('#lab-menu');
+  await menuButton.click();
   await expect(nav).toBeVisible();
+  await expect(menuButton).toHaveAttribute('aria-expanded','true');
+  await menuButton.click();
+  await expect(nav).toBeHidden();
+  await expect(menuButton).toHaveAttribute('aria-expanded','false');
 });
 
 test('navigation accessibility labels follow Arabic, French and English language changes',async({page})=>{
