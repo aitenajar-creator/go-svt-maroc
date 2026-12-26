@@ -7,9 +7,25 @@ const dict={
 };
 let lang=(localStorage.getItem('gosvt-language')||localStorage.getItem('gosvt-lang')||'ar'),cell='plant',selectedRockProcess=null,selectedRockMaterial='magma',selectedRockStep='cooling',selectedEcoLevel='producer',removedSpecies=null,selectedFoodWeb=null,selectedHabitat=null,selectedPressure=null,selectedPollution=null,selectedPollutionAction=null,selectedWaterCycle=null;
 const $=id=>document.getElementById(id);
+const labMenu=$('lab-menu');
+const labNav=document.querySelector('.gs-lab-page .main-nav');
+function syncLabMenuAccessibility(isOpen){
+ if(!labMenu)return;
+ labMenu.setAttribute('aria-expanded',String(isOpen));
+ const suffix=lang==='ar'?'Ar':lang==='en'?'En':'Fr';
+ const label=isOpen?labMenu.dataset['menuClose'+suffix]:labMenu.dataset['menuOpen'+suffix];
+ if(label)labMenu.setAttribute('aria-label',label);
+}
+if(labMenu&&labNav){
+ labMenu.addEventListener('click',()=>{
+  const isOpen=labNav.classList.toggle('active');
+  syncLabMenuAccessibility(isOpen);
+ });
+}
 function setLang(next,syncGlobal=true){
  if(!['ar','fr','en'].includes(next))return;
  lang=next;
+ syncLabMenuAccessibility(!!(labNav&&labNav.classList.contains('active')));
  if(syncGlobal&&window.GOSVTLanguage&&typeof window.GOSVTLanguage.set==='function'&&window.GOSVTLanguage.get()!==next)window.GOSVTLanguage.set(next);
  document.documentElement.lang=lang;
  document.documentElement.dir=lang==='ar'?'rtl':'ltr';
@@ -148,7 +164,6 @@ $('lab-temperature').addEventListener('input',updatePhotosynthesis);
 if($('lab-language'))$('lab-language').addEventListener('click',()=>{const next=lang==='ar'?'fr':lang==='fr'?'en':'ar';if(window.GOSVTLanguage&&typeof window.GOSVTLanguage.set==='function')window.GOSVTLanguage.set(next);else setLang(next,false);});
 document.addEventListener('gosvt:languagechange',event=>{const next=event.detail&&event.detail.language;if(['ar','fr','en'].includes(next)&&next!==lang)setLang(next,false);});
 setLang(['ar','fr','en'].includes(lang)?lang:'ar',false);
-$('lab-menu').addEventListener('click',()=>{const nav=document.querySelector('.gs-lab-page .main-nav');nav.classList.toggle('active');});
 $('lab-zoom').addEventListener('input',e=>{const n=Number(e.target.value);$('lab-zoom-label').textContent='×'+n;$('micro-specimen').style.transform='scale('+Math.max(1,n/100)+')';});
 document.querySelectorAll('.gs-organelle-hit').forEach(btn=>btn.addEventListener('click',()=>showOrganelle(btn.dataset.organelle)));
 document.querySelectorAll('.gs-cell-type').forEach(btn=>btn.addEventListener('click',()=>{
