@@ -381,3 +381,23 @@ test('laboratory mobile navigation closes on Escape and outside clicks with sync
   await expect(nav).toBeHidden();
   await expect(menuButton).toHaveAttribute('aria-expanded','false');
 });
+
+test('phase 2 visual review captures desktop and mobile navigation states',async({page})=>{
+  const fs=require('node:fs');
+  fs.mkdirSync('test-results/browser/phase-2-visual-review',{recursive:true});
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+
+  await page.setViewportSize({width:1440,height:1000});
+  await page.goto('/index.html');
+  await expect(page.locator('.header')).toBeVisible();
+  await expect(page.locator('#primary-navigation')).toBeVisible();
+  await page.screenshot({path:'test-results/browser/phase-2-visual-review/header-desktop.png'});
+
+  await page.setViewportSize({width:390,height:844});
+  await page.reload();
+  const menuButton=page.locator('.mobile-menu-btn');
+  await menuButton.click();
+  await expect(page.locator('#primary-navigation')).toBeVisible();
+  await expect(menuButton).toHaveAttribute('aria-expanded','true');
+  await page.screenshot({path:'test-results/browser/phase-2-visual-review/header-mobile-open.png'});
+});
