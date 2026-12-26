@@ -9,6 +9,7 @@ import hashlib
 import mimetypes
 import time
 import urllib.parse
+from science_media_search import collect_search_items, fetch_imageinfo_pages, candidate_rejection_reason
 import urllib.request
 from pathlib import Path
 
@@ -63,61 +64,51 @@ cache_dir = Path('science-media-cache')
 cache_dir.mkdir(parents=True, exist_ok=True)
 for query in QUERIES:
     try:
-        search = api({
-            "action": "query", "format": "json", "list": "search",
-            "srnamespace": 6, "srsearch": query, "srlimit": 50,
-        })
-        search_items = [item for item in search.get("query", {}).get("search", []) if item.get("title")]
+        # Strict anatomy screening rejects many comparative/veterinary Commons hits.
+        # Give human organ and peripheral-blood queries a wider candidate pool.
+        expanded_search = any(token in query.lower() for token in (
+            "human heart", "human lungs", "human digestive", "human brain",
+            "human kidneys", "human blood smear", "human neuron",
+            "human epithelial", "human muscle", "mitosis onion root tip",
+            "leaf stomata light microscope", "leaf mesophyll chloroplast",
+            "lung alveoli histology",
+        ))
+        search_items, search_rank = collect_search_items(
+            query, api, max_results=60 if expanded_search else 30
+        )
         titles = [item.get("title") for item in search_items]
-        search_rank = {item.get("title"): index for index, item in enumerate(search_items)}
         if not titles:
             catalogue[query] = {"error": "No matching files found on Wikimedia Commons"}
             print("NO RESULTS:", query)
             continue
-        details = api({
-            "action": "query", "format": "json", "prop": "imageinfo",
-            "titles": "|".join(titles), "iiprop": "url|extmetadata|size|mime",
-            "iiurlwidth": 900,
-        })
+        pages = fetch_imageinfo_pages(titles, api)
         candidates = []
-        for page in details.get("query", {}).get("pages", {}).values():
+        rejection_counts = {}
+        unsupported_mime_counts = {}
+        for page in pages:
             info = (page.get("imageinfo") or [{}])[0]
             mime = info.get("mime", "")
             if not mime.startswith("image/") or mime in ("image/svg+xml", "image/vnd.djvu"):
+                rejection_counts["unsupported_image_format"] = rejection_counts.get("unsupported_image_format", 0) + 1
+                mime_key = mime or "missing_mime"
+                unsupported_mime_counts[mime_key] = unsupported_mime_counts.get(mime_key, 0) + 1
                 continue
             if not (info.get("thumburl") or info.get("url")):
+                rejection_counts["missing_image_url"] = rejection_counts.get("missing_image_url", 0) + 1
                 continue
             if int(info.get("width", 0)) < 240 or int(info.get("height", 0)) < 160:
+                rejection_counts["below_minimum_resolution"] = rejection_counts.get("below_minimum_resolution", 0) + 1
                 continue
             metadata = info.get("extmetadata") or {}
             description = plain(metadata.get("ImageDescription"))
-            searchable = (page.get("title", "") + " " + description).lower()
-            # Microscopy queries must pass both subject and method checks.
-            # Otherwise search relevance can return unrelated photos or diagrams.
-            if any(token in query.lower() for token in ("microscopy", "microscope", "micrograph", "histology")):
-                subject_rules = {
-                    "plant cell": ("plant|chloroplast|elodea|leaf|cell",),
-                    "stomata": ("stoma|stomata",),
-                    "blood": ("blood|erythrocyte|leukocyte|hemoglobin|haemat",),
-                    "alveoli": ("alveol|alveolus|lung",),
-                    "onion epidermis": ("onion|allium|epiderm",),
-                    "mesophyll": ("mesophyll|leaf|chloroplast",),
-                    "animal tissue": ("animal|tissue|histolog|cell",),
-                    "epithelial": ("epithel|epiderm|tissue",),
-                    "muscle tissue": ("muscle|myocyte|tissue",),
-                    "neuron": ("neuron|neuronal|nerve|nervous",),
-                    "mitosis": ("mitos|divis|chromosom|root tip",),
-                }
-                import re
-                subject = next((pattern for key, (pattern,) in subject_rules.items() if key in query.lower()), None)
-                microscopy_pattern = r"microscop|micrograph|histolog|electron microscope|light microscope"
-                # Require method + biological subject + usable attribution/licensing metadata.
-                license_name = plain(metadata.get("LicenseShortName"))
-                author_name = plain(metadata.get("Artist")) or plain(metadata.get("Credit"))
-                if (not re.search(microscopy_pattern, searchable) or
-                    (subject and not re.search(subject, searchable)) or
-                    not license_name or not author_name):
-                    continue
+            license_name = plain(metadata.get("LicenseShortName"))
+            author_name = plain(metadata.get("Artist")) or plain(metadata.get("Credit"))
+            rejection_reason = candidate_rejection_reason(
+                query, page.get("title", ""), description, license_name, author_name
+            )
+            if rejection_reason:
+                rejection_counts[rejection_reason] = rejection_counts.get(rejection_reason, 0) + 1
+                continue
             candidates.append({
                 "search_rank": search_rank.get(page.get("title", ""), 999),
                 "title": page.get("title", ""),
@@ -136,6 +127,10 @@ for query in QUERIES:
                 "is_micrograph": bool(any(token in query.lower() for token in ("microscopy", "microscope", "micrograph", "histology")) and license_name and author_name),
                 "metadata_screened": bool(any(token in query.lower() for token in ("microscopy", "microscope", "micrograph", "histology")) and license_name and author_name),
             })
+        if rejection_counts:
+            print("SCREENING REJECTIONS:", query, json.dumps(rejection_counts, sort_keys=True))
+        if unsupported_mime_counts:
+            print("UNSUPPORTED MIME TYPES:", query, json.dumps(unsupported_mime_counts, sort_keys=True))
         # Keep Commons relevance first; use resolution only to break ties.
         candidates.sort(key=lambda item: (
             item.get("search_rank", 999),

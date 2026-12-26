@@ -58,8 +58,21 @@ test('student resubmission updates are scoped to the active school, class, homew
 
 test('student class switching ignores stale asynchronous results from a previously selected class',()=>{
  const js=read('school-student.js');
- assert.match(js,/let classLoadRequest=0/);
+ assert.match(js,/let (?:studentBootRequest=0,)?classLoadRequest=0/);
  assert.match(js,/const requestId=\+\+classLoadRequest/);
  assert.ok((js.match(/requestId!==classLoadRequest/g)||[]).length>=4,'each asynchronous class data stage must verify the active request');
  assert.match(js,/state\.activeClass\?\.id!==c\.id/);
+});
+
+
+test('student portal applies the shared responsive workspace system and real microscope brand',()=>{
+ const html=read('school-student.html');
+ const css=read('school-workspace-design.css');
+ assert.ok(html.includes('school-workspace-design.css?v=20261224-v1'));
+ assert.ok(html.includes('sw-skip-link'));
+ assert.ok(html.includes('assets/brand/microscope-generated.jpg'));
+ assert.ok(css.includes('overflow-x:auto'));
+ assert.ok(css.includes('grid-template-columns:258px minmax(0,1fr)'));
+ assert.ok(css.includes('prefers-reduced-motion:reduce'));
+ assert.ok(css.includes('focus-visible'));
 });

@@ -26,11 +26,12 @@
 @media(max-width:420px){.app{padding-inline:10px}.chat-view{margin:0 -7px}.chat-frame{height:72dvh;min-height:540px}.app-nav button{font-size:10px}}
 @media(max-width:360px){.grid{grid-template-columns:1fr}.hero h1{font-size:22px}}
 </style>
-<link rel="stylesheet" href="/mobile-app-premium.css?v=20261224-real-microscope-v1">
+<link rel="stylesheet" href="/mobile-app-premium.css?v=20261224-workspace-v4">
 </head>
 <body>
-<main class="app">
-<header class="top"><div class="brand"><span class="logo" aria-hidden="true"><img src="/gosvt-microscope.svg" alt=""></span><span>GO SVT Maroc<small>التطبيق المدرسي الموحد</small></span></div><button id="install" class="install" type="button" hidden>تثبيت التطبيق</button></header>
+<a class="skip-link" href="#main-content">تجاوز إلى المحتوى الرئيسي</a>
+<main class="app" id="main-content" tabindex="-1">
+<header class="top"><div class="brand"><span class="logo" aria-hidden="true"><img src="/assets/brand/microscope-generated.jpg" alt=""></span><span>GO SVT Maroc<small>التطبيق المدرسي الموحد</small></span></div><button id="install" class="install" type="button" hidden>تثبيت التطبيق</button></header>
 <section class="hero"><div class="eyebrow">VIRTUAL SCHOOL · ONE APP</div><h1>مدرستك الافتراضية،<br>في متناول يدك.</h1><p>فضاء واحد للتعلم والتدريس والتواصل المدرسي، بواجهة تتكيف مع صلاحيات حسابك.</p></section>
 <section id="login" class="panel hidden"><h2>تسجيل الدخول</h2><p class="muted">استعمل حسابك الحالي في GO SVT Maroc.</p><form id="login-form"><label class="field"><span>البريد الإلكتروني</span><input id="email" type="email" autocomplete="username" required></label><label class="field"><span>كلمة المرور</span><input id="password" type="password" autocomplete="current-password" required></label><button class="primary" id="login-button">الدخول إلى التطبيق</button></form><p id="login-status" class="status" role="status"></p></section>
 <section id="dashboard" class="panel hidden">
@@ -45,7 +46,7 @@
 <section id="home-view" class="app-view home-view">
 <div class="home-hero">
 <div><span class="home-kicker">GO SVT MAROC · ESPACE SCOLAIRE</span><h2 id="home-title">مساحتك المدرسية، في مكان واحد</h2><p id="home-subtitle">تابع خدماتك وتواصل مع مؤسستك من لوحة واحدة.</p></div>
-<span class="home-emblem" aria-hidden="true"><img src="/gosvt-microscope.svg" alt=""></span>
+<span class="home-emblem" aria-hidden="true"><img src="/assets/brand/microscope-generated.jpg" alt=""></span>
 </div>
 <div class="overview-stats" aria-label="ملخص الحساب">
 <article class="overview-stat"><span>الخدمات المتاحة</span><strong id="overview-services">0</strong><small>حسب صلاحيات حسابك</small></article>
@@ -412,6 +413,6 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serv
 boot().catch(e=>{$('login').classList.remove('hidden');$('dashboard').classList.add('hidden');message('login-status',e.message||'تعذر تحميل التطبيق.');});
 })();
 </script>
-<script src="/mobile-app-premium.js?v=20261224-real-microscope-v1"></script>
+<script src="/mobile-app-premium.js?v=20261224-workspace-v4"></script>
 <script src="/language-system.js?v=20261224-single-language-v3" defer></script>
 </body></html>

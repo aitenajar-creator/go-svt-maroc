@@ -40,15 +40,15 @@ test('mobile school app retains one header language control',()=>{
   const premium=source('mobile-app-premium.js');
   assert.match(premium,/id="workspace-language"/);
   assert.match(premium,/workspace-language.*applyLanguage/);
-  assert.ok(html.includes("/mobile-app-premium.js?v=20261224-real-microscope-v1"));
+  assert.ok(html.includes("/mobile-app-premium.js?v=20261224-workspace-v4"));
   assert.ok(html.includes('/language-system.js?v=20261224-single-language-v3'));
 });
 
 test('premium workspace uses the microscope mark in header and sidebar',()=>{
  const html=source('mobile-app.html'); const premium=source('mobile-app-premium.js');
- assert.ok(html.includes('class="logo" aria-hidden="true"><img src="/gosvt-microscope.svg"'));
- assert.ok(html.includes('class="home-emblem" aria-hidden="true"><img src="/gosvt-microscope.svg"'));
- assert.ok(premium.includes('class="side-mark" aria-hidden="true"><img src="/gosvt-microscope.svg"'));
+ assert.ok(html.includes('class="logo" aria-hidden="true"><img src="/assets/brand/microscope-generated.jpg"'));
+ assert.ok(html.includes('class="home-emblem" aria-hidden="true"><img src="/assets/brand/microscope-generated.jpg"'));
+ assert.ok(premium.includes('class="side-mark" aria-hidden="true"><img src="/assets/brand/microscope-generated.jpg"'));
  assert.doesNotMatch(html,/⚗/); assert.doesNotMatch(premium,/⚗/);
 });
 test('language system binds the existing workspace dropdown and does not inject another control',()=>{const js=source('language-system.js');assert.match(js,/getElementById\('workspace-language'\)/);assert.match(js,/workspaceSelector\.addEventListener\('change', function \(\) \{ setLanguage\(workspaceSelector\.value\); \}\)/);});

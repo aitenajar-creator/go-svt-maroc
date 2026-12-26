@@ -76,3 +76,16 @@ test('site administration links to the private teacher workspace without alterin
   assert.match(admin, /admin-virtual-school\.js/);
   assert.match(read('student-space.js'), /student-space-content/);
 });
+
+
+test('teacher portal applies the shared responsive workspace system and real microscope brand',()=>{
+ const html=read('teacher-school.html');
+ const css=read('school-workspace-design.css');
+ assert.ok(html.includes('school-workspace-design.css?v=20261224-v1'));
+ assert.ok(html.includes('sw-skip-link'));
+ assert.ok(html.includes('assets/brand/microscope-generated.jpg'));
+ assert.ok(css.includes('overflow-x:auto'));
+ assert.ok(css.includes('grid-template-columns:258px minmax(0,1fr)'));
+ assert.ok(css.includes('prefers-reduced-motion:reduce'));
+ assert.ok(css.includes('focus-visible'));
+});

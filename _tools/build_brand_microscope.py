@@ -2,7 +2,7 @@
 """Build the shared GO SVT identity from the microscope image generated earlier.
 
 The source is a carefully cropped microscope visual taken from the previously
-generated GO SVT dashboard concept image. It is not presented as a licensed
+generated GO SVT laboratory banner image. It is not presented as a licensed
 third-party photograph. All deployed icons are derived from this one local file.
 """
 import base64
@@ -60,9 +60,9 @@ def main():
     (ROOT / "gosvt-microscope.svg").write_text(svg, encoding="utf-8")
     attribution = {
         "identity_asset": "GO SVT Maroc microscope brand image",
-        "source": "Previously generated GO SVT Maroc dashboard concept image",
-        "source_library_file": "Tableau de bord scolaire GO SVT Maroc.png",
-        "derivative": "Cropped microscope visual, framed for the shared site/app identity",
+        "source": "Previously generated GO SVT Maroc laboratory banner image",
+        "source_library_file": "Bannière éducative de laboratoire GO SVT Maroc.png",
+        "derivative": "High-resolution microscope crop from the generated laboratory banner, framed for the shared site/app identity",
         "third_party_photo": False,
         "license_note": "Generated image supplied by the prior ChatGPT image-generation workflow; no third-party photographer or Commons license is claimed.",
         "asset": "assets/brand/microscope-generated.jpg",

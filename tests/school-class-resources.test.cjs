@@ -53,4 +53,57 @@ test('teacher can upload private files and students receive short-lived signed a
  assert.match(teacher,/upsert:false/);
  assert.match(student,/createSignedUrl\(r\.storage_path,600\)/);
  assert.match(student,/is_published',true/);
+ assert.match(student,/resourceRequestId=\+\+resourceLoadRequest/);
+});
+
+test('teacher resource upload aborts safely when the active account or assignment changes',()=>{
+ const teacher=read('teacher-school.js');
+ const start=teacher.indexOf('async function createResource(e){');
+ const end=teacher.indexOf('async function toggleResource(',start);
+ assert.ok(start>=0&&end>start,'resource upload handler exists');
+ const upload=teacher.slice(start,end);
+ assert.match(upload,/requestId=assignmentLoadRequest,teacherId=state\.user\?\.id/);
+ assert.match(upload,/operationIsCurrent=\(\)=>isCurrentAssignment\(a,requestId\)&&state\.user\?\.id===teacherId/);
+ assert.match(upload,/if\(!operationIsCurrent\(\)\)[\s\S]*cleanupUploadedFile\(\)[\s\S]*لم يتم إنشاء سجل جديد/);
+ assert.match(upload,/if\(error\)\{[\s\S]*cleanupUploadedFile\(\)/);
+ assert.match(upload,/if\(!operationIsCurrent\(\)\)return/);
+ assert.match(upload,/created_by:teacherId/);
+ assert.match(upload,/cleanupUploadedFile=async\(\)=>\{if\(!storagePath\)return null;const result=await client\.storage\.from\(RESOURCE_BUCKET\)\.remove\(\[storagePath\]\)/,
+  'cleanup must still be attempted after account changes so failures are reported instead of silently treating orphan files as removed');
+ assert.match(teacher,/event==='SIGNED_OUT'\|\|\(state\.user\?\.id&&nextId&&nextId!==state\.user\.id\)/);
+ assert.match(teacher,/assignmentLoadRequest\+\+;resourceLoadRequest\+\+;state\.user=null;state\.assignment=null/);
+});
+
+test('teacher resource publish and delete stay scoped to the active assignment and session',()=>{
+ const teacher=read('teacher-school.js');
+ assert.match(teacher,/resourceRequestId=\+\+resourceLoadRequest/);
+ const start=teacher.indexOf('async function toggleResource(id){');
+ const end=teacher.indexOf('async function loadLessonPlans(',start);
+ assert.ok(start>=0&&end>start,'publish and delete handlers exist');
+ const actions=teacher.slice(start,end);
+ assert.match(actions,/requestId=assignmentLoadRequest,teacherId=state\.user\?\.id/);
+ assert.match(actions,/\.eq\('teacher_assignment_id',a\.id\)/);
+ assert.match(actions,/isCurrentAssignment\(a,requestId\)/);
+ assert.match(actions,/state\.user\?\.id!==teacherId/);
+ assert.match(actions,/await loadResources\(requestId\)/);
+ assert.match(actions,/if\(!isCurrentAssignment\(a,requestId\)\|\|state\.user\?\.id!==teacherId\)return/);
+});
+
+test('teacher portal boot stops stale account hydration after sign-out or account switch',()=>{
+ const teacher=read('teacher-school.js');
+ assert.match(teacher,/teacherBootRequest=0/);
+ const start=teacher.indexOf('async function boot(user){');
+ const end=teacher.indexOf('async function loadAssignment(',start);
+ assert.ok(start>=0&&end>start,'teacher boot handler exists');
+ const boot=teacher.slice(start,end);
+ assert.match(boot,/const bootRequest=\+\+teacherBootRequest/);
+ assert.match(boot,/isCurrentBoot=\(\)=>teacherBootRequest===bootRequest&&state\.user\?\.id===user\.id/);
+ assert.equal((boot.match(/if\(!isCurrentBoot\(\)\)return/g)||[]).length,3,'boot checks session after each awaited account-data stage');
+ assert.match(teacher,/teacherBootRequest\+\+;assignmentLoadRequest\+\+;resourceLoadRequest\+\+;state\.user=null/);
+});
+
+test('teacher login suppresses stale boot errors after the session has changed',()=>{
+ const teacher=read('teacher-school.js');
+ assert.match(teacher,/await boot\(data\.user\)\.catch\(error=>\{if\(state\.user\?\.id===data\.user\.id\)throw error;\}\)/);
+ assert.match(teacher,/boot\(data\.user\)\.catch\(e=>\{if\(state\.user\?\.id!==data\.user\.id\)return;/);
 });
