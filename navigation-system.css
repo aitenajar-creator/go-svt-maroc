@@ -52,3 +52,11 @@ html.gs-dark .header .nav-submenu{border-color:#314d3b;background:#17271e}
 html.gs-dark .header .nav-submenu a{color:#e2eee5}
 html.gs-dark .header .nav-submenu a:hover,html.gs-dark .header .nav-submenu a.active{background:#294735}
 @media(prefers-reduced-motion:reduce){.header *{transition:none!important}}
+
+/* Keyboard users can bypass the navigation without changing the visual header. */
+.skip-link{
+  position:absolute;inset-block-start:-5rem;inset-inline-start:1rem;z-index:1200;
+  padding:.7rem 1rem;border-radius:10px;background:#fff;color:#174b34;
+  box-shadow:0 5px 18px rgba(0,0,0,.2);font-weight:800;text-decoration:none;
+}
+.skip-link:focus{inset-block-start:1rem;outline:3px solid #f2cf78;outline-offset:3px}
