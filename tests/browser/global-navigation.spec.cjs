@@ -204,3 +204,35 @@ test('Escape restores focus to the submenu trigger on desktop',async({page})=>{
   await expect(teachers).toBeFocused();
   await expect(page.locator('.mobile-menu-btn')).toBeHidden();
 });
+
+
+test('teacher community has a labelled workspace navigation and keyboard skip link',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  await page.goto('/teacher-community.html');
+  const skip=page.locator('.a11y-skip-link');
+  const nav=page.getByRole('navigation',{name:'التنقل داخل مجتمع الأساتذة'});
+  const main=page.locator('#tc-main-content');
+  await expect(skip).toHaveAttribute('href','#tc-main-content');
+  await expect(nav).toBeVisible();
+  await expect(main).toHaveAttribute('tabindex','-1');
+  await skip.focus();
+  await expect(skip).toBeFocused();
+  await skip.click();
+  await expect(page).toHaveURL(/#tc-main-content$/);
+  await expect(main).toBeFocused();
+});
+
+test('education update detail exposes keyboard skip navigation and keeps footer outside main',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  await page.goto('/education-update.html');
+  const skip=page.locator('.skip-content');
+  const main=page.locator('#main-content');
+  await expect(skip).toHaveAttribute('href','#main-content');
+  await expect(main).toHaveAttribute('tabindex','-1');
+  await expect(page.locator('main footer')).toHaveCount(0);
+  await expect(page.locator('body > footer')).toHaveCount(1);
+  await skip.focus();
+  await skip.click();
+  await expect(page).toHaveURL(/#main-content$/);
+  await expect(main).toBeFocused();
+});
