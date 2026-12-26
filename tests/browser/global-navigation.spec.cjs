@@ -164,6 +164,22 @@ test('header remains within the viewport at common responsive breakpoints',async
   }
 });
 
+test('Escape after resizing an open mobile menu restores focus to a visible desktop control',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/index.html');
+  const menuButton=page.locator('.mobile-menu-btn');
+  const nav=page.locator('#primary-navigation');
+  await menuButton.click();
+  await expect(nav).toBeVisible();
+  await page.setViewportSize({width:1280,height:900});
+  await expect(menuButton).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(nav).toBeVisible();
+  await expect(nav).not.toHaveClass(/active/);
+  await expect(nav.locator('a[href="#accueil"]')).toBeFocused();
+});
+
 test('Escape restores focus to the submenu trigger on desktop',async({page})=>{
   await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
   await page.setViewportSize({width:1280,height:900});
