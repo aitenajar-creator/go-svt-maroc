@@ -75,6 +75,20 @@ test('Escape closes the open group and restores focus to the menu control',async
   await expect(menuButton).toBeFocused();
 });
 
+test('clicking the header brand closes the mobile menu and synchronizes ARIA',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/index.html');
+  const menuButton=page.locator('.mobile-menu-btn');
+  const nav=page.locator('#primary-navigation');
+  await menuButton.click();
+  await expect(nav).toBeVisible();
+  await expect(menuButton).toHaveAttribute('aria-expanded','true');
+  await page.locator('.header .logo').click();
+  await expect(nav).toBeHidden();
+  await expect(menuButton).toHaveAttribute('aria-expanded','false');
+});
+
 test('dark-mode mobile navigation keeps an opaque readable menu surface',async({page})=>{
   await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
   await page.addInitScript(()=>localStorage.setItem('gosvt-theme','dark'));
