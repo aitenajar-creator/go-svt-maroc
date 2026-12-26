@@ -236,3 +236,29 @@ test('education update detail exposes keyboard skip navigation and keeps footer 
   await expect(page).toHaveURL(/#main-content$/);
   await expect(main).toBeFocused();
 });
+
+test('independent school and management workspaces expose keyboard skip navigation',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  const workspaces=[
+    ['/parent-portal.html','parent-main-content'],
+    ['/platform-management.html','pm-main-content'],
+    ['/platform-messages.html','messages-main-content'],
+    ['/school-direction.html','direction-main-content'],
+    ['/school-finance.html','finance-main-content'],
+    ['/school-guardian.html','guardian-main-content'],
+    ['/school-invite.html?token='+('a'.repeat(64)),'invite-main-content'],
+    ['/virtual-school.html','portals']
+  ];
+  for(const [path,id] of workspaces){
+    await page.goto(path);
+    const skip=page.locator('.a11y-skip-link');
+    const main=page.locator('#'+id);
+    await expect(skip, path+' should expose a keyboard skip link').toHaveAttribute('href','#'+id);
+    await expect(main, path+' should expose a focusable main landmark').toHaveAttribute('tabindex','-1');
+    await skip.focus();
+    await expect(skip).toBeFocused();
+    await skip.click();
+    await expect(page).toHaveURL(new RegExp('#'+id+'$'));
+    await expect(main).toBeFocused();
+  }
+});
