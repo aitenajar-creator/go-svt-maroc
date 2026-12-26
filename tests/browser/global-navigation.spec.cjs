@@ -347,3 +347,34 @@ test('platform hub skip link moves focus beyond the standalone header',async({pa
   await expect(page).toHaveURL(/#main$/);
   await expect(main).toBeFocused();
 });
+
+
+test('laboratory mobile navigation closes on Escape and outside clicks with synchronized focus',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/laboratory.html');
+  const header=page.locator('.gs-lab-page .header');
+  const menuButton=header.locator('#lab-menu');
+  const nav=header.locator('#lab-primary-navigation');
+
+  await menuButton.click();
+  await expect(nav).toBeVisible();
+  await expect(menuButton).toHaveAttribute('aria-expanded','true');
+  await page.keyboard.press('Escape');
+  await expect(nav).toBeHidden();
+  await expect(menuButton).toHaveAttribute('aria-expanded','false');
+  await expect(menuButton).toBeFocused();
+
+  await menuButton.click();
+  await expect(nav).toBeVisible();
+  await page.locator('.gs-lab-page').click({position:{x:12,y:600}});
+  await expect(nav).toBeHidden();
+  await expect(menuButton).toHaveAttribute('aria-expanded','false');
+
+  await menuButton.click();
+  await expect(nav).toBeVisible();
+  const firstLink=nav.locator('a[href]').first();
+  await firstLink.click();
+  await expect(nav).toBeHidden();
+  await expect(menuButton).toHaveAttribute('aria-expanded','false');
+});
