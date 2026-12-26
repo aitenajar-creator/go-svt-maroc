@@ -414,3 +414,19 @@ test('phase 2 visual review captures desktop and mobile navigation states',async
   await expect(menuButton).toHaveAttribute('aria-expanded','true');
   await page.screenshot({path:'test-results/browser/phase-2-visual-review/header-mobile-open.png'});
 });
+
+
+test('mobile quick tools do not cover the homepage hero learning actions',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/index.html');
+  const tools=page.locator('body:has(.gs-hero) .gs-fab-group');
+  const actions=page.locator('.gs-hero .hero-buttons');
+  await expect(tools).toBeVisible();
+  await expect(actions).toBeVisible();
+  const toolsBox=await tools.boundingBox();
+  const actionsBox=await actions.boundingBox();
+  expect(toolsBox).not.toBeNull();
+  expect(actionsBox).not.toBeNull();
+  expect(toolsBox.y+toolsBox.height).toBeLessThan(actionsBox.y);
+});
