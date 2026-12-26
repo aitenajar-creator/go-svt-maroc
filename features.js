@@ -272,19 +272,21 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 // ===== الدفعة 3: قائمة الهاتف + الوضع الليلي =====
 
-// إغلاق قائمة الهاتف عند النقر خارجها
+// Keep the mobile disclosure state and its accessible button state synchronized.
 document.addEventListener('click', e => {
-    const nav = document.querySelector('.main-nav');
+    const nav = document.getElementById('primary-navigation');
     if (!nav || !nav.classList.contains('active')) return;
-    if (e.target.closest('.main-nav, .mobile-menu-btn')) return;
-    nav.classList.remove('active');
+    if (e.target.closest('#primary-navigation, .mobile-menu-btn')) return;
+    if (typeof setMobileMenuOpen === 'function') setMobileMenuOpen(false);
 });
 
-// إغلاق قائمة الهاتف بزر Escape
 document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    const nav = document.querySelector('.main-nav');
-    if (nav) nav.classList.remove('active');
+    const nav = document.getElementById('primary-navigation');
+    if (nav && nav.classList.contains('active') && typeof setMobileMenuOpen === 'function') {
+        setMobileMenuOpen(false);
+        document.querySelector('.gs-site-header .mobile-menu-btn')?.focus();
+    }
 });
 
 // تغيير لون شريط المتصفح على الهاتف حسب الوضع
@@ -312,25 +314,37 @@ isContentFile = function (path) {
     if (/^readme(\.|$)/.test(name)) return false;
     return baseIsContentFile(path);
 };
-// ===== قائمة "المزيد" المنسدلة =====
+// ===== Accessible grouped navigation disclosures =====
 function closeNavMore(except) {
-    document.querySelectorAll('.nav-more.open').forEach(menu => {
+    document.querySelectorAll('.gs-site-header .nav-more.open').forEach(menu => {
         if (menu === except) return;
         menu.classList.remove('open');
-        const b = menu.querySelector('.nav-more-btn');
-        if (b) b.setAttribute('aria-expanded', 'false');
+        menu.querySelector('.nav-more-btn')?.setAttribute('aria-expanded', 'false');
     });
 }
 
 document.addEventListener('click', e => {
-    const btn = e.target.closest('.nav-more-btn');
-    if (!btn) { closeNavMore(null); return; }   // نقرة خارج الزر أو اختيار قسم: إغلاق
+    const btn = e.target.closest('.gs-site-header .nav-more-btn');
+    if (!btn) {
+        closeNavMore(null);
+        return;
+    }
     const menu = btn.closest('.nav-more');
+    const willOpen = !menu.classList.contains('open');
     closeNavMore(menu);
-    const open = menu.classList.toggle('open');
-    btn.setAttribute('aria-expanded', String(open));
+    menu.classList.toggle('open', willOpen);
+    btn.setAttribute('aria-expanded', String(willOpen));
+});
+
+document.addEventListener('focusin', e => {
+    if (!e.target.closest('.gs-site-header .nav-more')) closeNavMore(null);
 });
 
 document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') closeNavMore(null);
+    if (e.key !== 'Escape') return;
+    const openMenu = document.querySelector('.gs-site-header .nav-more.open');
+    if (!openMenu) return;
+    const button = openMenu.querySelector('.nav-more-btn');
+    closeNavMore(null);
+    button?.focus();
 });
