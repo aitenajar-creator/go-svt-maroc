@@ -1063,3 +1063,21 @@ html.gs-dark .gs-manager-space .gs-manager-tutoring-card{background:linear-gradi
 .gs-manager-refresh:disabled svg {
   opacity: .7;
 }
+
+
+/* Mobile home hero: keep quick tools clear of the primary learning actions. */
+@media (max-width: 768px) {
+  body:has(.gs-hero) .gs-fab-group {
+    inset-inline-start: auto;
+    inset-inline-end: 14px;
+    top: 92px;
+    bottom: auto;
+    flex-direction: row;
+    gap: 6px;
+  }
+  body:has(.gs-hero) .gs-fab {
+    width: 38px;
+    height: 38px;
+    font-size: 1rem;
+  }
+}
