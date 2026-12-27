@@ -8,7 +8,7 @@ test('homepage level cards open the matching course level',async({page})=>{
     await page.locator(`.gs-level-card[data-go-level="${level}"]`).click();
 
     const matchingTab=page.locator(`#cours .level-tab-btn[data-level="${level}"]`);
-    await expect(matchingTab, `course tab for ${level}`).toHaveClass(/\\bactive\\b/);
-    await expect(page.locator('#cours')).toHaveClass(/\\bactive\\b/);
+    await expect(matchingTab, `course tab for ${level}`).toHaveClass(/\bactive\b/);
+    await expect(page.locator('#cours')).toHaveClass(/\bactive\b/);
   }
 });
