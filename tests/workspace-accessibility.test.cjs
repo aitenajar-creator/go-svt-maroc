@@ -51,13 +51,13 @@ test('professional exam skip link follows the visible authentication state', () 
   assert.match(skipLink, /href=["']#pexam-auth-title["']/i, 'initial skip link must target the visible authentication heading');
   assert.match(source, /<h1[^>]*id=["']pexam-auth-title["'][^>]*tabindex=["']-1["']/i, 'authentication heading must accept programmatic focus');
   assert.match(source, /<main[^>]*id=["']overview["'][^>]*tabindex=["']-1["']/i, 'authenticated main region must accept programmatic focus');
-  assert.match(source, /skipLink\\.setAttribute\\('href','#pexam-auth-title'\\)/, 'returning to the gate must retarget the skip link');
-  assert.match(source, /skipLink\\.setAttribute\\('href','#overview'\\)/, 'successful authentication must retarget the skip link');
+  assert.ok(source.includes("skipLink.setAttribute('href','#pexam-auth-title')"), 'returning to the gate must retarget the skip link');
+  assert.ok(source.includes("skipLink.setAttribute('href','#overview')"), 'successful authentication must retarget the skip link');
 });
 
 test('professional exam login and registration controls use button-group semantics', () => {
   const source = fs.readFileSync(path.join(ROOT, 'professional-exam', 'index.html'), 'utf8');
   assert.match(source, /class=["']pexam-auth-tabs["'] role=["']group["']/, 'login/register controls are a button group, not a tablist');
   assert.doesNotMatch(source, /role=["']tablist["']|aria-selected=/, 'the page must not expose incomplete tab semantics');
-  assert.match(source, /button\\.setAttribute\\('aria-pressed',String\\(active\\)\\)/, 'pressed state must follow the selected authentication view');
+  assert.ok(source.includes("button.setAttribute('aria-pressed',String(active))"), 'pressed state must follow the selected authentication view');
 });
