@@ -13,10 +13,10 @@ test('homepage hero and feature cards remain responsive without clipping key act
 
   for(const viewport of viewports){
     await page.setViewportSize({width:viewport.width,height:viewport.height});
-    await page.evaluate(()=>document.fonts.ready);
+    await page.evaluate(()=>document.fonts.ready.then(()=>true));
 
     const layout=await page.evaluate(()=>{
-      const countColumns=element=>getComputedStyle(element).gridTemplateColumns.trim().split(/\\s+/).length;
+      const countColumns=element=>getComputedStyle(element).gridTemplateColumns.trim().split(' ').filter(Boolean).length;
       const hero=document.querySelector('.gs-hero');
       const heroGrid=document.querySelector('.gs-hero-inner');
       const featureGrid=document.querySelector('.features .feature-grid');
