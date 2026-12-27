@@ -27,5 +27,5 @@ test('key school, student and teacher workspaces expose a working skip link', ()
 
 test('teacher publication moderation is excluded from search indexing', () => {
   const source = fs.readFileSync(path.join(ROOT, 'teacher-publication-admin.html'), 'utf8');
-  assert.match(source, /<meta\\s+name=["\\']robots["\\']\\s+content=["\\']noindex,nofollow,noarchive["\\']/i);
+  assert.match(source, /<meta\s+name=["\\']robots["\\']\\s+content=["\\']noindex,nofollow,noarchive["\\']/i);
 });
