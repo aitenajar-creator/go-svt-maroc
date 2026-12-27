@@ -93,6 +93,7 @@ jobs:
       - name: Test screened scientific media search fallbacks
         run: python3 -m unittest discover -s tests -p 'test_science_media_builder.py' -v
       - name: Build science media catalogue
+        if: github.event_name != 'pull_request'
         continue-on-error: true
         timeout-minutes: 12
         run: python3 _tools/build_science_media.py
