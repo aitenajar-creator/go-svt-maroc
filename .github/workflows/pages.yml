@@ -72,7 +72,36 @@ jobs:
           QUIZ_PAGES_NOINDEX_AUTO: ${{ vars.QUIZ_PAGES_NOINDEX_AUTO }}
         run: python3 _tools/build_seo.py
       - name: Build verified Wikimedia Commons science image catalogue
+        continue-on-error: true
+        timeout-minutes: 12
         run: python3 _tools/build_science_media.py
+      - name: Ensure science media catalogue exists when Commons is unavailable
+        if: always()
+        run: |
+          python3 - <<'PYEOF'
+          import json
+          from pathlib import Path
+
+          path = Path("science-media.json")
+          valid = False
+          if path.is_file():
+              try:
+                  catalogue = json.loads(path.read_text(encoding="utf-8"))
+                  valid = isinstance(catalogue, dict) and isinstance(catalogue.get("items"), dict)
+              except (OSError, UnicodeError, json.JSONDecodeError):
+                  valid = False
+
+          if not valid:
+              path.write_text(json.dumps({
+                  "generated": None,
+                  "source": "Wikimedia Commons",
+                  "items": {},
+                  "notice": "Catalogue generation was skipped, timed out, or produced invalid output; the site build continues safely."
+              }, ensure_ascii=False, indent=2), encoding="utf-8")
+              print("Created a valid empty fallback science-media.json")
+          else:
+              print("Valid science media catalogue is available")
+          PYEOF
       # Reuse the microscope visual generated earlier for GO SVT Maroc.
       - name: Install image processing dependency for brand icons
         run: python3 -m pip install --disable-pip-version-check Pillow
