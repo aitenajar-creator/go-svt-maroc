@@ -70,3 +70,12 @@ test('brand microscope depicts recognizable laboratory instrument components',()
 });
 
 test('deferred language system waits for DOMContentLoaded so the premium toolbar is mounted first',()=>{const js=source('language-system.js');assert.match(js,/document\.readyState === 'loading' \|\| document\.readyState === 'interactive'[\s\S]*?addEventListener\('DOMContentLoaded', boot/);});
+
+test('dynamic translation precomputes sorted dictionary fragments instead of sorting the dictionary per text node',()=>{
+  const js=source('language-system.js');
+  assert.match(js,/var FRAGMENT_KEYS = Object\.keys\(dict\)\.filter\([\s\S]*?\.sort\(function \(a, b\) \{ return b\.length - a\.length; \}\)/);
+  const translateBody=js.slice(js.indexOf('function translate'),js.indexOf('function applyElement'));
+  assert.match(translateBody,/for \(var fi = 0; fi < FRAGMENT_KEYS\.length; fi\+\+\)/);
+  assert.doesNotMatch(translateBody,/Object\.keys\(dict\)|\.sort\(/);
+  assert.match(translateBody,/source\.indexOf\(candidate\) !== -1/);
+});
