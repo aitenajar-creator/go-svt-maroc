@@ -14,6 +14,6 @@ test('homepage hero keeps two clear primary actions while all learning destinati
   const quickAccess=page.locator('.gs-home-command .gs-command-card');
   await expect(quickAccess).toHaveCount(6);
   for(const href of ['#cours','#exercices','#examens','#quiz','/mobile-app.html','/platform.html']){
-    await expect(quickAccess.locator(`a[href="${href}"]`)).toHaveCount(1);
+    await expect(page.locator(`.gs-home-command a.gs-command-card[href="${href}"]`)).toHaveCount(1);
   }
 });
