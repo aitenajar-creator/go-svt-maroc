@@ -47,8 +47,7 @@ test('education updates page skip link moves keyboard focus to its main region',
 
 test('professional exam skip link follows the visible authentication state', () => {
   const source = fs.readFileSync(path.join(ROOT, 'professional-exam', 'index.html'), 'utf8');
-  const skipLink = source.match(/<a\\b[^>]*class=["'][^"']*\\ba11y-skip-link\\b[^"']*["'][^>]*>/i)?.[0] || '';
-  assert.match(skipLink, /href=["']#pexam-auth-title["']/i, 'initial skip link must target the visible authentication heading');
+  assert.ok(source.includes('<a class="a11y-skip-link" href="#pexam-auth-title">'), 'initial skip link must target the visible authentication heading');
   assert.match(source, /<h1[^>]*id=["']pexam-auth-title["'][^>]*tabindex=["']-1["']/i, 'authentication heading must accept programmatic focus');
   assert.match(source, /<main[^>]*id=["']overview["'][^>]*tabindex=["']-1["']/i, 'authenticated main region must accept programmatic focus');
   assert.ok(source.includes("skipLink.setAttribute('href','#pexam-auth-title')"), 'returning to the gate must retarget the skip link');
