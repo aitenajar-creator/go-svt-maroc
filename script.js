@@ -1053,7 +1053,13 @@ function navigateTo(sectionId, options = {}) {
     target.classList.add('active');
 
     document.querySelectorAll('.main-nav a').forEach(link => {
-        link.classList.toggle('active', link.getAttribute('href') === '#' + sectionId);
+        const isCurrent = link.getAttribute('href') === '#' + sectionId;
+        link.classList.toggle('active', isCurrent);
+        if (isCurrent) {
+            link.setAttribute('aria-current', 'page');
+        } else {
+            link.removeAttribute('aria-current');
+        }
     });
 
     const nav = document.getElementById('primary-navigation');

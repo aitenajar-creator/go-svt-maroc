@@ -22,6 +22,7 @@ test('global navigation preserves every destination and groups related journeys'
   await page.goto('/index.html');
   const nav=page.locator('#primary-navigation');
   await expect(nav).toBeVisible();
+  await expect(nav.locator('a[href="#accueil"]')).toHaveAttribute('aria-current','page');
   const expected=[
     '#accueil','#cours','#exercices','#examens','#quiz','#resumes','#student-space',
     'platform.html','/mobile-app.html','/professional-exam/','teacher-public-library.html',
@@ -56,8 +57,19 @@ test('mobile menu and nested navigation expose accurate accessible states',async
   await expect(submenu).toBeVisible();
   await nav.locator('a[href="#cours"]').click();
   await expect(page).toHaveURL(/#cours$/);
+  await expect(nav.locator('a[href="#cours"]')).toHaveAttribute('aria-current','page');
+  await expect(nav.locator('a[href="#accueil"]')).not.toHaveAttribute('aria-current', 'page');
   await expect(nav).toBeHidden();
   await expect(menuButton).toHaveAttribute('aria-expanded','false');
+
+  await page.goBack();
+  await expect(page).not.toHaveURL(/#cours$/);
+  await expect(nav.locator('a[href="#accueil"]')).toHaveAttribute('aria-current','page');
+  await expect(nav.locator('a[href="#cours"]')).not.toHaveAttribute('aria-current', 'page');
+
+  await page.goForward();
+  await expect(page).toHaveURL(/#cours$/);
+  await expect(nav.locator('a[href="#cours"]')).toHaveAttribute('aria-current','page');
 });
 
 test('Escape closes the open group and restores focus to the menu control',async({page})=>{
