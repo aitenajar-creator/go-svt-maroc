@@ -19,9 +19,13 @@ const WORKSPACE_PAGES = [
 test('key school, student and teacher workspaces expose a working skip link', () => {
   for (const [relative, mainId] of WORKSPACE_PAGES) {
     const source = fs.readFileSync(path.join(ROOT, relative), 'utf8');
-    assert.match(source, /platform-accessibility\.css\?v=20261226-workspace-a11y-v1/, relative + ' must load the shared accessibility layer');
-    assert.match(source, new RegExp('<a\\b(?=[^>]*class=["\\'][^"\\']*\\ba11y-skip-link\\b)[^>]*href=["\\']#' + mainId + '["\\']', 'i'), relative + ' must link directly to its main region');
-    assert.match(source, new RegExp('<main\\b(?=[^>]*id=["\\']' + mainId + '["\\'])(?=[^>]*tabindex=["\\']-1["\\'])', 'i'), relative + ' main region must be programmatically focusable');
+    assert.match(source, /platform-accessibility\\.css\\?v=20261226-workspace-a11y-v1/, relative + ' must load the shared accessibility layer');
+    const skipLink = source.match(/<a\\b[^>]*class=["'][^"']*\\ba11y-skip-link\\b[^"']*["'][^>]*>/i)?.[0];
+    assert.ok(skipLink, relative + ' must provide a skip link');
+    assert.ok(skipLink.includes('href="#' + mainId + '"'), relative + ' skip link must target its main region');
+    const main = source.match(/<main\\b[^>]*>/i)?.[0] || '';
+    assert.ok(main.includes('id="' + mainId + '"'), relative + ' must expose the expected main region');
+    assert.ok(main.includes('tabindex="-1"'), relative + ' main region must be programmatically focusable');
   }
 });
 
