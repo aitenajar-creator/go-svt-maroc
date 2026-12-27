@@ -121,7 +121,8 @@ jobs:
               }, ensure_ascii=False, indent=2), encoding="utf-8")
               print("Created a valid empty fallback science-media.json")
           else:
-              print("Valid science media catalogue is available")          PYEOF
+              print("Valid science media catalogue is available")
+          PYEOF
       - name: Install image processing dependency for brand icon validation
         run: python3 -m pip install --disable-pip-version-check Pillow
       - name: Build and verify the previously generated microscope identity
