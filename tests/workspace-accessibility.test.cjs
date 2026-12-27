@@ -33,3 +33,14 @@ test('teacher publication moderation is excluded from search indexing', () => {
   const source = fs.readFileSync(path.join(ROOT, 'teacher-publication-admin.html'), 'utf8');
   assert.match(source, /<meta\s+name=["']robots["']\s+content=["']noindex,nofollow,noarchive["']/i);
 });
+
+test('education updates page skip link moves keyboard focus to its main region', () => {
+  const source = fs.readFileSync(path.join(ROOT, 'education-updates.html'), 'utf8');
+  assert.match(source, /platform-accessibility\.css\?v=20261209-a11y-v1/, 'education updates must load the shared accessibility styles');
+  const skipLink = source.match(/<a\b[^>]*class=["'][^"']*\ba11y-skip-link\b[^"']*["'][^>]*>/i)?.[0];
+  assert.ok(skipLink, 'education updates must provide a skip link');
+  assert.ok(skipLink.includes('href="#main-content"'), 'education updates skip link must target the main region');
+  const main = source.match(/<main\b[^>]*>/i)?.[0] || '';
+  assert.ok(main.includes('id="main-content"'), 'education updates must expose the expected main region');
+  assert.ok(main.includes('tabindex="-1"'), 'education updates main region must be programmatically focusable');
+});
