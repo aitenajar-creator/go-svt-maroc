@@ -1,7 +1,23 @@
 {
-  "updated_at": "2026-12-27T13:18:59+00:00",
+  "updated_at": "2026-12-27T22:17:38+00:00",
   "discovery_source": "https://alwadifa-maroc.com/rss",
   "items": [
+    {
+      "candidate_id": "alwadifa-24056",
+      "title_ar": "مؤسسة محمد السادس للنهوض بالأعمال الاجتماعية للتربية والتكوين: الترشيح لتوظيف 3 أطر رئيسية و1 إطار. آخر أجل للترشيح هو 22 يناير 2027",
+      "summary_ar": "La FMVI de P.Œ.S.E.F organise, pour renforcer ses effectifs, un concours pour le recrutement de (3) Cadres Principaux et d'un (1) Cadre",
+      "date": "2026-12-27",
+      "discovery_source": "https://alwadifa-maroc.com/offre/show/id/24056",
+      "discovery_feed": "https://alwadifa-maroc.com/rss",
+      "official_links": [],
+      "discovery_detail_status": "fetched",
+      "review_status": "pending_review",
+      "review_notes": "",
+      "reviewed_at": null,
+      "last_seen_at": "2026-12-27T22:17:38+00:00",
+      "verification_status": "pending_manual_verification",
+      "verification_note_ar": "تعذر استخراج رابط رسمي من صفحة الرصد؛ لا تعتمد هذا العنصر للنشر قبل العثور على وثيقة المؤسسة الأصلية."
+    },
     {
       "candidate_id": "alwadifa-24035",
       "title_ar": "تدقيق ترتيب مقرات التكوين الخاصة بمباريات ولوج سلك تأهيل أطر التدريس وسلك تكوين الأطر المختصة بالمراكز الجهوية لمهن التربية والتكوين",
@@ -39,7 +55,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-27T13:18:59+00:00",
+      "last_seen_at": "2026-12-27T22:17:38+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -112,7 +128,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-27T13:18:59+00:00",
+      "last_seen_at": "2026-12-27T22:17:38+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -185,7 +201,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-27T13:18:59+00:00",
+      "last_seen_at": "2026-12-27T22:17:38+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -262,7 +278,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-27T13:18:59+00:00",
+      "last_seen_at": "2026-12-27T22:17:38+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -331,7 +347,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-27T13:18:59+00:00",
+      "last_seen_at": "2026-12-27T22:17:38+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -400,7 +416,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-27T13:18:59+00:00",
+      "last_seen_at": "2026-12-27T22:17:38+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     },
@@ -469,7 +485,7 @@
       "review_status": "pending_review",
       "review_notes": "",
       "reviewed_at": null,
-      "last_seen_at": "2026-12-27T13:18:59+00:00",
+      "last_seen_at": "2026-12-27T22:17:38+00:00",
       "verification_status": "pending_manual_verification",
       "verification_note_ar": "عنصر مرصود من موجز RSS؛ روابط المؤسسة الرسمية المستخرجة تحتاج إلى فتح وفحص يدوي. هذا السجل داخلي للمراجعة ولا يُنشر تلقائياً في صفحة المستجدات."
     }
