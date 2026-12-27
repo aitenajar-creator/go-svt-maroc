@@ -13,7 +13,7 @@ const SECTION_NAMES = {
     cours: { ar: 'الدروس', fr: 'Cours', en: 'Lessons' },
     exercices: { ar: 'التمارين', fr: 'Exercices', en: 'Exercises' },
     examens: { ar: 'الامتحانات', fr: 'Examens', en: 'Exams' },
-    fiches: { ar: 'الملخصات', fr: 'Fiches', en: 'Study sheets' },
+    fiches: { ar: 'الجذاذات', fr: 'Fiches pédagogiques', en: 'Pedagogical sheets' },
     resumes: { ar: 'الملخصات', fr: 'Résumés', en: 'Summaries' },
     documents: { ar: 'الوثائق', fr: 'Documents', en: 'Documents' },
     ressources: { ar: 'الموارد', fr: 'Ressources', en: 'Resources' },
