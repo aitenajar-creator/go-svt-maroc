@@ -2,6 +2,7 @@
 exclude:
   - node_modules
   - design-upgrade-v2
+  - documents
   - tests
   - test-runner.html
   - AUDIT_TEST_SUITE.js
