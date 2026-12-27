@@ -83,17 +83,24 @@ jobs:
           from pathlib import Path
 
           path = Path("science-media.json")
-          if not path.is_file():
+          valid = False
+          if path.is_file():
+              try:
+                  catalogue = json.loads(path.read_text(encoding="utf-8"))
+                  valid = isinstance(catalogue, dict) and isinstance(catalogue.get("items"), dict)
+              except (OSError, UnicodeError, json.JSONDecodeError):
+                  valid = False
+
+          if not valid:
               path.write_text(json.dumps({
                   "generated": None,
                   "source": "Wikimedia Commons",
                   "items": {},
-                  "notice": "Catalogue generation was skipped or timed out; the site build continues safely."
+                  "notice": "Catalogue generation was skipped, timed out, or produced invalid output; the site build continues safely."
               }, ensure_ascii=False, indent=2), encoding="utf-8")
-              print("Created an explicit empty fallback science-media.json")
+              print("Created a valid empty fallback science-media.json")
           else:
-              print("Science media catalogue is available")
-          PYEOF
+              print("Valid science media catalogue is available")          PYEOF
       # Reuse the microscope visual generated earlier for GO SVT Maroc.
       - name: Install image processing dependency for brand icons
         run: python3 -m pip install --disable-pip-version-check Pillow
