@@ -5400,6 +5400,12 @@
     'تغير الحساب قبل اكتمال الإرسال. لم تُرسل الرسالة؛ أعد المحاولة من الحساب الحالي.': {fr:'Le compte a changé avant la fin de l’envoi. Le message n’a pas été envoyé ; réessayez avec le compte actuel.',en:'The account changed before sending completed. The message was not sent; retry from the current account.'},
   };
 
+  // Precompute long dictionary fragments once. Dynamic text translation can run
+  // for many DOM nodes; sorting the full dictionary on every node was wasteful.
+  var FRAGMENT_KEYS = Object.keys(dict).filter(function (candidate) {
+    return candidate.length >= 12 && dict[candidate] && (dict[candidate].fr || dict[candidate].en);
+  }).sort(function (a, b) { return b.length - a.length; });
+
   function getLanguage() {
     try {
       var saved = localStorage.getItem(STORAGE_KEY);
@@ -5438,16 +5444,17 @@
       if (code >= 0x0600 && code <= 0x06FF) { hasArabic = true; break; }
     }
     if (hasArabic) {
-      var fragments = Object.keys(dict).filter(function (candidate) {
-        return candidate.length >= 12 && source.indexOf(candidate) !== -1 && dict[candidate] && dict[candidate][lang];
-      }).sort(function (a, b) { return b.length - a.length; });
-      if (fragments.length) {
-        var partial = source;
-        fragments.forEach(function (candidate) {
-          partial = partial.split(candidate).join(dict[candidate][lang]);
-        });
-        if (partial !== source) return partial;
+      var partial = source;
+      var translatedFragment = false;
+      for (var fi = 0; fi < FRAGMENT_KEYS.length; fi++) {
+        var candidate = FRAGMENT_KEYS[fi];
+        var replacement = dict[candidate] && dict[candidate][lang];
+        if (replacement && source.indexOf(candidate) !== -1) {
+          partial = partial.split(candidate).join(replacement);
+          translatedFragment = true;
+        }
       }
+      if (translatedFragment && partial !== source) return partial;
     }
     return value;
   }
