@@ -11,8 +11,7 @@ test('homepage hero keeps two clear primary actions while all learning destinati
   await expect(heroActions.nth(1)).toHaveAttribute('href','#examens');
   await expect(heroActions.nth(1)).toContainText('الامتحانات الوطنية');
 
-  const quickAccess=page.locator('.gs-home-command .gs-command-card');
-  await expect(quickAccess).toHaveCount(6);
+  await expect(page.locator('.gs-home-command .gs-command-card')).toHaveCount(6);
   for(const href of ['#cours','#exercices','#examens','#quiz','/mobile-app.html','/platform.html']){
     await expect(page.locator(`.gs-home-command a.gs-command-card[href="${href}"]`)).toHaveCount(1);
   }
