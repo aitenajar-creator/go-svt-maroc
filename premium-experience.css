@@ -82,8 +82,6 @@ body{background:var(--gs-paper);color:var(--gs-ink);font-family:'Cairo',sans-ser
 .footer a:hover{color:#f3cf82}
 .footer-bottom{border-top:1px solid rgba(255,255,255,.13)}
 .gs-share-site{border-radius:999px!important;background:#e9c475!important;color:#263020!important;font-weight:900!important}
-@media(max-width:1120px){
-}
 @media(max-width:900px){
  .gs-hero-inner{grid-template-columns:1fr;gap:1.5rem}
  .gs-hero-visual{min-height:340px;max-width:680px;width:100%;margin:auto}
