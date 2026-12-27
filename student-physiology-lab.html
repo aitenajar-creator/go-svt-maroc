@@ -28,9 +28,12 @@ html.dark .quiz-option{background:#213329;color:#e7f0e9;border-color:#405b49}htm
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 html.dark body{background:#15221a;color:#e7f0e9}html.dark .panel,html.dark .step,html.dark .system button,html.dark .lang button,html.dark a.back,html.dark .controls button{background:#213329;color:#e7f0e9;border-color:#405b49}html.dark .step[aria-current=step],html.dark .fact{background:#293f30;color:#e7f0e9}html.dark .panel p{color:#bdcfc1}
 </style>
+<link rel="stylesheet" href="/platform-accessibility.css?v=20261226-workspace-a11y-v1">
 </head>
 <body>
-<main class="wrap">
+<a class="a11y-skip-link" href="#student-main-content" data-lang-ar="تجاوز إلى المحتوى الرئيسي" data-lang-fr="Aller au contenu principal" data-lang-en="Skip to main content">تجاوز إلى المحتوى الرئيسي</a>
+
+<main class="wrap" id="student-main-content" tabindex="-1">
 <div class="top"><a class="back" href="index.html#student-space">← <span data-t="back">العودة إلى مساحة التلميذ</span></a><div class="lang"><button type="button" data-lang="ar" aria-pressed="true">العربية</button><button type="button" data-lang="fr" aria-pressed="false">Français</button></div></div>
 <header class="hero"><div>🫁 · 🧬 GO SVT MAROC</div><h1 data-t="title">مختبر وظائف الأعضاء</h1><p data-t="subtitle">اكتشف مسار الغذاء وتبادل الغازات خطوة بخطوة.</p></header>
 <div class="system" role="group" aria-label="اختيار الجهاز"><button type="button" data-system="digestive" aria-pressed="true">🍽️ <span data-t="digestive">الجهاز الهضمي</span></button><button type="button" data-system="respiratory" aria-pressed="false">🫁 <span data-t="respiratory">الجهاز التنفسي</span></button></div>

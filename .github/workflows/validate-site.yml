@@ -13,7 +13,7 @@ permissions:
 
 concurrency:
   group: validate-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   validate:
@@ -75,6 +75,16 @@ jobs:
       - name: Run browser regression tests with mocked services
         run: npm run test:browser
 
+      # Keep a small, reviewable visual record of the exact header states tested in CI.
+      - name: Retain phase two header review screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase-2-header-visual-review
+          path: test-results/browser/phase-2-visual-review/*.png
+          if-no-files-found: warn
+          retention-days: 14
+
       # Build the same static artifact that Pages will publish. Source checks alone
       # cannot catch Liquid/Jekyll failures or broken generated asset references.
       - name: Generate SEO pages
@@ -113,6 +123,39 @@ jobs:
         run: python3 _tools/build_student_catalog.py
       - name: Validate student catalog source files
         run: python3 scripts/check-student-catalog.py
+
+      - name: Generate public content manifest without private documents
+        run: |
+          python3 - <<'PY'
+          import datetime, json, os
+
+          content_dirs = ["cours", "exercices", "examens", "fiches", "ressources", "divers"]
+          skipped = {"readme.md", "thumbs.db", "desktop.ini"}
+          tree = {}
+
+          for base in content_dirs:
+              if not os.path.isdir(base):
+                  continue
+              for root, dirs, files in os.walk(base):
+                  dirs[:] = sorted(name for name in dirs if not name.startswith("."))
+                  clean = sorted(
+                      name for name in files
+                      if not name.startswith(".") and name.lower() not in skipped
+                  )
+                  if not clean:
+                      continue
+                  node = tree
+                  for part in root.replace(os.sep, "/").split("/"):
+                      node = node.setdefault(part, {})
+                  node["__files"] = clean
+
+          manifest = {
+              "generated": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "tree": tree,
+          }
+          with open("manifest.json", "w", encoding="utf-8") as output:
+              json.dump(manifest, output, ensure_ascii=False, indent=2)
+          PY
 
       - name: Build GitHub Pages artifact
         uses: actions/jekyll-build-pages@v1

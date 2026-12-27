@@ -10,21 +10,21 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="visual-refresh.css">
-<link rel="stylesheet" href="laboratory.css?v=20261118-22">
+<link rel="stylesheet" href="visual-refresh.css?v=20261226-header-scope-v1">
+<link rel="stylesheet" href="laboratory.css?v=20261226-header-scope-v2">
 <link rel="stylesheet" href="review-system.css?v=20261123-1">
 </head>
 <body class="gs-lab-page">
 <header class="header">
  <div class="container">
   <a class="logo gs-lab-logo" href="/" aria-label="Go SVT Maroc"><h1>🔬 Go SVT Maroc</h1><p data-ar="مختبر علوم الحياة والأرض" data-fr="Laboratoire SVT">مختبر علوم الحياة والأرض</p></a>
-  <nav class="main-nav" aria-label="Main navigation"><ul>
+  <nav class="main-nav" id="lab-primary-navigation" aria-label="Main navigation"><ul>
    <li><a href="/" data-ar="الرئيسية" data-fr="Accueil">الرئيسية</a></li>
    <li><a href="/#cours" data-ar="الدروس" data-fr="Cours">الدروس</a></li>
    <li><a href="/#student-space" data-ar="مساحتي" data-fr="Mon espace">مساحتي</a></li>
    <li><a href="/teacher-community.html" data-ar="مجتمع الأساتذة" data-fr="Communauté des enseignants">مجتمع الأساتذة</a></li>
   </ul></nav>
-  <div class="header-actions"><button class="lang-switcher" id="lab-language" type="button">Français</button><button class="mobile-menu-btn" id="lab-menu" type="button" aria-label="Menu"><span></span><span></span><span></span></button></div>
+  <div class="header-actions"><button class="lang-switcher" id="lab-language" type="button">Français</button><button class="mobile-menu-btn" id="lab-menu" type="button" aria-label="Open laboratory menu" aria-controls="lab-primary-navigation" aria-expanded="false" data-menu-open-ar="فتح قائمة المختبر" data-menu-open-fr="Ouvrir le menu du laboratoire" data-menu-open-en="Open laboratory menu" data-menu-close-ar="إغلاق قائمة المختبر" data-menu-close-fr="Fermer le menu du laboratoire" data-menu-close-en="Close laboratory menu"><span></span><span></span><span></span></button></div>
  </div>
 </header>
 <main class="gs-lab-main">
@@ -666,7 +666,7 @@
  <section class="gs-lab-next"><div><h2 data-ar="التعلم مستمر" data-fr="Continuez à apprendre">التعلم مستمر</h2><p data-ar="عد إلى مكتبة الدروس لمتابعة المفاهيم المرتبطة بهذه التجارب." data-fr="Retournez à la bibliothèque pour approfondir les notions liées à ces expériences.">عد إلى مكتبة الدروس لمتابعة المفاهيم المرتبطة بهذه التجارب.</p></div><a href="/#cours" data-ar="استكشف الدروس" data-fr="Explorer les cours">استكشف الدروس</a></section>
 </main>
 <footer class="footer"><div class="container"><p>© Go SVT Maroc — <span data-ar="مختبر علوم الحياة والأرض" data-fr="Laboratoire SVT">مختبر علوم الحياة والأرض</span></p></div></footer>
-<script src="laboratory.js?v=20261118-12" defer></script>
+<script src="laboratory.js?v=20261226-nav-access-v1" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js?v=20261123-review"></script>
 <script src="review-system.js?v=20261123-1"></script>

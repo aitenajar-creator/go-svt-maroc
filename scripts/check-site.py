@@ -37,6 +37,23 @@ def check(root, built=False):
     if not (root / "index.html").is_file():
         return [f"Missing application entrypoint: {root}/index.html"]
     files = list(site_files(root))
+    if built:
+        documents_dir = root / "documents"
+        if documents_dir.exists():
+            failures.append("Built Pages artifact must not contain the documents/ directory")
+        manifest_path = root / "manifest.json"
+        if not manifest_path.is_file():
+            failures.append("Built Pages artifact is missing manifest.json")
+        else:
+            try:
+                manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+                tree = manifest.get("tree", {})
+                if not isinstance(tree, dict):
+                    failures.append("Built Pages manifest tree must be a JSON object")
+                elif "documents" in tree:
+                    failures.append("Built Pages manifest must not expose the documents/ directory")
+            except (ValueError, UnicodeError) as error:
+                failures.append(f"manifest.json: cannot verify private documents exclusion: {error}")
     for path in files:
         if path.suffix == ".json" and (built or path.name != "content.json"):
             try:

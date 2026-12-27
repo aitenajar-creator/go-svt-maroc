@@ -87,7 +87,7 @@ jobs:
           python3 - <<'PYEOF'
           import datetime, json, os
 
-          content_dirs = ["cours", "exercices", "examens", "fiches", "documents", "ressources", "divers"]
+          content_dirs = ["cours", "exercices", "examens", "fiches", "ressources", "divers"]
           skipped = {"readme.md", "thumbs.db", "desktop.ini"}
           tree = {}
 

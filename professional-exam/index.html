@@ -90,16 +90,16 @@ body.pexam-auth-pending .pexam-shell{display:none!important}
 <link rel="stylesheet" href="../platform-accessibility.css?v=20261209-a11y-v1">
 </head>
 <body class="pexam-auth-pending">
-<a class="a11y-skip-link" href="#overview">تجاوز إلى المحتوى الرئيسي</a>
+<a class="a11y-skip-link" href="#pexam-auth-title">تجاوز إلى المحتوى الرئيسي</a>
 
 <section class="pexam-auth-gate" id="pexam-auth-gate" aria-labelledby="pexam-auth-title">
  <div class="pexam-auth-card">
   <div class="pexam-auth-brand"><div class="pexam-auth-brand-mark"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none"><path d="M17 5h14M20 5v12L9 36a5 5 0 0 0 4.2 7h21.6a5 5 0 0 0 4.2-7L28 17V5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 32h20M19 26h10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></div><div><strong>GO SVT MAROC</strong><div style="font-size:10px;color:#83917c">فضاء التحضير المهني</div></div></div>
-  <h1 id="pexam-auth-title">مرحباً بك في فضاء التحضير</h1>
+  <h1 id="pexam-auth-title" tabindex="-1">مرحباً بك في فضاء التحضير</h1>
   <p>يتطلب الولوج إلى موارد التحضير لامتحان الكفاءة المهنية إنشاء حساب أو تسجيل الدخول بحسابك.</p>
-  <div class="pexam-auth-tabs" role="tablist" aria-label="اختيار الدخول أو التسجيل">
-   <button type="button" class="active" data-pexam-view="login" aria-selected="true">تسجيل الدخول</button>
-   <button type="button" data-pexam-view="register" aria-selected="false">إنشاء حساب</button>
+  <div class="pexam-auth-tabs" role="group" aria-label="اختيار الدخول أو التسجيل">
+   <button type="button" class="active" data-pexam-view="login" aria-pressed="true">تسجيل الدخول</button>
+   <button type="button" data-pexam-view="register" aria-pressed="false">إنشاء حساب</button>
   </div>
   <form class="pexam-auth-form" id="pexam-auth-form">
    <label class="pexam-auth-field" id="pexam-name-wrap" hidden>الاسم الكامل<input id="pexam-name" name="name" type="text" autocomplete="name" maxlength="80"></label>
@@ -139,7 +139,7 @@ body.pexam-auth-pending .pexam-shell{display:none!important}
 <div class="sp-user"><div class="sp-avatar">SVT</div><div><strong>مسار الكفاءة المهنية</strong><small>علوم الحياة والأرض</small></div></div>
 <a class="sp-button primary" href="../training/exam-center.html">مركز الاختبارات ↗</a>
 </div>
-<main class="sp-content pexam-content" id="overview">
+<main class="sp-content pexam-content" id="overview" tabindex="-1">
 <p class="pexam-empty-state" id="pexam-empty-state" role="status" aria-live="polite" hidden>لا توجد موارد مطابقة لعبارة البحث. جرّب كلمة أخرى مثل «الديداكتيك» أو «المجالس» أو «المحاكاة».</p>
 <div class="sp-welcome-line"><div><h1>فضاء التحضير لامتحان الكفاءة المهنية</h1><p>كل موارد المراجعة والتكوين في مساحة واحدة، منظمة حسب مجالات الاستعداد.</p></div><div class="sp-level-chip"><span>✦</span>مسار الثانوي التأهيلي · SVT</div></div>
 <section class="sp-hero pexam-hero">
@@ -214,6 +214,7 @@ body.pexam-auth-pending .pexam-shell{display:none!important}
  'use strict';
  document.body.classList.add('pexam-auth-pending');
  const gate=document.getElementById('pexam-auth-gate');
+ const skipLink=document.querySelector('.a11y-skip-link');
  const form=document.getElementById('pexam-auth-form');
  const nameWrap=document.getElementById('pexam-name-wrap');
  const confirmWrap=document.getElementById('pexam-confirm-wrap');
@@ -235,12 +236,13 @@ body.pexam-auth-pending .pexam-shell{display:none!important}
   passwordInput.autocomplete=registering?'new-password':'current-password';
   document.querySelectorAll('[data-pexam-view]').forEach(button=>{
    const active=button.dataset.pexamView===view;
-   button.classList.toggle('active',active);button.setAttribute('aria-selected',String(active));
+   button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));
   });
   submit.textContent=view==='register'?'إنشاء الحساب والدخول':'دخول إلى الفضاء';
   say('');
  }
  function showGate(){
+  if(skipLink)skipLink.setAttribute('href','#pexam-auth-title');
   document.body.classList.add('pexam-auth-pending');
   gate.hidden=false;
   // Every return to the gate starts from a clean sign-in form.
@@ -254,6 +256,7 @@ body.pexam-auth-pending .pexam-shell{display:none!important}
   const requestedNext=new URLSearchParams(window.location.search).get('next');
   if(requestedNext){try{const destination=new URL(requestedNext,window.location.origin);if(destination.origin===window.location.origin&&destination.pathname.startsWith('/training/')){window.location.replace(destination.href);return}}catch(_){}}
   gate.hidden=true;document.body.classList.remove('pexam-auth-pending');
+  if(skipLink)skipLink.setAttribute('href','#overview');
   const topbar=document.querySelector('.pexam-topbar');
   if(topbar&&!topbar.querySelector('.pexam-logout')){
    const logout=document.createElement('button');logout.type='button';logout.className='pexam-logout';logout.textContent='تسجيل الخروج';
