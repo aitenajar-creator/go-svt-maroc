@@ -653,7 +653,7 @@
     const list = $('resource-list');
     list.textContent = 'جارٍ تحميل المحتوى...';
     const { data, error } = await client.from('site_content_items')
-      .select('id,title,category,audience,language,study_level,study_track,file_name,storage_path,created_at,is_deleted')
+      .select('id,title,category,audience,language,study_level,study_track,file_name,mime_type,size_bytes,file_sha256,storage_path,created_at,is_deleted')
       .order('created_at', { ascending: false }).limit(100);
     if (error) {
       resourceCache = [];
@@ -743,6 +743,15 @@
       info.append(title,meta);
       const actions = document.createElement('div'); actions.className = 'resource-actions';
       if (!item.is_deleted) {
+        if (item.audience === 'teacher' && !String(item.storage_path || '').startsWith('private/')) {
+          const migrate = document.createElement('button');
+          migrate.type = 'button';
+          migrate.className = 'secondary-btn';
+          migrate.textContent = 'نسخ إلى التخزين الخاص والتحقق';
+          migrate.title = 'ينشئ نسخة خاصة ويتحقق من SHA-256، مع الاحتفاظ بالنسخة الأصلية العامة دون حذفها.';
+          migrate.addEventListener('click', () => migrateLegacyTeacherResource(item, migrate));
+          actions.append(migrate);
+        }
         if (item.access_url) {
           const open = document.createElement('a'); open.href = item.access_url; open.target = '_blank'; open.rel = 'noopener'; open.textContent = 'فتح الملف';
           actions.append(open);
@@ -758,6 +767,101 @@
       actions.append(del); row.append(info,actions); list.append(row);
     });
   }
+  async function migrateLegacyTeacherResource(item, button) {
+    if (!currentUser || !item || item.audience !== 'teacher' || item.is_deleted ||
+        !item.storage_path || String(item.storage_path).startsWith('private/')) return;
+    if (!window.crypto || !window.crypto.subtle || typeof window.crypto.subtle.digest !== 'function') {
+      alert('المتصفح لا يدعم التحقق التشفيري SHA-256. لم يتم تغيير الملف.');
+      return;
+    }
+    const confirmed = window.confirm(
+      'سيتم إنشاء نسخة في الحاوية الخاصة والتحقق من تطابق SHA-256 ثم تحديث سجل المكتبة إلى النسخة الخاصة.\\n\\n' +
+      'لن تُحذف النسخة الأصلية من site-content وستبقى قابلة للوصول عبر رابطها العام القديم إلى أن تُنفذ مرحلة منفصلة لإغلاق الوصول العام.\\n\\nهل تريد المتابعة؟'
+    );
+    if (!confirmed) return;
+
+    let privatePath = '';
+    let updateAttempted = false;
+    button.disabled = true;
+    const previousLabel = button.textContent;
+    button.textContent = 'جارٍ نسخ الملف والتحقق…';
+    const hash = async buffer => {
+      const digest = await window.crypto.subtle.digest('SHA-256', buffer);
+      return Array.from(new Uint8Array(digest), value => value.toString(16).padStart(2, '0')).join('');
+    };
+    try {
+      const sourceUrl = client.storage.from('site-content').getPublicUrl(item.storage_path).data.publicUrl;
+      if (!sourceUrl || !/^https:\/\//i.test(sourceUrl)) throw new Error('تعذر إنشاء رابط قراءة المصدر.');
+      const sourceResponse = await fetch(sourceUrl, { cache: 'no-store', credentials: 'omit' });
+      if (!sourceResponse.ok) throw new Error('تعذر تنزيل النسخة الأصلية للتحقق: HTTP ' + sourceResponse.status);
+      const sourceBlob = await sourceResponse.blob();
+      const sourceBytes = await sourceBlob.arrayBuffer();
+      if (item.size_bytes != null && Number(item.size_bytes) !== sourceBytes.byteLength) {
+        throw new Error('حجم النسخة الأصلية لا يطابق metadata؛ أوقفنا النقل.');
+      }
+      const sourceHash = await hash(sourceBytes);
+      if (item.file_sha256 && String(item.file_sha256).toLowerCase() !== sourceHash) {
+        throw new Error('بصمة النسخة الأصلية لا تطابق بصمة السجل؛ لم يتم النقل.');
+      }
+
+      privatePath = 'private/legacy-migrated/' + crypto.randomUUID() + '-' + safeName(item.file_name);
+      const { error: uploadError } = await client.storage.from('teacher-content-private')
+        .upload(privatePath, sourceBlob, {
+          contentType: item.mime_type || sourceBlob.type || 'application/octet-stream',
+          upsert: false
+        });
+      if (uploadError) throw uploadError;
+
+      const { data: signedData, error: signedError } = await client.storage.from('teacher-content-private')
+        .createSignedUrl(privatePath, 60);
+      if (signedError) throw signedError;
+      const signedUrl = signedData && signedData.signedUrl;
+      if (!signedUrl || !/^https:\/\//i.test(signedUrl)) throw new Error('تعذر إصدار رابط مؤقت للتحقق من النسخة الخاصة.');
+      const privateResponse = await fetch(signedUrl, { cache: 'no-store', credentials: 'omit' });
+      if (!privateResponse.ok) throw new Error('تعذر تنزيل النسخة الخاصة للتحقق: HTTP ' + privateResponse.status);
+      const privateBytes = await privateResponse.arrayBuffer();
+      const privateHash = await hash(privateBytes);
+      if (privateBytes.byteLength !== sourceBytes.byteLength || privateHash !== sourceHash) {
+        throw new Error('فشل التحقق من تطابق النسخة الخاصة؛ لن نغير سجل المكتبة.');
+      }
+
+      updateAttempted = true;
+      const { data: updated, error: updateError } = await client.from('site_content_items')
+        .update({ storage_path: privatePath, file_sha256: sourceHash })
+        .eq('id', item.id)
+        .eq('storage_path', item.storage_path)
+        .select('id')
+        .maybeSingle();
+      if (updateError) throw updateError;
+      if (!updated) throw new Error('لم يتغير سجل المكتبة؛ ربما عُدّل المورد في جلسة أخرى.');
+      item.storage_path = privatePath;
+      item.file_sha256 = sourceHash;
+      item.access_url = null;
+      alert(
+        'نجح إنشاء النسخة الخاصة والتحقق من SHA-256.\\n' +
+        'البصمة: ' + sourceHash + '\\n\\n' +
+        'تم تحديث سجل المكتبة إلى النسخة الخاصة، واحتُفظ بالنسخة الأصلية العامة دون حذف. تظل النسخة القديمة متاحة برابطها السابق إلى أن تُغلق الحاوية العامة في مرحلة مستقلة.'
+      );
+      await loadResources();
+    } catch (error) {
+      if (privatePath && !updateAttempted) {
+        const { error: cleanupError } = await client.storage.from('teacher-content-private').remove([privatePath]);
+        if (cleanupError) {
+          alert('فشلت عملية النسخ أو التحقق، وتعذر تنظيف النسخة الخاصة غير المعتمدة. احتفظنا بالأصل. المسار الجديد: ' + privatePath + ' — ' + cleanupError.message);
+        } else {
+          alert('لم يكتمل النسخ والتحقق؛ لم يتغير سجل المكتبة ولم تُحذف النسخة الأصلية. التفاصيل: ' + (error.message || String(error)));
+        }
+      } else if (updateAttempted) {
+        alert('تعذر تأكيد تحديث سجل المكتبة بعد محاولة الحفظ. لم نحذف الأصل أو النسخة الخاصة لتجنب فقدان البيانات. تحقق من السجل والمسار الخاص قبل إعادة المحاولة. التفاصيل: ' + (error.message || String(error)));
+      } else {
+        alert('تعذر نسخ الملف؛ لم يتغير سجل المكتبة ولم تُحذف النسخة الأصلية. التفاصيل: ' + (error.message || String(error)));
+      }
+    } finally {
+      button.disabled = false;
+      button.textContent = previousLabel;
+    }
+  }
+
   async function removeResource(item, button) {
     if (!item.is_deleted && !window.confirm('هل تريد حذف هذا الملف من الموقع؟')) return;
     button.disabled = true;
