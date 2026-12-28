@@ -2191,66 +2191,6 @@
       "sha256": "0ada291a25d015548794ca7e0460096688f68ea020eff1026b29268ceb759a8c"
     },
     {
-      "id": "fiches/francais/2BAC/2BACSVT/Fiche pédagogique svt 2bac unite 1 2023 2024.pdf",
-      "path": "/fiches/francais/2BAC/2BACSVT/Fiche pédagogique svt 2bac unite 1 2023 2024.pdf",
-      "type": "fiches",
-      "language": "francais",
-      "level": "2BAC",
-      "tracks": [
-        "2BACSVT"
-      ],
-      "title": "Fiche pédagogique svt 2bac unite 1 2023 2024",
-      "original_title": "Fiche pédagogique svt 2bac unite 1 2023 2024",
-      "bytes": 667403,
-      "source": "repository",
-      "sha256": "d066c1e69a28eadeec1877d1b05374333bec840ee2f118318bf6772806e0aefa"
-    },
-    {
-      "id": "fiches/francais/2BAC/2BACSVT/Fiche pédagogique svt 2bac unite 1.pdf",
-      "path": "/fiches/francais/2BAC/2BACSVT/Fiche pédagogique svt 2bac unite 1.pdf",
-      "type": "fiches",
-      "language": "francais",
-      "level": "2BAC",
-      "tracks": [
-        "2BACSVT"
-      ],
-      "title": "Fiche pédagogique svt 2bac unite 1",
-      "original_title": "Fiche pédagogique svt 2bac unite 1",
-      "bytes": 646688,
-      "source": "repository",
-      "sha256": "580861157b4660f18a67f9c2db38c0d809ef6c00ed20c1db0a2ce0afc7a5e691"
-    },
-    {
-      "id": "fiches/francais/2BAC/2BACSVT/Fiche pédagogique svt 2bac unite 2.pdf",
-      "path": "/fiches/francais/2BAC/2BACSVT/Fiche pédagogique svt 2bac unite 2.pdf",
-      "type": "fiches",
-      "language": "francais",
-      "level": "2BAC",
-      "tracks": [
-        "2BACSVT"
-      ],
-      "title": "Fiche pédagogique svt 2bac unite 2",
-      "original_title": "Fiche pédagogique svt 2bac unite 2",
-      "bytes": 559465,
-      "source": "repository",
-      "sha256": "fcf1458548b9db879f62a7397bb723bec9f230915c20fcab0d6d5ceb61ed3ed2"
-    },
-    {
-      "id": "fiches/francais/2BAC/2BACSVT/Fiche pédagogique svt 2bac unite 4.pdf",
-      "path": "/fiches/francais/2BAC/2BACSVT/Fiche pédagogique svt 2bac unite 4.pdf",
-      "type": "fiches",
-      "language": "francais",
-      "level": "2BAC",
-      "tracks": [
-        "2BACSVT"
-      ],
-      "title": "Fiche pédagogique svt 2bac unite 4",
-      "original_title": "Fiche pédagogique svt 2bac unite 4",
-      "bytes": 536968,
-      "source": "repository",
-      "sha256": "432571216b0805d8d70131c49ab65436e2536b53e1dda7dcfbfffd499317410c"
-    },
-    {
       "id": "quiz/arabe/2BAC/2BACSVT/plateforme-energie.json",
       "path": "/quiz/arabe/2BAC/2BACSVT/plateforme-energie.json",
       "type": "quiz",
@@ -2608,21 +2548,6 @@
       "bytes": 584463,
       "source": "repository",
       "sha256": "21247fc355b960f31caf3dbb40a888a2d791b32d31bb6275a52e6b84ebf83300"
-    },
-    {
-      "id": "fiches/francais/TC/TCS/Fiche pédagogique 2027.pdf",
-      "path": "/fiches/francais/TC/TCS/Fiche pédagogique 2027.pdf",
-      "type": "fiches",
-      "language": "francais",
-      "level": "TC",
-      "tracks": [
-        "TCS"
-      ],
-      "title": "Fiche pédagogique 2027",
-      "original_title": "Fiche pédagogique 2027",
-      "bytes": 790368,
-      "source": "repository",
-      "sha256": "245c2252725159a150db0f6034fd0609fff73708c4ac518e0333cb82caf9c5f5"
     },
     {
       "id": "quiz/arabe/TC/TCS/plateforme-ecologie.json",
