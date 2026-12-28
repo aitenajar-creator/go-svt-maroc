@@ -40,7 +40,7 @@ test('cloud uploads exclude teacher and unclassified resources before generating
     StudentAccount:{getUser:()=>({id:profile.id})},
     GoSVTPlatformPreview:false,
     location:{origin:'https://gosvtmaroc.test'},
-    URL,URLSearchParams,Promise,Date,Map,Set,CustomEvent:class{constructor(type,options){this.type=type;this.detail=options?.detail;}},
+    URL,URLSearchParams,Promise,Date,Map,Set,setTimeout,clearTimeout,CustomEvent:class{constructor(type,options){this.type=type;this.detail=options?.detail;}},
     document:{dispatchEvent(){}},
     localStorage:{getItem:key=>data.get(key)||null,setItem:(key,value)=>data.set(key,String(value))},
     fetch:async()=>({ok:true,json:async()=>({resources:[]})}),
@@ -54,7 +54,7 @@ test('cloud uploads exclude teacher and unclassified resources before generating
   const store=context.GoSVTPlatformStore.create(profile);
   await store.load();
   const visible=store.state.resources.filter(item=>item.source==='uploaded');
-  assert.deepEqual(visible.map(item=>item.type).sort(),['cours','divers','resumes']);
+  assert.deepEqual(Array.from(visible,item=>item.type).sort(),['cours','divers','resumes']);
   assert.equal(visible.some(item=>item.type==='fiches'||item.type==='documents'||item.type==='ressources'),false);
   store.dispose();
 });
