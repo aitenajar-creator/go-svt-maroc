@@ -63,7 +63,7 @@ test('cloud uploads exclude teacher and unclassified resources before generating
   const store=context.GoSVTPlatformStore.create(profile);
   await store.load();
   const visible=store.state.resources.filter(item=>item.source==='uploaded');
-  assert.deepEqual(Array.from(visible,item=>item.type).sort(),['cours','divers','resumes','ressources','ressources']);
+  assert.deepEqual(Array.from(visible,item=>item.type).sort(),['cours','divers','ressources','ressources','resumes']);
   assert.equal(visible.some(item=>item.type==='fiches'||item.type==='documents'),false);
   assert.equal(visible.some(item=>['Teacher course','Teacher resource','Unclassified resource'].includes(item.title)),false);
   assert.equal(visible.some(item=>item.title==='Student resource'),true);
