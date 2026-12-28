@@ -899,6 +899,140 @@
     }
   }
 
+
+  const STATIC_TEACHER_FICHES = [
+    { path:"fiches/francais/1BAC/1BACSE/FICHE D'Expérience 1bacS-Exp-option français.docx", name:"FICHE D'Expérience 1bacS-Exp-option français.docx", title:"Fiche d'expérience — 1BAC Sciences expérimentales", level:"1BAC", track:"1BACSE", bytes:70985, mime:"application/vnd.openxmlformats-officedocument.wordprocessingml.document" },
+    { path:"fiches/francais/2BAC/2BACSVT/Fiche pédagogique svt 2bac unite 1 2023 2024.pdf", name:"Fiche pédagogique svt 2bac unite 1 2023 2024.pdf", title:"Fiche pédagogique SVT 2BAC — Unité 1 (2023–2024)", level:"2BAC", track:"2BACSVT", bytes:667403, mime:"application/pdf" },
+    { path:"fiches/francais/2BAC/2BACSVT/Fiche pédagogique svt 2bac unite 1.pdf", name:"Fiche pédagogique svt 2bac unite 1.pdf", title:"Fiche pédagogique SVT 2BAC — Unité 1", level:"2BAC", track:"2BACSVT", bytes:646688, mime:"application/pdf" },
+    { path:"fiches/francais/2BAC/2BACSVT/Fiche pédagogique svt 2bac unite 2.pdf", name:"Fiche pédagogique svt 2bac unite 2.pdf", title:"Fiche pédagogique SVT 2BAC — Unité 2", level:"2BAC", track:"2BACSVT", bytes:559465, mime:"application/pdf" },
+    { path:"fiches/francais/2BAC/2BACSVT/Fiche pédagogique svt 2bac unite 4.pdf", name:"Fiche pédagogique svt 2bac unite 4.pdf", title:"Fiche pédagogique SVT 2BAC — Unité 4", level:"2BAC", track:"2BACSVT", bytes:536968, mime:"application/pdf" },
+    { path:"fiches/francais/TC/TCS/Fiche pédagogique 2027.pdf", name:"Fiche pédagogique 2027.pdf", title:"Fiche pédagogique SVT — TC Sciences", level:"TC", track:"TCS", bytes:790368, mime:"application/pdf" }
+  ];
+  async function importLegacyStaticFiches(button) {
+    if (!currentUser || !button || button.disabled) return;
+    if (!window.crypto || !window.crypto.subtle || typeof window.crypto.subtle.digest !== 'function' ||
+        typeof window.crypto.randomUUID !== 'function') {
+      message($('static-fiches-migration-status'), 'المتصفح لا يدعم أدوات التحقق التشفيري المطلوبة. لم يتم نقل أي ملف.', 'error');
+      return;
+    }
+    if (!window.confirm(
+      'سيتم نسخ 6 جذاذات ثابتة من نسخة GitHub موثوقة إلى الحاوية الخاصة، والتحقق من الحجم وSHA-256 قبل إنشاء سجلات مكتبة الأستاذ.\n\n' +
+      'لن تُحذف الملفات الأصلية من المستودع العام أو من تاريخ Git. ستبقى النسخ الأصلية محفوظة كما هي.\n\nهل تريد المتابعة؟'
+    )) return;
+
+    const userId = currentUser.id;
+    const sessionGeneration = adminSessionGeneration;
+    const status = $('static-fiches-migration-status');
+    const previousLabel = button.textContent;
+    let imported = 0, skipped = 0;
+    const failures = [];
+    const hashBytes = async bytes => {
+      const digest = await window.crypto.subtle.digest('SHA-256', bytes);
+      return Array.from(new Uint8Array(digest), value => value.toString(16).padStart(2, '0')).join('');
+    };
+    const sessionIsCurrent = () => !!currentUser && currentUser.id === userId &&
+      adminSessionGeneration === sessionGeneration;
+
+    button.disabled = true;
+    button.textContent = 'جارٍ نقل الجذاذات والتحقق…';
+    try {
+      for (let index = 0; index < STATIC_TEACHER_FICHES.length; index++) {
+        const file = STATIC_TEACHER_FICHES[index];
+        let privatePath = '';
+        let privateUploaded = false;
+        let metadataAttempted = false;
+        try {
+          if (!sessionIsCurrent()) throw new Error('انتهت جلسة المدير؛ أوقفنا العملية.');
+          status.textContent = 'الملف ' + (index + 1) + '/' + STATIC_TEACHER_FICHES.length + ': ' + file.name;
+          const encodedPath = file.path.split('/').map(encodeURIComponent).join('/');
+          const sourceUrl = 'https://raw.githubusercontent.com/aitenajar-creator/go-svt-maroc/4283dcfe574c486bfa5cdeb6fd71724f94ed8969/' + encodedPath;
+          const sourceResponse = await fetch(sourceUrl, { cache: 'no-store', credentials: 'omit' });
+          if (!sourceResponse.ok) throw new Error('تعذر جلب النسخة الأصلية من GitHub: HTTP ' + sourceResponse.status);
+          const sourceBlob = await sourceResponse.blob();
+          const sourceBytes = await sourceBlob.arrayBuffer();
+          if (sourceBytes.byteLength !== file.bytes) throw new Error('الحجم المستلم (' + sourceBytes.byteLength + ') لا يطابق الحجم المرجعي (' + file.bytes + ').');
+          const sourceHash = await hashBytes(sourceBytes);
+
+          const { data: existing, error: duplicateError } = await client.from('site_content_items')
+            .select('id,storage_path,is_deleted')
+            .eq('audience', 'teacher')
+            .eq('category', 'fiches')
+            .eq('file_sha256', sourceHash)
+            .limit(1)
+            .maybeSingle();
+          if (duplicateError) throw duplicateError;
+          if (existing) {
+            if (!existing.is_deleted && String(existing.storage_path || '').startsWith('private/')) {
+              skipped++;
+              continue;
+            }
+            throw new Error('يوجد سجل سابق لنفس المحتوى (' + existing.id + '). راجع مكتبة الإدارة قبل إعادة الاستيراد.');
+          }
+
+          privatePath = 'private/legacy-static-fiches/' + file.level + '/' +
+            window.crypto.randomUUID() + '-' + safeName(file.name);
+          const { error: uploadError } = await client.storage.from('teacher-content-private')
+            .upload(privatePath, sourceBlob, { contentType: file.mime, upsert: false });
+          if (uploadError) throw uploadError;
+          privateUploaded = true;
+
+          const { data: signedData, error: signedError } = await client.storage.from('teacher-content-private')
+            .createSignedUrl(privatePath, 60);
+          if (signedError) throw signedError;
+          const signedUrl = signedData && signedData.signedUrl;
+          if (!signedUrl || !signedUrl.startsWith('https://')) throw new Error('تعذر إصدار رابط مؤقت للتحقق من النسخة الخاصة.');
+          const privateResponse = await fetch(signedUrl, { cache: 'no-store', credentials: 'omit' });
+          if (!privateResponse.ok) throw new Error('تعذر تنزيل النسخة الخاصة للتحقق: HTTP ' + privateResponse.status);
+          const privateBytes = await privateResponse.arrayBuffer();
+          if (privateBytes.byteLength !== sourceBytes.byteLength || await hashBytes(privateBytes) !== sourceHash) {
+            throw new Error('فشل التحقق من تطابق النسخة الخاصة عبر SHA-256.');
+          }
+          if (!sessionIsCurrent()) throw new Error('تغيرت جلسة المدير قبل حفظ بيانات الملف.');
+
+          metadataAttempted = true;
+          const { data: inserted, error: insertError } = await client.from('site_content_items').insert({
+            title: file.title,
+            category: 'fiches',
+            audience: 'teacher',
+            language: 'francais',
+            study_level: file.level,
+            study_track: file.track,
+            file_sha256: sourceHash,
+            storage_path: privatePath,
+            file_name: file.name,
+            mime_type: file.mime,
+            size_bytes: sourceBytes.byteLength,
+            created_by: userId
+          }).select('id').maybeSingle();
+          if (insertError) throw insertError;
+          if (!inserted || !inserted.id) throw new Error('لم يصل تأكيد سجل المكتبة؛ احتُفظ بالنسخة الخاصة للتحقق اليدوي: ' + privatePath);
+          imported++;
+        } catch (error) {
+          if (privateUploaded && !metadataAttempted) {
+            const { error: cleanupError } = await client.storage.from('teacher-content-private').remove([privatePath]);
+            if (cleanupError) failures.push(file.name + ': ' + (error.message || String(error)) + ' — تعذر تنظيف النسخة غير المعتمدة: ' + privatePath);
+            else failures.push(file.name + ': ' + (error.message || String(error)));
+          } else if (metadataAttempted) {
+            failures.push(file.name + ': ' + (error.message || String(error)) + ' — تحقق من سجل المكتبة والمسار ' + privatePath);
+          } else {
+            failures.push(file.name + ': ' + (error.message || String(error)));
+          }
+        }
+      }
+      await loadResources();
+      if (failures.length) {
+        status.textContent = 'اكتمل المرور على الملفات: نُقل ' + imported + '، وتُجاوز ' + skipped + '، وتعذر ' + failures.length + '. التفاصيل: ' + failures.join(' | ');
+        status.className = 'message error';
+      } else {
+        status.textContent = 'اكتمل التحقق: نُقل ' + imported + ' ملفاً إلى مكتبة الأستاذ الخاصة، وتُجاوز ' + skipped + ' ملفاً موجوداً مسبقاً. لم تُحذف أي نسخة أصلية.';
+        status.className = 'message success';
+      }
+    } finally {
+      button.disabled = false;
+      button.textContent = previousLabel;
+    }
+  }
+
   async function removeResource(item, button) {
     if (!item.is_deleted && !window.confirm('هل تريد حذف هذا الملف من الموقع؟')) return;
     button.disabled = true;
@@ -1062,6 +1196,7 @@
     finally { button.disabled=false; }
   });
   $('refresh-btn').addEventListener('click', loadResources);
+  $('import-static-fiches').addEventListener('click', event => importLegacyStaticFiches(event.currentTarget));
   $('resource-state-filter').addEventListener('change', renderResources);
   $('resource-category-filter').addEventListener('change', renderResources);
   $('resource-level-filter').addEventListener('change', renderResources);
