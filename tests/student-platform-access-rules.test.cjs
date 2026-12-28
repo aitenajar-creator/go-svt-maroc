@@ -25,3 +25,16 @@ test('resource URL guard rejects unsafe schemes and credentials', () => {
   assert.equal(Domain.safeUrl('https://example.com/file'), 'https://example.com/file');
   assert.equal(Domain.safeUrl('/cours/lesson.pdf'), 'https://gosvtmaroc.com/cours/lesson.pdf');
 });
+
+
+test('teacher-only and unclassified shared folders are excluded from learner access', () => {
+  const learner = { id: 'p1', level: '1BAC', track: '1BACSE' };
+  const matching = { level: '1BAC', tracks: ['1BACSE'] };
+  assert.equal(Domain.allowed({ ...matching, type: 'fiches' }, learner), false);
+  assert.equal(Domain.allowed({ ...matching, type: 'documents' }, learner), false);
+  assert.equal(Domain.allowed({ ...matching, type: 'ressources' }, learner), false);
+  assert.equal(Domain.allowed({ ...matching, type: 'ressources', audience: 'teacher' }, learner), false);
+  assert.equal(Domain.allowed({ ...matching, type: 'ressources', audience: 'student' }, learner), true);
+  assert.equal(Domain.allowed({ type: 'divers' }, learner), false);
+  assert.equal(Domain.allowed({ type: 'divers', audience: 'shared' }, learner), true);
+});
