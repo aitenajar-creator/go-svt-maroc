@@ -15,10 +15,17 @@ function query(rows){
 
 test('cloud uploads exclude teacher and unclassified resources before generating public URLs',async()=>{
   const profile=D.profile({id:'cloud-audience-student',role:'student',study_level:'2BAC',study_track:'2BACSVT'});
-  const uploads=['cours','fiches','documents','ressources','divers','resumes'].map((category,index)=>({
-    id:'upload-'+index,title:'Fixture '+category,category,language:'arabe',study_level:'2BAC',
-    study_track:'2BACSVT',file_name:category+'.pdf',storage_path:'fixtures/'+category+'.pdf',size_bytes:100
-  }));
+  const uploads=[
+    {id:'upload-course',title:'Course',category:'cours',audience:'student',language:'arabe',study_level:'2BAC',study_track:'2BACSVT',file_name:'cours.pdf',storage_path:'fixtures/cours.pdf',size_bytes:100},
+    {id:'upload-fiches',title:'Fiches',category:'fiches',audience:'teacher',language:'arabe',study_level:'2BAC',study_track:'2BACSVT',file_name:'fiches.pdf',storage_path:'fixtures/fiches.pdf',size_bytes:100},
+    {id:'upload-documents',title:'Documents',category:'documents',audience:'teacher',language:'arabe',study_level:'2BAC',study_track:'2BACSVT',file_name:'documents.pdf',storage_path:'fixtures/documents.pdf',size_bytes:100},
+    {id:'upload-resource-student',title:'Student resource',category:'ressources',audience:'student',language:'arabe',study_level:'2BAC',study_track:'2BACSVT',file_name:'student.pdf',storage_path:'fixtures/student.pdf',size_bytes:100},
+    {id:'upload-resource-shared',title:'Shared resource',category:'ressources',audience:'shared',language:'arabe',study_level:'2BAC',study_track:'2BACSVT',file_name:'shared.pdf',storage_path:'fixtures/shared.pdf',size_bytes:100},
+    {id:'upload-resource-teacher',title:'Teacher resource',category:'ressources',audience:'teacher',language:'arabe',study_level:'2BAC',study_track:'2BACSVT',file_name:'teacher.pdf',storage_path:'fixtures/teacher.pdf',size_bytes:100},
+    {id:'upload-resource-unclassified',title:'Unclassified resource',category:'ressources',language:'arabe',study_level:'2BAC',study_track:'2BACSVT',file_name:'unclassified.pdf',storage_path:'fixtures/unclassified.pdf',size_bytes:100},
+    {id:'upload-divers',title:'Divers',category:'divers',audience:'shared',language:'arabe',study_level:'2BAC',study_track:'2BACSVT',file_name:'divers.pdf',storage_path:'fixtures/divers.pdf',size_bytes:100},
+    {id:'upload-resumes',title:'Resumes',category:'resumes',audience:'student',language:'arabe',study_level:'2BAC',study_track:'2BACSVT',file_name:'resumes.pdf',storage_path:'fixtures/resumes.pdf',size_bytes:100}
+  ];
   const rows={
     learning_resources:[],
     learning_assessments:[],
@@ -54,7 +61,9 @@ test('cloud uploads exclude teacher and unclassified resources before generating
   const store=context.GoSVTPlatformStore.create(profile);
   await store.load();
   const visible=store.state.resources.filter(item=>item.source==='uploaded');
-  assert.deepEqual(Array.from(visible,item=>item.type).sort(),['cours','divers','resumes']);
-  assert.equal(visible.some(item=>item.type==='fiches'||item.type==='documents'||item.type==='ressources'),false);
+  assert.deepEqual(Array.from(visible,item=>item.type).sort(),['cours','divers','resumes','ressources','ressources']);
+  assert.equal(visible.some(item=>item.type==='fiches'||item.type==='documents'),false);
+  assert.equal(visible.some(item=>item.title==='Teacher resource'||item.title==='Unclassified resource'),false);
+  assert.equal(visible.some(item=>item.title==='Student resource'||item.title==='Shared resource'),true);
   store.dispose();
 });
