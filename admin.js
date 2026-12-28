@@ -688,7 +688,7 @@
       ...item,
       // Public URLs are stable; private URLs are minted only when the administrator opens the file.
       access_url: item.is_deleted || storageBucketFor(item) === 'teacher-content-private'
-        ? null : resourceAccessUrl(item)
+        ? null : publicUrl(item.storage_path)
     }));
     $('resource-count').textContent = String(resourceCache.filter(item => !item.is_deleted).length);
     renderResources();
