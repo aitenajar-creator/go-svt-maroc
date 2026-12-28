@@ -45,7 +45,9 @@ def check(root, built=False):
         if fiches_dir.exists():
             failures.append("Built Pages artifact must not contain the teacher-only fiches/ directory")
         sitemap_path = root / "sitemap.xml"
-        if sitemap_path.is_file() and "/fiches/" in sitemap_path.read_text(encoding="utf-8"):
+        if not sitemap_path.is_file():
+            failures.append("Built Pages artifact is missing sitemap.xml")
+        elif "/fiches/" in sitemap_path.read_text(encoding="utf-8"):
             failures.append("Built Pages sitemap must not expose teacher-only fiches/ paths")
         manifest_path = root / "manifest.json"
         if not manifest_path.is_file():
@@ -56,9 +58,9 @@ def check(root, built=False):
                 tree = manifest.get("tree", {})
                 if not isinstance(tree, dict):
                     failures.append("Built Pages manifest tree must be a JSON object")
-                elif "documents" in tree:
+                if isinstance(tree, dict) and "documents" in tree:
                     failures.append("Built Pages manifest must not expose the documents/ directory")
-                elif "fiches" in tree:
+                if isinstance(tree, dict) and "fiches" in tree:
                     failures.append("Built Pages manifest must not expose the teacher-only fiches/ directory")
                 if manifest.get("excluded_from_public_manifest") != ["fiches"]:
                     failures.append("Built Pages manifest must explicitly declare the excluded teacher-only fiches/ source")
