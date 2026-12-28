@@ -63,7 +63,10 @@
         if(name==='privateFavorites')state.privateFavorites=new Set(rows.map(r=>r.content_key));
         if(name==='resources')state.resources.push(...rows.filter(r=>D.allowed(r,profile)).map(r=>({id:'managed:'+r.id,path:r.source_url,title:r.title,description:r.description,type:r.resource_kind,level:r.study_level,tracks:r.study_tracks,language:r.language,sequence:r.position,source:'managed'})));
         if(name==='private')state.resources.push(...rows.filter(r=>r.study_level===profile.level&&r.study_track===profile.track).map(r=>({id:'private-lesson:'+r.id,path:'/lesson-reader.html?reader=20261125-platform&id='+encodeURIComponent(r.id),title:r.title,description:r.description,type:'private',level:r.study_level,tracks:[r.study_track],language:r.language==='ar'?'arabe':'francais',source:'private'})));
-        if(name==='uploads')state.resources.push(...rows.filter(r=>r.study_level===profile.level&&(!r.study_track||r.study_track===profile.track)).map(r=>{
+        if(name==='uploads')state.resources.push(...rows.filter(r=>
+          r.study_level===profile.level&&(!r.study_track||r.study_track===profile.track)&&
+          D.allowed({type:r.category,level:r.study_level,tracks:r.study_track?[r.study_track]:D.TRACKS[r.study_level],is_published:true},profile)
+        ).map(r=>{
           const category=r.category==='resumes'?'fiches':r.category;
           const parts=[category];if(['cours','exercices','examens','fiches'].includes(category)){parts.push(r.language||'francais',r.study_level);if(r.study_track)parts.push(r.study_track);}parts.push('__cloud',r.id,r.file_name);
           const bucket=client.storage.from('site-content');
