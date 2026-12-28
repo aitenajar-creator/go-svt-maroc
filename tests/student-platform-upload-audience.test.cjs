@@ -36,9 +36,10 @@ test('cloud uploads exclude teacher and unclassified resources before generating
     student_learning_events:[],
     learning_attempts:[]
   };
+  const publicUrlPaths=[];
   const client={
     auth:{getUser:async()=>({data:{user:{id:profile.id}},error:null})},
-    storage:{from:()=>({getPublicUrl:(name,options)=>({data:{publicUrl:'https://storage.example.invalid/'+name+(options?'?download=1':'')}})})},
+    storage:{from:()=>({getPublicUrl:(name,options)=>{publicUrlPaths.push(name);return {data:{publicUrl:'https://storage.example.invalid/'+name+(options?'?download=1':'')}};}})},
     from:table=>query(rows[table]||[])
   };
   const data=new Map();
@@ -67,5 +68,6 @@ test('cloud uploads exclude teacher and unclassified resources before generating
   assert.equal(visible.some(item=>['Teacher course','Teacher resource','Unclassified resource'].includes(item.title)),false);
   assert.equal(visible.some(item=>item.title==='Student resource'),true);
   assert.equal(visible.some(item=>item.title==='Shared resource'),true);
+  assert.equal(publicUrlPaths.some(path=>/teacher|unclassified/.test(path)),false,'teacher and unclassified objects must not receive public URLs');
   store.dispose();
 });
