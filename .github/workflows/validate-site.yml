@@ -159,7 +159,7 @@ jobs:
           python3 - <<'PY'
           import datetime, json, os
 
-          content_dirs = ["cours", "exercices", "examens", "fiches", "ressources", "divers"]
+          content_dirs = ["cours", "exercices", "examens", "ressources", "divers"]
           skipped = {"readme.md", "thumbs.db", "desktop.ini"}
           tree = {}
 
