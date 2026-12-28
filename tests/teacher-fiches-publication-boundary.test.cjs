@@ -27,6 +27,7 @@ test('public fiches section directs teachers to the authenticated teacher librar
   assert.match(section, /الجذاذات المهنية مخصصة للأستاذ/);
   assert.match(section, /href="#student-space"/);
   assert.doesNotMatch(section, /id="fiches-content"/);
+  assert.match(html, /script\\.js\\?v=20261228-summary-audience-routing-v1/);
 });
 
 test('learner summaries keep their own public section and are never aliased to fiches', () => {
