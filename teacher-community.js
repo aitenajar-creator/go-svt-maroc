@@ -1974,6 +1974,7 @@
       if (!manifestResponse.ok) throw new Error('تعذر قراءة فهرس الموقع (' + manifestResponse.status + ').');
       const manifest = await manifestResponse.json();
       const paths = flattenSiteManifest(manifest.tree);
+      const excludedSources = Array.isArray(manifest.excluded_from_public_manifest) ? manifest.excluded_from_public_manifest : [];
       if (!paths.length) throw new Error('لم يعثر الفهرس على موارد قابلة للاستيراد.');
       if (!communitySessionIsCurrent(session) || !isAdmin) throw new Error('انتهت جلسة المدير.');
       const existingResult = await client.from('teacher_community_resources').select('description')
@@ -1983,7 +1984,7 @@
       const existingSources = new Set((existingResult.data || []).map(row => (row.description || '').replace(/^مصدر الموقع: /, '')));
       const pending = paths.filter(path => !existingSources.has(path));
       skipped = paths.length - pending.length;
-      status.textContent = 'عُثر على ' + paths.length + ' مورداً فريداً؛ الجديد ' + pending.length + '، والمتجاوز لوجود نسخة ' + skipped + '.';
+      status.textContent = 'عُثر على ' + paths.length + ' مورداً فريداً؛ الجديد ' + pending.length + '، والمتجاوز لوجود نسخة ' + skipped + '.' + (excludedSources.includes('fiches') ? ' تم استثناء الجذاذات الخاصة من فهرس الموقع العام؛ استيرادها يتطلب مساراً خاصاً آمناً.' : '');
       for (let index = 0; index < pending.length; index++) {
         if (!communitySessionIsCurrent(session) || !isAdmin) throw new Error('تغيرت جلسة المدير أو صلاحياته أثناء الاستيراد.');
         const path = pending[index];
