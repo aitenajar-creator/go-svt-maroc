@@ -23,6 +23,14 @@ test('teacher-only files require the private bucket and a short-lived signed URL
   assert.match(renderer, /sessionIsCurrent\(\)/);
 });
 
+test('private signed links are minted only after the teacher clicks open', () => {
+  const click = renderer.indexOf("open.addEventListener('click', async () => {");
+  const signed = renderer.indexOf(".createSignedUrl(item.storage_path, 60", click);
+  const navigate = renderer.indexOf("window.location.assign(url)", click);
+  assert.ok(click >= 0 && signed > click && navigate > signed);
+  assert.match(renderer.slice(click, navigate), /sessionIsCurrent\(\)/);
+});
+
 test('public object URLs are created only for shared resources', () => {
   assert.match(renderer, /item\.audience\s*===\s*'shared'\s*&&\s*item\.storage_path/);
   assert.match(renderer, /from\('site-content'\)\.getPublicUrl/);
