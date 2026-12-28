@@ -113,9 +113,9 @@ function loadManifest() {
                             .order('created_at', { ascending: false });
                         if (error) throw error;
                         (data || []).filter(item => ['student','shared'].includes(item.audience)).forEach(item => {
-                            const category = item.category === 'resumes' ? 'fiches' : item.category;
+                            const category = item.category;
                             const parts = [category];
-                            if (['cours','exercices','examens','fiches'].includes(category)) {
+                            if (['cours','exercices','examens','fiches','resumes'].includes(category)) {
                                 parts.push(item.language || 'francais', item.study_level || 'TC');
                                 if (item.study_track) parts.push(item.study_track);
                             }
