@@ -26,13 +26,22 @@ test('global navigation preserves every destination and groups related journeys'
   const expected=[
     '#accueil','#cours','#exercices','#examens','#quiz','#resumes','#student-space',
     'platform.html','/mobile-app.html','/professional-exam/','teacher-public-library.html',
-    'teacher-community.html','/svt/','#fiches','#revision','#documents','#ressources',
+    'teacher-community.html','#fiches','#revision','#documents','#ressources',
     '#divers','/laboratory.html','/education-updates.html','#contact'
   ];
-  const actual=await nav.locator('a').evaluateAll(links=>links.map(link=>link.getAttribute('href')));
+  const actual=await nav.locator('a').evaluateAll(links=>links.filter(link=>!link.closest('.nav-mobile-quick')).map(link=>link.getAttribute('href')));
   expect(actual).toHaveLength(expected.length);
   for(const href of expected) expect(actual.filter(value=>value===href)).toHaveLength(1);
-  await expect(nav.locator('.nav-group')).toHaveCount(4);
+  await expect(nav.locator('.nav-group')).toHaveCount(6);
+});
+
+test('six-domain navigation keeps the approved taxonomy and limited quick access',async({page})=>{
+await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());await page.setViewportSize({width:1280,height:900});await page.goto('/index.html');const nav=page.locator('#primary-navigation');
+for(const id of ['nav-student-learning-menu','nav-teacher-development-menu','nav-digital-services-menu','nav-science-innovation-menu','nav-education-knowledge-menu','nav-about-contact-menu'])await expect(nav.locator('#'+id)).toHaveCount(1);
+await expect(nav.locator('.nav-group')).toHaveCount(6);await expect(page.locator('.header-quick-access a')).toHaveCount(2);await expect(page.locator('.header-quick-access a[href="#student-space"]')).toBeVisible();await expect(page.locator('.header-quick-access a[href="/mobile-app.html"]')).toBeVisible();await expect(nav.locator('a[href="/svt/"]')).toHaveCount(0);
+});
+test('mobile navigation exposes quick access and retains all six domains',async({page})=>{
+await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());await page.setViewportSize({width:390,height:844});await page.goto('/index.html');const nav=page.locator('#primary-navigation');await page.locator('.mobile-menu-btn').click();await expect(nav).toBeVisible();await expect(nav.locator('.nav-mobile-quick')).toHaveCount(2);await expect(nav.locator('.nav-group')).toHaveCount(6);
 });
 
 test('mobile menu and nested navigation expose accurate accessible states',async({page})=>{
@@ -48,8 +57,8 @@ test('mobile menu and nested navigation expose accurate accessible states',async
   await expect(menuButton).toHaveAttribute('aria-expanded','true');
   await expect(nav).toBeVisible();
 
-  const learning=nav.locator('[aria-controls="nav-learning-menu"]');
-  const submenu=nav.locator('#nav-learning-menu');
+  const learning=nav.locator('[aria-controls="nav-student-learning-menu"]');
+  const submenu=nav.locator('#nav-student-learning-menu');
   await expect(learning).toHaveAttribute('aria-expanded','false');
   await expect(submenu).toBeHidden();
   await learning.click();
@@ -78,12 +87,12 @@ test('Escape closes the open group and restores focus to the menu control',async
   await page.goto('/index.html');
   const menuButton=page.locator('.mobile-menu-btn');
   await menuButton.click();
-  const teachers=page.locator('[aria-controls="nav-teachers-menu"]');
+  const teachers=page.locator('[aria-controls="nav-teacher-development-menu"]');
   await teachers.click();
   await expect(teachers).toHaveAttribute('aria-expanded','true');
   await page.keyboard.press('Escape');
   await expect(teachers).toHaveAttribute('aria-expanded','false');
-  await expect(page.locator('#nav-teachers-menu')).toBeHidden();
+  await expect(page.locator('#nav-teacher-development-menu')).toBeHidden();
   await expect(page.locator('#primary-navigation')).toBeHidden();
   await expect(menuButton).toHaveAttribute('aria-expanded','false');
   await expect(menuButton).toBeFocused();
@@ -149,16 +158,22 @@ test('navigation accessibility labels follow Arabic, French and English language
   await menuButton.click();
   await expect(menuButton).toHaveAttribute('aria-label','إغلاق القائمة الرئيسية');
   await page.locator('.lang-switcher').click();
+  await expect(nav.locator('[aria-controls="nav-student-learning-menu"]')).toHaveText('Élève et apprentissage scolaire');
+  await expect(page.locator('.header-quick-access')).toHaveAttribute('aria-label','Accès rapide');
   await expect(nav).toHaveAttribute('aria-label','Navigation principale');
   await expect(menuButton).toHaveAttribute('aria-label','Ouvrir le menu principal');
   await menuButton.click();
   await expect(menuButton).toHaveAttribute('aria-label','Fermer le menu principal');
   await page.locator('.lang-switcher').click();
+  await expect(nav.locator('[aria-controls="nav-student-learning-menu"]')).toHaveText('Student & School Learning');
+  await expect(page.locator('.header-quick-access')).toHaveAttribute('aria-label','Quick access');
   await expect(nav).toHaveAttribute('aria-label','Main navigation');
   await expect(menuButton).toHaveAttribute('aria-label','Open main menu');
   await menuButton.click();
   await expect(menuButton).toHaveAttribute('aria-label','Close main menu');
   await page.locator('.lang-switcher').click();
+  await expect(nav.locator('[aria-controls="nav-student-learning-menu"]')).toHaveText('التلميذ والتعلم المدرسي');
+  await expect(page.locator('.header-quick-access')).toHaveAttribute('aria-label','وصول سريع');
   await expect(nav).toHaveAttribute('aria-label','التنقل الرئيسي');
   await expect(menuButton).toHaveAttribute('aria-label','فتح القائمة الرئيسية');
 });
@@ -207,12 +222,12 @@ test('Escape restores focus to the submenu trigger on desktop',async({page})=>{
   await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
   await page.setViewportSize({width:1280,height:900});
   await page.goto('/index.html');
-  const teachers=page.locator('[aria-controls="nav-teachers-menu"]');
+  const teachers=page.locator('[aria-controls="nav-teacher-development-menu"]');
   await teachers.click();
   await expect(teachers).toHaveAttribute('aria-expanded','true');
   await page.keyboard.press('Escape');
   await expect(teachers).toHaveAttribute('aria-expanded','false');
-  await expect(page.locator('#nav-teachers-menu')).toBeHidden();
+  await expect(page.locator('#nav-teacher-development-menu')).toBeHidden();
   await expect(teachers).toBeFocused();
   await expect(page.locator('.mobile-menu-btn')).toBeHidden();
 });
