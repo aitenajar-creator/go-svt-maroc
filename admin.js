@@ -809,7 +809,7 @@
     assertCurrent();
     if (error) throw error;
     const signedUrl = data && data.signedUrl;
-    if (!signedUrl || !/^https:\\/\\//i.test(signedUrl)) throw new Error('تعذر إصدار رابط مؤقت للتحقق من النسخة الخاصة.');
+    if (!signedUrl || !String(signedUrl).startsWith('https://')) throw new Error('تعذر إصدار رابط مؤقت للتحقق من النسخة الخاصة.');
     const response = await fetchImpl(signedUrl, { cache: 'no-store', credentials: 'omit' });
     assertCurrent();
     if (!response.ok) throw new Error('تعذر تنزيل النسخة الخاصة للتحقق: HTTP ' + response.status);
