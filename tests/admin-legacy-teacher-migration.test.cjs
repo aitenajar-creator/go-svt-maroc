@@ -24,8 +24,8 @@ test('legacy teacher copy updates metadata only after verification', () => {
   const update = migration.indexOf(".update({ storage_path: privatePath, file_sha256: sourceHash })");
   assert.ok(verified >= 0 && update > verified);
   assert.match(migration, /\.eq\('storage_path',\s*item\.storage_path\)/);
-  assert.match(migration, /\\.eq\\('audience',\\s*'teacher'\\)/);
-  assert.match(migration, /\\.eq\\('is_deleted',\\s*false\\)/);
+  assert.ok(migration.includes(".eq('audience', 'teacher')"));
+  assert.ok(migration.includes(".eq('is_deleted', false)"));
 });
 
 test('legacy teacher copy never deletes the original public object', () => {
@@ -45,9 +45,9 @@ test('private admin file links are minted on demand instead of expiring after pa
   const loadEnd = source.indexOf('function normalizeResourceSearch(', loadStart);
   const loader = source.slice(loadStart, loadEnd);
   assert.ok(loadStart >= 0 && loadEnd > loadStart);
-  assert.match(loader, /storageBucketFor\\(item\\) === 'teacher-content-private'/);
-  assert.doesNotMatch(loader, /await resourceAccessUrl\\(item\\)/);
-  assert.match(source, /open\\.addEventListener\\('click', \\(\\) => openResourceItem\\(item, open\\)\\)/);
-  assert.match(source, /window\\.open\\('about:blank', '_blank'\\)/);
-  assert.match(source, /tab\\.location\\.replace\\(url\\)/);
+  assert.ok(loader.includes("storageBucketFor(item) === 'teacher-content-private'"));
+  assert.doesNotMatch(loader, /await resourceAccessUrl/);
+  assert.ok(source.includes("open.addEventListener('click', () => openResourceItem(item, open))"));
+  assert.ok(source.includes("window.open('about:blank', '_blank')"));
+  assert.ok(source.includes("tab.location.replace(url)"));
 });
