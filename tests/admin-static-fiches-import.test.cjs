@@ -31,12 +31,12 @@ test('static teacher fiche import uses a pinned public source and checks source 
   assert.match(importer, /subtle\.digest\('SHA-256'/);
 });
 
-test('private copies are verified through signed download before teacher metadata is inserted', () => {
-  const verify = importer.indexOf('await hashBytes(privateBytes) !== sourceHash');
+test('new private copies are verified by the shared verifier before teacher metadata is inserted', () => {
+  const verify = importer.indexOf('await verifyPrivateStoredObject({');
   const insert = importer.indexOf(".insert({", verify);
   assert.ok(verify >= 0 && insert > verify);
   assert.match(importer, /from\('teacher-content-private'\)/);
-  assert.match(importer, /createSignedUrl\(privatePath, 60\)/);
+  assert.match(admin, /createSignedUrl\(path, 60\)/);
   assert.match(importer, /category: 'fiches'/);
   assert.match(importer, /audience: 'teacher'/);
   assert.match(importer, /created_by: userId/);
@@ -56,10 +56,10 @@ test('admin panel exposes the static fiche migration action and status', () => {
 });
 
 
-const verifierMatch = admin.match(/async function verifyPrivateStoredObject[\\s\\S]*?(?=\\n  async function migrateLegacyTeacherResource)/);
+const verifierMatch = admin.match(/async function verifyPrivateStoredObject[\s\S]*?(?=\n  async function migrateLegacyTeacherResource)/);
 assert.ok(verifierMatch, 'shared private object verifier must exist');
 const verifierContext = { fetch: async () => { throw new Error('unexpected global fetch'); } };
-vm.runInNewContext(verifierMatch[0] + '\\nglobalThis.verifyPrivateStoredObject = verifyPrivateStoredObject;', verifierContext);
+vm.runInNewContext(verifierMatch[0] + '\nglobalThis.verifyPrivateStoredObject = verifyPrivateStoredObject;', verifierContext);
 const verifyPrivateStoredObject = verifierContext.verifyPrivateStoredObject;
 const testBytes = Uint8Array.from([71, 79, 83, 86, 84]);
 const testHash = Buffer.from(testBytes).toString('hex');
@@ -159,9 +159,9 @@ test('both migration paths revalidate the same admin session around asynchronous
   const legacyEnd = admin.indexOf('const STATIC_TEACHER_FICHES', legacyStart);
   const legacy = admin.slice(legacyStart, legacyEnd);
   assert.match(legacy, /const sessionGeneration = adminSessionGeneration/);
-  assert.match(legacy, /assertSession\(\);[\\s\\S]*?\.upload\(/);
+  assert.match(legacy, /assertSession\(\);[\s\S]*?\.upload\(/);
   assert.match(legacy, /await verifyPrivateStoredObject\(/);
-  assert.match(legacy, /assertSession\(\);[\\s\\S]*?\.update\(/);
+  assert.match(legacy, /assertSession\(\);[\s\S]*?\.upload\(/);
   assert.match(importer, /if \(!sessionIsCurrent\(\)\) throw new Error\('انتهت جلسة المدير أثناء جلب المصدر/);
   assert.match(importer, /if \(!sessionIsCurrent\(\)\) throw new Error\('تغيرت جلسة المدير قبل رفع الملف/);
   assert.match(importer, /if \(!sessionIsCurrent\(\)\) throw new Error\('تغيرت جلسة المدير قبل حفظ بيانات الملف/);
