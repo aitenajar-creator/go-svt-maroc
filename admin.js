@@ -800,6 +800,32 @@
       actions.append(del); row.append(info,actions); list.append(row);
     });
   }
+  async function verifyPrivateStoredObject({ bucket, path, expectedSize, expectedHash, sessionIsCurrent, hashBytes, fetchImpl = fetch }) {
+    const assertCurrent = () => {
+      if (!sessionIsCurrent()) throw new Error('انتهت جلسة المدير أو تغيرت؛ أوقفنا التحقق.');
+    };
+    assertCurrent();
+    const { data, error } = await bucket.createSignedUrl(path, 60);
+    assertCurrent();
+    if (error) throw error;
+    const signedUrl = data && data.signedUrl;
+    if (!signedUrl || !/^https:\\/\\//i.test(signedUrl)) throw new Error('تعذر إصدار رابط مؤقت للتحقق من النسخة الخاصة.');
+    const response = await fetchImpl(signedUrl, { cache: 'no-store', credentials: 'omit' });
+    assertCurrent();
+    if (!response.ok) throw new Error('تعذر تنزيل النسخة الخاصة للتحقق: HTTP ' + response.status);
+    const bytes = await response.arrayBuffer();
+    assertCurrent();
+    if (expectedSize != null && bytes.byteLength !== Number(expectedSize)) {
+      throw new Error('حجم النسخة الخاصة لا يطابق الحجم المتوقع.');
+    }
+    const actualHash = await hashBytes(bytes);
+    assertCurrent();
+    if (expectedHash && actualHash.toLowerCase() !== String(expectedHash).toLowerCase()) {
+      throw new Error('بصمة النسخة الخاصة لا تطابق البصمة المتوقعة.');
+    }
+    return { sizeBytes: bytes.byteLength, sha256: actualHash };
+  }
+
   async function migrateLegacyTeacherResource(item, button) {
     if (!currentUser || !item || item.audience !== 'teacher' || item.is_deleted ||
         !item.storage_path || String(item.storage_path).startsWith('private/')) return;
@@ -813,6 +839,10 @@
     );
     if (!confirmed) return;
 
+    const userId = currentUser.id;
+    const sessionGeneration = adminSessionGeneration;
+    const sessionIsCurrent = () => !!currentUser && currentUser.id === userId && adminSessionGeneration === sessionGeneration;
+    const assertSession = () => { if (!sessionIsCurrent()) throw new Error('انتهت جلسة المدير أو تغيرت؛ أوقفنا العملية.'); };
     let privatePath = '';
     let privateUploaded = false;
     let updateAttempted = false;
@@ -826,18 +856,24 @@
     try {
       const sourceUrl = client.storage.from('site-content').getPublicUrl(item.storage_path).data.publicUrl;
       if (!sourceUrl || !/^https:\/\//i.test(sourceUrl)) throw new Error('تعذر إنشاء رابط قراءة المصدر.');
+      assertSession();
       const sourceResponse = await fetch(sourceUrl, { cache: 'no-store', credentials: 'omit' });
+      assertSession();
       if (!sourceResponse.ok) throw new Error('تعذر تنزيل النسخة الأصلية للتحقق: HTTP ' + sourceResponse.status);
       const sourceBlob = await sourceResponse.blob();
+      assertSession();
       const sourceBytes = await sourceBlob.arrayBuffer();
+      assertSession();
       if (item.size_bytes != null && Number(item.size_bytes) !== sourceBytes.byteLength) {
         throw new Error('حجم النسخة الأصلية لا يطابق metadata؛ أوقفنا النقل.');
       }
       const sourceHash = await hash(sourceBytes);
+      assertSession();
       if (item.file_sha256 && String(item.file_sha256).toLowerCase() !== sourceHash) {
         throw new Error('بصمة النسخة الأصلية لا تطابق بصمة السجل؛ لم يتم النقل.');
       }
 
+      assertSession();
       privatePath = 'private/legacy-migrated/' + crypto.randomUUID() + '-' + safeName(item.file_name);
       const { error: uploadError } = await client.storage.from('teacher-content-private')
         .upload(privatePath, sourceBlob, {
@@ -846,21 +882,20 @@
         });
       if (uploadError) throw uploadError;
       privateUploaded = true;
+      assertSession();
 
-      const { data: signedData, error: signedError } = await client.storage.from('teacher-content-private')
-        .createSignedUrl(privatePath, 60);
-      if (signedError) throw signedError;
-      const signedUrl = signedData && signedData.signedUrl;
-      if (!signedUrl || !/^https:\/\//i.test(signedUrl)) throw new Error('تعذر إصدار رابط مؤقت للتحقق من النسخة الخاصة.');
-      const privateResponse = await fetch(signedUrl, { cache: 'no-store', credentials: 'omit' });
-      if (!privateResponse.ok) throw new Error('تعذر تنزيل النسخة الخاصة للتحقق: HTTP ' + privateResponse.status);
-      const privateBytes = await privateResponse.arrayBuffer();
-      const privateHash = await hash(privateBytes);
-      if (privateBytes.byteLength !== sourceBytes.byteLength || privateHash !== sourceHash) {
-        throw new Error('فشل التحقق من تطابق النسخة الخاصة؛ لن نغير سجل المكتبة.');
-      }
+      await verifyPrivateStoredObject({
+        bucket: client.storage.from('teacher-content-private'),
+        path: privatePath,
+        expectedSize: sourceBytes.byteLength,
+        expectedHash: sourceHash,
+        sessionIsCurrent,
+        hashBytes: hash
+      });
+      assertSession();
 
       updateAttempted = true;
+      assertSession();
       const { data: updated, error: updateError } = await client.from('site_content_items')
         .update({ storage_path: privatePath, file_sha256: sourceHash })
         .eq('id', item.id)
@@ -879,7 +914,7 @@
         'البصمة: ' + sourceHash + '\\n\\n' +
         'تم تحديث سجل المكتبة إلى النسخة الخاصة، واحتُفظ بالنسخة الأصلية العامة دون حذف. تظل النسخة القديمة متاحة برابطها السابق إلى أن تُغلق الحاوية العامة في مرحلة مستقلة.'
       );
-      await loadResources();
+      if (sessionIsCurrent()) await loadResources();
     } catch (error) {
       if (privateUploaded && !updateAttempted) {
         const { error: cleanupError } = await client.storage.from('teacher-content-private').remove([privatePath]);
@@ -947,49 +982,66 @@
           const encodedPath = file.path.split('/').map(encodeURIComponent).join('/');
           const sourceUrl = 'https://raw.githubusercontent.com/aitenajar-creator/go-svt-maroc/4283dcfe574c486bfa5cdeb6fd71724f94ed8969/' + encodedPath;
           const sourceResponse = await fetch(sourceUrl, { cache: 'no-store', credentials: 'omit' });
+          if (!sessionIsCurrent()) throw new Error('انتهت جلسة المدير أثناء جلب المصدر؛ أوقفنا الاستيراد قبل الرفع.');
           if (!sourceResponse.ok) throw new Error('تعذر جلب النسخة الأصلية من GitHub: HTTP ' + sourceResponse.status);
           const sourceBlob = await sourceResponse.blob();
+          if (!sessionIsCurrent()) throw new Error('انتهت جلسة المدير أثناء قراءة المصدر.');
           const sourceBytes = await sourceBlob.arrayBuffer();
+          if (!sessionIsCurrent()) throw new Error('انتهت جلسة المدير أثناء حساب بيانات المصدر.');
           if (sourceBytes.byteLength !== file.bytes) throw new Error('الحجم المستلم (' + sourceBytes.byteLength + ') لا يطابق الحجم المرجعي (' + file.bytes + ').');
           const sourceHash = await hashBytes(sourceBytes);
+          if (!sessionIsCurrent()) throw new Error('انتهت جلسة المدير أثناء حساب بصمة المصدر.');
 
+          if (!sessionIsCurrent()) throw new Error('انتهت جلسة المدير بعد جلب المصدر؛ أوقفنا الاستيراد قبل أي رفع.');
           const { data: existing, error: duplicateError } = await client.from('site_content_items')
-            .select('id,storage_path,is_deleted')
+            .select('id,storage_path,is_deleted,size_bytes,file_sha256')
             .eq('audience', 'teacher')
             .eq('category', 'fiches')
             .eq('file_sha256', sourceHash)
             .limit(1)
             .maybeSingle();
+          if (!sessionIsCurrent()) throw new Error('تغيرت جلسة المدير أثناء فحص السجل السابق.');
           if (duplicateError) throw duplicateError;
           if (existing) {
-            if (!existing.is_deleted && String(existing.storage_path || '').startsWith('private/')) {
-              skipped++;
-              continue;
+            if (existing.is_deleted || !String(existing.storage_path || '').startsWith('private/')) {
+              throw new Error('يوجد سجل سابق غير صالح أو غير خاص (' + existing.id + '). لم نعد رفع الملف؛ راجع السجل يدوياً.');
             }
-            throw new Error('يوجد سجل سابق لنفس المحتوى (' + existing.id + '). راجع مكتبة الإدارة قبل إعادة الاستيراد.');
+            const verifiedExisting = await verifyPrivateStoredObject({
+              bucket: client.storage.from('teacher-content-private'),
+              path: existing.storage_path,
+              expectedSize: existing.size_bytes == null ? sourceBytes.byteLength : existing.size_bytes,
+              expectedHash: existing.file_sha256 || sourceHash,
+              sessionIsCurrent,
+              hashBytes
+            });
+            if (verifiedExisting.sizeBytes !== sourceBytes.byteLength || verifiedExisting.sha256 !== sourceHash) {
+              throw new Error('النسخة الخاصة السابقة لا تطابق المصدر الحالي؛ تحتاج إلى تسوية يدوية دون استبدال السجل.');
+            }
+            skipped++;
+            continue;
           }
 
+          if (!sessionIsCurrent()) throw new Error('تغيرت جلسة المدير قبل رفع الملف.');
           privatePath = 'private/legacy-static-fiches/' + file.level + '/' +
             window.crypto.randomUUID() + '-' + safeName(file.name);
           const { error: uploadError } = await client.storage.from('teacher-content-private')
             .upload(privatePath, sourceBlob, { contentType: file.mime, upsert: false });
           if (uploadError) throw uploadError;
           privateUploaded = true;
+          if (!sessionIsCurrent()) throw new Error('تغيرت جلسة المدير بعد الرفع؛ ستُحاول الأداة تنظيف النسخة الجديدة غير المعتمدة.');
 
-          const { data: signedData, error: signedError } = await client.storage.from('teacher-content-private')
-            .createSignedUrl(privatePath, 60);
-          if (signedError) throw signedError;
-          const signedUrl = signedData && signedData.signedUrl;
-          if (!signedUrl || !signedUrl.startsWith('https://')) throw new Error('تعذر إصدار رابط مؤقت للتحقق من النسخة الخاصة.');
-          const privateResponse = await fetch(signedUrl, { cache: 'no-store', credentials: 'omit' });
-          if (!privateResponse.ok) throw new Error('تعذر تنزيل النسخة الخاصة للتحقق: HTTP ' + privateResponse.status);
-          const privateBytes = await privateResponse.arrayBuffer();
-          if (privateBytes.byteLength !== sourceBytes.byteLength || await hashBytes(privateBytes) !== sourceHash) {
-            throw new Error('فشل التحقق من تطابق النسخة الخاصة عبر SHA-256.');
-          }
+          await verifyPrivateStoredObject({
+            bucket: client.storage.from('teacher-content-private'),
+            path: privatePath,
+            expectedSize: sourceBytes.byteLength,
+            expectedHash: sourceHash,
+            sessionIsCurrent,
+            hashBytes
+          });
           if (!sessionIsCurrent()) throw new Error('تغيرت جلسة المدير قبل حفظ بيانات الملف.');
 
           metadataAttempted = true;
+          if (!sessionIsCurrent()) throw new Error('تغيرت جلسة المدير قبل إنشاء سجل المكتبة.');
           const { data: inserted, error: insertError } = await client.from('site_content_items').insert({
             title: file.title,
             category: 'fiches',
@@ -1019,7 +1071,7 @@
           }
         }
       }
-      await loadResources();
+      if (sessionIsCurrent()) await loadResources();
       if (failures.length) {
         status.textContent = 'اكتمل المرور على الملفات: نُقل ' + imported + '، وتُجاوز ' + skipped + '، وتعذر ' + failures.length + '. التفاصيل: ' + failures.join(' | ');
         status.className = 'message error';
