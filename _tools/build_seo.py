@@ -622,7 +622,7 @@ SHORT_TYPE = {"ar": {"cours": "الدروس", "exercices": "التمارين", "
 ICON_TYPE = {"cours": "📚", "exercices": "✏️", "fiches": "📋", "resumes": "🗒️", "quiz": "🎯", "examens": "📝"}
 TYPE_SUFFIX = {"quiz": ""}          # les autres boutons se terminent par « PDF »
 # section de la page d'accueil (id) -> type de pages /svt/ qui lui correspond
-SECTION_TYPES = {"cours": "cours", "exercices": "exercices", "examens": "examens", "fiches": "fiches", "resumes": "resumes", "quiz": "quiz"}
+SECTION_TYPES = {"cours": "cours", "exercices": "exercices", "examens": "examens", "resumes": "resumes", "quiz": "quiz"}
 # types de pages ajoutés EN PLUS dans une section (vide : chaque section n'affiche que ses propres pages)
 SECTION_EXTRA = {}
 # sections qui reçoivent aussi le bouton vers le sommaire /svt/
@@ -651,7 +651,7 @@ def patch_index_html(src, pages):
     if 'application/ld+json' not in src and "</head>" in src:
         ld = {"@context": "https://schema.org", "@type": "WebSite", "name": BRAND, "alternateName": "Laboratoire des SVT",
               "url": SITE + "/", "inLanguage": ["fr", "ar"],
-              "description": "Cours, exercices, fiches et examens nationaux de SVT (TC, 1BAC, 2BAC) en français et en arabe."}
+              "description": "Cours, exercices, résumés et examens nationaux de SVT (TC, 1BAC, 2BAC) en français et en arabe."}
         src = src.replace("</head>", '    <script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + "</script>\n</head>", 1)
     if 'name="robots"' not in src and "</head>" in src:
         src = src.replace("</head>", '    <meta name="robots" content="index,follow,max-image-preview:large">\n</head>', 1)
