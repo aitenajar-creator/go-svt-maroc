@@ -87,7 +87,7 @@
     button.textContent = 'جارٍ إصدار رابط آمن…';
     try {
       const url = await resourceAccessUrl(item);
-      if (!url || !/^https:\\/\\//i.test(url)) throw new Error('تعذر إصدار رابط صالح للملف.');
+      if (!url || !url.startsWith('https://')) throw new Error('تعذر إصدار رابط صالح للملف.');
       tab.location.replace(url);
     } catch (error) {
       tab.close();
