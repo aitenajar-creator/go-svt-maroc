@@ -74,6 +74,29 @@
     }
     return bucket.getPublicUrl(item.storage_path).data.publicUrl;
   }
+  async function openResourceItem(item, button) {
+    if (!currentUser || !item || item.is_deleted || !item.storage_path || button.disabled) return;
+    // Open the tab synchronously in the click gesture; then assign the short-lived URL.
+    const tab = window.open('about:blank', '_blank');
+    if (!tab) {
+      alert('تعذر فتح تبويب جديد. اسمح بفتح النوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.');
+      return;
+    }
+    button.disabled = true;
+    const previous = button.textContent;
+    button.textContent = 'جارٍ إصدار رابط آمن…';
+    try {
+      const url = await resourceAccessUrl(item);
+      if (!url || !/^https:\\/\\//i.test(url)) throw new Error('تعذر إصدار رابط صالح للملف.');
+      tab.location.replace(url);
+    } catch (error) {
+      tab.close();
+      alert('تعذر فتح الملف: ' + (error.message || String(error)));
+    } finally {
+      button.disabled = false;
+      button.textContent = previous;
+    }
+  }
   async function verifyAdmin(user) {
     if (!user) return false;
     const { data, error } = await client.from('profiles').select('role,display_name').eq('id', user.id).maybeSingle();
@@ -661,9 +684,11 @@
       $('resource-summary').textContent = 'تعذر تحميل ملخص الموارد.';
       return;
     }
-    resourceCache = await Promise.all((data || []).map(async item => {
-      try { return { ...item, access_url: item.is_deleted ? null : await resourceAccessUrl(item) }; }
-      catch (accessError) { return { ...item, access_url: null, access_error: accessError.message || String(accessError) }; }
+    resourceCache = (data || []).map(item => ({
+      ...item,
+      // Public URLs are stable; private URLs are minted only when the administrator opens the file.
+      access_url: item.is_deleted || storageBucketFor(item) === 'teacher-content-private'
+        ? null : resourceAccessUrl(item)
     }));
     $('resource-count').textContent = String(resourceCache.filter(item => !item.is_deleted).length);
     renderResources();
@@ -752,11 +777,19 @@
           migrate.addEventListener('click', () => migrateLegacyTeacherResource(item, migrate));
           actions.append(migrate);
         }
-        if (item.access_url) {
+        if (storageBucketFor(item) === 'teacher-content-private') {
+          const open = document.createElement('button');
+          open.type = 'button';
+          open.className = 'quiet-btn';
+          open.textContent = 'فتح الملف برابط مؤقت';
+          open.title = 'يُنشأ الرابط الخاص عند الطلب حتى لا تنتهي صلاحيته قبل فتح الملف.';
+          open.addEventListener('click', () => openResourceItem(item, open));
+          actions.append(open);
+        } else if (item.access_url) {
           const open = document.createElement('a'); open.href = item.access_url; open.target = '_blank'; open.rel = 'noopener'; open.textContent = 'فتح الملف';
           actions.append(open);
         } else {
-          const unavailable = document.createElement('small'); unavailable.textContent = item.access_error ? 'تعذر إنشاء رابط آمن للملف' : 'رابط الملف غير متاح'; unavailable.className = 'muted';
+          const unavailable = document.createElement('small'); unavailable.textContent = 'رابط الملف غير متاح'; unavailable.className = 'muted';
           actions.append(unavailable);
         }
       } else {
@@ -831,6 +864,8 @@
       const { data: updated, error: updateError } = await client.from('site_content_items')
         .update({ storage_path: privatePath, file_sha256: sourceHash })
         .eq('id', item.id)
+        .eq('audience', 'teacher')
+        .eq('is_deleted', false)
         .eq('storage_path', item.storage_path)
         .select('id')
         .maybeSingle();
