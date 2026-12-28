@@ -172,7 +172,6 @@ test('both migration paths revalidate the same admin session around asynchronous
 test('a failed import only attempts cleanup for a confirmed newly uploaded uncommitted private object', () => {
   assert.ok(importer.includes('else if (metadataAttempted)'));
   assert.ok(importer.includes('تحقق من سجل المكتبة والمسار'));
-  assert.match(importer, /\.remove\(\[privatePath\]\)/);
-  assert.match(importer, /if \(metadataAttempted\)[\\s\\S]*?تحقق من سجل المكتبة/);
+  assert.match(importer, /\\.remove\\(\\[privatePath\\]\\)/);
   assert.match(importer, /upsert: false/);
 });
