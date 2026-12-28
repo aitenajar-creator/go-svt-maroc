@@ -41,6 +41,9 @@ def check(root, built=False):
         documents_dir = root / "documents"
         if documents_dir.exists():
             failures.append("Built Pages artifact must not contain the documents/ directory")
+        fiches_dir = root / "fiches"
+        if fiches_dir.exists():
+            failures.append("Built Pages artifact must not contain the teacher-only fiches/ directory")
         manifest_path = root / "manifest.json"
         if not manifest_path.is_file():
             failures.append("Built Pages artifact is missing manifest.json")
@@ -52,8 +55,10 @@ def check(root, built=False):
                     failures.append("Built Pages manifest tree must be a JSON object")
                 elif "documents" in tree:
                     failures.append("Built Pages manifest must not expose the documents/ directory")
+                elif "fiches" in tree:
+                    failures.append("Built Pages manifest must not expose the teacher-only fiches/ directory")
             except (ValueError, UnicodeError) as error:
-                failures.append(f"manifest.json: cannot verify private documents exclusion: {error}")
+                failures.append(f"manifest.json: cannot verify private content exclusions: {error}")
     for path in files:
         if path.suffix == ".json" and (built or path.name != "content.json"):
             try:
