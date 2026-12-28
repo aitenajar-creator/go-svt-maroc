@@ -116,7 +116,7 @@ jobs:
           python3 - <<'PYEOF'
           import datetime, json, os
 
-          content_dirs = ["cours", "exercices", "examens", "fiches", "ressources", "divers"]
+          content_dirs = ["cours", "exercices", "examens", "ressources", "divers"]
           skipped = {"readme.md", "thumbs.db", "desktop.ini"}
           tree = {}
 
@@ -139,10 +139,11 @@ jobs:
           manifest = {
               "generated": datetime.datetime.now(datetime.timezone.utc).isoformat(),
               "tree": tree,
+              "excluded_from_public_manifest": ["fiches"],
           }
           with open("manifest.json", "w", encoding="utf-8") as output:
               json.dump(manifest, output, ensure_ascii=False, indent=2)
-          print("manifest.json generated from the exact Pages checkout")
+          print("manifest.json generated from the exact Pages checkout; teacher-only fiches are intentionally excluded")
           PYEOF
       - name: Build Jekyll
         uses: actions/jekyll-build-pages@v1
