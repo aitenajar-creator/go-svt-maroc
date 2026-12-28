@@ -3191,6 +3191,27 @@ function openScientificPhotoPreview(card){
         const activeProfile = window.StudentAccount && window.StudentAccount.getProfile
             ? window.StudentAccount.getProfile()
             : null;
+        const isTeacherAccount = !!(activeProfile && activeProfile.role === 'teacher');
+        const isFrenchInterface = (document.documentElement.lang || '').toLowerCase().startsWith('fr');
+        const isEnglishInterface = (document.documentElement.lang || '').toLowerCase().startsWith('en');
+        const spaceLabels = isTeacherAccount
+            ? { ar:'فضاء الأستاذ', fr:'Espace enseignant', en:'Teacher space' }
+            : { ar:'فضاء التلميذ', fr:'Espace élève', en:'Student space' };
+        document.querySelectorAll('a[href="#student-space"]').forEach(link => {
+            link.setAttribute('data-lang-ar', spaceLabels.ar);
+            link.setAttribute('data-lang-fr', spaceLabels.fr);
+            link.setAttribute('data-lang-en', spaceLabels.en);
+            link.textContent = isFrenchInterface ? spaceLabels.fr : (isEnglishInterface ? spaceLabels.en : spaceLabels.ar);
+        });
+        const sectionHeading = document.querySelector('#student-space > .container > .section-title');
+        if (sectionHeading) {
+            sectionHeading.setAttribute('data-lang-ar', isTeacherAccount ? 'فضاء الأستاذ' : 'مساحة التلميذ');
+            sectionHeading.setAttribute('data-lang-fr', isTeacherAccount ? 'Espace enseignant' : 'Mon espace');
+            sectionHeading.setAttribute('data-lang-en', isTeacherAccount ? 'Teacher space' : 'My space');
+            sectionHeading.textContent = isFrenchInterface
+                ? (isTeacherAccount ? 'Espace enseignant' : 'Mon espace')
+                : (isEnglishInterface ? (isTeacherAccount ? 'Teacher space' : 'My space') : (isTeacherAccount ? 'فضاء الأستاذ' : 'مساحتي'));
+        }
         if (activeProfile && activeProfile.role === 'admin') {
             renderManagerStudentRegistry(container);
             return;
