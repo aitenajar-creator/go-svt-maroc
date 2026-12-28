@@ -60,6 +60,20 @@
   function publicUrl(path) {
     return client.storage.from('site-content').getPublicUrl(path).data.publicUrl;
   }
+  function storageBucketFor(item) {
+    return item && item.audience === 'teacher' && String(item.storage_path || '').startsWith('private/')
+      ? 'teacher-content-private' : 'site-content';
+  }
+  async function resourceAccessUrl(item) {
+    const bucketName = storageBucketFor(item);
+    const bucket = client.storage.from(bucketName);
+    if (bucketName === 'teacher-content-private') {
+      const { data, error } = await bucket.createSignedUrl(item.storage_path, 60);
+      if (error) throw error;
+      return data && data.signedUrl;
+    }
+    return bucket.getPublicUrl(item.storage_path).data.publicUrl;
+  }
   async function verifyAdmin(user) {
     if (!user) return false;
     const { data, error } = await client.from('profiles').select('role,display_name').eq('id', user.id).maybeSingle();
@@ -639,7 +653,7 @@
     const list = $('resource-list');
     list.textContent = 'جارٍ تحميل المحتوى...';
     const { data, error } = await client.from('site_content_items')
-      .select('id,title,category,language,study_level,study_track,file_name,storage_path,created_at,is_deleted')
+      .select('id,title,category,audience,language,study_level,study_track,file_name,storage_path,created_at,is_deleted')
       .order('created_at', { ascending: false }).limit(100);
     if (error) {
       resourceCache = [];
@@ -647,7 +661,10 @@
       $('resource-summary').textContent = 'تعذر تحميل ملخص الموارد.';
       return;
     }
-    resourceCache = data || [];
+    resourceCache = await Promise.all((data || []).map(async item => {
+      try { return { ...item, access_url: item.is_deleted ? null : await resourceAccessUrl(item) }; }
+      catch (accessError) { return { ...item, access_url: null, access_error: accessError.message || String(accessError) }; }
+    }));
     $('resource-count').textContent = String(resourceCache.filter(item => !item.is_deleted).length);
     renderResources();
   }
@@ -722,12 +739,17 @@
       const info = document.createElement('div');
       const title = document.createElement('strong'); title.textContent = item.title;
       const meta = document.createElement('small');
-      meta.textContent = [categoryLabels[item.category] || item.category,item.study_level,item.study_track,item.language === 'arabe' ? 'العربية' : 'Français'].filter(Boolean).join(' · ');
+      meta.textContent = [categoryLabels[item.category] || item.category,({student:'التلميذ',teacher:'الأستاذ',shared:'مشترك'})[item.audience] || 'غير مصنف',item.study_level,item.study_track,item.language === 'arabe' ? 'العربية' : 'Français'].filter(Boolean).join(' · ');
       info.append(title,meta);
       const actions = document.createElement('div'); actions.className = 'resource-actions';
       if (!item.is_deleted) {
-        const open = document.createElement('a'); open.href = publicUrl(item.storage_path); open.target = '_blank'; open.rel = 'noopener'; open.textContent = 'فتح الملف';
-        actions.append(open);
+        if (item.access_url) {
+          const open = document.createElement('a'); open.href = item.access_url; open.target = '_blank'; open.rel = 'noopener'; open.textContent = 'فتح الملف';
+          actions.append(open);
+        } else {
+          const unavailable = document.createElement('small'); unavailable.textContent = item.access_error ? 'تعذر إنشاء رابط آمن للملف' : 'رابط الملف غير متاح'; unavailable.className = 'muted';
+          actions.append(unavailable);
+        }
       } else {
         const pending = document.createElement('small'); pending.textContent = 'مخفي عن الزوار — في انتظار إتمام حذف الملف'; pending.className = 'muted'; info.append(pending);
       }
@@ -750,7 +772,7 @@
       }
 
       // If storage cleanup fails, the hidden row remains as a retryable deletion task.
-      const { error: storageError } = await client.storage.from('site-content').remove([item.storage_path]);
+      const { error: storageError } = await client.storage.from(storageBucketFor(item)).remove([item.storage_path]);
       if (storageError) {
         alert('أُخفي المورد عن الزوار، لكن تعذر حذف الملف من التخزين. يمكنك الضغط على «إعادة محاولة الحذف» لاحقاً. التفاصيل: ' + storageError.message);
         await loadResources();
@@ -800,7 +822,17 @@
       uploadInProgress = false; button.disabled = false; $('upload-progress').hidden = true;
       return message(uploadMessage, 'يرجى تحديد اللغة والمستوى لهذا القسم.', 'error');
     }
-    const path = category + '/' + crypto.randomUUID() + '-' + safeName(file.name);
+    const audience = $('audience').value;
+    if (!['student','teacher','shared'].includes(audience)) {
+      uploadInProgress = false; button.disabled = false; $('upload-progress').hidden = true;
+      return message(uploadMessage, 'يرجى تحديد جمهور صحيح للمحتوى.', 'error');
+    }
+    if (['fiches','documents'].includes(category) && audience !== 'teacher') {
+      uploadInProgress = false; button.disabled = false; $('upload-progress').hidden = true;
+      return message(uploadMessage, 'الجذاذات والوثائق مخصصتان للأستاذ فقط.', 'error');
+    }
+    const targetBucket = audience === 'teacher' ? 'teacher-content-private' : 'site-content';
+    const path = (audience === 'teacher' ? 'private/' : '') + category + '/' + crypto.randomUUID() + '-' + safeName(file.name);
     try {
       const fileSha256 = await getFileSha256(file);
       let duplicateQuery = client.from('site_content_items').select('id').eq('category', category).eq('file_sha256', fileSha256);
@@ -817,10 +849,10 @@
         return;
       }
       message(uploadMessage, 'جارٍ رفع الملف...');
-      const { error: uploadError } = await client.storage.from('site-content').upload(path, file, { contentType: file.type, upsert: false });
+      const { error: uploadError } = await client.storage.from(targetBucket).upload(path, file, { contentType: file.type, upsert: false });
       if (uploadError) throw uploadError;
       const row = {
-        title: $('resource-title').value.trim(), category,
+        title: $('resource-title').value.trim(), category, audience,
         language,
         study_level: studyLevel,
         study_track: studyTrack,
@@ -830,7 +862,7 @@
       };
       const { error: insertError } = await client.from('site_content_items').insert(row);
       if (insertError) {
-        await client.storage.from('site-content').remove([path]);
+        await client.storage.from(targetBucket).remove([path]);
         throw insertError;
       }
       $('upload-form').reset();
