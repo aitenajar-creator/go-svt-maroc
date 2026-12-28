@@ -3181,13 +3181,6 @@ function openScientificPhotoPreview(card){
     function renderStudentSpace() {
         const container = document.getElementById('student-space-content');
         if (!container) return;
-        if (window.StudentAccount && !window.StudentAccount.isLoggedIn()) {
-            window.StudentAccount.renderGate(container);
-            return;
-        }
-
-        // Teacher and administrator accounts must not render the student dashboard.
-        // Keep all existing student data intact; this is a presentation/role separation only.
         const activeProfile = window.StudentAccount && window.StudentAccount.getProfile
             ? window.StudentAccount.getProfile()
             : null;
@@ -3212,6 +3205,14 @@ function openScientificPhotoPreview(card){
                 ? (isTeacherAccount ? 'Espace enseignant' : 'Mon espace')
                 : (isEnglishInterface ? (isTeacherAccount ? 'Teacher space' : 'My space') : (isTeacherAccount ? 'فضاء الأستاذ' : 'مساحتي'));
         }
+        if (window.StudentAccount && !window.StudentAccount.isLoggedIn()) {
+            window.StudentAccount.renderGate(container);
+            return;
+        }
+
+        // Teacher and administrator accounts must not render the student dashboard.
+        // Keep all existing student data intact; this is a presentation/role separation only.
+
         if (activeProfile && activeProfile.role === 'admin') {
             renderManagerStudentRegistry(container);
             return;
