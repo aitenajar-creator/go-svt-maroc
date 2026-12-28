@@ -1975,6 +1975,7 @@
       const manifest = await manifestResponse.json();
       const paths = flattenSiteManifest(manifest.tree);
       const excludedSources = Array.isArray(manifest.excluded_from_public_manifest) ? manifest.excluded_from_public_manifest : [];
+      const exclusionNotice = excludedSources.includes('fiches') ? ' الجذاذات الخاصة مستثناة من فهرس الموقع العام؛ يلزم استيرادها عبر مسار خاص آمن.' : '';
       if (!paths.length) throw new Error('لم يعثر الفهرس على موارد قابلة للاستيراد.');
       if (!communitySessionIsCurrent(session) || !isAdmin) throw new Error('انتهت جلسة المدير.');
       const existingResult = await client.from('teacher_community_resources').select('description')
@@ -1984,7 +1985,7 @@
       const existingSources = new Set((existingResult.data || []).map(row => (row.description || '').replace(/^مصدر الموقع: /, '')));
       const pending = paths.filter(path => !existingSources.has(path));
       skipped = paths.length - pending.length;
-      status.textContent = 'عُثر على ' + paths.length + ' مورداً فريداً؛ الجديد ' + pending.length + '، والمتجاوز لوجود نسخة ' + skipped + '.' + (excludedSources.includes('fiches') ? ' تم استثناء الجذاذات الخاصة من فهرس الموقع العام؛ استيرادها يتطلب مساراً خاصاً آمناً.' : '');
+      status.textContent = 'عُثر على ' + paths.length + ' مورداً فريداً؛ الجديد ' + pending.length + '، والمتجاوز لوجود نسخة ' + skipped + '.' + exclusionNotice;
       for (let index = 0; index < pending.length; index++) {
         if (!communitySessionIsCurrent(session) || !isAdmin) throw new Error('تغيرت جلسة المدير أو صلاحياته أثناء الاستيراد.');
         const path = pending[index];
@@ -2021,10 +2022,10 @@
         } catch (error) {
           failed.push({path,error:error.message || 'فشل غير محدد'});
         }
-        status.textContent = 'تقدم الاستيراد: ' + (index + 1) + '/' + pending.length + ' · أضيف ' + uploaded + ' · تعذر ' + failed.length + ' · تخطي ' + skipped;
+        status.textContent = 'تقدم الاستيراد: ' + (index + 1) + '/' + pending.length + ' · أضيف ' + uploaded + ' · تعذر ' + failed.length + ' · تخطي ' + skipped + exclusionNotice;
       }
       const summary = 'انتهى الاستيراد: أضيف ' + uploaded + ' مورداً، تم تجاوز ' + skipped + ' مكرراً.';
-      status.textContent = failed.length ? summary + ' تعذر استيراد ' + failed.length + ' ملفاً: ' + failed.slice(0,8).map(item => item.path.split('/').pop() + ' (' + item.error + ')').join('؛ ') : summary;
+      status.textContent = (failed.length ? summary + ' تعذر استيراد ' + failed.length + ' ملفاً: ' + failed.slice(0,8).map(item => item.path.split('/').pop() + ' (' + item.error + ')').join('؛ ') : summary) + exclusionNotice;
       await Promise.all([loadLibrary(true),loadMyResources(true),loadAdmin(true,'resources'),loadAdminActivity(true)]);
     } catch (error) {
       if (communitySessionIsCurrent(session)) status.textContent = 'توقف الاستيراد بعد إضافة ' + uploaded + ' مورداً. ' + (error.message || 'تعذر إكمال العملية.') + ' يمكنك إعادة المحاولة دون تكرار الملفات التي أضيفت.';
