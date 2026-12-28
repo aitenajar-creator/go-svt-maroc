@@ -746,7 +746,7 @@
         if (item.audience === 'teacher' && !String(item.storage_path || '').startsWith('private/')) {
           const migrate = document.createElement('button');
           migrate.type = 'button';
-          migrate.className = 'secondary-btn';
+          migrate.className = 'quiet-btn';
           migrate.textContent = 'نسخ إلى التخزين الخاص والتحقق';
           migrate.title = 'ينشئ نسخة خاصة ويتحقق من SHA-256، مع الاحتفاظ بالنسخة الأصلية العامة دون حذفها.';
           migrate.addEventListener('click', () => migrateLegacyTeacherResource(item, migrate));
