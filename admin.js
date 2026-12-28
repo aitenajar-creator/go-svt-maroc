@@ -894,8 +894,8 @@
       });
       assertSession();
 
-      updateAttempted = true;
       assertSession();
+      updateAttempted = true;
       const { data: updated, error: updateError } = await client.from('site_content_items')
         .update({ storage_path: privatePath, file_sha256: sourceHash })
         .eq('id', item.id)
