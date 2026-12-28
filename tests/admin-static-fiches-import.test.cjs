@@ -56,8 +56,10 @@ test('admin panel exposes the static fiche migration action and status', () => {
 });
 
 
-const verifierMatch = admin.match(/async function verifyPrivateStoredObject[\s\S]*?(?=\n  async function migrateLegacyTeacherResource)/);
-assert.ok(verifierMatch, 'shared private object verifier must exist');
+const verifierStart = admin.indexOf('async function verifyPrivateStoredObject');
+const verifierEnd = admin.indexOf('async function migrateLegacyTeacherResource', verifierStart);
+const verifierSource = admin.slice(verifierStart, verifierEnd);
+assert.ok(verifierStart >= 0 && verifierEnd > verifierStart, 'shared private object verifier must exist');
 const verifierContext = { fetch: async () => { throw new Error('unexpected global fetch'); } };
 vm.runInNewContext(verifierMatch[0] + '\nglobalThis.verifyPrivateStoredObject = verifyPrivateStoredObject;', verifierContext);
 const verifyPrivateStoredObject = verifierContext.verifyPrivateStoredObject;
