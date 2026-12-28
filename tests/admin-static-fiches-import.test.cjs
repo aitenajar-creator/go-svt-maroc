@@ -161,7 +161,7 @@ test('both migration paths revalidate the same admin session around asynchronous
   assert.match(legacy, /const sessionGeneration = adminSessionGeneration/);
   assert.match(legacy, /assertSession\(\);[\s\S]*?\.upload\(/);
   assert.match(legacy, /await verifyPrivateStoredObject\(/);
-  assert.match(legacy, /assertSession\(\);[\s\S]*?\.upload\(/);
+  assert.match(legacy, /assertSession\(\);[\s\S]*?\.update\(/);
   assert.match(importer, /if \(!sessionIsCurrent\(\)\) throw new Error\('انتهت جلسة المدير أثناء جلب المصدر/);
   assert.match(importer, /if \(!sessionIsCurrent\(\)\) throw new Error\('تغيرت جلسة المدير قبل رفع الملف/);
   assert.match(importer, /if \(!sessionIsCurrent\(\)\) throw new Error\('تغيرت جلسة المدير قبل حفظ بيانات الملف/);
