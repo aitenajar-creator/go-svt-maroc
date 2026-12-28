@@ -29,7 +29,7 @@ test('global navigation preserves every destination and groups related journeys'
     'teacher-community.html','#fiches','#revision','#documents','#ressources',
     '#divers','/laboratory.html','/education-updates.html','#contact'
   ];
-  const actual=await nav.locator('a').evaluateAll(links=>links.map(link=>link.getAttribute('href')));
+  const actual=await nav.locator('a:visible').evaluateAll(links=>links.map(link=>link.getAttribute('href')));
   expect(actual).toHaveLength(expected.length);
   for(const href of expected) expect(actual.filter(value=>value===href)).toHaveLength(1);
   await expect(nav.locator('.nav-group')).toHaveCount(6);
