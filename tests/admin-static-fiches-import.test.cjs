@@ -61,7 +61,7 @@ const verifierEnd = admin.indexOf('async function migrateLegacyTeacherResource',
 const verifierSource = admin.slice(verifierStart, verifierEnd);
 assert.ok(verifierStart >= 0 && verifierEnd > verifierStart, 'shared private object verifier must exist');
 const verifierContext = { fetch: async () => { throw new Error('unexpected global fetch'); } };
-vm.runInNewContext(verifierMatch[0] + '\nglobalThis.verifyPrivateStoredObject = verifyPrivateStoredObject;', verifierContext);
+vm.runInNewContext(verifierSource + '\nglobalThis.verifyPrivateStoredObject = verifyPrivateStoredObject;', verifierContext);
 const verifyPrivateStoredObject = verifierContext.verifyPrivateStoredObject;
 const testBytes = Uint8Array.from([71, 79, 83, 86, 84]);
 const testHash = Buffer.from(testBytes).toString('hex');
