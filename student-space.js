@@ -3089,23 +3089,36 @@ function openScientificPhotoPreview(card){
                     date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString(isArabic ? 'ar-MA' : 'fr-FR') : ''
                 ].filter(Boolean).join(' · ');
                 card.append(title, meta);
-                if (item.storage_path && String(item.storage_path).startsWith('private/')) {
+                const privateTeacherFile = item.audience === 'teacher' && String(item.storage_path || '').startsWith('private/');
+                const publicSharedFile = item.audience === 'shared' && item.storage_path && !String(item.storage_path).startsWith('private/');
+                if (privateTeacherFile || publicSharedFile) {
                     const open = document.createElement('button');
                     open.type = 'button';
                     open.className = 'gs-tl-open';
-                    open.textContent = tr('فتح الملف بأمان', 'Ouvrir le fichier en sécurité');
+                    open.textContent = privateTeacherFile
+                        ? tr('فتح الملف برابط مؤقت', 'Ouvrir avec un lien temporaire')
+                        : tr('فتح المورد المشترك', 'Ouvrir la ressource partagée');
                     open.addEventListener('click', async () => {
                         if (!sessionIsCurrent() || open.disabled) return;
                         open.disabled = true;
                         const previous = open.textContent;
-                        open.textContent = tr('جارٍ إصدار رابط مؤقت…', 'Création du lien temporaire…');
+                        open.textContent = privateTeacherFile
+                            ? tr('جارٍ إصدار رابط مؤقت…', 'Création du lien temporaire…')
+                            : tr('جارٍ فتح المورد…', 'Ouverture de la ressource…');
                         try {
-                            const { data, error } = await client.storage.from('teacher-content-private')
-                                .createSignedUrl(item.storage_path, 60, { download: item.file_name || true });
-                            if (error) throw error;
+                            let url = '';
+                            if (privateTeacherFile) {
+                                const { data, error } = await client.storage.from('teacher-content-private')
+                                    .createSignedUrl(item.storage_path, 60, { download: item.file_name || true });
+                                if (error) throw error;
+                                url = data && data.signedUrl;
+                            } else {
+                                url = client.storage.from('site-content').getPublicUrl(item.storage_path, {
+                                    download: item.file_name || true
+                                }).data.publicUrl;
+                            }
                             if (!sessionIsCurrent()) throw new Error(tr('تغير الحساب؛ أعد تحميل الصفحة.', 'La session a changé. Rechargez la page.'));
-                            const url = data && data.signedUrl;
-                            if (!url || !/^https:\/\//i.test(url)) throw new Error(tr('لم يتم إصدار رابط آمن صالح.', 'Aucun lien sécurisé valide n’a été émis.'));
+                            if (!url || !/^https:\/\//i.test(url)) throw new Error(tr('لم يتم إصدار رابط صالح.', 'Aucun lien valide n’a été émis.'));
                             window.location.assign(url);
                         } catch (error) {
                             status.textContent = tr('تعذر فتح الملف: ', 'Impossible d’ouvrir le fichier : ') + (error.message || String(error));
