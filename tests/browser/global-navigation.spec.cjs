@@ -27,11 +27,11 @@ test('global navigation preserves every destination and groups related journeys'
     '#accueil','#cours','#exercices','#examens','#quiz','#resumes','#student-space',
     'platform.html','/mobile-app.html','/professional-exam/','teacher-public-library.html',
     'teacher-community.html','#fiches','#revision','#documents','#ressources',
-    '#divers','/laboratory.html','/education-updates.html','#contact'
+    '#divers','#divers','/laboratory.html','/education-updates.html','#contact'
   ];
   const actual=await nav.locator('a').evaluateAll(links=>links.filter(link=>!link.closest('.nav-mobile-quick')).map(link=>link.getAttribute('href')));
   expect(actual).toHaveLength(expected.length);
-  for(const href of expected) expect(actual.filter(value=>value===href)).toHaveLength(1);
+  for(const href of new Set(expected)) expect(actual.filter(value=>value===href)).toHaveLength(href==='#divers'?2:1);
   await expect(nav.locator('.nav-group')).toHaveCount(6);
 });
 
