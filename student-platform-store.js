@@ -65,6 +65,7 @@
         if(name==='private')state.resources.push(...rows.filter(r=>r.study_level===profile.level&&r.study_track===profile.track).map(r=>({id:'private-lesson:'+r.id,path:'/lesson-reader.html?reader=20261125-platform&id='+encodeURIComponent(r.id),title:r.title,description:r.description,type:'private',level:r.study_level,tracks:[r.study_track],language:r.language==='ar'?'arabe':'francais',source:'private'})));
         if(name==='uploads')state.resources.push(...rows.filter(r=>
           r.study_level===profile.level&&(!r.study_track||r.study_track===profile.track)&&
+          ['student','shared'].includes(r.audience)&&
           D.allowed({type:r.category,audience:r.audience,level:r.study_level,tracks:r.study_track?[r.study_track]:D.TRACKS[r.study_level],is_published:true},profile)
         ).map(r=>{
           const category=r.category==='resumes'?'fiches':r.category;
