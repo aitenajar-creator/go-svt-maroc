@@ -12,15 +12,18 @@ assert.ok(start >= 0 && end > start, 'legacy teacher copy workflow must exist');
 const migration = source.slice(start, end);
 
 test('legacy teacher copy verifies source and private destination with SHA-256', () => {
-  assert.match(migration, /crypto\.subtle\.digest\('SHA-256'/);
-  assert.match(migration, /createSignedUrl\(privatePath,\s*60\)/);
-  assert.match(migration, /privateResponse\.arrayBuffer\(\)/);
-  assert.match(migration, /privateHash\s*!==\s*sourceHash/);
-  assert.match(migration, /privateBytes\.byteLength\s*!==\s*sourceBytes\.byteLength/);
+  const verifierStart = source.indexOf('async function verifyPrivateStoredObject');
+  const verifierEnd = source.indexOf('async function migrateLegacyTeacherResource', verifierStart);
+  const verifier = source.slice(verifierStart, verifierEnd);
+  assert.match(migration, /const sourceHash = await hash\(sourceBytes\)/);
+  assert.match(migration, /await verifyPrivateStoredObject\(/);
+  assert.match(verifier, /createSignedUrl\(path,\s*60\)/);
+  assert.match(verifier, /response\.arrayBuffer\(\)/);
+  assert.match(verifier, /actualHash\.toLowerCase\(\) !== String\(expectedHash\)/);
 });
 
 test('legacy teacher copy updates metadata only after verification', () => {
-  const verified = migration.indexOf('privateHash !== sourceHash');
+  const verified = migration.indexOf('await verifyPrivateStoredObject({');
   const update = migration.indexOf(".update({ storage_path: privatePath, file_sha256: sourceHash })");
   assert.ok(verified >= 0 && update > verified);
   assert.match(migration, /\.eq\('storage_path',\s*item\.storage_path\)/);
