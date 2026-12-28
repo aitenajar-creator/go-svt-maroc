@@ -781,6 +781,7 @@
     if (!confirmed) return;
 
     let privatePath = '';
+    let privateUploaded = false;
     let updateAttempted = false;
     button.disabled = true;
     const previousLabel = button.textContent;
@@ -811,6 +812,7 @@
           upsert: false
         });
       if (uploadError) throw uploadError;
+      privateUploaded = true;
 
       const { data: signedData, error: signedError } = await client.storage.from('teacher-content-private')
         .createSignedUrl(privatePath, 60);
@@ -844,7 +846,7 @@
       );
       await loadResources();
     } catch (error) {
-      if (privatePath && !updateAttempted) {
+      if (privateUploaded && !updateAttempted) {
         const { error: cleanupError } = await client.storage.from('teacher-content-private').remove([privatePath]);
         if (cleanupError) {
           alert('فشلت عملية النسخ أو التحقق، وتعذر تنظيف النسخة الخاصة غير المعتمدة. احتفظنا بالأصل. المسار الجديد: ' + privatePath + ' — ' + cleanupError.message);
