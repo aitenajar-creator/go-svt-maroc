@@ -17,7 +17,7 @@ assert.ok(importEnd > importStart, 'static teacher fiche importer must end befor
 const importer = admin.slice(importStart, importEnd);
 
 test('static teacher fiche registry contains all six verified source files and expected byte sizes', () => {
-  assert.equal((registry.match(/path:"fiches\\//g) || []).length, 6);
+  assert.equal(registry.split('path:"fiches/').length - 1, 6);
   for (const size of [70985, 667403, 646688, 559465, 536968, 790368]) {
     assert.ok(registry.includes('bytes:' + size));
   }
@@ -51,5 +51,5 @@ test('admin panel exposes the static fiche migration action and status', () => {
   assert.match(html, /id="import-static-fiches"/);
   assert.match(html, /id="static-fiches-migration-status"/);
   assert.match(admin, /import-static-fiches'\)\.addEventListener/);
-  assert.match(html, /admin\\.js\\?v=20261228-static-fiches-import-v1/);
+  assert.ok(html.includes('admin.js?v=20261228-static-fiches-import-v1'));
 });
