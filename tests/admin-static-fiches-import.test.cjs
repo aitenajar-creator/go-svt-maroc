@@ -8,6 +8,8 @@ const vm = require('node:vm');
 
 const admin = fs.readFileSync(path.join(__dirname, '..', 'admin.js'), 'utf8');
 const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+const store = fs.readFileSync(path.join(__dirname, '..', 'student-platform-store.js'), 'utf8');
+const platform = fs.readFileSync(path.join(__dirname, '..', 'student-platform.js'), 'utf8');
 const start = admin.indexOf('const STATIC_TEACHER_FICHES = [');
 const end = admin.indexOf('async function importLegacyStaticFiches(', start);
 assert.ok(start >= 0 && end > start, 'static teacher fiche source registry and importer must exist');
@@ -52,7 +54,7 @@ test('admin panel exposes the static fiche migration action and status', () => {
   assert.match(html, /id="import-static-fiches"/);
   assert.match(html, /id="static-fiches-migration-status"/);
   assert.match(admin, /import-static-fiches'\)\.addEventListener/);
-  assert.ok(html.includes('admin.js?v=20261229-admin-content-shortcuts-v1'));
+  assert.ok(html.includes('admin.js?v=20261229-html-exercises-v1'));
 });
 
 
@@ -224,10 +226,30 @@ test('new uploads enforce the agreed audience for teacher documents, student res
 });
 
 test('admin JavaScript cache version changes when the navigation update is introduced', () => {
-  assert.match(html, /admin\.js\?v=20261229-admin-content-shortcuts-v1/);
+  assert.match(html, /admin\.js\?v=20261229-html-exercises-v1/);
 });
 
 test('library flags legacy audience mismatches for manual review and never auto-corrects records', () => {
   assert.match(admin, /const expectedAudience = \(\{ fiches: 'teacher', documents: 'teacher', ressources: 'student', divers: 'shared' \}\)\[item\.category\]/);
   assert.match(admin, /لم نغيّر بياناته؛ يلزم التحقق من محتواه قبل أي تعديل/);
+});
+
+
+test('standalone HTML exercises are accepted as student-only uploads in exercise or exam categories', () => {
+  assert.ok(html.includes('accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.jpg,.jpeg,.png,.webp,.html,.htm"'));
+  assert.ok(html.includes('id="resource-html-preview"'));
+  assert.ok(admin.includes('MAX_INTERACTIVE_HTML_SIZE = 10 * 1024 * 1024'));
+  assert.ok(admin.includes("isInteractiveHtml && !['exercices','examens'].includes"));
+  assert.ok(admin.includes("isInteractiveHtml && $('audience').value !== 'student'"));
+  assert.ok(admin.includes('contentType: storedMimeType'));
+});
+
+test('uploaded standalone HTML is marked and rendered in a sandboxed student iframe', () => {
+  assert.ok(store.includes('mime_type,storage_path'));
+  assert.ok(store.includes('is_interactive_html:'));
+  assert.ok(platform.includes('sandbox="allow-scripts allow-forms allow-modals allow-downloads"'));
+  assert.ok(platform.includes('HTML تفاعلي'));
+  assert.ok(!platform.includes('فتح التمرين في صفحة مستقلة'));
+  assert.ok(!platform.includes('target="_blank" rel="noopener noreferrer"'));
+  assert.ok(platform.includes("action==='reload-html'"));
 });

@@ -201,7 +201,7 @@
           <div class="field"><label for="language">اللغة</label><select id="language"><option value="francais">Français</option><option value="arabe">العربية</option></select></div>
           <div class="field"><label for="study-level">المستوى</label><select id="study-level"><option value="">غير محدد</option><option value="TC">TC</option><option value="1BAC">1BAC</option><option value="2BAC">2BAC</option></select></div>
           <div class="field"><label for="study-track">الشعبة</label><select id="study-track"><option value="">غير محددة</option><option>TCS</option><option>TCL</option><option>1BACSE</option><option>1BACSM</option><option>1BACL</option><option>2BACSVT</option><option>2BACSP</option><option>2BACSM</option></select></div>
-          <div class="field wide"><label for="resource-file">الملف (PDF أو Office أو صورة، حتى 50MB)</label><input id="resource-file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.jpg,.jpeg,.png,.webp" required><small id="file-hint" class="muted">اختر الملف من جهازك.</small></div>
+          <div class="field wide"><label for="resource-file">الملف (PDF أو Office أو صورة، أو تمرين HTML مستقل حتى 10MB)</label><input id="resource-file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.jpg,.jpeg,.png,.webp,.html,.htm" required><small id="file-hint" class="muted">ملفات HTML المستقلة مخصصة لقسمي التمارين أو الامتحانات، وتُنشر للتلميذ فقط.</small><iframe id="resource-html-preview" title="معاينة تمرين HTML تفاعلي" sandbox="allow-scripts allow-forms" hidden style="width:100%;height:520px;border:1px solid #dce5dc;border-radius:12px;background:#fff"></iframe></div>
           <div class="field wide"><button id="upload-btn" class="primary-btn" type="submit">رفع ونشر المحتوى</button></div>
         </form>
         <div id="upload-progress" class="progress-track" hidden><span></span></div>
@@ -481,7 +481,7 @@
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js?v=20261125-review1"></script>
-  <script src="admin.js?v=20261229-admin-content-shortcuts-v1"></script>
+  <script src="admin.js?v=20261229-html-exercises-v1"></script>
   <script src="admin-private-lessons.js?v=20261125-review1"></script>
   <script src="admin-virtual-school.js?v=20261211-collapsible-sections-v1"></script>
   <script src="admin-tutoring-platform.js?v=20261207-settlements-v1"></script>

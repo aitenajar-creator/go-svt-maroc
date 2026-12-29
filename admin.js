@@ -7,6 +7,7 @@
   const loginMessage = $('login-message');
   const uploadMessage = $('upload-message');
   const MAX_FILE_SIZE = 50 * 1024 * 1024;
+  const MAX_INTERACTIVE_HTML_SIZE = 10 * 1024 * 1024;
   const ALLOWED = new Set([
     'application/pdf','application/msword',
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
@@ -1163,8 +1164,12 @@
     if (!currentUser || uploadInProgress) return;
     const file = $('resource-file').files[0];
     if (!file) return message(uploadMessage, 'اختر ملفاً أولاً.', 'error');
+    const isInteractiveHtml = /\.html?$/i.test(file.name);
+    if (isInteractiveHtml && file.size > MAX_INTERACTIVE_HTML_SIZE) return message(uploadMessage, 'حجم تمرين HTML يتجاوز 10MB.', 'error');
     if (file.size > MAX_FILE_SIZE) return message(uploadMessage, 'حجم الملف يتجاوز 50MB.', 'error');
-    if (!ALLOWED.has(file.type)) return message(uploadMessage, 'نوع الملف غير مسموح به.', 'error');
+    if (!ALLOWED.has(file.type) && !isInteractiveHtml) return message(uploadMessage, 'نوع الملف غير مسموح به.', 'error');
+    if (isInteractiveHtml && !['exercices','examens'].includes($('category').value)) return message(uploadMessage, 'ملفات HTML التفاعلية تُنشر ضمن التمارين أو الامتحانات فقط.', 'error');
+    if (isInteractiveHtml && $('audience').value !== 'student') return message(uploadMessage, 'تمارين HTML التفاعلية مخصصة لفضاء التلميذ فقط.', 'error');
     const button = $('upload-btn');
     uploadInProgress = true;
     button.disabled = true;
@@ -1208,7 +1213,8 @@
         return;
       }
       message(uploadMessage, 'جارٍ رفع الملف...');
-      const { error: uploadError } = await client.storage.from(targetBucket).upload(path, file, { contentType: file.type, upsert: false });
+      const storedMimeType = isInteractiveHtml ? 'text/html' : file.type;
+      const { error: uploadError } = await client.storage.from(targetBucket).upload(path, file, { contentType: storedMimeType, upsert: false });
       if (uploadError) throw uploadError;
       const row = {
         title: $('resource-title').value.trim(), category, audience,
@@ -1216,7 +1222,7 @@
         study_level: studyLevel,
         study_track: studyTrack,
         file_sha256: fileSha256,
-        storage_path: path, file_name: file.name, mime_type: file.type,
+        storage_path: path, file_name: file.name, mime_type: storedMimeType,
         size_bytes: file.size, created_by: currentUser.id
       };
       const { error: insertError } = await client.from('site_content_items').insert(row);
@@ -1293,6 +1299,28 @@
       });
       $('resource-list').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
+  });
+  let htmlPreviewUrl = null;
+  $('resource-file').addEventListener('change', () => {
+    const file = $('resource-file').files[0];
+    const preview = $('resource-html-preview');
+    if (htmlPreviewUrl) URL.revokeObjectURL(htmlPreviewUrl);
+    htmlPreviewUrl = null;
+    preview.hidden = true; preview.removeAttribute('src');
+    if (!file || !/\.html?$/i.test(file.name)) return;
+    $('category').value = 'exercices';
+    $('audience').value = 'student';
+    $('audience-guidance').textContent = 'تم اختيار تمرين HTML مستقل: سيُنشر في قسم التمارين لفضاء التلميذ فقط. يمكنك تغيير التصنيف إلى الامتحانات عند الحاجة.';
+    $('file-hint').textContent = 'معاينة محلية للملف أدناه. تأكد من أن الصور والأنماط والبرامج النصية مضمنة داخله.';
+    htmlPreviewUrl = URL.createObjectURL(file);
+    preview.src = htmlPreviewUrl;
+    preview.hidden = false;
+  });
+  $('upload-form').addEventListener('reset', () => {
+    if (htmlPreviewUrl) URL.revokeObjectURL(htmlPreviewUrl);
+    htmlPreviewUrl = null;
+    const preview = $('resource-html-preview');
+    if (preview) { preview.hidden = true; preview.removeAttribute('src'); }
   });
   $('category').addEventListener('change', () => {
     const category = $('category').value;
