@@ -182,6 +182,7 @@ jobs:
           manifest = {
               "generated": datetime.datetime.now(datetime.timezone.utc).isoformat(),
               "tree": tree,
+              "excluded_from_public_manifest": ["fiches"],
           }
           with open("manifest.json", "w", encoding="utf-8") as output:
               json.dump(manifest, output, ensure_ascii=False, indent=2)
