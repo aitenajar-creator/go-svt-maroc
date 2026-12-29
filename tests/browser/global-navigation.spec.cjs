@@ -27,12 +27,27 @@ test('global navigation preserves every destination and groups related journeys'
     '#accueil','#cours','#exercices','#examens','#quiz','#resumes','#student-space',
     'platform.html','/mobile-app.html','/professional-exam/','teacher-public-library.html',
     'teacher-community.html','#fiches','#revision','#documents','#ressources',
-    '#divers','/laboratory.html','/education-updates.html','#contact'
+    '#divers','#divers','/laboratory.html','/education-updates.html','#contact'
   ];
   const actual=await nav.locator('a').evaluateAll(links=>links.filter(link=>!link.closest('.nav-mobile-quick')).map(link=>link.getAttribute('href')));
   expect(actual).toHaveLength(expected.length);
-  for(const href of expected) expect(actual.filter(value=>value===href)).toHaveLength(1);
+  for(const href of new Set(expected)) expect(actual.filter(value=>value===href)).toHaveLength(href==='#divers'?2:1);
   await expect(nav.locator('.nav-group')).toHaveCount(6);
+});
+
+test('student and teacher navigation separates audience-specific sections and shares divers',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto('/index.html');
+  const student=page.locator('#nav-student-learning-menu');
+  const teacher=page.locator('#nav-teacher-development-menu');
+  await expect(student.locator('a[href="#fiches"]')).toHaveCount(0);
+  await expect(student.locator('a[href="#documents"]')).toHaveCount(0);
+  await expect(student.locator('a[href="#ressources"]')).toHaveText('موارد التلميذ');
+  await expect(student.locator('a[href="#divers"]')).toHaveCount(1);
+  await expect(teacher.locator('a[href="#fiches"]')).toHaveCount(1);
+  await expect(teacher.locator('a[href="#documents"]')).toHaveCount(1);
+  await expect(teacher.locator('a[href="#divers"]')).toHaveCount(1);
 });
 
 test('six-domain navigation keeps the approved taxonomy and limited quick access',async({page})=>{

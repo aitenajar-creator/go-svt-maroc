@@ -2,7 +2,7 @@
 """
 Go SVT Maroc - générateur SEO
 =============================
-Lit les dossiers cours/ exercices/ fiches/ et produit, à chaque déploiement :
+Lit les dossiers pédagogiques publics cours/ exercices/ résumés/ examens/ et produit, à chaque déploiement :
 
   * svt/...            pages HTML statiques indexables (une par type/niveau/filière)
                        -> les titres de cours et les examens deviennent visibles
@@ -34,7 +34,7 @@ from xml.sax.saxutils import escape as xml_escape
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://gosvtmaroc.com"
 OUT = "svt"                                   # dossier des pages générées
-CONTENT_TYPES = ["cours", "exercices", "fiches", "resumes", "examens"]
+CONTENT_TYPES = ["cours", "exercices", "resumes", "examens"]
 DOC_EXT = {".pdf", ".doc", ".docx", ".ppt", ".pptx", ".xls", ".xlsx"}
 MIN_BYTES = 2048                              # ignore les fichiers factices (ex. "Examens Nationaux" = 1 octet)
 MIN_ITEMS = 2                                 # pas de page "maigre" sous ce nombre de fichiers
@@ -65,7 +65,7 @@ TYPE_LABEL = {
            "fiches": "جذاذات وملخصات علوم الحياة والأرض", "resumes": "ملخصات علوم الحياة والأرض",
            "quiz": "اختبارات علوم الحياة والأرض", "examens": "الامتحانات الوطنية في علوم الحياة والأرض"},
 }
-TYPE_ORDER = ["cours", "exercices", "fiches", "resumes", "quiz", "examens"]
+TYPE_ORDER = ["cours", "exercices", "resumes", "quiz", "examens"]
 EXAM_RE = re.compile(
     r"examen-national-svt-.+?-(?P<year>20\d{2})-(?P<session>normale|rattrapage)-(?P<kind>sujet|corrige)",
     re.I)
@@ -622,7 +622,7 @@ SHORT_TYPE = {"ar": {"cours": "الدروس", "exercices": "التمارين", "
 ICON_TYPE = {"cours": "📚", "exercices": "✏️", "fiches": "📋", "resumes": "🗒️", "quiz": "🎯", "examens": "📝"}
 TYPE_SUFFIX = {"quiz": ""}          # les autres boutons se terminent par « PDF »
 # section de la page d'accueil (id) -> type de pages /svt/ qui lui correspond
-SECTION_TYPES = {"cours": "cours", "exercices": "exercices", "examens": "examens", "fiches": "fiches", "resumes": "resumes", "quiz": "quiz"}
+SECTION_TYPES = {"cours": "cours", "exercices": "exercices", "examens": "examens", "resumes": "resumes", "quiz": "quiz"}
 # types de pages ajoutés EN PLUS dans une section (vide : chaque section n'affiche que ses propres pages)
 SECTION_EXTRA = {}
 # sections qui reçoivent aussi le bouton vers le sommaire /svt/
@@ -651,7 +651,7 @@ def patch_index_html(src, pages):
     if 'application/ld+json' not in src and "</head>" in src:
         ld = {"@context": "https://schema.org", "@type": "WebSite", "name": BRAND, "alternateName": "Laboratoire des SVT",
               "url": SITE + "/", "inLanguage": ["fr", "ar"],
-              "description": "Cours, exercices, fiches et examens nationaux de SVT (TC, 1BAC, 2BAC) en français et en arabe."}
+              "description": "Cours, exercices, résumés et examens nationaux de SVT (TC, 1BAC, 2BAC) en français et en arabe."}
         src = src.replace("</head>", '    <script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + "</script>\n</head>", 1)
     if 'name="robots"' not in src and "</head>" in src:
         src = src.replace("</head>", '    <meta name="robots" content="index,follow,max-image-preview:large">\n</head>', 1)

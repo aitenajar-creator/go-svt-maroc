@@ -159,7 +159,7 @@ jobs:
           python3 - <<'PY'
           import datetime, json, os
 
-          content_dirs = ["cours", "exercices", "examens", "fiches", "ressources", "divers"]
+          content_dirs = ["cours", "exercices", "examens", "ressources", "divers"]
           skipped = {"readme.md", "thumbs.db", "desktop.ini"}
           tree = {}
 
@@ -182,6 +182,7 @@ jobs:
           manifest = {
               "generated": datetime.datetime.now(datetime.timezone.utc).isoformat(),
               "tree": tree,
+              "excluded_from_public_manifest": ["fiches"],
           }
           with open("manifest.json", "w", encoding="utf-8") as output:
               json.dump(manifest, output, ensure_ascii=False, indent=2)

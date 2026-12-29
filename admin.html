@@ -197,6 +197,7 @@
           <div class="field"><label for="category">القسم</label><select id="category" required>
             <option value="cours">الدروس</option><option value="exercices">التمارين</option><option value="examens">الامتحانات</option><option value="fiches">الجذاذات</option><option value="resumes">الملخصات</option><option value="documents">الوثائق</option><option value="ressources">الموارد</option><option value="divers">متفرقات</option>
           </select></div>
+          <div class="field"><label for="audience">جمهور المحتوى</label><select id="audience" required><option value="teacher" selected>الأستاذ فقط — تخزين خاص</option><option value="student">التلميذ</option><option value="shared">مشترك بين التلميذ والأستاذ</option></select><small class="muted">الجذاذات والوثائق مخصصة للأستاذ. الملفات الجديدة الموجهة للأستاذ تُرفع إلى الحاوية الخاصة.</small></div>
           <div class="field"><label for="language">اللغة</label><select id="language"><option value="francais">Français</option><option value="arabe">العربية</option></select></div>
           <div class="field"><label for="study-level">المستوى</label><select id="study-level"><option value="">غير محدد</option><option value="TC">TC</option><option value="1BAC">1BAC</option><option value="2BAC">2BAC</option></select></div>
           <div class="field"><label for="study-track">الشعبة</label><select id="study-track"><option value="">غير محددة</option><option>TCS</option><option>TCL</option><option>1BACSE</option><option>1BACSM</option><option>1BACL</option><option>2BACSVT</option><option>2BACSP</option><option>2BACSM</option></select></div>
@@ -220,6 +221,11 @@
         <p id="resource-summary" class="muted" aria-live="polite">جاري تحميل الموارد...</p>
         <div id="resource-statistics" class="resource-statistics" aria-live="polite"></div>
         <div id="resource-list" class="resource-list"><p class="muted">جاري تحميل المحتوى...</p></div>
+        <div class="resource-migration-tools">
+          <p class="muted">ترحيل الجذاذات الثابتة القديمة من نسخة GitHub المرجعية إلى مكتبة الأستاذ الخاصة. تُتحقق البصمة SHA-256 قبل تسجيل كل ملف، وتبقى النسخ الأصلية في المستودع دون حذف.</p>
+          <button id="import-static-fiches" class="quiet-btn" type="button">نسخ الجذاذات القديمة إلى التخزين الخاص والتحقق</button>
+          <p id="static-fiches-migration-status" class="message" aria-live="polite"></p>
+        </div>
       </section>
 <section class="panel admin-tab-content" id="private-lessons-panel" hidden>
  <div class="section-heading"><div><p class="eyebrow">PRIVATE STUDENT LESSONS</p><h2>الدروس الخاصة بمساحة التلميذ</h2></div><span class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M4 5a2 2 0 0 1 2-2h4v17H6a2 2 0 0 0-2 2V5Zm16 0a2 2 0 0 0-2-2h-4v17h4a2 2 0 0 1 2 2V5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"</svg></span></div>
@@ -463,7 +469,7 @@
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js?v=20261125-review1"></script>
-  <script src="admin.js?v=20261209-command-centres-v1"></script>
+  <script src="admin.js?v=20261228-static-fiches-import-v1"></script>
   <script src="admin-private-lessons.js?v=20261125-review1"></script>
   <script src="admin-virtual-school.js?v=20261211-collapsible-sections-v1"></script>
   <script src="admin-tutoring-platform.js?v=20261207-settlements-v1"></script>

@@ -141,16 +141,10 @@
     <a href="#resumes" data-lang-ar="الملخصات" data-lang-fr="Résumés" data-lang-en="Summaries">الملخصات</a>
     </li>
     <li>
-    <a href="#fiches" data-lang-ar="الجذاذات" data-lang-fr="Fiches pédagogiques" data-lang-en="Lesson plans">الجذاذات</a>
-    </li>
-    <li>
     <a href="#revision" data-lang-ar="مراجعتي" data-lang-fr="Ma révision" data-lang-en="My revision">مراجعتي</a>
     </li>
     <li>
-    <a href="#documents" data-lang-ar="الوثائق" data-lang-fr="Documents" data-lang-en="Documents">الوثائق</a>
-    </li>
-    <li>
-    <a href="#ressources" data-lang-ar="الموارد" data-lang-fr="Ressources" data-lang-en="Resources">الموارد</a>
+    <a href="#ressources" data-lang-ar="موارد التلميذ" data-lang-fr="Ressources de l’élève" data-lang-en="Student resources">موارد التلميذ</a>
     </li>
     <li>
     <a href="#divers" data-lang-ar="متفرقات" data-lang-fr="Divers" data-lang-en="Other resources">متفرقات</a>
@@ -163,6 +157,15 @@
     <li class="nav-group">
     <button class="nav-group-toggle" type="button" aria-expanded="false" aria-controls="nav-teacher-development-menu" data-lang-ar="الأستاذ والتطوير المهني" data-lang-fr="Enseignant et développement professionnel" data-lang-en="Teacher & Professional Development">الأستاذ والتطوير المهني</button>
     <ul class="nav-submenu" id="nav-teacher-development-menu">
+    <li>
+    <a href="#fiches" data-lang-ar="الجذاذات" data-lang-fr="Fiches pédagogiques" data-lang-en="Lesson plans">الجذاذات</a>
+    </li>
+    <li>
+    <a href="#documents" data-lang-ar="الوثائق" data-lang-fr="Documents" data-lang-en="Documents">الوثائق</a>
+    </li>
+    <li>
+    <a href="#divers" data-lang-ar="متفرقات" data-lang-fr="Divers" data-lang-en="Shared resources">متفرقات</a>
+    </li>
     <li>
     <a href="teacher-public-library.html" data-lang-ar="المكتبة المفتوحة للأساتذة" data-lang-fr="Bibliothèque ouverte des enseignants" data-lang-en="Open teacher library">المكتبة المفتوحة للأساتذة</a>
     </li>
@@ -403,16 +406,10 @@
         <section id="fiches" class="section">
             <div class="container">
                 <h2 class="section-title" data-lang-ar="📋 الجذاذات" data-lang-fr="📋 Fiches pédagogiques">📋 الجذاذات</h2>
-                <div class="subject-tabs">
-                    <button class="tab-btn active" data-subject="francais" data-type="fiches">Français</button>
-                    <button class="tab-btn" data-subject="arabe" data-type="fiches">العربية</button>
+                <div class="documents-empty-state" role="status">
+                    <p class="no-files" data-lang-ar="الجذاذات المهنية مخصصة للأستاذ ولا تُنشر في المكتبة العامة. يرجى تسجيل الدخول بحساب أستاذ ثم فتح مكتبة الأستاذ الخاصة من فضاء الأستاذ." data-lang-fr="Les fiches pédagogiques sont réservées aux enseignants et ne sont pas publiées dans la bibliothèque publique. Connectez-vous avec un compte enseignant puis ouvrez la bibliothèque privée depuis l’espace enseignant." data-lang-en="Pedagogical sheets are reserved for teachers and are not published in the public library. Sign in with a teacher account, then open the private teacher library from the teacher space.">الجذاذات المهنية مخصصة للأستاذ ولا تُنشر في المكتبة العامة. يرجى تسجيل الدخول بحساب أستاذ ثم فتح مكتبة الأستاذ الخاصة من فضاء الأستاذ.</p>
+                    <a class="btn btn-primary" href="#student-space" data-lang-ar="الدخول إلى فضاء الأستاذ" data-lang-fr="Accéder à l’espace enseignant" data-lang-en="Open teacher space">الدخول إلى فضاء الأستاذ</a>
                 </div>
-                <div class="level-tabs">
-                    <button class="level-tab-btn active" data-level="TC">TC</button>
-                    <button class="level-tab-btn" data-level="1BAC">1BAC</button>
-                    <button class="level-tab-btn" data-level="2BAC">2BAC</button>
-                </div>
-                <div class="content-grid" id="fiches-content"></div>
             </div>
         </section>
         <!-- Résumés -->
@@ -587,7 +584,7 @@
         </div>
     </footer>
 
-    <script src="script.js?v=20261227-nav-current-v1"></script>
+    <script src="script.js?v=20261228-summary-audience-routing-v1"></script>
     <script src="features.js?v=20261226-navigation-handler-scope-v1"></script>
     <script src="study.js?v=20261125-review1"></script>
     <script src="learn.js?v=20261125-review1"></script>
@@ -600,7 +597,7 @@
     <script src="student-platform-labs.js?v=20261127-platform2"></script>
     <script src="student-platform-exams.js?v=20261127-platform2"></script>
     <script src="student-platform.js?v=20261127-topbar-logout-v1"></script>
-    <script src="student-space.js?v=20261210-english-student-space-v1"></script>
+    <script src="student-space.js?v=20261228-teacher-private-library-v1"></script>
     <script src="student-space-physiology-link.js?v=20261210-english-lab-cards-v1" defer></script>
     <script src="student-space-integration.js?v=20261124-bounded-startup-v2"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

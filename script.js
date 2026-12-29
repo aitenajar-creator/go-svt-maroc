@@ -109,13 +109,13 @@ function loadManifest() {
                     try {
                         const { data, error } = await window.supabaseClient
                             .from('site_content_items')
-                            .select('id,category,language,study_level,study_track,file_name,storage_path')
+                            .select('id,category,audience,language,study_level,study_track,file_name,storage_path')
                             .order('created_at', { ascending: false });
                         if (error) throw error;
-                        (data || []).forEach(item => {
-                            const category = item.category === 'resumes' ? 'fiches' : item.category;
+                        (data || []).filter(item => ['student','shared'].includes(item.audience)).forEach(item => {
+                            const category = item.category;
                             const parts = [category];
-                            if (['cours','exercices','examens','fiches'].includes(category)) {
+                            if (['cours','exercices','examens','fiches','resumes'].includes(category)) {
                                 parts.push(item.language || 'francais', item.study_level || 'TC');
                                 if (item.study_track) parts.push(item.study_track);
                             }

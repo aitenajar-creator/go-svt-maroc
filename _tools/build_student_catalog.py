@@ -27,7 +27,7 @@ def main():
     mapping = json.loads((ROOT/'quiz-map.json').read_text(encoding='utf-8'))
     items = []
     hashes = set()
-    paths = [p for folder in ['cours','exercices','examens','fiches','resumes','quiz'] for p in (ROOT/folder).rglob('*') if p.suffix.lower() in ('.pdf','.json')]
+    paths = [p for folder in ['cours','exercices','examens','resumes','quiz'] for p in (ROOT/folder).rglob('*') if p.suffix.lower() in ('.pdf','.json')]
     paths.sort(key=lambda p: (p.relative_to(ROOT).as_posix() not in mapping, len(p.parts), p.as_posix()))
     for path in paths:
         relative = path.relative_to(ROOT).as_posix()

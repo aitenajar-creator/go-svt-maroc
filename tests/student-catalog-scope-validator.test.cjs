@@ -50,3 +50,12 @@ test('student catalog validator rejects unknown scopes and shared-skill track le
   assert.notEqual(leakedLevel.status, 0);
   assert.match(leakedLevel.stderr + leakedLevel.stdout, /shared-skill resources must not carry level or track assignments/);
 });
+
+test('student catalog validator rejects staff-only fiches and unclassified resource folders', () => {
+  const fiches = runCatalog(baseResource({ type: 'fiches' }));
+  assert.notEqual(fiches.status, 0);
+  assert.match(fiches.stderr + fiches.stdout, /unsupported type fiches/);
+  const ressources = runCatalog(baseResource({ type: 'ressources' }));
+  assert.notEqual(ressources.status, 0);
+  assert.match(ressources.stderr + ressources.stdout, /unsupported type ressources/);
+});

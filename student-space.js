@@ -2987,9 +2987,224 @@ function openScientificPhotoPreview(card){
         status.textContent=tr('اختر «حسابات التلاميذ» لعرض القائمة وتحميلها.','Ouvrez « Comptes élèves » pour charger la liste.');
     }
 
+    function renderTeacherContentLibrary(container, activeProfile) {
+        const isArabic = document.documentElement.dir === 'rtl';
+        const tr = (ar, en) => isArabic ? ar : en;
+        const client = window.supabaseClient;
+        const account = window.StudentAccount;
+        const user = account && account.getUser ? account.getUser() : null;
+        if (!client || !user || !activeProfile || activeProfile.role !== 'teacher' || user.id !== activeProfile.id) {
+            container.innerHTML = '<div class="student-space"><p role="alert">' +
+                tr('تعذر التحقق من حساب الأستاذ. أعد تسجيل الدخول ثم حاول مجدداً.', 'Impossible de vérifier le compte enseignant. Reconnectez-vous puis réessayez.') +
+                '</p></div>';
+            return;
+        }
+
+        let rows = [];
+        let loading = false;
+        let loaded = false;
+        let queryGeneration = 0;
+        const styleId = 'gs-teacher-library-style';
+        if (!document.getElementById(styleId)) {
+            const style = document.createElement('style');
+            style.id = styleId;
+            style.textContent = [
+                '.gs-teacher-library{max-width:1180px;margin:18px auto;padding:clamp(16px,3vw,30px);border:1px solid #dce8df;border-radius:22px;background:linear-gradient(145deg,#f7fbf7,#fff);color:#203b30}',
+                '.gs-teacher-library-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap;margin-bottom:20px}',
+                '.gs-teacher-library h2{margin:4px 0 8px;font-size:clamp(1.35rem,3vw,2rem)}',
+                '.gs-teacher-library p{line-height:1.8}',
+                '.gs-teacher-library-tools{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}',
+                '.gs-teacher-library input,.gs-teacher-library select{min-height:44px;padding:9px 12px;border:1px solid #cbd9ce;border-radius:10px;background:#fff;color:inherit;font:inherit;flex:1;min-width:180px}',
+                '.gs-teacher-library button{min-height:42px;padding:9px 15px;border:1px solid #b9d2c0;border-radius:10px;background:#fff;color:#174c35;font:inherit;font-weight:700;cursor:pointer}',
+                '.gs-teacher-library button:disabled{opacity:.55;cursor:wait}',
+                '.gs-teacher-library .gs-tl-refresh{background:#185b3d;color:#fff;border-color:#185b3d}',
+                '.gs-teacher-library-status{padding:11px 14px;border-radius:10px;background:#edf5ef;color:#355744}',
+                '.gs-teacher-library-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:16px}',
+                '.gs-teacher-resource{padding:17px;border:1px solid #dce8df;border-radius:15px;background:#fff;display:flex;flex-direction:column;gap:10px;min-width:0}',
+                '.gs-teacher-resource h3{font-size:1.05rem;margin:0;overflow-wrap:anywhere}',
+                '.gs-teacher-resource small{color:#617568;line-height:1.7}',
+                '.gs-teacher-resource .gs-tl-open{align-self:flex-start;background:#185b3d;color:#fff;border-color:#185b3d}',
+                '.gs-teacher-resource .gs-tl-legacy{background:#fff7e8;border-color:#ead4a7;color:#775b21;padding:10px;border-radius:10px;font-size:.9rem}',
+                '.gs-teacher-library .gs-tl-empty{padding:24px;text-align:center;border:1px dashed #cbd9ce;border-radius:14px;background:#fff}',
+                '@media(max-width:600px){.gs-teacher-library{border-radius:14px;margin:10px 0}.gs-teacher-library-tools>*{width:100%}}'
+            ].join('');
+            document.head.appendChild(style);
+        }
+
+        const shell = document.createElement('section');
+        shell.className = 'student-space gs-teacher-library';
+        shell.innerHTML = [
+            '<div class="gs-account-topbar"></div>',
+            '<header class="gs-teacher-library-head"><div><span class="gs-eyebrow">GO SVT MAROC · ESPACE ENSEIGNANT</span>',
+            '<h2>' + tr('مكتبة الأستاذ الخاصة', 'Bibliothèque privée de l’enseignant') + '</h2>',
+            '<p>' + tr('المحتوى المخصص للأستاذ والموارد المشتركة، مع روابط وصول مؤقتة للملفات الخاصة.', 'Contenus réservés aux enseignants et ressources partagées, avec des liens temporaires pour les fichiers privés.') + '</p></div></header>',
+            '<div class="gs-teacher-library-tools"><input type="search" data-tl-search aria-label="' + tr('البحث في المكتبة', 'Rechercher dans la bibliothèque') + '" placeholder="' + tr('ابحث بعنوان المورد أو اسم الملف…', 'Rechercher par titre ou nom de fichier…') + '">',
+            '<select data-tl-category aria-label="' + tr('تصفية حسب التصنيف', 'Filtrer par catégorie') + '"><option value="">' + tr('جميع التصنيفات', 'Toutes les catégories') + '</option><option value="fiches">' + tr('الجذاذات', 'Fiches pédagogiques') + '</option><option value="documents">' + tr('الوثائق', 'Documents') + '</option><option value="ressources">' + tr('الموارد', 'Ressources') + '</option><option value="divers">' + tr('متفرقات', 'Divers') + '</option><option value="cours">' + tr('الدروس', 'Cours') + '</option></select>',
+            '<button type="button" class="gs-tl-refresh">' + tr('تحديث المكتبة', 'Actualiser la bibliothèque') + '</button></div>',
+            '<p class="gs-teacher-library-status" role="status" aria-live="polite" data-tl-status>' + tr('جارٍ تحميل المحتوى المسموح به…', 'Chargement des contenus autorisés…') + '</p>',
+            '<div class="gs-teacher-library-grid" data-tl-grid></div>'
+        ].join('');
+        const accountBar = account.renderBar ? account.renderBar() : '';
+        shell.querySelector('.gs-account-topbar').innerHTML = accountBar;
+        container.replaceChildren(shell);
+
+        const status = shell.querySelector('[data-tl-status]');
+        const grid = shell.querySelector('[data-tl-grid]');
+        const search = shell.querySelector('[data-tl-search]');
+        const category = shell.querySelector('[data-tl-category]');
+        const refresh = shell.querySelector('.gs-tl-refresh');
+        const labels = { fiches:tr('الجذاذات','Fiches'), documents:tr('الوثائق','Documents'), ressources:tr('الموارد','Ressources'), divers:tr('متفرقات','Divers'), cours:tr('الدروس','Cours'), exercices:tr('التمارين','Exercices'), examens:tr('الامتحانات','Examens'), resumes:tr('الملخصات','Résumés') };
+        const sessionIsCurrent = () => {
+            const current = account.getUser && account.getUser();
+            const profile = account.getProfile && account.getProfile();
+            return !!current && current.id === user.id && !!profile && profile.role === 'teacher' && profile.id === user.id;
+        };
+        function render() {
+            const term = String(search.value || '').trim().toLocaleLowerCase();
+            const selectedCategory = category.value;
+            const visible = rows.filter(item => (!selectedCategory || item.category === selectedCategory) &&
+                (!term || [item.title, item.file_name, labels[item.category] || item.category].join(' ').toLocaleLowerCase().includes(term)));
+            grid.replaceChildren();
+            if (!visible.length) {
+                const empty = document.createElement('p');
+                empty.className = 'gs-tl-empty';
+                empty.textContent = loaded
+                    ? tr('لا توجد موارد مطابقة للبحث أو التصنيف المحدد.', 'Aucun contenu ne correspond à votre recherche ou au filtre sélectionné.')
+                    : tr('لم يتم تحميل المكتبة بعد.', 'La bibliothèque n’a pas encore été chargée.');
+                grid.append(empty);
+                return;
+            }
+            visible.forEach(item => {
+                const card = document.createElement('article');
+                card.className = 'gs-teacher-resource';
+                const title = document.createElement('h3');
+                title.textContent = item.title || item.file_name || tr('مورد دون عنوان', 'Ressource sans titre');
+                const meta = document.createElement('small');
+                const date = item.created_at ? new Date(item.created_at) : null;
+                meta.textContent = [
+                    labels[item.category] || item.category,
+                    item.audience === 'shared' ? tr('مشترك', 'Partagé') : tr('خاص بالأستاذ', 'Enseignant'),
+                    item.study_level || '',
+                    item.study_track || '',
+                    date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString(isArabic ? 'ar-MA' : 'fr-FR') : ''
+                ].filter(Boolean).join(' · ');
+                card.append(title, meta);
+                const privateTeacherFile = item.audience === 'teacher' && String(item.storage_path || '').startsWith('private/');
+                const publicSharedFile = item.audience === 'shared' && item.storage_path && !String(item.storage_path).startsWith('private/');
+                if (privateTeacherFile || publicSharedFile) {
+                    const open = document.createElement('button');
+                    open.type = 'button';
+                    open.className = 'gs-tl-open';
+                    open.textContent = privateTeacherFile
+                        ? tr('فتح الملف برابط مؤقت', 'Ouvrir avec un lien temporaire')
+                        : tr('فتح المورد المشترك', 'Ouvrir la ressource partagée');
+                    open.addEventListener('click', async () => {
+                        if (!sessionIsCurrent() || open.disabled) return;
+                        open.disabled = true;
+                        const previous = open.textContent;
+                        open.textContent = privateTeacherFile
+                            ? tr('جارٍ إصدار رابط مؤقت…', 'Création du lien temporaire…')
+                            : tr('جارٍ فتح المورد…', 'Ouverture de la ressource…');
+                        try {
+                            let url = '';
+                            if (privateTeacherFile) {
+                                const { data, error } = await client.storage.from('teacher-content-private')
+                                    .createSignedUrl(item.storage_path, 60, { download: item.file_name || true });
+                                if (error) throw error;
+                                url = data && data.signedUrl;
+                            } else {
+                                url = client.storage.from('site-content').getPublicUrl(item.storage_path, {
+                                    download: item.file_name || true
+                                }).data.publicUrl;
+                            }
+                            if (!sessionIsCurrent()) throw new Error(tr('تغير الحساب؛ أعد تحميل الصفحة.', 'La session a changé. Rechargez la page.'));
+                            if (!url || !/^https:\/\//i.test(url)) throw new Error(tr('لم يتم إصدار رابط صالح.', 'Aucun lien valide n’a été émis.'));
+                            window.location.assign(url);
+                        } catch (error) {
+                            status.textContent = tr('تعذر فتح الملف: ', 'Impossible d’ouvrir le fichier : ') + (error.message || String(error));
+                            status.setAttribute('data-state', 'error');
+                        } finally {
+                            open.disabled = false;
+                            open.textContent = previous;
+                        }
+                    });
+                    card.append(open);
+                } else {
+                    const legacy = document.createElement('div');
+                    legacy.className = 'gs-tl-legacy';
+                    legacy.textContent = tr('ملف قديم في مسار التخزين العام. لن ننشئ له رابطاً عاماً من فضاء الأستاذ؛ يلزم نقله والتحقق من سلامة النسخة أولاً.', 'Ancien fichier dans le stockage public. Aucun lien public ne sera généré depuis l’espace enseignant ; son transfert et son intégrité doivent d’abord être vérifiés.');
+                    card.append(legacy);
+                }
+                grid.append(card);
+            });
+        }
+        async function load() {
+            if (loading || !sessionIsCurrent()) return;
+            loading = true;
+            const generation = ++queryGeneration;
+            refresh.disabled = true;
+            status.removeAttribute('data-state');
+            status.textContent = tr('جارٍ تحميل المكتبة…', 'Chargement de la bibliothèque…');
+            try {
+                const { data, error } = await client.from('site_content_items')
+                    .select('id,title,category,audience,study_level,study_track,file_name,storage_path,size_bytes,created_at')
+                    .in('audience', ['teacher', 'shared'])
+                    .eq('is_deleted', false)
+                    .order('created_at', { ascending: false })
+                    .order('id', { ascending: false });
+                if (error) throw error;
+                if (generation !== queryGeneration || !sessionIsCurrent()) return;
+                rows = (Array.isArray(data) ? data : []).filter(item =>
+                    ['teacher', 'shared'].includes(item.audience) &&
+                    typeof item.storage_path === 'string' && item.storage_path.length > 0
+                );
+                loaded = true;
+                status.textContent = tr('تم تحميل ', 'Bibliothèque chargée : ') + rows.length + tr(' مورداً متاحاً لحسابك.', ' contenu(s) disponible(s) pour votre compte.');
+                render();
+            } catch (error) {
+                if (generation !== queryGeneration) return;
+                status.textContent = tr('تعذر تحميل المكتبة. تحقق من اتصالك وصلاحية حساب الأستاذ ثم أعد المحاولة. ', 'Impossible de charger la bibliothèque. Vérifiez votre connexion et les droits du compte enseignant, puis réessayez. ') + (error.message || '');
+                status.setAttribute('data-state', 'error');
+            } finally {
+                if (generation === queryGeneration) {
+                    loading = false;
+                    refresh.disabled = false;
+                }
+            }
+        }
+        search.addEventListener('input', render);
+        category.addEventListener('change', render);
+        refresh.addEventListener('click', load);
+        load();
+    }
+
     function renderStudentSpace() {
         const container = document.getElementById('student-space-content');
         if (!container) return;
+        const activeProfile = window.StudentAccount && window.StudentAccount.getProfile
+            ? window.StudentAccount.getProfile()
+            : null;
+        const isTeacherAccount = !!(activeProfile && activeProfile.role === 'teacher');
+        const isFrenchInterface = (document.documentElement.lang || '').toLowerCase().startsWith('fr');
+        const isEnglishInterface = (document.documentElement.lang || '').toLowerCase().startsWith('en');
+        const spaceLabels = isTeacherAccount
+            ? { ar:'فضاء الأستاذ', fr:'Espace enseignant', en:'Teacher space' }
+            : { ar:'فضاء التلميذ', fr:'Espace élève', en:'Student space' };
+        document.querySelectorAll('a[href="#student-space"]').forEach(link => {
+            link.setAttribute('data-lang-ar', spaceLabels.ar);
+            link.setAttribute('data-lang-fr', spaceLabels.fr);
+            link.setAttribute('data-lang-en', spaceLabels.en);
+            link.textContent = isFrenchInterface ? spaceLabels.fr : (isEnglishInterface ? spaceLabels.en : spaceLabels.ar);
+        });
+        const sectionHeading = document.querySelector('#student-space > .container > .section-title');
+        if (sectionHeading) {
+            sectionHeading.setAttribute('data-lang-ar', isTeacherAccount ? 'فضاء الأستاذ' : 'مساحة التلميذ');
+            sectionHeading.setAttribute('data-lang-fr', isTeacherAccount ? 'Espace enseignant' : 'Mon espace');
+            sectionHeading.setAttribute('data-lang-en', isTeacherAccount ? 'Teacher space' : 'My space');
+            sectionHeading.textContent = isFrenchInterface
+                ? (isTeacherAccount ? 'Espace enseignant' : 'Mon espace')
+                : (isEnglishInterface ? (isTeacherAccount ? 'Teacher space' : 'My space') : (isTeacherAccount ? 'فضاء الأستاذ' : 'مساحتي'));
+        }
         if (window.StudentAccount && !window.StudentAccount.isLoggedIn()) {
             window.StudentAccount.renderGate(container);
             return;
@@ -2997,18 +3212,13 @@ function openScientificPhotoPreview(card){
 
         // Teacher and administrator accounts must not render the student dashboard.
         // Keep all existing student data intact; this is a presentation/role separation only.
-        const activeProfile = window.StudentAccount && window.StudentAccount.getProfile
-            ? window.StudentAccount.getProfile()
-            : null;
+
         if (activeProfile && activeProfile.role === 'admin') {
             renderManagerStudentRegistry(container);
             return;
         }
         if (activeProfile && activeProfile.role === 'teacher') {
-            const isArabic = document.documentElement.dir === 'rtl';
-            container.innerHTML = '<div class="student-space" role="status"><p>' +
-                (isArabic ? 'فضاء الأستاذ — أدوات التدبير التربوي متاحة من مساحة الأستاذ.' : 'Espace enseignant — les outils pédagogiques sont disponibles dans votre espace enseignant.') +
-                '</p></div>';
+            renderTeacherContentLibrary(container, activeProfile);
             return;
         }
 

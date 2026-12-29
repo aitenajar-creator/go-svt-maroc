@@ -11,7 +11,7 @@ TRACKS = {
     "1BAC": {"1BACSE", "1BACSM", "1BACL"},
     "2BAC": {"2BACSVT", "2BACSP", "2BACSM"},
 }
-KINDS = {"cours", "exercices", "examens", "fiches", "resumes", "quiz"}
+KINDS = {"cours", "exercices", "examens", "resumes", "quiz"}
 
 def fail(message):
     raise SystemExit("Student catalog validation failed: " + message)

@@ -1,0 +1,177 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const admin = fs.readFileSync(path.join(__dirname, '..', 'admin.js'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+const start = admin.indexOf('const STATIC_TEACHER_FICHES = [');
+const end = admin.indexOf('async function importLegacyStaticFiches(', start);
+assert.ok(start >= 0 && end > start, 'static teacher fiche source registry and importer must exist');
+const registry = admin.slice(start, end);
+const importStart = end;
+const importEnd = admin.indexOf('async function removeResource(', importStart);
+assert.ok(importEnd > importStart, 'static teacher fiche importer must end before resource deletion');
+const importer = admin.slice(importStart, importEnd);
+
+test('static teacher fiche registry contains all six verified source files and expected byte sizes', () => {
+  assert.equal(registry.split('path:"fiches/').length - 1, 6);
+  for (const size of [70985, 667403, 646688, 559465, 536968, 790368]) {
+    assert.ok(registry.includes('bytes:' + size));
+  }
+});
+
+test('static teacher fiche import uses a pinned public source and checks source size and SHA-256', () => {
+  assert.match(importer, /raw\.githubusercontent\.com\/aitenajar-creator\/go-svt-maroc\/4283dcfe574c486bfa5cdeb6fd71724f94ed8969/);
+  assert.match(importer, /fetch\(sourceUrl, \{ cache: 'no-store', credentials: 'omit' \}\)/);
+  assert.match(importer, /sourceBytes\.byteLength !== file\.bytes/);
+  assert.match(importer, /subtle\.digest\('SHA-256'/);
+});
+
+test('new private copies are verified by the shared verifier before teacher metadata is inserted', () => {
+  const verify = importer.indexOf('await verifyPrivateStoredObject({');
+  const insert = importer.indexOf(".insert({", verify);
+  assert.ok(verify >= 0 && insert > verify);
+  assert.match(importer, /from\('teacher-content-private'\)/);
+  assert.match(admin, /createSignedUrl\(path, 60\)/);
+  assert.match(importer, /category: 'fiches'/);
+  assert.match(importer, /audience: 'teacher'/);
+  assert.match(importer, /created_by: userId/);
+});
+
+test('static import never deletes or overwrites the original GitHub files', () => {
+  assert.match(importer, /upsert: false/);
+  assert.doesNotMatch(importer, /from\('site-content'\)\.remove/);
+  assert.match(importer, /لن تُحذف الملفات الأصلية من المستودع العام أو من تاريخ Git/);
+});
+
+test('admin panel exposes the static fiche migration action and status', () => {
+  assert.match(html, /id="import-static-fiches"/);
+  assert.match(html, /id="static-fiches-migration-status"/);
+  assert.match(admin, /import-static-fiches'\)\.addEventListener/);
+  assert.ok(html.includes('admin.js?v=20261228-static-fiches-import-v1'));
+});
+
+
+const verifierStart = admin.indexOf('async function verifyPrivateStoredObject');
+const verifierEnd = admin.indexOf('async function migrateLegacyTeacherResource', verifierStart);
+const verifierSource = admin.slice(verifierStart, verifierEnd);
+assert.ok(verifierStart >= 0 && verifierEnd > verifierStart, 'shared private object verifier must exist');
+const verifierContext = { fetch: async () => { throw new Error('unexpected global fetch'); } };
+vm.runInNewContext(verifierSource + '\nglobalThis.verifyPrivateStoredObject = verifyPrivateStoredObject;', verifierContext);
+const verifyPrivateStoredObject = verifierContext.verifyPrivateStoredObject;
+const testBytes = Uint8Array.from([71, 79, 83, 86, 84]);
+const testHash = Buffer.from(testBytes).toString('hex');
+const makeBucket = ({ signedUrl = 'https://storage.example/signed', signedError = null, onSign = null } = {}) => ({
+  createSignedUrl: async (path, ttl) => {
+    assert.equal(path, 'private/test.pdf');
+    assert.equal(ttl, 60);
+    if (onSign) onSign();
+    return { data: { signedUrl }, error: signedError };
+  }
+});
+const makeResponse = (bytes = testBytes, ok = true, status = 200) => ({
+  ok, status,
+  arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)
+});
+const hashTestBytes = async bytes => Buffer.from(bytes).toString('hex');
+
+test('private object verifier accepts an existing object only when size and SHA-256 match', async () => {
+  const result = await verifyPrivateStoredObject({
+    bucket: makeBucket(), path: 'private/test.pdf', expectedSize: testBytes.length,
+    expectedHash: testHash, sessionIsCurrent: () => true, hashBytes: hashTestBytes,
+    fetchImpl: async url => { assert.ok(url.startsWith('https://')); return makeResponse(); }
+  });
+  assert.equal(result.sizeBytes, testBytes.length);
+  assert.equal(result.sha256, testHash);
+});
+
+test('private object verifier rejects a missing object', async () => {
+  await assert.rejects(() => verifyPrivateStoredObject({
+    bucket: makeBucket(), path: 'private/test.pdf', expectedSize: testBytes.length,
+    expectedHash: testHash, sessionIsCurrent: () => true, hashBytes: hashTestBytes,
+    fetchImpl: async () => makeResponse(testBytes, false, 404)
+  }), /HTTP 404/);
+});
+
+test('private object verifier rejects a corrupted object even when its path exists', async () => {
+  const corrupt = Uint8Array.from([1, 2, 3, 4, 5]);
+  await assert.rejects(() => verifyPrivateStoredObject({
+    bucket: makeBucket(), path: 'private/test.pdf', expectedSize: testBytes.length,
+    expectedHash: testHash, sessionIsCurrent: () => true, hashBytes: hashTestBytes,
+    fetchImpl: async () => makeResponse(corrupt)
+  }), /بصمة النسخة الخاصة/);
+});
+
+test('private object verifier rejects a size mismatch', async () => {
+  const short = Uint8Array.from([1, 2]);
+  await assert.rejects(() => verifyPrivateStoredObject({
+    bucket: makeBucket(), path: 'private/test.pdf', expectedSize: testBytes.length,
+    expectedHash: Buffer.from(short).toString('hex'), sessionIsCurrent: () => true,
+    hashBytes: hashTestBytes, fetchImpl: async () => makeResponse(short)
+  }), /حجم النسخة الخاصة/);
+});
+
+test('private object verifier stops when the admin session changes while signing', async () => {
+  let current = true;
+  await assert.rejects(() => verifyPrivateStoredObject({
+    bucket: makeBucket({ onSign: () => { current = false; } }),
+    path: 'private/test.pdf', expectedSize: testBytes.length, expectedHash: testHash,
+    sessionIsCurrent: () => current, hashBytes: hashTestBytes,
+    fetchImpl: async () => { throw new Error('fetch must not run'); }
+  }), /انتهت جلسة المدير/);
+});
+
+test('private object verifier stops when the admin session changes during download', async () => {
+  let current = true;
+  await assert.rejects(() => verifyPrivateStoredObject({
+    bucket: makeBucket(), path: 'private/test.pdf', expectedSize: testBytes.length,
+    expectedHash: testHash, sessionIsCurrent: () => current, hashBytes: hashTestBytes,
+    fetchImpl: async () => { current = false; return makeResponse(); }
+  }), /انتهت جلسة المدير/);
+});
+
+test('private object verifier reports signed URL and network failures without accepting the object', async () => {
+  await assert.rejects(() => verifyPrivateStoredObject({
+    bucket: makeBucket({ signedError: new Error('signed URL denied') }),
+    path: 'private/test.pdf', expectedSize: testBytes.length, expectedHash: testHash,
+    sessionIsCurrent: () => true, hashBytes: hashTestBytes,
+    fetchImpl: async () => makeResponse()
+  }), /signed URL denied/);
+  await assert.rejects(() => verifyPrivateStoredObject({
+    bucket: makeBucket(), path: 'private/test.pdf', expectedSize: testBytes.length,
+    expectedHash: testHash, sessionIsCurrent: () => true, hashBytes: hashTestBytes,
+    fetchImpl: async () => { throw new Error('network offline'); }
+  }), /network offline/);
+});
+
+test('static importer validates an existing private duplicate before incrementing skipped', () => {
+  assert.match(importer, /const verifiedExisting = await verifyPrivateStoredObject/);
+  assert.match(importer, /expectedSize: existing\.size_bytes == null \? sourceBytes\.byteLength : existing\.size_bytes/);
+  assert.match(importer, /expectedHash: existing\.file_sha256 \|\| sourceHash/);
+  assert.match(importer, /if \(verifiedExisting\.sizeBytes !== sourceBytes\.byteLength \|\| verifiedExisting\.sha256 !== sourceHash\)/);
+  assert.ok(importer.indexOf('await verifyPrivateStoredObject') < importer.indexOf('skipped++;'));
+});
+
+test('both migration paths revalidate the same admin session around asynchronous storage steps', () => {
+  const legacyStart = admin.indexOf('async function migrateLegacyTeacherResource');
+  const legacyEnd = admin.indexOf('const STATIC_TEACHER_FICHES', legacyStart);
+  const legacy = admin.slice(legacyStart, legacyEnd);
+  assert.match(legacy, /const sessionGeneration = adminSessionGeneration/);
+  assert.match(legacy, /assertSession\(\);[\s\S]*?\.upload\(/);
+  assert.match(legacy, /await verifyPrivateStoredObject\(/);
+  assert.match(legacy, /assertSession\(\);[\s\S]*?\.update\(/);
+  assert.match(importer, /if \(!sessionIsCurrent\(\)\) throw new Error\('انتهت جلسة المدير أثناء جلب المصدر/);
+  assert.match(importer, /if \(!sessionIsCurrent\(\)\) throw new Error\('تغيرت جلسة المدير قبل رفع الملف/);
+  assert.match(importer, /if \(!sessionIsCurrent\(\)\) throw new Error\('تغيرت جلسة المدير قبل حفظ بيانات الملف/);
+});
+
+test('a failed import only attempts cleanup for a confirmed newly uploaded uncommitted private object', () => {
+  assert.ok(importer.includes('else if (metadataAttempted)'));
+  assert.ok(importer.includes('تحقق من سجل المكتبة والمسار'));
+  assert.ok(importer.includes('.remove([privatePath])'));
+  assert.match(importer, /upsert: false/);
+});
