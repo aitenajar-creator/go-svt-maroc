@@ -1164,7 +1164,7 @@
     if (!currentUser || uploadInProgress) return;
     const file = $('resource-file').files[0];
     if (!file) return message(uploadMessage, 'اختر ملفاً أولاً.', 'error');
-    const isInteractiveHtml = /\\.html?$/i.test(file.name) && (!file.type || ['text/html','application/xhtml+xml'].includes(file.type));
+    const isInteractiveHtml = /\.html?$/i.test(file.name) && (!file.type || ['text/html','application/xhtml+xml'].includes(file.type));
     if (isInteractiveHtml && file.size > MAX_INTERACTIVE_HTML_SIZE) return message(uploadMessage, 'حجم تمرين HTML يتجاوز 10MB.', 'error');
     if (file.size > MAX_FILE_SIZE) return message(uploadMessage, 'حجم الملف يتجاوز 50MB.', 'error');
     if (!ALLOWED.has(file.type) && !isInteractiveHtml) return message(uploadMessage, 'نوع الملف غير مسموح به.', 'error');
@@ -1302,7 +1302,7 @@
   });
   $('resource-file').addEventListener('change', () => {
     const file = $('resource-file').files[0];
-    if (!file || !/\\.html?$/i.test(file.name)) return;
+    if (!file || !/\.html?$/i.test(file.name)) return;
     $('category').value = 'exercices';
     $('audience').value = 'student';
     $('audience-guidance').textContent = 'تم اختيار تمرين HTML مستقل: سيُنشر في قسم التمارين لفضاء التلميذ فقط. يمكنك تغيير التصنيف إلى الامتحانات عند الحاجة.';

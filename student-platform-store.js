@@ -71,7 +71,7 @@
           const category=r.category;
           const parts=[category];if(['cours','exercices','examens','fiches','resumes'].includes(category)){parts.push(r.language||'francais',r.study_level);if(r.study_track)parts.push(r.study_track);}parts.push('__cloud',r.id,r.file_name);
           const bucket=client.storage.from('site-content');
-          return {id:'uploaded:'+r.id,path:bucket.getPublicUrl(r.storage_path).data.publicUrl,download_url:bucket.getPublicUrl(r.storage_path,{download:r.file_name}).data.publicUrl,progress_key:'/'+parts.join('/'),title:r.title||r.file_name,original_title:r.file_name,type:r.category,level:r.study_level,tracks:r.study_track?[r.study_track]:D.TRACKS[r.study_level],language:r.language||'francais',source:'uploaded',bytes:r.size_bytes,is_interactive_html:/\\.html?$/i.test(r.file_name||'')||['text/html','application/xhtml+xml'].includes(r.mime_type)};
+          return {id:'uploaded:'+r.id,path:bucket.getPublicUrl(r.storage_path).data.publicUrl,download_url:bucket.getPublicUrl(r.storage_path,{download:r.file_name}).data.publicUrl,progress_key:'/'+parts.join('/'),title:r.title||r.file_name,original_title:r.file_name,type:r.category,level:r.study_level,tracks:r.study_track?[r.study_track]:D.TRACKS[r.study_level],language:r.language||'francais',source:'uploaded',bytes:r.size_bytes,is_interactive_html:/\.html?$/i.test(r.file_name||'')||['text/html','application/xhtml+xml'].includes(r.mime_type)};
         }));
       });
       const unique=new Map();

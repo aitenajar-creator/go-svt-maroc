@@ -8,6 +8,8 @@ const vm = require('node:vm');
 
 const admin = fs.readFileSync(path.join(__dirname, '..', 'admin.js'), 'utf8');
 const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+const store = fs.readFileSync(path.join(__dirname, '..', 'student-platform-store.js'), 'utf8');
+const platform = fs.readFileSync(path.join(__dirname, '..', 'student-platform.js'), 'utf8');
 const start = admin.indexOf('const STATIC_TEACHER_FICHES = [');
 const end = admin.indexOf('async function importLegacyStaticFiches(', start);
 assert.ok(start >= 0 && end > start, 'static teacher fiche source registry and importer must exist');
@@ -234,17 +236,17 @@ test('library flags legacy audience mismatches for manual review and never auto-
 
 
 test('standalone HTML exercises are accepted as student-only uploads in exercise or exam categories', () => {
-  assert.match(html, /\\.html,\\.htm/);
-  assert.match(admin, /MAX_INTERACTIVE_HTML_SIZE = 10 \\* 1024 \\* 1024/);
-  assert.match(admin, /isInteractiveHtml && !\\['exercices','examens'\\]\\.includes/);
-  assert.match(admin, /isInteractiveHtml && \\$('audience'\\)\\.value !== 'student'/);
-  assert.match(admin, /contentType: storedMimeType/);
+  assert.ok(html.includes('accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.jpg,.jpeg,.png,.webp,.html,.htm"'));
+  assert.ok(admin.includes('MAX_INTERACTIVE_HTML_SIZE = 10 * 1024 * 1024'));
+  assert.ok(admin.includes("isInteractiveHtml && !['exercices','examens'].includes"));
+  assert.ok(admin.includes("isInteractiveHtml && $('audience').value !== 'student'"));
+  assert.ok(admin.includes('contentType: storedMimeType'));
 });
 
 test('uploaded standalone HTML is marked and rendered in a sandboxed student iframe', () => {
-  assert.match(store, /mime_type,storage_path/);
-  assert.match(store, /is_interactive_html:/);
-  assert.match(platform, /sandbox="allow-scripts allow-forms"/);
-  assert.match(platform, /HTML تفاعلي/);
-  assert.match(platform, /data-sp-action="reload-html"/);
+  assert.ok(store.includes('mime_type,storage_path'));
+  assert.ok(store.includes('is_interactive_html:'));
+  assert.ok(platform.includes('sandbox="allow-scripts allow-forms"'));
+  assert.ok(platform.includes('HTML تفاعلي'));
+  assert.ok(platform.includes("action==='reload-html'"));
 });
