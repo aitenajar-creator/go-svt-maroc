@@ -75,7 +75,10 @@ test('admin panel exposes the static fiche migration action and status', () => {
   assert.match(html, /id="import-static-fiches"/);
   assert.match(html, /id="static-fiches-migration-status"/);
   assert.match(admin, /import-static-fiches'\)\.addEventListener/);
-  assert.ok(html.includes('admin.js?v=20261229-storage-ascii-keys-v1'));
+  assert.ok(admin.includes("migrate.textContent = 'ترحيل إلى المكتبة الخاصة والتحقق'"));
+  assert.ok(admin.includes('مكتبة الأستاذ الخاصة ويتحقق من حجمها وبصمة SHA-256'));
+  assert.ok(!admin.includes("migrate.textContent = 'نسخ إلى التخزين الخاص والتحقق'"));
+  assert.ok(html.includes('admin.js?v=20261229-private-library-migration-label-v1'));
 });
 
 
@@ -247,7 +250,7 @@ test('new uploads enforce the agreed audience for teacher documents, student res
 });
 
 test('admin JavaScript cache version changes when the navigation update is introduced', () => {
-  assert.match(html, /admin\.js\?v=20261229-storage-ascii-keys-v1/);
+  assert.match(html, /admin\.js\?v=20261229-private-library-migration-label-v1/);
 });
 
 test('library flags legacy audience mismatches for manual review and never auto-corrects records', () => {
