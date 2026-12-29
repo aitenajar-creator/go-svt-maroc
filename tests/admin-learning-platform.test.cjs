@@ -10,7 +10,7 @@ test('admin dashboard loads a dedicated learning-platform authoring panel',()=>{
  assert.match(html,/data-admin-tab="learning-platform-admin-panel"/);
  assert.match(html,/id="learning-platform-admin-panel"/);
  assert.match(html,/admin-learning-platform\.js/);
- assert.match(html,/إدارة الموارد والاختبارات/);
+ assert.match(html,/مركز الاختبارات والتمارين التفاعلية/);
 });
 
 test('authoring tools wait for the existing verified admin-session event and clear on logout',()=>{
