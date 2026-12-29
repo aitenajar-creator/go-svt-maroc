@@ -52,7 +52,7 @@ test('admin panel exposes the static fiche migration action and status', () => {
   assert.match(html, /id="import-static-fiches"/);
   assert.match(html, /id="static-fiches-migration-status"/);
   assert.match(admin, /import-static-fiches'\)\.addEventListener/);
-  assert.ok(html.includes('admin.js?v=20261228-static-fiches-import-v1'));
+  assert.ok(html.includes('admin.js?v=20261229-admin-content-shortcuts-v1'));
 });
 
 
