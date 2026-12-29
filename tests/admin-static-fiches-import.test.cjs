@@ -231,3 +231,20 @@ test('library flags legacy audience mismatches for manual review and never auto-
   assert.match(admin, /const expectedAudience = \(\{ fiches: 'teacher', documents: 'teacher', ressources: 'student', divers: 'shared' \}\)\[item\.category\]/);
   assert.match(admin, /لم نغيّر بياناته؛ يلزم التحقق من محتواه قبل أي تعديل/);
 });
+
+
+test('standalone HTML exercises are accepted as student-only uploads in exercise or exam categories', () => {
+  assert.match(html, /\\.html,\\.htm/);
+  assert.match(admin, /MAX_INTERACTIVE_HTML_SIZE = 10 \\* 1024 \\* 1024/);
+  assert.match(admin, /isInteractiveHtml && !\\['exercices','examens'\\]\\.includes/);
+  assert.match(admin, /isInteractiveHtml && \\$('audience'\\)\\.value !== 'student'/);
+  assert.match(admin, /contentType: storedMimeType/);
+});
+
+test('uploaded standalone HTML is marked and rendered in a sandboxed student iframe', () => {
+  assert.match(store, /mime_type,storage_path/);
+  assert.match(store, /is_interactive_html:/);
+  assert.match(platform, /sandbox="allow-scripts allow-forms"/);
+  assert.match(platform, /HTML تفاعلي/);
+  assert.match(platform, /data-sp-action="reload-html"/);
+});

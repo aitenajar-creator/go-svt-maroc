@@ -47,7 +47,7 @@
         ['resources',()=>client.from('learning_resources').select('id,title,description,source_url,resource_kind,study_level,study_tracks,language,is_published,position').eq('is_published',true).eq('study_level',profile.level).order('position',{ascending:true}).order('id',{ascending:true})],
         ['assessments',()=>client.from('learning_assessments').select('id,title,description,study_level,study_tracks,duration_minutes,question_count,revision').eq('is_published',true).eq('study_level',profile.level).order('updated_at',{ascending:false}).order('id',{ascending:false})],
         ['private',()=>client.from('private_student_lessons').select('id,title,description,study_level,study_track,language').eq('is_published',true).eq('study_level',profile.level).eq('study_track',profile.track).order('title')],
-        ['uploads',()=>client.from('site_content_items').select('id,title,category,audience,language,study_level,study_track,file_name,storage_path,size_bytes').eq('study_level',profile.level).order('created_at',{ascending:false}).order('id',{ascending:false})],
+        ['uploads',()=>client.from('site_content_items').select('id,title,category,audience,language,study_level,study_track,file_name,mime_type,storage_path,size_bytes').eq('study_level',profile.level).order('created_at',{ascending:false}).order('id',{ascending:false})],
         ['privateFavorites',()=>client.from('student_favorites').select('content_key').eq('student_id',profile.id).eq('content_type','lesson').order('content_key') ]
       ];
       const responses=await Promise.allSettled(jobs.map(async([name,make])=>{
@@ -71,7 +71,7 @@
           const category=r.category;
           const parts=[category];if(['cours','exercices','examens','fiches','resumes'].includes(category)){parts.push(r.language||'francais',r.study_level);if(r.study_track)parts.push(r.study_track);}parts.push('__cloud',r.id,r.file_name);
           const bucket=client.storage.from('site-content');
-          return {id:'uploaded:'+r.id,path:bucket.getPublicUrl(r.storage_path).data.publicUrl,download_url:bucket.getPublicUrl(r.storage_path,{download:r.file_name}).data.publicUrl,progress_key:'/'+parts.join('/'),title:r.title||r.file_name,original_title:r.file_name,type:r.category,level:r.study_level,tracks:r.study_track?[r.study_track]:D.TRACKS[r.study_level],language:r.language||'francais',source:'uploaded',bytes:r.size_bytes};
+          return {id:'uploaded:'+r.id,path:bucket.getPublicUrl(r.storage_path).data.publicUrl,download_url:bucket.getPublicUrl(r.storage_path,{download:r.file_name}).data.publicUrl,progress_key:'/'+parts.join('/'),title:r.title||r.file_name,original_title:r.file_name,type:r.category,level:r.study_level,tracks:r.study_track?[r.study_track]:D.TRACKS[r.study_level],language:r.language||'francais',source:'uploaded',bytes:r.size_bytes,is_interactive_html:/\\.html?$/i.test(r.file_name||'')||['text/html','application/xhtml+xml'].includes(r.mime_type)};
         }));
       });
       const unique=new Map();
