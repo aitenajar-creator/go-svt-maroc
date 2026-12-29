@@ -247,7 +247,7 @@ test('standalone HTML exercises are accepted as student-only uploads in exercise
 test('uploaded standalone HTML is marked and rendered in a sandboxed student iframe', () => {
   assert.ok(store.includes('mime_type,storage_path'));
   assert.ok(store.includes('is_interactive_html:'));
-  assert.ok(platform.includes('sandbox="allow-scripts allow-forms allow-same-origin allow-modals allow-downloads"'));
+  assert.ok(platform.includes('sandbox="allow-scripts allow-forms allow-modals allow-downloads"'));
   assert.ok(platform.includes('HTML تفاعلي'));
   assert.ok(platform.includes("action==='reload-html'"));
 });

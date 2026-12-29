@@ -142,7 +142,7 @@
     if(r.type==='quiz'){exams.startPractice(r);return;}
     if(!correction&&['cours','exercices'].includes(r.type))window.StudentSpace?.updateProgress?.(r.type==='cours'?'lesson':'exercise',trackingKey(r),{title:r.title,path:trackingKey(r)});
     if(r.is_interactive_html){
-      const frame='<iframe src="'+E(url)+'" title="'+E(r.title)+'" sandbox="allow-scripts allow-forms allow-same-origin allow-modals allow-downloads" referrerpolicy="no-referrer" loading="eager" style="display:block;width:100%;height:min(72vh,760px);min-height:480px;border:1px solid #dce5dc;border-radius:12px;background:#fff"></iframe>';
+      const frame='<iframe src="'+E(url)+'" title="'+E(r.title)+'" sandbox="allow-scripts allow-forms allow-modals allow-downloads" referrerpolicy="no-referrer" loading="eager" style="display:block;width:100%;height:min(72vh,760px);min-height:480px;border:1px solid #dce5dc;border-radius:12px;background:#fff"></iframe>';
       const actions='<div class="sp-dialog-actions"><a class="sp-button" href="'+E(url)+'" target="_blank" rel="noopener noreferrer">فتح التمرين في صفحة مستقلة '+I('arrow')+'</a>'+btn('إعادة تحميل التمرين','reload-html','data-id="'+E(r.id)+'"')+'</div>';
       openDialog(r.title,frame+actions,{wide:true,subtitle:'تمرين HTML تفاعلي · يعمل داخل إطار معزول عن صفحات المنصة.'});
       return;
