@@ -56,7 +56,9 @@
     node.className = 'message' + (kind ? ' ' + kind : '');
   }
   function safeName(name) {
-    return String(name || 'file').normalize('NFKC').replace(/[^\p{L}\p{N}._-]+/gu, '-').replace(/^-+|-+$/g, '').slice(-120) || 'file';
+    const normalized = String(name || 'file').normalize('NFKD').replace(/\p{M}+/gu, '');
+    const asciiName = normalized.replace(/[^A-Za-z0-9._-]+/g, '-').replace(/-+/g, '-').replace(/^[.-]+|[.-]+$/g, '').slice(-120).replace(/^[.-]+/g, '');
+    return asciiName || 'file';
   }
   function supportedStorageMime(fileName, declaredMime, blobMime) {
     const extension = String(fileName || '').toLowerCase().split('.').pop();
