@@ -797,8 +797,8 @@
           const migrate = document.createElement('button');
           migrate.type = 'button';
           migrate.className = 'quiet-btn';
-          migrate.textContent = 'نسخ إلى التخزين الخاص والتحقق';
-          migrate.title = 'ينشئ نسخة خاصة ويتحقق من SHA-256، مع الاحتفاظ بالنسخة الأصلية العامة دون حذفها.';
+          migrate.textContent = 'ترحيل إلى المكتبة الخاصة والتحقق';
+          migrate.title = 'ينشئ نسخة في مكتبة الأستاذ الخاصة ويتحقق من حجمها وبصمة SHA-256، مع الاحتفاظ بالنسخة الأصلية دون حذفها.';
           migrate.addEventListener('click', () => migrateLegacyTeacherResource(item, migrate));
           actions.append(migrate);
         }
