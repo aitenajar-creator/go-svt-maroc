@@ -68,6 +68,9 @@ test('cloud uploads exclude teacher and unclassified resources before generating
   assert.equal(visible.some(item=>['Teacher course','Teacher resource','Unclassified resource'].includes(item.title)),false);
   assert.equal(visible.some(item=>item.title==='Student resource'),true);
   assert.equal(visible.some(item=>item.title==='Shared resource'),true);
+  const summary=visible.find(item=>item.title==='Resumes');
+  assert.ok(summary.progress_key.startsWith('/resumes/arabe/2BAC/2BACSVT/__cloud/'));
+  assert.equal(summary.progress_key.includes('/fiches/'),false,'learner summaries must not reuse the teacher-only fiches progress path');
   assert.equal(publicUrlPaths.some(path=>/teacher|unclassified/.test(path)),false,'teacher and unclassified objects must not receive public URLs');
   store.dispose();
 });
