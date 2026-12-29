@@ -247,7 +247,7 @@ test('new uploads enforce the agreed audience for teacher documents, student res
 });
 
 test('admin JavaScript cache version changes when the navigation update is introduced', () => {
-  assert.match(html, /admin\.js\?v=20261229-html-exercises-v1/);
+  assert.match(html, /admin\.js\?v=20261229-storage-ascii-keys-v1/);
 });
 
 test('library flags legacy audience mismatches for manual review and never auto-corrects records', () => {
