@@ -140,3 +140,15 @@ test('assessment package import is discarded when the verified admin session cha
  assert.match(script,/function clearSession\(\)[\s\S]*?importedAssessmentPackage=\[\]/);
  assert.match(script,/learning-assessment-package'\)\)\$\('learning-assessment-package'\)\.value=''/);
 });
+
+
+test('interactive assessment admin clearly separates ready-made HTML publishing from platform-authored assessments',()=>{
+ assert.match(html,/مركز الاختبارات والتمارين التفاعلية/);
+ assert.match(html,/نشر ملف HTML تفاعلي جاهز/);
+ assert.match(html,/href="#site-content-manager"/);
+ assert.match(html,/التمارين.*الامتحانات/);
+ assert.match(html,/حتى 10MB/);
+ assert.match(html,/إضافة مورد برابط/);
+ assert.match(html,/إنشاء اختبار داخل المنصة/);
+ assert.match(html,/نتائج محاولات التلاميذ/);
+});
