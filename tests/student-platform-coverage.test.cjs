@@ -21,3 +21,15 @@ test('learning path reports real resource counts from the active student catalog
   assert.ok(helper.includes('role="status"'), 'coverage gap notice is accessible to assistive technology');
   assert.ok(helper.includes('الأعداد لا تشمل ملفات من مسالك أخرى'), 'notice makes clear that other tracks are not used to fill gaps');
 });
+
+
+test('uploaded HTML exams are labelled as interactive rather than PDF in the exam archive', () => {
+  const start = source.indexOf('  function papers(){');
+  const end = source.indexOf('  function dailyPlanSummary(', start);
+  assert.ok(start >= 0 && end > start, 'exam archive renderer exists');
+  const archive = source.slice(start, end);
+  assert.match(archive, /r\.is_interactive_html\?'HTML تفاعلي':'PDF'/);
+  assert.match(archive, /اختبار تفاعلي · '\+E\(r\.title\)/);
+  assert.match(archive, /فتح الاختبار التفاعلي/);
+  assert.match(archive, /اختبار HTML تفاعلي منشور من الإدارة/);
+});
