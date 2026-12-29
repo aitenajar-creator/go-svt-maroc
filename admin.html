@@ -59,7 +59,7 @@
           <button type="button" class="admin-tab" data-admin-tab="virtual-school-admin-panel" aria-selected="false">المدرسة الافتراضية</button>
           <button type="button" class="admin-tab" data-admin-tab="tutoring-admin-panel" aria-selected="false">الدروس الخصوصية</button>
           <button type="button" class="admin-tab" data-admin-tab="admin-live-sessions-panel" aria-selected="false">الحصص المباشرة</button>
-          <button type="button" class="admin-tab" data-admin-tab="learning-platform-admin-panel" aria-selected="false">التعلم والاختبارات</button>
+          <button type="button" class="admin-tab" data-admin-tab="learning-platform-admin-panel" aria-selected="false">الاختبارات التفاعلية</button>
         </div>
         <div class="admin-launcher-group">
           <span class="admin-launcher-label">المحتوى والهوية والشراكة</span>
@@ -107,7 +107,7 @@
           <a class="admin-shortcut-card" href="#accounts-panel"><span class="admin-shortcut-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="7" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M3 20a6 6 0 0 1 12 0M17 8h4M19 6v4M17 15h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><strong>مدير مساحتي</strong><small>حسابات التلاميذ والمستويات</small></span><span class="admin-shortcut-arrow" aria-hidden="true">←</span></a>
           <a class="admin-shortcut-card" href="#private-lessons-panel"><span class="admin-shortcut-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22V5.5Z" stroke="currentColor" stroke-width="1.8"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><strong>دروس مساحة التلميذ</strong><small>المحتوى والموارد التعليمية</small></span><span class="admin-shortcut-arrow" aria-hidden="true">←</span></a>
           <a class="admin-shortcut-card" href="#virtual-school-admin-panel"><span class="admin-shortcut-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3 20h18M5 20V8l7-4 7 4v12M9 20v-6h6v6M8 10h.1M12 10h.1M16 10h.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>المدرسة الافتراضية</strong><small>الأقسام والملفات المدرسية</small></span><span class="admin-shortcut-arrow" aria-hidden="true">←</span></a>
-          <a class="admin-shortcut-card" href="#learning-platform-admin-panel"><span class="admin-shortcut-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>التعلم والاختبارات</strong><small>الموارد والتقويم والنتائج</small></span><span class="admin-shortcut-arrow" aria-hidden="true">←</span></a>
+          <a class="admin-shortcut-card" href="#learning-platform-admin-panel"><span class="admin-shortcut-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>الاختبارات التفاعلية</strong><small>إنشاء الاختبارات ومراجعتها ونشرها للتلاميذ</small></span><span class="admin-shortcut-arrow" aria-hidden="true">←</span></a>
           <a class="admin-shortcut-card" href="#admin-live-sessions-panel"><span class="admin-shortcut-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="15" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 3v4M16 3v4M3 10h18M8 14h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><strong>الحصص المباشرة</strong><small>الجدولة والمتابعة</small></span><span class="admin-shortcut-arrow" aria-hidden="true">←</span></a>
           <a class="admin-shortcut-card" href="#site-content-manager"><span class="admin-shortcut-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 15V3m-4 4 4-4 4 4M4 14v6h16v-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>نشر محتوى جديد</strong><small>رفع الموارد وتصنيفها</small></span><span class="admin-shortcut-arrow" aria-hidden="true">←</span></a>
           <a class="admin-shortcut-card" href="#founder-editor"><span class="admin-shortcut-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.8"/><path d="M4 21a8 8 0 0 1 16 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><strong>هوية صاحب المنصة</strong><small>النبذة والصورة والرؤية</small></span><span class="admin-shortcut-arrow" aria-hidden="true">←</span></a>
@@ -197,7 +197,7 @@
           <div class="field"><label for="category">القسم</label><select id="category" required>
             <option value="cours">الدروس</option><option value="exercices">التمارين</option><option value="examens">الامتحانات</option><option value="fiches">الجذاذات</option><option value="resumes">الملخصات</option><option value="documents">الوثائق</option><option value="ressources">الموارد</option><option value="divers">متفرقات</option>
           </select></div>
-          <div class="field"><label for="audience">جمهور المحتوى</label><select id="audience" required><option value="teacher" selected>الأستاذ فقط — تخزين خاص</option><option value="student">التلميذ</option><option value="shared">مشترك بين التلميذ والأستاذ</option></select><small class="muted">الجذاذات والوثائق مخصصة للأستاذ. الملفات الجديدة الموجهة للأستاذ تُرفع إلى الحاوية الخاصة.</small></div>
+          <div class="field"><label for="audience">جمهور المحتوى</label><select id="audience" required><option value="teacher" selected>الأستاذ فقط — تخزين خاص</option><option value="student">التلميذ</option><option value="shared">مشترك بين التلميذ والأستاذ</option></select><small id="audience-guidance" class="muted">الجذاذات والوثائق للأستاذ، والموارد للتلميذ، ومتفرقات مشتركة. تُضبط الوجهة تلقائياً عند اختيار هذه التصنيفات.</small></div>
           <div class="field"><label for="language">اللغة</label><select id="language"><option value="francais">Français</option><option value="arabe">العربية</option></select></div>
           <div class="field"><label for="study-level">المستوى</label><select id="study-level"><option value="">غير محدد</option><option value="TC">TC</option><option value="1BAC">1BAC</option><option value="2BAC">2BAC</option></select></div>
           <div class="field"><label for="study-track">الشعبة</label><select id="study-track"><option value="">غير محددة</option><option>TCS</option><option>TCL</option><option>1BACSE</option><option>1BACSM</option><option>1BACL</option><option>2BACSVT</option><option>2BACSP</option><option>2BACSM</option></select></div>
@@ -210,6 +210,13 @@
 
       <section class="panel admin-tab-content" id="published-library-panel">
         <div class="section-heading"><div><p class="eyebrow">PUBLISHED LIBRARY</p><h2>المحتوى الذي أضفته</h2><p class="muted">متابعة الموارد المنشورة والموارد المخفية التي تحتاج إلى استكمال الحذف.</p></div><button id="refresh-btn" class="quiet-btn" type="button">تحديث ↻</button></div>
+        <div class="library-category-shortcuts" aria-label="الوصول المباشر إلى تصنيفات المكتبة">
+          <p class="muted">اختصارات حسب جمهور المحتوى:</p>
+          <button class="quiet-btn" type="button" data-library-category-filter="documents">وثائق الأستاذ</button>
+          <button class="quiet-btn" type="button" data-library-category-filter="ressources">موارد التلميذ</button>
+          <button class="quiet-btn" type="button" data-library-category-filter="all">كل التصنيفات</button>
+          <p class="muted">التصنيفان يظهران هنا وفي قائمة «القسم» عند نشر ملف جديد. لا تغيّر هذه الاختصارات بيانات السجلات؛ إنها تضبط طريقة العرض فقط.</p>
+        </div>
         <div class="upload-grid">
           <div class="field"><label for="resource-state-filter">حالة المورد</label><select id="resource-state-filter"><option value="all">جميع الموارد</option><option value="active">نشط ومنشور</option><option value="deleted">مخفي / حذف غير مكتمل</option></select></div>
           <div class="field"><label for="resource-category-filter">التصنيف</label><select id="resource-category-filter"><option value="all">جميع التصنيفات</option><option value="cours">الدروس</option><option value="exercices">التمارين</option><option value="examens">الامتحانات</option><option value="fiches">الجذاذات</option><option value="resumes">الملخصات</option><option value="documents">الوثائق</option><option value="ressources">الموارد</option><option value="divers">متفرقات</option></select></div>
@@ -374,6 +381,11 @@
 <section class="panel admin-tab-content" id="learning-platform-admin-panel" hidden>
   <div class="section-heading"><div><p class="eyebrow">STUDENT LEARNING PLATFORM</p><h2>إدارة الموارد والاختبارات</h2><p class="muted">إنشاء الموارد والاختبارات ومراجعتها ونشرها للتلاميذ حسب المستوى والشعبة.</p></div><span class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M7.5 16h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"</svg></span></div>
   <p class="message muted" id="learning-admin-status" role="status">تُحمّل هذه الأدوات بعد التحقق من صلاحية المدير.</p>
+  <nav class="learning-admin-quicklinks" aria-label="اختصارات إدارة الاختبارات">
+    <a class="quiet-btn" href="#learning-assessment-form">إنشاء اختبار إلكتروني</a>
+    <a class="quiet-btn" href="#learning-assessments-list">الاختبارات المحفوظة ومراجعتها</a>
+    <a class="quiet-btn" href="#learning-results-list">نتائج التلاميذ</a>
+  </nav>
   <div class="learning-admin-grid">
     <section class="learning-admin-card">
       <h3>مورد تعليمي</h3>
@@ -395,7 +407,7 @@
       <div class="section-heading"><h3>الموارد المسجلة</h3><button id="learning-resources-refresh" class="quiet-btn" type="button">تحديث ↻</button></div>
       <div id="learning-resources-list" class="resource-list" aria-live="polite">لم يتم التحميل بعد.</div>
     </section>
-    <section class="learning-admin-card">
+    <section class="learning-admin-card" id="learning-assessment-card">
       <h3>اختبار / فرض إلكتروني</h3>
       <form id="learning-assessment-form" class="upload-grid">
         <input type="hidden" id="learning-assessment-id">
@@ -469,7 +481,7 @@
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js?v=20261125-review1"></script>
-  <script src="admin.js?v=20261228-static-fiches-import-v1"></script>
+  <script src="admin.js?v=20261229-admin-content-shortcuts-v1"></script>
   <script src="admin-private-lessons.js?v=20261125-review1"></script>
   <script src="admin-virtual-school.js?v=20261211-collapsible-sections-v1"></script>
   <script src="admin-tutoring-platform.js?v=20261207-settlements-v1"></script>

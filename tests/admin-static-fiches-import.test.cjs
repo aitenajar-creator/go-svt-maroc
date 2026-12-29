@@ -52,7 +52,7 @@ test('admin panel exposes the static fiche migration action and status', () => {
   assert.match(html, /id="import-static-fiches"/);
   assert.match(html, /id="static-fiches-migration-status"/);
   assert.match(admin, /import-static-fiches'\)\.addEventListener/);
-  assert.ok(html.includes('admin.js?v=20261228-static-fiches-import-v1'));
+  assert.ok(html.includes('admin.js?v=20261229-admin-content-shortcuts-v1'));
 });
 
 
@@ -199,4 +199,35 @@ test('both teacher migration flows upload a Blob explicitly typed from the filen
   assert.match(importer, /supportedStorageMime\(file\.name, file\.mime, sourceBlob\.type\)/);
   assert.match(importer, /new Blob\(\[sourceBytes\], \{ type: uploadMime \}\)/);
   assert.match(importer, /\.upload\(privatePath, uploadBlob, \{ contentType: uploadMime, upsert: false \}\)/);
+});
+
+
+test('admin navigation exposes direct interactive assessment entry and list/results anchors', () => {
+  assert.match(html, /data-admin-tab="learning-platform-admin-panel"[^>]*>الاختبارات التفاعلية</);
+  assert.match(html, /href="#learning-assessment-form">إنشاء اختبار إلكتروني</);
+  assert.match(html, /href="#learning-assessments-list">الاختبارات المحفوظة ومراجعتها</);
+  assert.match(html, /href="#learning-results-list">نتائج التلاميذ</);
+});
+
+test('library exposes direct documents and student resources filters without mutating stored records', () => {
+  assert.match(html, /data-library-category-filter="documents">وثائق الأستاذ</);
+  assert.match(html, /data-library-category-filter="ressources">موارد التلميذ</);
+  assert.match(admin, /data-library-category-filter/);
+  assert.match(admin, /resource-category-filter'\)\.value = button\.dataset\.libraryCategoryFilter/);
+});
+
+test('new uploads enforce the agreed audience for teacher documents, student resources, and shared miscellaneous content', () => {
+  assert.match(html, /id="audience-guidance"/);
+  assert.match(admin, /fiches: 'teacher', documents: 'teacher', ressources: 'student', divers: 'shared'/);
+  assert.match(admin, /requiredAudience && audience !== requiredAudience/);
+  assert.match(admin, /\$\('category'\)\.addEventListener\('change'/);
+});
+
+test('admin JavaScript cache version changes when the navigation update is introduced', () => {
+  assert.match(html, /admin\.js\?v=20261229-admin-content-shortcuts-v1/);
+});
+
+test('library flags legacy audience mismatches for manual review and never auto-corrects records', () => {
+  assert.match(admin, /const expectedAudience = \(\{ fiches: 'teacher', documents: 'teacher', ressources: 'student', divers: 'shared' \}\)\[item\.category\]/);
+  assert.match(admin, /لم نغيّر بياناته؛ يلزم التحقق من محتواه قبل أي تعديل/);
 });

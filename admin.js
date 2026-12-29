@@ -779,6 +779,15 @@
       const meta = document.createElement('small');
       meta.textContent = [categoryLabels[item.category] || item.category,({student:'التلميذ',teacher:'الأستاذ',shared:'مشترك'})[item.audience] || 'غير مصنف',item.study_level,item.study_track,item.language === 'arabe' ? 'العربية' : 'Français'].filter(Boolean).join(' · ');
       info.append(title,meta);
+      const expectedAudience = ({ fiches: 'teacher', documents: 'teacher', ressources: 'student', divers: 'shared' })[item.category];
+      if (expectedAudience && item.audience !== expectedAudience) {
+        const warning = document.createElement('small');
+        warning.className = 'muted resource-audience-warning';
+        warning.textContent = 'تنبيه: جمهور هذا السجل لا يطابق تصنيف المنصة (' +
+          ({ teacher: 'الأستاذ', student: 'التلميذ', shared: 'مشترك' })[expectedAudience] +
+          '). لم نغيّر بياناته؛ يلزم التحقق من محتواه قبل أي تعديل.';
+        info.append(warning);
+      }
       const actions = document.createElement('div'); actions.className = 'resource-actions';
       if (!item.is_deleted) {
         if (item.audience === 'teacher' && !String(item.storage_path || '').startsWith('private/')) {
@@ -1167,6 +1176,12 @@
       return message(uploadMessage, 'يرجى تحديد اللغة والمستوى لهذا القسم.', 'error');
     }
     const audience = $('audience').value;
+    const requiredAudience = ({ fiches: 'teacher', documents: 'teacher', ressources: 'student', divers: 'shared' })[category];
+    if (requiredAudience && audience !== requiredAudience) {
+      uploadInProgress = false; button.disabled = false; $('upload-progress').hidden = true;
+      return message(uploadMessage, 'جمهور هذا التصنيف محدد وفق تنظيم المنصة: ' +
+        ({ teacher: 'الأستاذ', student: 'التلميذ', shared: 'مشترك' })[requiredAudience] + '.', 'error');
+    }
     if (!['student','teacher','shared'].includes(audience)) {
       uploadInProgress = false; button.disabled = false; $('upload-progress').hidden = true;
       return message(uploadMessage, 'يرجى تحديد جمهور صحيح للمحتوى.', 'error');
@@ -1268,6 +1283,29 @@
   $('import-static-fiches').addEventListener('click', event => importLegacyStaticFiches(event.currentTarget));
   $('resource-state-filter').addEventListener('change', renderResources);
   $('resource-category-filter').addEventListener('change', renderResources);
+  document.querySelectorAll('[data-library-category-filter]').forEach(button => {
+    button.addEventListener('click', () => {
+      $('resource-state-filter').value = 'all';
+      $('resource-category-filter').value = button.dataset.libraryCategoryFilter;
+      renderResources();
+      document.querySelectorAll('[data-library-category-filter]').forEach(item => {
+        item.setAttribute('aria-pressed', item === button ? 'true' : 'false');
+      });
+      $('resource-list').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  });
+  $('category').addEventListener('change', () => {
+    const category = $('category').value;
+    const requiredAudience = ({ fiches: 'teacher', documents: 'teacher', ressources: 'student', divers: 'shared' })[category];
+    const guidance = $('audience-guidance');
+    if (!requiredAudience) {
+      guidance.textContent = 'اختر الجمهور المناسب لهذا المحتوى. الجذاذات والوثائق للأستاذ، والموارد للتلميذ، ومتفرقات مشتركة.';
+      return;
+    }
+    $('audience').value = requiredAudience;
+    guidance.textContent = 'تم ضبط الجمهور تلقائياً: ' +
+      ({ teacher: 'الأستاذ فقط — تخزين خاص', student: 'التلميذ', shared: 'مشترك بين التلميذ والأستاذ' })[requiredAudience] + '.';
+  });
   $('resource-level-filter').addEventListener('change', renderResources);
   $('resource-track-filter').addEventListener('change', renderResources);
   $('resource-language-filter').addEventListener('change', renderResources);
