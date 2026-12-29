@@ -227,8 +227,8 @@ test('both teacher migration flows upload a Blob explicitly typed from the filen
 
 test('admin navigation exposes direct interactive assessment entry and list/results anchors', () => {
   assert.match(html, /data-admin-tab="learning-platform-admin-panel"[^>]*>الاختبارات التفاعلية</);
-  assert.match(html, /href="#learning-assessment-form">إنشاء اختبار إلكتروني</);
-  assert.match(html, /href="#learning-assessments-list">الاختبارات المحفوظة ومراجعتها</);
+  assert.match(html, /href="#learning-assessment-form">إنشاء اختبار بأسئلة المنصة</);
+  assert.match(html, /href="#learning-assessments-list">الاختبارات المحفوظة</);
   assert.match(html, /href="#learning-results-list">نتائج التلاميذ</);
 });
 
