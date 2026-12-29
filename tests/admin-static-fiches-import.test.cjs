@@ -249,5 +249,7 @@ test('uploaded standalone HTML is marked and rendered in a sandboxed student ifr
   assert.ok(store.includes('is_interactive_html:'));
   assert.ok(platform.includes('sandbox="allow-scripts allow-forms allow-modals allow-downloads"'));
   assert.ok(platform.includes('HTML تفاعلي'));
+  assert.ok(!platform.includes('فتح التمرين في صفحة مستقلة'));
+  assert.ok(!platform.includes('target="_blank" rel="noopener noreferrer"'));
   assert.ok(platform.includes("action==='reload-html'"));
 });
