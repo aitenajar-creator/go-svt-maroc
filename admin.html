@@ -379,16 +379,26 @@
 </section>
 
 <section class="panel admin-tab-content" id="learning-platform-admin-panel" hidden>
-  <div class="section-heading"><div><p class="eyebrow">STUDENT LEARNING PLATFORM</p><h2>إدارة الموارد والاختبارات</h2><p class="muted">إنشاء الموارد والاختبارات ومراجعتها ونشرها للتلاميذ حسب المستوى والشعبة.</p></div><span class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M7.5 16h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"</svg></span></div>
+  <div class="section-heading"><div><p class="eyebrow">STUDENT LEARNING PLATFORM</p><h2>مركز الاختبارات والتمارين التفاعلية</h2><p class="muted">اختر مسار العمل المناسب: نشر ملف HTML جاهز، أو إنشاء اختبار بأسئلة المنصة، أو مراجعة النتائج.</p></div><span class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M7.5 16h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"</svg></span></div>
   <p class="message muted" id="learning-admin-status" role="status">تُحمّل هذه الأدوات بعد التحقق من صلاحية المدير.</p>
-  <nav class="learning-admin-quicklinks" aria-label="اختصارات إدارة الاختبارات">
-    <a class="quiet-btn" href="#learning-assessment-form">إنشاء اختبار إلكتروني</a>
-    <a class="quiet-btn" href="#learning-assessments-list">الاختبارات المحفوظة ومراجعتها</a>
+  <nav class="learning-admin-quicklinks" aria-label="اختصارات مركز الاختبارات">
+    <a class="primary-btn admin-launch-action" href="#site-content-manager">نشر ملف HTML تفاعلي جاهز</a>
+    <a class="quiet-btn" href="#learning-assessment-form">إنشاء اختبار بأسئلة المنصة</a>
+    <a class="quiet-btn" href="#learning-assessments-list">الاختبارات المحفوظة</a>
     <a class="quiet-btn" href="#learning-results-list">نتائج التلاميذ</a>
   </nav>
+  <section class="learning-admin-card learning-html-publish-guide" aria-labelledby="learning-html-publish-title">
+    <div class="learning-html-publish-copy">
+      <p class="eyebrow">HTML INTERACTIVE FILES</p>
+      <h3 id="learning-html-publish-title">لديك تمرين أو امتحان تفاعلي بصيغة HTML؟</h3>
+      <p>ارفع ملف HTML المستقل من نموذج «نشر محتوى جديد». اختر تصنيف «التمارين» أو «الامتحانات»؛ وسيُوجَّه المحتوى إلى فضاء التلميذ. لا تحتاج إلى إنشاء اختبار JSON أو إدخال الأسئلة يدوياً.</p>
+      <small>الملف المستقل حتى 10MB. يجب أن تكون الصور والأنماط والبرامج النصية مدمجة داخله؛ رفع مجلدات أو ملفات مرافقة غير مدعوم حالياً.</small>
+    </div>
+    <a class="primary-btn admin-launch-action" href="#site-content-manager">فتح نموذج رفع HTML ↗</a>
+  </section>
   <div class="learning-admin-grid">
     <section class="learning-admin-card">
-      <h3>مورد تعليمي</h3>
+      <h3>إضافة مورد برابط</h3><p class="muted">هذا المسار مخصص لرابط درس أو ملف موجود؛ لا يرفع ملف HTML من جهازك.</p>
       <form id="learning-resource-form" class="upload-grid">
         <input type="hidden" id="learning-resource-id">
         <input type="hidden" id="learning-resource-updated">
@@ -408,7 +418,7 @@
       <div id="learning-resources-list" class="resource-list" aria-live="polite">لم يتم التحميل بعد.</div>
     </section>
     <section class="learning-admin-card" id="learning-assessment-card">
-      <h3>اختبار / فرض إلكتروني</h3>
+      <h3>إنشاء اختبار داخل المنصة</h3><p class="muted">أنشئ اختباراً من الأسئلة والاختيارات والتفسيرات بصيغة JSON، أو استورد حزمة مراجعة.</p>
       <form id="learning-assessment-form" class="upload-grid">
         <input type="hidden" id="learning-assessment-id">
         <input type="hidden" id="learning-assessment-revision">
@@ -441,6 +451,13 @@
 <style>
 #learning-platform-admin-panel .learning-admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
 #learning-platform-admin-panel .learning-admin-card{min-width:0;border:1px solid #e1eae3;border-radius:14px;padding:1rem;margin:.8rem 0;background:#fbfdfb}
+#learning-platform-admin-panel .learning-html-publish-guide{display:flex;align-items:center;justify-content:space-between;gap:1.25rem;border-color:#cbdccf;background:linear-gradient(120deg,#f2f8f2,#fbfdfb);margin:1rem 0}
+#learning-platform-admin-panel .learning-html-publish-guide h3{margin:.2rem 0 .5rem}
+#learning-platform-admin-panel .learning-html-publish-guide p{margin:.25rem 0 .5rem;line-height:1.8}
+#learning-platform-admin-panel .learning-html-publish-guide small{display:block;color:#647568;line-height:1.7}
+#learning-platform-admin-panel .learning-html-publish-guide>a{flex:0 0 auto;white-space:nowrap}
+#learning-platform-admin-panel .learning-admin-card>h3{margin-bottom:.35rem}
+#learning-platform-admin-panel .learning-admin-card>p.muted{line-height:1.7;margin:.25rem 0 .9rem}
 #learning-platform-admin-panel .learning-track-options{display:flex;flex-wrap:wrap;gap:.65rem}
 #learning-platform-admin-panel .learning-track-options label{display:inline-flex;gap:.35rem;align-items:center}
 #learning-platform-admin-panel .learning-admin-actions{display:flex;flex-wrap:wrap;gap:.5rem}
@@ -449,7 +466,7 @@
 #learning-platform-admin-panel .learning-admin-item small{color:#66786b}
 #learning-platform-admin-panel .learning-admin-item button{margin:.3rem .25rem 0 0}
 #learning-platform-admin-panel .learning-results-card{margin-top:1rem}
-@media(max-width:850px){#learning-platform-admin-panel .learning-admin-grid{grid-template-columns:1fr}}
+@media(max-width:850px){#learning-platform-admin-panel .learning-admin-grid{grid-template-columns:1fr}#learning-platform-admin-panel .learning-html-publish-guide{align-items:flex-start;flex-direction:column}#learning-platform-admin-panel .learning-html-publish-guide>a{white-space:normal}}
 </style>
 
 <section class="panel admin-tab-content" id="teacher-community-admin-panel" hidden>
