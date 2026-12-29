@@ -11,7 +11,9 @@ test('learning path reports real resource counts from the active student catalog
   assert.ok(start >= 0 && end > start, 'resource coverage helper exists before the learning view');
   const helper = source.slice(start, end);
   assert.ok(helper.includes('const resources=available();'), 'counts use resources already filtered for the active profile');
-  for (const type of ['cours', 'private', 'exercices', 'resumes', 'fiches', 'quiz', 'examens']) {
+  assert.ok(!helper.includes("'fiches'"), 'teacher-only fiches are not advertised as student resources');
+  assert.ok(!helper.includes('بطاقات المراجعة'), 'teacher-only fiche category is absent from student coverage');
+  for (const type of ['cours', 'private', 'exercices', 'resumes', 'quiz', 'examens']) {
     assert.ok(helper.includes("'" + type + "'"), `coverage includes the ${type} resource category`);
   }
   assert.ok(helper.includes("resources.filter(r=>types.includes(r.type)).length"), 'counts are derived from actual resource entries');
