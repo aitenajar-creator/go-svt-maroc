@@ -27,10 +27,10 @@ test('static teacher fiche registry contains all six verified source files and e
 });
 
 const safeNameStart = admin.indexOf('function safeName(');
-const safeNameEnd = admin.indexOf('\\n  function ', safeNameStart + 10);
+const safeNameEnd = admin.indexOf('\n  function ', safeNameStart + 10);
 assert.ok(safeNameStart >= 0 && safeNameEnd > safeNameStart, 'storage object filename sanitizer must exist');
 const safeNameContext = {};
-vm.runInNewContext(admin.slice(safeNameStart, safeNameEnd) + '\\nglobalThis.safeName = safeName;', safeNameContext);
+vm.runInNewContext(admin.slice(safeNameStart, safeNameEnd) + '\nglobalThis.safeName = safeName;', safeNameContext);
 
 test('teacher fiche storage object keys transliterate accented French filenames to ASCII safely', () => {
   const names = [
