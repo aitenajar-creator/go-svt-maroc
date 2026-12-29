@@ -779,6 +779,15 @@
       const meta = document.createElement('small');
       meta.textContent = [categoryLabels[item.category] || item.category,({student:'التلميذ',teacher:'الأستاذ',shared:'مشترك'})[item.audience] || 'غير مصنف',item.study_level,item.study_track,item.language === 'arabe' ? 'العربية' : 'Français'].filter(Boolean).join(' · ');
       info.append(title,meta);
+      const expectedAudience = ({ fiches: 'teacher', documents: 'teacher', ressources: 'student', divers: 'shared' })[item.category];
+      if (expectedAudience && item.audience !== expectedAudience) {
+        const warning = document.createElement('small');
+        warning.className = 'muted resource-audience-warning';
+        warning.textContent = 'تنبيه: جمهور هذا السجل لا يطابق تصنيف المنصة (' +
+          ({ teacher: 'الأستاذ', student: 'التلميذ', shared: 'مشترك' })[expectedAudience] +
+          '). لم نغيّر بياناته؛ يلزم التحقق من محتواه قبل أي تعديل.';
+        info.append(warning);
+      }
       const actions = document.createElement('div'); actions.className = 'resource-actions';
       if (!item.is_deleted) {
         if (item.audience === 'teacher' && !String(item.storage_path || '').startsWith('private/')) {
