@@ -26,6 +26,27 @@ test('static teacher fiche registry contains all six verified source files and e
   }
 });
 
+const safeNameStart = admin.indexOf('function safeName(');
+const safeNameEnd = admin.indexOf('\\n  function ', safeNameStart + 10);
+assert.ok(safeNameStart >= 0 && safeNameEnd > safeNameStart, 'storage object filename sanitizer must exist');
+const safeNameContext = {};
+vm.runInNewContext(admin.slice(safeNameStart, safeNameEnd) + '\\nglobalThis.safeName = safeName;', safeNameContext);
+
+test('teacher fiche storage object keys transliterate accented French filenames to ASCII safely', () => {
+  const names = [
+    "FICHE D'Expérience 1bacS-Exp-option français.docx",
+    'Fiche pédagogique svt 2bac unite 1 2023 2024.pdf',
+    'Fiche pédagogique 2027.pdf'
+  ];
+  for (const name of names) {
+    const safe = safeNameContext.safeName(name);
+    assert.match(safe, /^[A-Za-z0-9._-]+$/);
+    assert.ok(!safe.includes('..'));
+  }
+  assert.equal(safeNameContext.safeName(names[0]), 'FICHE-D-Experience-1bacS-Exp-option-francais.docx');
+  assert.equal(safeNameContext.safeName(names[1]), 'Fiche-pedagogique-svt-2bac-unite-1-2023-2024.pdf');
+});
+
 test('static teacher fiche import uses a pinned public source and checks source size and SHA-256', () => {
   assert.match(importer, /raw\.githubusercontent\.com\/aitenajar-creator\/go-svt-maroc\/4283dcfe574c486bfa5cdeb6fd71724f94ed8969/);
   assert.match(importer, /fetch\(sourceUrl, \{ cache: 'no-store', credentials: 'omit' \}\)/);
@@ -54,7 +75,7 @@ test('admin panel exposes the static fiche migration action and status', () => {
   assert.match(html, /id="import-static-fiches"/);
   assert.match(html, /id="static-fiches-migration-status"/);
   assert.match(admin, /import-static-fiches'\)\.addEventListener/);
-  assert.ok(html.includes('admin.js?v=20261229-html-exercises-v1'));
+  assert.ok(html.includes('admin.js?v=20261229-storage-ascii-keys-v1'));
 });
 
 
