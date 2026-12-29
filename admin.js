@@ -57,6 +57,19 @@
   function safeName(name) {
     return String(name || 'file').normalize('NFKC').replace(/[^\p{L}\p{N}._-]+/gu, '-').replace(/^-+|-+$/g, '').slice(-120) || 'file';
   }
+  function supportedStorageMime(fileName, declaredMime, blobMime) {
+    const extension = String(fileName || '').toLowerCase().split('.').pop();
+    const knownTypes = {
+      pdf: 'application/pdf',
+      docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+    };
+    if (knownTypes[extension]) return knownTypes[extension];
+    return [declaredMime, blobMime].find(type =>
+      typeof type === 'string' && type.trim() &&
+      !['application/octet-stream', 'binary/octet-stream'].includes(type.trim().toLowerCase())
+    ) || 'application/octet-stream';
+  }
+
   function publicUrl(path) {
     return client.storage.from('site-content').getPublicUrl(path).data.publicUrl;
   }
@@ -869,6 +882,8 @@
       }
       const sourceHash = await hash(sourceBytes);
       assertSession();
+      const uploadMime = supportedStorageMime(item.file_name || item.title, item.mime_type, sourceBlob.type);
+      const uploadBlob = new Blob([sourceBytes], { type: uploadMime });
       if (item.file_sha256 && String(item.file_sha256).toLowerCase() !== sourceHash) {
         throw new Error('بصمة النسخة الأصلية لا تطابق بصمة السجل؛ لم يتم النقل.');
       }
@@ -876,8 +891,8 @@
       assertSession();
       privatePath = 'private/legacy-migrated/' + crypto.randomUUID() + '-' + safeName(item.file_name);
       const { error: uploadError } = await client.storage.from('teacher-content-private')
-        .upload(privatePath, sourceBlob, {
-          contentType: item.mime_type || sourceBlob.type || 'application/octet-stream',
+        .upload(privatePath, uploadBlob, {
+          contentType: uploadMime,
           upsert: false
         });
       if (uploadError) throw uploadError;
@@ -991,6 +1006,8 @@
           if (sourceBytes.byteLength !== file.bytes) throw new Error('الحجم المستلم (' + sourceBytes.byteLength + ') لا يطابق الحجم المرجعي (' + file.bytes + ').');
           const sourceHash = await hashBytes(sourceBytes);
           if (!sessionIsCurrent()) throw new Error('انتهت جلسة المدير أثناء حساب بصمة المصدر.');
+          const uploadMime = supportedStorageMime(file.name, file.mime, sourceBlob.type);
+          const uploadBlob = new Blob([sourceBytes], { type: uploadMime });
 
           if (!sessionIsCurrent()) throw new Error('انتهت جلسة المدير بعد جلب المصدر؛ أوقفنا الاستيراد قبل أي رفع.');
           const { data: existing, error: duplicateError } = await client.from('site_content_items')
@@ -1025,7 +1042,7 @@
           privatePath = 'private/legacy-static-fiches/' + file.level + '/' +
             window.crypto.randomUUID() + '-' + safeName(file.name);
           const { error: uploadError } = await client.storage.from('teacher-content-private')
-            .upload(privatePath, sourceBlob, { contentType: file.mime, upsert: false });
+            .upload(privatePath, uploadBlob, { contentType: uploadMime, upsert: false });
           if (uploadError) throw uploadError;
           privateUploaded = true;
           if (!sessionIsCurrent()) throw new Error('تغيرت جلسة المدير بعد الرفع؛ ستُحاول الأداة تنظيف النسخة الجديدة غير المعتمدة.');

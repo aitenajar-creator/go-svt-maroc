@@ -175,3 +175,27 @@ test('a failed import only attempts cleanup for a confirmed newly uploaded uncom
   assert.ok(importer.includes('.remove([privatePath])'));
   assert.match(importer, /upsert: false/);
 });
+
+test('storage upload MIME is inferred from PDF and DOCX extensions when the source reports octet-stream', () => {
+  const mimeStart = admin.indexOf('function supportedStorageMime(');
+  const mimeEnd = admin.indexOf('\\n  function ', mimeStart + 10);
+  assert.ok(mimeStart >= 0 && mimeEnd > mimeStart, 'shared MIME resolver must exist');
+  const resolverSource = admin.slice(mimeStart, mimeEnd);
+  const context = {};
+  vm.runInNewContext(resolverSource + '\\nglobalThis.supportedStorageMime = supportedStorageMime;', context);
+  assert.equal(context.supportedStorageMime('lesson.pdf', 'application/octet-stream', 'application/octet-stream'), 'application/pdf');
+  assert.equal(context.supportedStorageMime('fiche.DOCX', 'application/octet-stream', 'application/octet-stream'), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+  assert.equal(context.supportedStorageMime('image.webp', 'image/webp', 'application/octet-stream'), 'image/webp');
+});
+
+test('both teacher migration flows upload a Blob explicitly typed from the filename', () => {
+  const legacyStart = admin.indexOf('async function migrateLegacyTeacherResource');
+  const legacyEnd = admin.indexOf('const STATIC_TEACHER_FICHES', legacyStart);
+  const legacy = admin.slice(legacyStart, legacyEnd);
+  assert.match(legacy, /supportedStorageMime\\(item\\.file_name \\|\\| item\\.title, item\\.mime_type, sourceBlob\\.type\\)/);
+  assert.match(legacy, /new Blob\\(\\[sourceBytes\\], \\{ type: uploadMime \\}\\)/);
+  assert.match(legacy, /\\.upload\\(privatePath, uploadBlob, \\{[\\s\\S]*?contentType: uploadMime/);
+  assert.match(importer, /supportedStorageMime\\(file\\.name, file\\.mime, sourceBlob\\.type\\)/);
+  assert.match(importer, /new Blob\\(\\[sourceBytes\\], \\{ type: uploadMime \\}\\)/);
+  assert.match(importer, /\\.upload\\(privatePath, uploadBlob, \\{ contentType: uploadMime, upsert: false \\}\\)/);
+});
