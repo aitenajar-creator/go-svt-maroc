@@ -237,6 +237,7 @@ test('library flags legacy audience mismatches for manual review and never auto-
 
 test('standalone HTML exercises are accepted as student-only uploads in exercise or exam categories', () => {
   assert.ok(html.includes('accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.jpg,.jpeg,.png,.webp,.html,.htm"'));
+  assert.ok(html.includes('id="resource-html-preview"'));
   assert.ok(admin.includes('MAX_INTERACTIVE_HTML_SIZE = 10 * 1024 * 1024'));
   assert.ok(admin.includes("isInteractiveHtml && !['exercices','examens'].includes"));
   assert.ok(admin.includes("isInteractiveHtml && $('audience').value !== 'student'"));
