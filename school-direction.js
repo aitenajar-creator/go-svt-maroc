@@ -26,6 +26,7 @@ async function enter(user){
  document.dispatchEvent(new CustomEvent('gosvt:admin-session',{detail:{userId:user.id,platformAdmin,schoolRoles:roles}}));
 }
 if(!client){denied(window.GoSVTAuthConfigError||'تعذر تحميل خدمة تسجيل الدخول.');return;}
+if(window.GOSVTAuthRecovery)window.GOSVTAuthRecovery.attach({client,formId:'direction-login-form',emailId:'direction-email',messageId:'direction-login-error',forgotId:'direction-forgot-password'});
 $('direction-login-form').addEventListener('submit',async e=>{
  e.preventDefault();const button=e.submitter;button.disabled=true;$('direction-login-error').textContent='';
  try{const {data,error}=await client.auth.signInWithPassword({email:$('direction-email').value.trim(),password:$('direction-password').value});if(error)throw error;await enter(data.user);}

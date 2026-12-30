@@ -46,3 +46,29 @@ test('teacher and virtual-school portals load recovery helper before their contr
   assert.match(read('teacher-school.html'), /audit-reason-dialog\.js/);
   assert.match(read('school-student.html'), /audit-reason-dialog\.js/);
 });
+
+test('administration and family portals load recovery helper before their controller', () => {
+  const pages = [
+    ['admin.html', 'admin.js', ['login-form', 'admin-email', 'login-message', 'admin-forgot-password']],
+    ['school-direction.html', 'school-direction.js', ['direction-login-form', 'direction-email', 'direction-login-error', 'direction-forgot-password']],
+    ['school-guardian.html', 'school-guardian.js', ['sg-login-form', 'sg-email', 'sg-login-message', 'sg-forgot-password']],
+    ['parent-portal.html', 'form', ['form', 'email', 'login-status', 'parent-forgot-password']]
+  ];
+  for (const [page, controller, ids] of pages) {
+    const html = read(page);
+    const helperIndex = html.indexOf('auth-recovery.js');
+    const dialogIndex = html.indexOf('audit-reason-dialog.js');
+    assert.ok(helperIndex > 0, page + ' must load auth-recovery.js');
+    assert.ok(dialogIndex > 0 && dialogIndex < helperIndex, page + ' must load the audit dialog before recovery');
+    if (page === 'parent-portal.html') {
+      assert.match(html, /GOSVTAuthRecovery\.attach\(\{/);
+      for (const id of ids) assert.ok(html.includes("'" + id + "'"), page + ' must wire ' + id);
+      continue;
+    }
+    const controllerIndex = html.indexOf(controller);
+    assert.ok(controllerIndex > helperIndex, page + ' must load auth-recovery.js before ' + controller);
+    const js = read(controller);
+    assert.match(js, /GOSVTAuthRecovery\.attach\(\{/);
+    for (const id of ids) assert.ok(js.includes("'" + id + "'") || js.includes('"' + id + '"'), controller + ' must wire ' + id);
+  }
+});

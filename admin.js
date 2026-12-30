@@ -1157,6 +1157,7 @@
       button.disabled = false;
     }
   }
+  if (window.GOSVTAuthRecovery) window.GOSVTAuthRecovery.attach({ client, formId: 'login-form', emailId: 'admin-email', messageId: 'login-message', forgotId: 'admin-forgot-password' });
   $('login-form').addEventListener('submit', async event => {
     event.preventDefault();
     if (!client) { message(loginMessage, window.GoSVTAuthConfigError || 'تعذر الاتصال بخدمة الدخول.', 'error'); return; }
