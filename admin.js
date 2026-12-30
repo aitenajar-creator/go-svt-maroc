@@ -42,6 +42,10 @@
     });
     $('admin-identity').textContent = '';
     $('admin-password').value = '';
+    const resourceEditForm = $('resource-edit-form');
+    if (resourceEditForm) { resourceEditForm.reset(); resourceEditForm.hidden = true; }
+    const resourceEditMessage = $('resource-edit-message');
+    if (resourceEditMessage) { resourceEditMessage.textContent = ''; resourceEditMessage.className = 'message'; }
     document.dispatchEvent(new CustomEvent('gosvt:admin-session', { detail: { userId: null } }));
   }
   let resourceCache = [];
@@ -60,6 +64,44 @@
   function message(node, text, kind) {
     node.textContent = text || '';
     node.className = 'message' + (kind ? ' ' + kind : '');
+  }
+  function buildResourceMetadataUpdate(item, values) {
+    if (!item || item.is_deleted) throw new Error('لا يمكن تعديل مورد مخفي أو غير موجود.');
+    const title = String(values && values.title || '').trim();
+    if (title.length < 2 || title.length > 180) throw new Error('عنوان المورد يجب أن يكون بين حرفين و180 حرفاً.');
+    const category = String(values && values.category || '').trim();
+    if (!['cours','exercices','examens','fiches','resumes','documents','ressources','divers'].includes(category)) {
+      throw new Error('تصنيف المورد غير صالح.');
+    }
+    const audience = String(item.audience || '');
+    if (!['student','teacher','shared'].includes(audience)) {
+      throw new Error('جمهور المورد الحالي غير محدد؛ تحقق من السجل قبل تعديل بياناته.');
+    }
+    const requiredAudience = ({ fiches: 'teacher', documents: 'teacher', ressources: 'student', divers: 'shared' })[category];
+    if (requiredAudience && audience !== requiredAudience) {
+      throw new Error('جمهور هذا المورد لا يطابق التصنيف المختار وفق تنظيم المنصة.');
+    }
+    const isInteractiveHtml = /\.html?$/i.test(String(item.file_name || '')) ||
+      ['text/html','application/xhtml+xml'].includes(String(item.mime_type || ''));
+    if (isInteractiveHtml && (!['exercices','examens'].includes(category) || audience !== 'student')) {
+      throw new Error('ملفات HTML التفاعلية تبقى ضمن التمارين أو الامتحانات لفضاء التلميذ فقط.');
+    }
+    const language = String(values && values.language || '').trim() || null;
+    if (language !== null && !['francais','arabe'].includes(language)) throw new Error('لغة المورد غير صالحة.');
+    const studyLevel = String(values && values.study_level || '').trim() || null;
+    if (studyLevel !== null && !['TC','1BAC','2BAC'].includes(studyLevel)) throw new Error('المستوى الدراسي غير صالح.');
+    const studyTrack = String(values && values.study_track || '').trim() || null;
+    if (studyTrack !== null && !['TCS','TCL','1BACSE','1BACSM','1BACL','2BACSVT','2BACSP','2BACSM'].includes(studyTrack)) {
+      throw new Error('الشعبة أو المسلك غير صالح.');
+    }
+    if (['cours','exercices','examens','fiches','resumes'].includes(category) && (!language || !studyLevel)) {
+      throw new Error('يرجى تحديد اللغة والمستوى لهذا التصنيف.');
+    }
+    const tracksByLevel = { TC: ['TCS','TCL'], '1BAC': ['1BACSE','1BACSM','1BACL'], '2BAC': ['2BACSVT','2BACSP','2BACSM'] };
+    if (studyTrack !== null && (!studyLevel || !tracksByLevel[studyLevel].includes(studyTrack))) {
+      throw new Error('الشعبة أو المسلك لا يطابق المستوى الدراسي المحدد.');
+    }
+    return { title, category, language, study_level: studyLevel, study_track: studyTrack };
   }
   function safeName(name) {
     const normalized = String(name || 'file').normalize('NFKD').replace(/\p{M}+/gu, '');
@@ -713,6 +755,8 @@
         ? null : publicUrl(item.storage_path)
     }));
     $('resource-count').textContent = String(resourceCache.filter(item => !item.is_deleted).length);
+    const editingId = $('resource-edit-id')?.value;
+    if (editingId && !resourceCache.some(item => item.id === editingId && !item.is_deleted)) hideResourceEdit();
     renderResources();
   }
   function normalizeResourceSearch(value) {
@@ -826,10 +870,39 @@
       } else {
         const pending = document.createElement('small'); pending.textContent = 'مخفي عن الزوار — في انتظار إتمام حذف الملف'; pending.className = 'muted'; info.append(pending);
       }
+      const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'quiet-btn'; edit.textContent = 'تعديل البيانات';
+      edit.title = 'تعديل العنوان والتصنيف واللغة والمستوى والشعبة دون تغيير الملف المرفوع.';
+      edit.addEventListener('click', () => startResourceEdit(item));
       const del = document.createElement('button'); del.type = 'button'; del.className = 'delete-btn'; del.textContent = item.is_deleted ? 'إعادة محاولة الحذف' : 'حذف';
-      del.addEventListener('click', () => removeResource(item, del));
-      actions.append(del); row.append(info,actions); list.append(row);
+      if (!item.is_deleted) actions.append(edit, del);
+      else actions.append(del);
+      row.append(info,actions); list.append(row);
     });
+  }
+  function hideResourceEdit() {
+    const form = $('resource-edit-form');
+    if (!form) return;
+    form.reset();
+    form.hidden = true;
+    const idField = $('resource-edit-id');
+    if (idField) idField.value = '';
+  }
+  function startResourceEdit(item) {
+    if (!currentUser || !item || item.is_deleted) return;
+    $('resource-edit-id').value = item.id;
+    $('resource-edit-title').value = item.title || '';
+    $('resource-edit-category').value = item.category || 'cours';
+    $('resource-edit-language').value = item.language || '';
+    $('resource-edit-level').value = item.study_level || '';
+    $('resource-edit-track').value = item.study_track || '';
+    const audienceLabel = ({ student: 'التلميذ', teacher: 'الأستاذ', shared: 'مشترك' })[item.audience] || 'غير مصنف';
+    $('resource-edit-info').textContent = 'الملف الحالي: ' + (item.file_name || '—') + ' · الجمهور: ' + audienceLabel +
+      ' · تعديل البيانات لا يغيّر الملف المرفوع ولا رابط تخزينه.';
+    const form = $('resource-edit-form');
+    form.hidden = false;
+    message($('resource-edit-message'), '');
+    $('resource-edit-title').focus();
+    if (typeof form.scrollIntoView === 'function') form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
   async function verifyPrivateStoredObject({ bucket, path, expectedSize, expectedHash, sessionIsCurrent, hashBytes, fetchImpl = fetch }) {
     const assertCurrent = () => {
@@ -1298,6 +1371,50 @@
     finally { button.disabled=false; }
   });
   $('refresh-btn').addEventListener('click', loadResources);
+  $('resource-edit-cancel').addEventListener('click', () => {
+    hideResourceEdit();
+    message($('resource-edit-message'), '');
+  });
+  $('resource-edit-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!currentUser) return;
+    const editMessage = $('resource-edit-message');
+    const button = event.currentTarget.querySelector('button[type="submit"]');
+    const userId = currentUser.id, sessionGeneration = adminSessionGeneration;
+    const sessionIsCurrent = () => !!currentUser && currentUser.id === userId && adminSessionGeneration === sessionGeneration;
+    const item = resourceCache.find(row => row.id === $('resource-edit-id').value && !row.is_deleted);
+    try {
+      if (!item) throw new Error('لم يعد المورد متاحاً للتعديل؛ حدّث القائمة وحاول مجدداً.');
+      const payload = buildResourceMetadataUpdate(item, {
+        title: $('resource-edit-title').value,
+        category: $('resource-edit-category').value,
+        language: $('resource-edit-language').value,
+        study_level: $('resource-edit-level').value,
+        study_track: $('resource-edit-track').value
+      });
+      if (!sessionIsCurrent()) throw new Error('انتهت جلسة المدير أو تغيرت؛ أُوقف التعديل.');
+      button.disabled = true;
+      message(editMessage, 'جارٍ حفظ تعديلات بيانات المورد...');
+      const { data: updated, error } = await client.from('site_content_items')
+        .update(payload)
+        .eq('id', item.id)
+        .eq('is_deleted', false)
+        .select('id')
+        .maybeSingle();
+      if (error) throw error;
+      if (!updated || !updated.id) throw new Error('لم يتم العثور على المورد أو عُدّل في جلسة أخرى.');
+      if (!sessionIsCurrent()) return;
+      Object.assign(item, payload);
+      hideResourceEdit();
+      await loadResources();
+      if (!sessionIsCurrent()) return;
+      message(editMessage, 'تم حفظ تعديلات بيانات المورد. لم يُغيَّر الملف المرفوع ولا رابط تخزينه.', 'success');
+    } catch (error) {
+      if (sessionIsCurrent()) message(editMessage, error.message || 'تعذر حفظ تعديلات المورد.', 'error');
+    } finally {
+      button.disabled = false;
+    }
+  });
   $('import-static-fiches').addEventListener('click', event => importLegacyStaticFiches(event.currentTarget));
   $('resource-state-filter').addEventListener('change', renderResources);
   $('resource-category-filter').addEventListener('change', renderResources);

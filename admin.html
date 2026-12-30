@@ -227,6 +227,18 @@
         <div class="field"><label for="resource-search">البحث في المكتبة</label><input id="resource-search" type="search" placeholder="ابحث بعنوان المورد أو اسم الملف أو الشعبة..." autocomplete="off"></div>
         <p id="resource-summary" class="muted" aria-live="polite">جاري تحميل الموارد...</p>
         <div id="resource-statistics" class="resource-statistics" aria-live="polite"></div>
+        <form id="resource-edit-form" class="upload-grid" hidden>
+          <input type="hidden" id="resource-edit-id">
+          <div class="field wide"><label for="resource-edit-title">عنوان المورد</label><input id="resource-edit-title" maxlength="180" minlength="2" required></div>
+          <div class="field"><label for="resource-edit-category">التصنيف</label><select id="resource-edit-category" required>
+            <option value="cours">الدروس</option><option value="exercices">التمارين</option><option value="examens">الامتحانات</option><option value="fiches">الجذاذات</option><option value="resumes">الملخصات</option><option value="documents">الوثائق</option><option value="ressources">الموارد</option><option value="divers">متفرقات</option>
+          </select></div>
+          <div class="field"><label for="resource-edit-language">اللغة</label><select id="resource-edit-language"><option value="">غير محددة</option><option value="francais">Français</option><option value="arabe">العربية</option></select></div>
+          <div class="field"><label for="resource-edit-level">المستوى</label><select id="resource-edit-level"><option value="">غير محدد</option><option value="TC">TC</option><option value="1BAC">1BAC</option><option value="2BAC">2BAC</option></select></div>
+          <div class="field"><label for="resource-edit-track">الشعبة</label><select id="resource-edit-track"><option value="">غير محددة</option><option>TCS</option><option>TCL</option><option>1BACSE</option><option>1BACSM</option><option>1BACL</option><option>2BACSVT</option><option>2BACSP</option><option>2BACSM</option></select></div>
+          <div class="field wide"><p id="resource-edit-info" class="muted"></p><div class="learning-admin-actions"><button class="primary-btn" type="submit">حفظ تعديلات البيانات</button><button class="quiet-btn" id="resource-edit-cancel" type="button">إلغاء التعديل</button></div></div>
+        </form>
+        <p id="resource-edit-message" class="message" role="status"></p>
         <div id="resource-list" class="resource-list"><p class="muted">جاري تحميل المحتوى...</p></div>
         <div class="resource-migration-tools">
           <p class="muted">ترحيل الجذاذات الثابتة القديمة من نسخة GitHub المرجعية إلى مكتبة الأستاذ الخاصة. تُتحقق البصمة SHA-256 قبل تسجيل كل ملف، وتبقى النسخ الأصلية في المستودع دون حذف.</p>
@@ -500,7 +512,7 @@
   <script src="supabase-config.js?v=20261125-review1"></script>
   <script src="audit-reason-dialog.js?v=20261230-audit-dialog-v2"></script>
   <script src="auth-recovery.js?v=20261230-password-recovery-v1"></script>
-  <script src="admin.js?v=20261230-admin-recovery-v1"></script>
+  <script src="admin.js?v=20261230-admin-resource-edit-v1"></script>
   <script src="admin-private-lessons.js?v=20261230-dialog-v1"></script>
   <script src="admin-virtual-school.js?v=20261211-collapsible-sections-v1"></script>
   <script src="admin-tutoring-platform.js?v=20261207-settlements-v1"></script>
