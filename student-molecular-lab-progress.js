@@ -2,9 +2,30 @@
 (function () {
   'use strict';
   const STORAGE_PREFIX = 'gosvt-molecular-v1:';
+  const NOTICE_KEY = 'gosvt-laboratory-notice';
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const MODELS = Object.freeze({ plant: 6, animal: 5, dna: 3 });
   const MAX_PENDING = 50;
+
+  function notifyPlatform(uid, event) {
+    if (!uid || !event) return;
+    try {
+      localStorage.setItem(NOTICE_KEY, JSON.stringify({
+        studentId: uid,
+        lab: 'molecular',
+        model: event.payload?.model || '',
+        event: {
+          id: event.id,
+          student_id: event.student_id,
+          event_kind: event.event_kind,
+          resource_key: event.resource_key,
+          payload: event.payload,
+          occurred_at: event.occurred_at
+        },
+        savedAt: Date.now()
+      }));
+    } catch (_) { /* The student space can still hydrate this event from the account later. */ }
+  }
 
   function clampInt(value, min, max, fallback) {
     const n = Number(value);
@@ -157,6 +178,7 @@
       if (!event) return null;
       state.pending = state.pending.filter(item => !(item.resource_key === event.resource_key && item.payload.kind === event.payload.kind));
       state.pending = state.pending.concat(event).slice(-MAX_PENDING);
+      notifyPlatform(activeUserId, event);
       return event;
     }
 

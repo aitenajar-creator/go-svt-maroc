@@ -2,9 +2,30 @@
 (function () {
   'use strict';
   const STORAGE_PREFIX = 'gosvt-physiology-v1:';
+  const NOTICE_KEY = 'gosvt-laboratory-notice';
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const SYSTEMS = Object.freeze({ digestive: 5, respiratory: 4 });
   const MAX_PENDING = 50;
+
+  function notifyPlatform(uid, event) {
+    if (!uid || !event) return;
+    try {
+      localStorage.setItem(NOTICE_KEY, JSON.stringify({
+        studentId: uid,
+        lab: 'physiology',
+        system: event.payload?.system || '',
+        event: {
+          id: event.id,
+          student_id: event.student_id,
+          event_kind: event.event_kind,
+          resource_key: event.resource_key,
+          payload: event.payload,
+          occurred_at: event.occurred_at
+        },
+        savedAt: Date.now()
+      }));
+    } catch (_) { /* The student space can still hydrate this event from the account later. */ }
+  }
 
   function clampInt(value, min, max, fallback) {
     const n = Number(value);
@@ -338,7 +359,8 @@
       const completeNow = entry.visited.every(Boolean);
       if (completeNow && !entry.journeyCompleted) {
         entry.journeyCompleted = true;
-        if (activeUserId) queueEvent(system, { kind: 'journey-complete', stagesVisited: total, language: state.language });
+        const event = activeUserId ? queueEvent(system, { kind: 'journey-complete', stagesVisited: total, language: state.language }) : null;
+        if (event) notifyPlatform(activeUserId, event);
       }
       if (!wasVisited || previousStage !== index || previousSystem !== system) {
         save();
@@ -364,13 +386,14 @@
         entry.journeyCompleted = true;
         entry.visited = Array.from({ length: SYSTEMS[system] }, () => true);
       }
-      if (activeUserId) queueEvent(system, {
+      const event = activeUserId ? queueEvent(system, {
         kind: 'quiz-complete',
         score: value,
         total: size,
         stagesVisited: entry.visited?.filter(Boolean)?.length || clampInt(stagesVisited, 0, SYSTEMS[system], 0),
         language: state.language
-      });
+      }) : null;
+      if (event) notifyPlatform(activeUserId, event);
       save();
       if (activeUserId) {
         status = 'pending';

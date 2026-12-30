@@ -252,3 +252,87 @@ test('laboratory station progress persists locally and in the learner account an
   await expect(labPanel.locator('.sp-lab-station.is-done')).toHaveCount(1);
   await expect(labPanel).toContainText('محاكاة تأثير الحرارة ودرجة الحموضة على نشاط الإنزيم');
 });
+
+test('student space surfaces molecular and physiology completions from live lab notices and keeps them after reload', async ({ context }) => {
+  const page = await context.newPage();
+  await prepare(page);
+  await page.goto('/index.html#student-space');
+  await page.locator('#gs-l-email').fill('student@fixture.invalid');
+  await page.locator('#gs-l-pwd').fill('fixture-password');
+  await page.locator('form[data-form="login"] button[type="submit"]').click();
+  await expect.poll(() => page.evaluate(() => window.StudentAccount?.getSyncStatus().phase)).toBe('ready');
+  const workspace = page.locator('#student-space-content');
+  await expect(workspace.locator('.gs-learning-platform')).toBeVisible();
+  await workspace.locator('.sp-nav [data-sp-route="labs"]').click();
+
+  const overview = workspace.locator('.sp-digital-labs');
+  await expect(overview).toBeVisible();
+  await expect(overview.locator('.sp-digital-lab')).toHaveCount(2);
+  await expect(overview).toContainText('0 / 5 وحدات مكتملة');
+  await expect(overview.locator('[data-lab-open="physiology"]')).toHaveAttribute('href', '/student-physiology-lab.html');
+  await expect(overview.locator('[data-lab-open="molecular"]')).toHaveAttribute('href', '/student-molecular-lab.html');
+  await expect(workspace.locator('.sp-lab-stations .sp-lab-station')).toHaveCount(21);
+
+  const studentId = '20000000-0000-4000-8000-000000000002';
+  const notifier = await context.newPage();
+  await notifier.goto('/offline.html');
+  async function publishNotice(event) {
+    await notifier.evaluate(({ studentId, event }) => {
+      localStorage.setItem('gosvt-laboratory-notice', JSON.stringify({ studentId, event, savedAt: Date.now() }));
+    }, { studentId, event });
+  }
+
+  await publishNotice({
+    id: '44444444-4444-4444-8444-444444444441',
+    student_id: studentId,
+    event_kind: 'lab',
+    resource_key: 'molecular:plant',
+    payload: { model: 'plant', source: 'molecular-lab', kind: 'model-complete', partsExplored: 6, totalParts: 6, language: 'ar' },
+    occurred_at: new Date().toISOString()
+  });
+  const plantUnit = overview.locator('[data-lab-unit="molecular:plant"]');
+  await expect(plantUnit).toHaveClass(/is-done/);
+  await expect(overview).toContainText('1 / 5 وحدات مكتملة');
+
+  await publishNotice({
+    id: '44444444-4444-4444-8444-444444444442',
+    student_id: studentId,
+    event_kind: 'lab',
+    resource_key: 'physiology:respiratory',
+    payload: { source: 'untrusted-source', kind: 'journey-complete', stagesVisited: 4 },
+    occurred_at: new Date().toISOString()
+  });
+  await expect(overview).toContainText('1 / 5 وحدات مكتملة');
+  await expect(overview.locator('[data-lab-unit="physiology:respiratory"]')).not.toHaveClass(/is-done/);
+
+  await publishNotice({
+    id: '44444444-4444-4444-8444-444444444443',
+    student_id: studentId,
+    event_kind: 'lab',
+    resource_key: 'physiology:digestive',
+    payload: { system: 'digestive', source: 'physiology-lab', kind: 'quiz-complete', score: 3, total: 3, stagesVisited: 5, language: 'ar' },
+    occurred_at: new Date().toISOString()
+  });
+  const digestiveUnit = overview.locator('[data-lab-unit="physiology:digestive"]');
+  await expect(digestiveUnit).toHaveClass(/is-done/);
+  await expect(digestiveUnit).toContainText('أفضل نتيجة 3/3');
+  await expect(overview).toContainText('2 / 5 وحدات مكتملة');
+
+  await workspace.locator('.sp-nav [data-sp-route="progress"]').click();
+  const progressPanel = workspace.locator('.sp-digital-progress-panel');
+  await expect(progressPanel).toBeVisible();
+  await expect(progressPanel.locator('.sp-digital-progress-item')).toHaveCount(2);
+  await expect(progressPanel).toContainText('الخلية النباتية');
+  await expect(progressPanel).toContainText('الجهاز الهضمي');
+  await expect(progressPanel).toContainText('أفضل نتيجة 3/3');
+  await expect(workspace.locator('.sp-lab-progress-panel')).toBeVisible();
+  await notifier.close();
+
+  await page.reload();
+  await expect(workspace.locator('.gs-learning-platform')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.StudentAccount?.getSyncStatus().phase)).toBe('ready');
+  await workspace.locator('.sp-nav [data-sp-route="progress"]').click();
+  const reloadedPanel = workspace.locator('.sp-digital-progress-panel');
+  await expect(reloadedPanel.locator('.sp-digital-progress-item')).toHaveCount(2);
+  await expect(reloadedPanel).toContainText('الخلية النباتية');
+});

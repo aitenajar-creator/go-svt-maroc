@@ -23,6 +23,39 @@
     return catalogPromise;
   }
   const uuid=()=>crypto.randomUUID();
+  const UUID_RE=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const DIGITAL_LAB_TOTALS={physiology:{digestive:5,respiratory:4},molecular:{plant:6,animal:5,dna:3}};
+  const clampLabInt=(value,min,max,fallback)=>{const n=Number(value);return Number.isFinite(n)?Math.min(max,Math.max(min,Math.round(n))):fallback;};
+  const safeLabLanguage=value=>value==='fr'?'fr':'ar';
+  function cleanLabEvent(event,studentId){
+    if(!event||typeof event!=='object'||Array.isArray(event))return null;
+    if(typeof event.id!=='string'||!UUID_RE.test(event.id))return null;
+    if(event.student_id!==studentId||event.event_kind!=='lab')return null;
+    if(typeof event.resource_key!=='string'||!Number.isFinite(Date.parse(event.occurred_at)))return null;
+    const key=event.resource_key,payload=event.payload;
+    const base={id:event.id,student_id:studentId,event_kind:'lab',resource_key:key,occurred_at:event.occurred_at};
+    const station=/^laboratory:([a-z0-9-]+)$/.exec(key);
+    if(station)return {...base,payload:{station:station[1],source:'laboratory',kind:'station-completion'}};
+    if(!payload||typeof payload!=='object'||Array.isArray(payload))return null;
+    const physiology=/^physiology:(digestive|respiratory)$/.exec(key);
+    if(physiology){
+      const system=physiology[1],total=DIGITAL_LAB_TOTALS.physiology[system];
+      if(payload.source!=='physiology-lab')return null;
+      if(payload.kind==='journey-complete')return {...base,payload:{system,source:'physiology-lab',kind:'journey-complete',stagesVisited:clampLabInt(payload.stagesVisited,0,total,total),language:safeLabLanguage(payload.language)}};
+      if(payload.kind==='quiz-complete'){
+        const quizTotal=clampLabInt(payload.total,1,20,3);
+        return {...base,payload:{system,source:'physiology-lab',kind:'quiz-complete',score:clampLabInt(payload.score,0,quizTotal,0),total:quizTotal,stagesVisited:clampLabInt(payload.stagesVisited,0,total,0),language:safeLabLanguage(payload.language)}};
+      }
+      return null;
+    }
+    const molecular=/^molecular:(plant|animal|dna)$/.exec(key);
+    if(molecular){
+      const model=molecular[1],total=DIGITAL_LAB_TOTALS.molecular[model];
+      if(payload.source!=='molecular-lab'||payload.kind!=='model-complete')return null;
+      return {...base,payload:{model,source:'molecular-lab',kind:'model-complete',partsExplored:clampLabInt(payload.partsExplored,0,total,0),totalParts:total,language:safeLabLanguage(payload.language)}};
+    }
+    return null;
+  }
   function create(profile){
     const key='gosvt-platform-v1:'+profile.id;
     const client=window.GoSVTPlatformPreview?null:window.supabaseClient;
@@ -162,11 +195,10 @@
     }
     async function rpc(name,params){await ensureIdentity();return (await result(client.rpc(name,params))).data;}
     function ingestLabEvent(event){
-      if(!current()||!event||typeof event.id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(event.id))return false;
-      if(event.student_id!==profile.id||event.event_kind!=='lab'||typeof event.resource_key!=='string'||!/^laboratory:[a-z0-9-]+$/.test(event.resource_key))return false;
-      if(!Number.isFinite(Date.parse(event.occurred_at)))return false;
-      const stationId=event.resource_key.slice('laboratory:'.length);
-      const value={id:event.id,student_id:profile.id,event_kind:'lab',resource_key:event.resource_key,payload:{station:stationId,source:'laboratory',kind:'station-completion'},occurred_at:event.occurred_at};
+      if(!current())return false;
+      if(!event||event.student_id!==profile.id)return false;
+      const value=cleanLabEvent(event,profile.id);
+      if(!value)return false;
       if(!local.events.some(x=>x.id===value.id)){
         local.events=local.events.concat(value).slice(-500);
         try{persist();}catch(_){}

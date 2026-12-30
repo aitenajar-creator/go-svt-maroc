@@ -3279,6 +3279,13 @@ function openScientificPhotoPreview(card){
         const activeProfile = window.StudentAccount && window.StudentAccount.getProfile
             ? window.StudentAccount.getProfile()
             : null;
+        if (activeProfile && activeProfile.role === 'student' &&
+            container.querySelector('.gs-learning-platform') &&
+            window.GoSVTStudentPlatform &&
+            typeof window.GoSVTStudentPlatform.canRender === 'function' &&
+            window.GoSVTStudentPlatform.canRender(activeProfile)) {
+            return;
+        }
         const isTeacherAccount = !!(activeProfile && activeProfile.role === 'teacher');
         const isFrenchInterface = (document.documentElement.lang || '').toLowerCase().startsWith('fr');
         const isEnglishInterface = (document.documentElement.lang || '').toLowerCase().startsWith('en');

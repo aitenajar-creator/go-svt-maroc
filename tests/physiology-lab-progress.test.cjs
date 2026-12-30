@@ -179,6 +179,11 @@ test('signed-in physiology progress syncs journey and quiz events through the ex
   assert.equal(controller.getInfo().status, 'synced');
 
   for (let i = 0; i < 5; i += 1) controller.visit('digestive', i);
+  const journeyNotice = JSON.parse(storage.getItem('gosvt-laboratory-notice'));
+  assert.equal(journeyNotice.studentId, UID);
+  assert.equal(journeyNotice.lab, 'physiology');
+  assert.equal(journeyNotice.event.resource_key, 'physiology:digestive');
+  assert.equal(journeyNotice.event.payload.kind, 'journey-complete');
   await controller.flush();
   await wait(10);
   assert.equal(state.upserts.length, 1);
@@ -203,6 +208,10 @@ test('signed-in physiology progress syncs journey and quiz events through the ex
   assert.equal(state.upserts[2].payload.total, 3);
   assert.equal(controller.getInfo().pendingCount, 0);
   assert.equal(controller.getInfo().state.systems.digestive.bestScore, 3);
+  const quizNotice = JSON.parse(storage.getItem('gosvt-laboratory-notice'));
+  assert.equal(quizNotice.lab, 'physiology');
+  assert.equal(quizNotice.event.payload.kind, 'quiz-complete');
+  assert.equal(quizNotice.event.payload.score, 3);
   assert.ok(storage.getItem('gosvt-physiology-v1:' + UID), 'account progress is saved under account scope');
 });
 

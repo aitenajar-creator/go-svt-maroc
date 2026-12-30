@@ -181,6 +181,11 @@ test('signed-in molecular progress syncs model completion through the existing l
   assert.equal(controller.getInfo().status, 'synced');
 
   for (let i = 0; i < 5; i += 1) controller.visitPart('animal', i);
+  const animalNotice = JSON.parse(storage.getItem('gosvt-laboratory-notice'));
+  assert.equal(animalNotice.studentId, UID);
+  assert.equal(animalNotice.lab, 'molecular');
+  assert.equal(animalNotice.event.resource_key, 'molecular:animal');
+  assert.equal(animalNotice.event.payload.kind, 'model-complete');
   await controller.flush();
   await wait(10);
   assert.equal(state.upserts.length, 1);
@@ -203,6 +208,7 @@ test('signed-in molecular progress syncs model completion through the existing l
   assert.equal(state.upserts.length, 2);
   assert.equal(state.upserts[1].resource_key, 'molecular:dna');
   assert.equal(state.upserts[1].payload.partsExplored, 3);
+  assert.equal(JSON.parse(storage.getItem('gosvt-laboratory-notice')).event.resource_key, 'molecular:dna');
   assert.equal(controller.getInfo().pendingCount, 0);
 });
 
