@@ -41,3 +41,11 @@
 /* Private classroom resource uploads */
 .ts-form input[type=file]{width:100%;padding:12px;border:1px dashed #b9cec1;border-radius:10px;background:#f7fbf8;font:inherit;color:var(--ink)}.ts-hint{display:block;color:var(--muted);font-size:11px;margin-top:6px}#ts-resource-list [data-resource-open]{margin-top:8px}
 #ss-resource-list .ss-row{grid-template-columns:minmax(0,1fr) auto}#ss-resource-list .ss-row a{white-space:nowrap}@media(max-width:700px){#ss-resource-list .ss-row{grid-template-columns:1fr}}
+
+/* Workspace editing and explicit unmarked attendance */
+.ts-form-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ts-row-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-start}
+.ts-row-actions .ts-secondary,.ts-row-actions .ts-primary{min-height:36px;padding:8px 12px;font-size:12px}
+.ts-row-actions .ts-danger-link{min-height:36px;padding:8px 4px;font-size:12px}
+.ts-plan-card-head .ts-plan-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(max-width:700px){.ts-form-actions{flex-direction:column;align-items:stretch}.ts-form-actions button{width:100%}}

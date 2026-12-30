@@ -10,7 +10,7 @@ test('teacher workspace navigation exposes complete tab and panel semantics',()=
   assert.ok(html.includes(`aria-controls="ts-${name}"`),`missing aria-controls for ${name}`);
   assert.match(html,new RegExp(`id="ts-${name}"[^>]*role="tabpanel"[^>]*aria-labelledby="ts-tab-${name}"`));
  }
- assert.match(html,/teacher-school\.js\?v=20261230-dialog-replacement-v1/);
+ assert.match(html,/teacher-school\.js\?v=20261230-workspace-edit-v1/);
  assert.match(js,/ArrowDown/);assert.match(js,/event\.preventDefault\(\)/);
  assert.match(js,/activeTab\(tsTabs\[next\]\.dataset\.tsTab,true\)/);
 });
