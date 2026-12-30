@@ -62,6 +62,23 @@
     }));
     return summary;
   }
+  function stationIdFrom(event) {
+    if (!event || event.event_kind !== 'lab' || typeof event.resource_key !== 'string') return null;
+    const match = /^laboratory:([a-z0-9-]+)$/.exec(event.resource_key);
+    if (!match) return null;
+    const stationId = match[1];
+    const catalog = window.GoSVTLaboratoryCatalog;
+    if (catalog && catalog.byId && !catalog.byId[stationId]) return null;
+    const payload = event.payload;
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return null;
+    if (payload.source !== 'laboratory' || payload.kind !== 'station-completion' || payload.station !== stationId) return null;
+    return stationId;
+  }
+  function stationTotal() {
+    const catalog = window.GoSVTLaboratoryCatalog;
+    const total = catalog && Array.isArray(catalog.stations) ? catalog.stations.length : 0;
+    return total > 0 ? total : 21;
+  }
   function guidedSignature(item, payload) {
     const parameters = payload.parameters;
     if (!parameters || typeof parameters !== 'object' || Array.isArray(parameters)) return null;
@@ -87,9 +104,15 @@
   }
   function summarize(events) {
     const summary = blankSummary();
-    if (!Array.isArray(events)) return summary;
+    const stationIds = new Set();
+    if (!Array.isArray(events)) {
+      summary['laboratory:stations'] = { completed: false, visited: 0, total: stationTotal() };
+      return summary;
+    }
     const guidedSets = {};
     events.forEach(event => {
+      const stationId = stationIdFrom(event);
+      if (stationId) { stationIds.add(stationId); return; }
       if (!event || event.event_kind !== 'lab' || typeof event.resource_key !== 'string') return;
       const found = ITEMS[event.resource_key];
       if (!found) return;
@@ -122,6 +145,9 @@
         if (status.trials >= item.total) status.completed = true;
       }
     });
+    const stationCount = stationTotal();
+    const visited = Math.min(stationCount, stationIds.size);
+    summary['laboratory:stations'] = { completed: visited >= stationCount, visited, total: stationCount };
     return summary;
   }
   function statusLabel(status, item) {
@@ -142,6 +168,8 @@
     const summary = summarize(events);
     const total = totalUnits();
     const completed = LABS.reduce((sum, lab) => sum + lab.items.filter(item => summary[item.key].completed).length, 0);
+    const stations = summary['laboratory:stations'];
+    const stationStatus = stations.visited ? stations.visited + ' / ' + stations.total + ' محطة منجزة' : 'لم تُنجز محطات بعد';
     return '<section class="sp-panel sp-digital-labs" data-digital-labs>' +
       '<div class="sp-section-heading"><div><h2>المختبرات والتجارب العلمية الرقمية</h2><p>الهضم والتنفس والخلايا والوراثة والتجارب الموجهة ضمن نفس مسار تعلّمك.</p></div><span class="sp-mini-pill">' + completed + ' / ' + total + ' وحدات مكتملة</span></div>' +
       '<div class="sp-digital-lab-grid">' +
@@ -160,6 +188,10 @@
           '</article>';
       }).join('') +
       '</div>' +
+      '<article class="sp-lab-stations-card" data-lab-stations-summary>' +
+      '<div><h3>مختبر المحطات العلمية</h3><p>' + (stations.completed ? 'أكملت جميع محطات المختبر العلمي الـ' + stations.total + '.' : 'تقدمك في ' + stations.total + ' محطة تفاعلية مرتبطة بالدروس داخل مختبر المحطات.') + '</p></div>' +
+      '<div class="sp-lab-stations-card-meta"><strong>' + escapeHtml(stationStatus) + '</strong><a class="sp-button" href="/laboratory.html" target="_blank" rel="noopener" data-lab-open="laboratory">افتح المختبر</a></div>' +
+      '</article>' +
       '<p class="sp-lab-expanded-note">تظهر الإنجازات بعد اكتمال المسار أو النموذج أو الاختبار، أو بعد تسجيل ثلاث حالات مختلفة في تجربة موجهة، وتُزامن مع حسابك عند توفره. المحاكاة تعليمية وليست قياسات مخبرية.</p>' +
       '</section>';
   }
@@ -167,6 +199,8 @@
     const summary = summarize(events);
     const total = totalUnits();
     const done = [];
+    const stations = summary['laboratory:stations'];
+    const stationStatus = stations.visited ? stations.visited + ' / ' + stations.total + ' محطة منجزة' : 'لم تُنجز محطات بعد';
     LABS.forEach(lab => lab.items.forEach(item => {
       if (summary[item.key].completed) done.push({ lab, item, status: summary[item.key] });
     }));
@@ -179,6 +213,7 @@
           return '<button type="button" class="sp-digital-progress-item" data-sp-action="lab" data-id="' + entry.item.actionId + '" data-lab-progress-unit="' + entry.item.key + '">' + content + '</button>';
         }).join('') + '</div>'
         : '<div class="sp-suggestion"><strong>ابدأ بوحدة واحدة.</strong>أكمل مسارًا في مختبر وظائف الأعضاء، أو نموذجًا في مختبر الخلية والوراثة، أو سجّل ثلاث حالات في تجربة موجهة ليظهر إنجازك هنا.</div>') +
+      '<div class="sp-lab-stations-progress" data-lab-stations-progress><span><b>مختبر المحطات العلمية</b><small>' + escapeHtml(stationStatus) + '</small></span><a class="sp-button" href="/laboratory.html" target="_blank" rel="noopener" data-lab-open="laboratory">فتح المختبر</a></div>' +
       '<div class="sp-dialog-actions" style="margin-top:15px">' + LABS.map(lab => lab.page
         ? '<a class="sp-button" href="' + escapeHtml(lab.page) + '" target="_blank" rel="noopener">' + escapeHtml(lab.shortTitle) + '</a>'
         : '<button type="button" class="sp-button" data-sp-action="lab" data-id="' + lab.items[0].actionId + '">' + escapeHtml(lab.shortTitle) + '</button>').join('') + '</div>' +

@@ -434,3 +434,39 @@ test('lab completions older than thirty days remain visible in the student overv
   await expect(overview).toContainText('1 / 8 وحدات مكتملة');
   await expect(overview.locator('[data-lab-unit="physiology:digestive"]')).toHaveClass(/is-done/);
 });
+
+test('laboratory station progress appears in the unified digital lab overview', async ({ context }) => {
+  const page = await context.newPage();
+  await prepare(page);
+  await page.goto('/offline.html');
+  await page.evaluate(() => {
+    localStorage.setItem('gosvt-learning-fixture-v1', JSON.stringify({
+      assessments: [], questions: [], attempts: [],
+      events: [{
+        id: '44444444-4444-4444-8444-444444444460',
+        student_id: '20000000-0000-4000-8000-000000000002',
+        event_kind: 'lab',
+        resource_key: 'laboratory:enzyme-factors-lab',
+        payload: { station: 'enzyme-factors-lab', source: 'laboratory', kind: 'station-completion' },
+        occurred_at: new Date().toISOString()
+      }]
+    }));
+  });
+  await page.goto('/index.html#student-space');
+  await page.locator('#gs-l-email').fill('student@fixture.invalid');
+  await page.locator('#gs-l-pwd').fill('fixture-password');
+  await page.locator('form[data-form="login"] button[type="submit"]').click();
+  await expect.poll(() => page.evaluate(() => window.StudentAccount?.getSyncStatus().phase)).toBe('ready');
+  const workspace = page.locator('#student-space-content');
+  await expect(workspace.locator('.gs-learning-platform')).toBeVisible();
+  await workspace.locator('.sp-nav [data-sp-route="labs"]').click();
+  const overview = workspace.locator('.sp-digital-labs');
+  const stationsSummary = overview.locator('[data-lab-stations-summary]');
+  await expect(stationsSummary).toBeVisible();
+  await expect(stationsSummary).toContainText('1 / 21 محطة منجزة');
+  await expect(stationsSummary.locator('[data-lab-open="laboratory"]')).toHaveAttribute('href', '/laboratory.html');
+
+  await workspace.locator('.sp-nav [data-sp-route="progress"]').click();
+  const progressPanel = workspace.locator('.sp-digital-progress-panel');
+  await expect(progressPanel.locator('[data-lab-stations-progress]')).toContainText('1 / 21 محطة منجزة');
+});

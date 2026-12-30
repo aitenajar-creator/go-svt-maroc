@@ -7,8 +7,9 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { root } = require('./helpers.cjs');
 
-function loadOverview() {
+function loadOverview(options = {}) {
   const context = { window: {} };
+  if (options.catalog) vm.runInNewContext(fs.readFileSync(path.join(root, 'laboratory-catalog.js'), 'utf8'), context);
   vm.runInNewContext(fs.readFileSync(path.join(root, 'student-platform-lab-overview.js'), 'utf8'), context);
   return context.window.GoSVTPlatformLabOverview;
 }
@@ -18,12 +19,14 @@ test('student space loads the lab overview covering digital labs and guided expe
   const overview = html.indexOf('student-platform-lab-overview.js');
   assert.ok(overview > html.indexOf('student-platform-labs.js'));
   assert.ok(overview < html.indexOf('student-platform.js'));
-  assert.match(html, /student-platform-lab-overview\.js\?v=20261230-guided-labs-v1/);
-  assert.match(html, /student-platform\.css\?v=20261230-guided-labs-v1/);
+  assert.match(html, /student-platform-lab-overview\.js\?v=20261230-station-progress-v1/);
+  assert.match(html, /student-platform\.css\?v=20261230-station-progress-v1/);
   const css = fs.readFileSync(path.join(root, 'student-platform.css'), 'utf8');
   assert.ok(css.includes('.sp-digital-lab-grid'));
   assert.ok(css.includes('.sp-digital-progress-list'));
   assert.ok(css.includes('.sp-digital-lab-item-open'));
+  assert.ok(css.includes('.sp-lab-stations-card'));
+  assert.ok(css.includes('.sp-lab-stations-progress'));
   const platform = fs.readFileSync(path.join(root, 'student-platform.js'), 'utf8');
   assert.ok(platform.includes('GoSVTPlatformLabOverview'));
   assert.ok(platform.includes('digitalLabOverview()'));
@@ -134,4 +137,25 @@ test('lab overview renders all units, guided actions and completed progress entr
   const emptyProgress = overview.renderProgress([]);
   assert.ok(emptyProgress.includes('ابدأ بوحدة واحدة'));
   assert.ok(emptyProgress.includes('0 / 8'));
+});
+
+test('laboratory station completions are summarized and shown with the digital labs', () => {
+  const overview = loadOverview({ catalog: true });
+  const events = [
+    { event_kind: 'lab', resource_key: 'laboratory:enzyme-factors-lab', payload: { station: 'enzyme-factors-lab', source: 'laboratory', kind: 'station-completion' } },
+    { event_kind: 'lab', resource_key: 'laboratory:enzyme-factors-lab', payload: { station: 'enzyme-factors-lab', source: 'laboratory', kind: 'station-completion' } },
+    { event_kind: 'lab', resource_key: 'laboratory:microscope-lab', payload: { station: 'microscope-lab', source: 'untrusted', kind: 'station-completion' } },
+    { event_kind: 'lab', resource_key: 'laboratory:not-a-station', payload: { station: 'not-a-station', source: 'laboratory', kind: 'station-completion' } }
+  ];
+  const summary = overview.summarize(events);
+  assert.equal(summary['laboratory:stations'].visited, 1);
+  assert.equal(summary['laboratory:stations'].total, 21);
+  assert.equal(summary['laboratory:stations'].completed, false);
+  const html = overview.renderOverview(events);
+  assert.ok(html.includes('data-lab-stations-summary'));
+  assert.ok(html.includes('href="/laboratory.html"'));
+  assert.ok(html.includes('1 / 21 محطة منجزة'));
+  const progress = overview.renderProgress(events);
+  assert.ok(progress.includes('data-lab-stations-progress'));
+  assert.ok(progress.includes('1 / 21 محطة منجزة'));
 });
