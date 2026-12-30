@@ -46,6 +46,7 @@ module.exports = function installLearningFixture() {
     }
     return valid;
   }
+  const sameAnswers = (a, b) => JSON.stringify(Object.keys(a || {}).sort().map(k => [k, a[k]])) === JSON.stringify(Object.keys(b || {}).sort().map(k => [k, b[k]]));
   function rpc(name, args) {
     // Keep admin and learner tabs on the same isolated browser-context state.
     db = read();
@@ -83,18 +84,27 @@ module.exports = function installLearningFixture() {
       return { data: { id: attempt.id, title: attempt.title_snapshot, assessment_id: attempt.assessment_id, deadline_at: attempt.deadline_at, server_time: new Date().toISOString(), last_sequence: attempt.last_sequence, answers: attempt.answers, questions: attempt.question_snapshot.map(({ answer, explanation, ...q }) => q) }, error: null };
     }
     if (name === 'gosvt_platform_save_answers') {
+      if (user.id !== STUDENT.id || args.p_expected_student !== STUDENT.id) return { data: null, error: error('not_authorized') };
       const attempt = db.attempts.find(x => x.id === args.p_attempt_id && x.student_id === user.id);
       if (!attempt || attempt.submitted_at) return { data: null, error: error('attempt_not_found_or_closed') };
+      if (!Number.isSafeInteger(args.p_sequence) || args.p_sequence < 1) return { data: null, error: error('invalid_sequence') };
+      if (Date.now() > Date.parse(attempt.deadline_at)) return { data: null, error: error('attempt_deadline_passed') };
       const clean = cleanAnswers(attempt, args.p_answers);
-      if (args.p_sequence <= attempt.last_sequence) return { data: { accepted: args.p_sequence === attempt.last_sequence && JSON.stringify(clean) === JSON.stringify(attempt.answers), last_sequence: attempt.last_sequence }, error: null };
+      if (args.p_sequence <= attempt.last_sequence) return { data: { accepted: args.p_sequence === attempt.last_sequence && sameAnswers(clean, attempt.answers), last_sequence: attempt.last_sequence }, error: null };
       attempt.answers = clean; attempt.last_sequence = args.p_sequence; persist();
       return { data: { accepted: true, last_sequence: attempt.last_sequence }, error: null };
     }
     if (name === 'gosvt_platform_submit_assessment') {
+      if (user.id !== STUDENT.id || args.p_expected_student !== STUDENT.id) return { data: null, error: error('not_authorized') };
       const attempt = db.attempts.find(x => x.id === args.p_attempt_id && x.student_id === user.id);
       if (!attempt) return { data: null, error: error('attempt_not_found') };
       if (!attempt.submitted_at) {
-        attempt.answers = cleanAnswers(attempt, args.p_answers);
+        const clean = cleanAnswers(attempt, args.p_answers);
+        if (Date.now() <= Date.parse(attempt.deadline_at)) {
+          if (!Number.isSafeInteger(args.p_sequence) || args.p_sequence < attempt.last_sequence) return { data: null, error: error('attempt_updated_elsewhere') };
+          if (args.p_sequence === attempt.last_sequence && !sameAnswers(clean, attempt.answers)) return { data: null, error: error('attempt_updated_elsewhere') };
+          if (args.p_sequence > attempt.last_sequence) { attempt.answers = clean; attempt.last_sequence = args.p_sequence; }
+        }
         let score = 0;
         attempt.feedback = attempt.question_snapshot.map(q => {
           const selected = Number.isInteger(attempt.answers[q.id]) ? attempt.answers[q.id] : null;
@@ -153,5 +163,5 @@ module.exports = function installLearningFixture() {
   };
   window.GoSVTRuntimeConfig = { supabaseUrl: 'https://fixture.invalid', supabasePublishableKey: 'fixture-public-key' };
   window.supabase = { createClient: () => client };
-  window.__learningFixture = { reset() { db = fresh(); persist(); }, snapshot() { return clone(db); } };
+  window.__learningFixture = { reset() { db = fresh(); persist(); }, snapshot() { return clone(db); }, expireActiveAttempt() { db = read(); const row = db.attempts.find(x => x.student_id === user?.id && !x.submitted_at); if (row) { row.deadline_at = new Date(Date.now() - 1000).toISOString(); persist(); } return clone(row || null); } };
 };
