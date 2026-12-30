@@ -2493,6 +2493,7 @@
       storageKey:'gosvt_teacher_community_auth_v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true
     }});
     window.GoSVTTeacherSupabase = client;
+    if(window.GOSVTAuthRecovery)window.GOSVTAuthRecovery.attach({client,formId:'tc-auth-form',emailId:'tc-email',messageId:'tc-auth-message',forgotId:'tc-forgot-password',redirectTo:()=>location.origin+location.pathname});
     client.auth.onAuthStateChange((event,session)=>{
       if(event==='SIGNED_OUT'){
         sessionGeneration++;
