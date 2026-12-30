@@ -3208,7 +3208,7 @@ function openScientificPhotoPreview(card){
                 ? (isTeacherAccount ? 'Espace enseignant' : 'Mon espace')
                 : (isEnglishInterface ? (isTeacherAccount ? 'Teacher space' : 'My space') : (isTeacherAccount ? 'فضاء الأستاذ' : 'مساحتي'));
         }
-        if (window.StudentAccount && !window.StudentAccount.isLoggedIn()) {
+        if (window.StudentAccount && (!window.StudentAccount.isLoggedIn() || (typeof window.StudentAccount.hasProfileError === 'function' && window.StudentAccount.hasProfileError()))) {
             window.StudentAccount.renderGate(container);
             return;
         }

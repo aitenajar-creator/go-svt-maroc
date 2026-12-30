@@ -4,7 +4,7 @@
   const L = (ar, fr) => (typeof t === 'function' ? t(ar, fr) : ar);
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const client = window.supabaseClient;
-  let ready = false, user = null, profile = null, localProfileId = null, view = 'login', recoveryMode = false;
+  let ready = false, user = null, profile = null, profileError = null, localProfileId = null, view = 'login', recoveryMode = false;
   let sessionGeneration = 0;
   let sessionApply = null;
   let syncStatus = { phase: 'idle', failures: [] };
@@ -133,10 +133,11 @@
     }
     user = sessionUser;
     profile = null;
+    profileError = null;
     localProfileId = null;
 
     if (sessionUser) {
-      let data = null, error = null;
+      let data = null, error = null, lookupFailed = false;
       try {
         ({ data, error } = await withAuthTimeout(client
           .from('profiles')
@@ -145,16 +146,32 @@
           .maybeSingle(), 'Student profile lookup'));
       } catch (err) {
         if (generation !== sessionGeneration) return;
+        lookupFailed = true;
         console.warn('[GoSVT] Profile read deferred:', err && err.message);
       }
 
       // Ignore a late profile response after another account signed in or out.
       if (generation !== sessionGeneration) return;
-      if (error) console.warn('[GoSVT] Profile read:', error.message);
+      if (error) {
+        lookupFailed = true;
+        console.warn('[GoSVT] Profile read:', error.message);
+      }
+
+      const knownRole = data && ['student', 'teacher', 'admin'].includes(data.role);
+      if (lookupFailed || !knownRole) {
+        // Never guess the role: a teacher or guardian must not land in the
+        // student workspace because a slow profile request timed out.
+        profileError = lookupFailed
+          ? L('تعذر التحقق من نوع الحساب. أعد المحاولة بعد التحقق من اتصالك.', 'Impossible de vérifier le type du compte. Réessayez après avoir vérifié votre connexion.')
+          : L('هذا الحساب غير متاح في مساحة التلميذ. استخدم البوابة المخصصة لنوع حسابك أو سجّل الخروج.', 'Ce compte n’est pas disponible dans l’espace élève. Utilisez le portail adapté à votre rôle ou déconnectez-vous.');
+        ready = true;
+        emit();
+        return;
+      }
 
       const metadata = sessionUser.user_metadata || {};
       let academic = null;
-      if (!data || data.role === 'student') {
+      if (data.role === 'student') {
         try {
           const result = await withAuthTimeout(client.from('student_academic_profiles')
             .select('study_level,study_track').eq('student_id', uid).maybeSingle(), 'Academic profile lookup');
@@ -166,7 +183,7 @@
       }
       if (generation !== sessionGeneration) return;
       profile = {
-        ...(data || { id: uid, display_name: metadata.display_name || sessionUser.email, role: 'student' }),
+        ...(data || { id: uid, display_name: metadata.display_name || sessionUser.email }),
         study_level: academic && academic.study_level || null,
         study_track: academic && academic.study_track || null
       };
@@ -295,6 +312,47 @@
   function renderGate(container) {
     if (!ready) { container.innerHTML = `<div class="student-space"><div class="gs-auth"><p>${L('جارٍ التحقق من الجلسة...', 'Vérification de la session...')}</p></div></div>`; return; }
     if (!client) { container.innerHTML = `<div class="student-space"><div class="gs-auth"><p class="gs-auth-msg">${L('تعذر الاتصال بخدمة المصادقة. تحقق من تحميل مكتبة Supabase.', 'Impossible de charger le service Supabase. Vérifiez la bibliothèque.')}</p></div></div>`; return; }
+    if (profileError) {
+      container.innerHTML = `<div class="student-space"><div class="gs-auth"><div class="gs-auth-icon" aria-hidden="true">⚠️</div><h3>${L('تعذر التحقق من الحساب', 'Vérification du compte impossible')}</h3><p class="gs-auth-msg" role="alert">${esc(profileError)}</p><button class="gs-auth-submit" type="button" data-retry-profile>${L('إعادة المحاولة', 'Réessayer')}</button><button class="gs-auth-link" type="button" data-logout-profile>${L('تسجيل الخروج', 'Se déconnecter')}</button></div></div>`;
+      const retry = container.querySelector('[data-retry-profile]');
+      if (retry) retry.addEventListener('click', () => {
+        profileError = null;
+        ready = false;
+        renderGate(container);
+        refreshProfile().catch(err => {
+          console.warn('[GoSVT] Profile retry failed:', err && err.message);
+          profileError = L('تعذر التحقق من نوع الحساب. أعد المحاولة بعد التحقق من اتصالك.', 'Impossible de vérifier le type du compte. Réessayez après avoir vérifié votre connexion.');
+          ready = true;
+          renderGate(container);
+        });
+      });
+      const signOut = container.querySelector('[data-logout-profile]');
+      if (signOut) signOut.addEventListener('click', () => logout().catch(() => {}));
+      return;
+    }
+    const targetFormType = view === 'register' ? 'register' : view === 'forgot' ? 'forgot' : (view === 'reset' || recoveryMode ? 'reset' : 'login');
+    const existing = typeof container.querySelector === 'function' ? container.querySelector('.gs-auth') : null;
+    const previousForm = existing && typeof existing.querySelector === 'function' ? existing.querySelector('form[data-form]') : null;
+    const previousType = previousForm ? previousForm.dataset.form : '';
+    const saved = {};
+    let savedEmail = '', focusId = '', focusView = '', focusSelection = null;
+    if (existing) {
+      existing.querySelectorAll('input[id], select[id]').forEach(el => {
+        if (el.type === 'email' || /-email$/.test(el.id || '')) {
+          if (el.value) savedEmail = el.value;
+        }
+        if (previousType === targetFormType || el.type !== 'password') saved[el.id] = el.value;
+      });
+      const active = document.activeElement;
+      if (active && typeof existing.contains === 'function' && existing.contains(active)) {
+        if (active.id) {
+          focusId = active.id;
+          try { focusSelection = [active.selectionStart, active.selectionEnd]; } catch (_) { focusSelection = null; }
+        } else if (active.dataset && active.dataset.view) {
+          focusView = active.dataset.view;
+        }
+      }
+    }
     let form = '';
     if (view === 'register') {
       form = `<form class="gs-auth-form" data-form="register" novalidate>
@@ -334,19 +392,46 @@
         <p class="gs-auth-msg" role="alert" aria-live="polite"></p><button class="gs-auth-submit" type="submit">${L('دخول', 'Se connecter')}</button>
         <button class="gs-auth-link" type="button" data-view="forgot">${L('نسيت كلمة المرور؟', 'Mot de passe oublié ?')}</button></form>`;
     }
-    const tabs = view === 'reset' || view === 'forgot' ? '' : `<div class="gs-auth-tabs" role="tablist"><button type="button" class="gs-auth-tab${view==='login'?' active':''}" data-view="login">${L('دخول','Connexion')}</button><button type="button" class="gs-auth-tab${view==='register'?' active':''}" data-view="register">${L('حساب جديد','Créer un compte')}</button></div>`;
+    const tabs = view === 'reset' || view === 'forgot' ? '' : `<div class="gs-auth-tabs" role="group" aria-label="${L('اختيار نوع الحساب', 'Choisir le mode d’accès')}"><button type="button" class="gs-auth-tab${view==='login'?' active':''}" data-view="login" aria-pressed="${view==='login'}">${L('دخول','Connexion')}</button><button type="button" class="gs-auth-tab${view==='register'?' active':''}" data-view="register" aria-pressed="${view==='register'}">${L('حساب جديد','Créer un compte')}</button></div>`;
     container.innerHTML = `<div class="student-space"><div class="gs-auth"><div class="gs-auth-icon" aria-hidden="true">🎓</div><h3>${L('مساحتي','Mon espace')}</h3><p class="gs-auth-lead">${L('سجّل الدخول أو أنشئ حساباً لحفظ تقدمك.', 'Connectez-vous ou créez un compte pour sauvegarder votre progression.')}</p>${tabs}${form}<p class="gs-auth-note">${L('تتم إدارة الحسابات بشكل آمن عبر Supabase. لا تشارك كلمة المرور مع أي شخص.', 'Les comptes sont gérés de manière sécurisée par Supabase. Ne partagez votre mot de passe avec personne.')}</p></div></div>`;
     container.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { view = b.dataset.view; renderGate(container); }));
     const f = container.querySelector('form[data-form]');
+    if (f) {
+      if (previousType === targetFormType) {
+        Object.keys(saved).forEach(id => {
+          const input = f.querySelector('#' + id);
+          if (input) input.value = saved[id];
+        });
+      }
+      if (savedEmail) {
+        const emailInput = f.querySelector('input[type="email"]');
+        if (emailInput && !emailInput.value) emailInput.value = savedEmail;
+      }
+    }
     if (f && f.dataset.form === 'register') {
       const levelSelect = f.querySelector('#gs-r-level');
       const trackSelect = f.querySelector('#gs-r-track');
-      levelSelect.addEventListener('change', () => {
+      const syncTracks = preferred => {
         const tracks = STUDY_TRACKS[levelSelect.value] || [];
         trackSelect.innerHTML = `<option value="">${L('اختر المسلك', 'Choisir la filière')}</option>` +
           tracks.map(item => `<option value="${item.value}">${L(item.ar, item.fr)}</option>`).join('');
         trackSelect.disabled = tracks.length === 0;
-      });
+        if (preferred && tracks.some(item => item.value === preferred)) trackSelect.value = preferred;
+      };
+      levelSelect.addEventListener('change', () => syncTracks());
+      syncTracks(saved['gs-r-track']);
+    }
+    if (focusId) {
+      const target = container.querySelector('#' + focusId);
+      if (target) {
+        target.focus();
+        if (focusSelection && typeof target.setSelectionRange === 'function') {
+          try { target.setSelectionRange(focusSelection[0], focusSelection[1]); } catch (_) { /* Non-text inputs ignore selection ranges. */ }
+        }
+      }
+    } else if (focusView) {
+      const tab = container.querySelector('[data-view="' + focusView + '"]');
+      if (tab) tab.focus();
     }
     if (f) f.addEventListener('submit', async e => {
       e.preventDefault();
@@ -436,6 +521,7 @@
         view = 'login';
         user = null;
         profile = null;
+        profileError = null;
         localProfileId = null;
         ready = true;
         emit();
@@ -496,6 +582,7 @@
     isLoggedIn: () => !!user,
     isReady: () => ready,
     isPasswordRecovery: () => recoveryMode,
+    hasProfileError: () => !!profileError,
     activeProfileId: () => localProfileId,
     renderGate,
     renderBar,

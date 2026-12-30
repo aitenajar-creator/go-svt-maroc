@@ -10,7 +10,8 @@ test('unified school app starts in the role-aware home dashboard with the premiu
   assert.match(html,/mobile-app-premium\.css\?v=20261224-workspace-v4/);
   assert.match(html,/<button type="button" class="active" data-view="home">/);
   assert.match(html,/id="home-view" class="app-view home-view"/);
-  assert.match(html,/class="skip-link" href="#main-content"/);
+  assert.match(html,/class="a11y-skip-link skip-link" href="#main-content"/);
+  assert.equal((html.match(/<a\b[^>]*href="#main-content"/g)||[]).length,1,'the workspace must expose exactly one skip link');
   assert.match(html,/id="main-content" tabindex="-1"/);
   assert.match(html,/id="overview-services"/);
   assert.match(html,/id="overview-unread"/);

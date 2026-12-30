@@ -26,6 +26,31 @@ test('the existing standalone audit suite passes in a real browser',async({page}
   expect(result.results.filter(item=>!item.passed)).toEqual([]);
 });
 
+test('auth gate keeps typed fields and focus across view switches and refreshes',async({page})=>{
+  await isolate(page);
+  await page.goto('/index.html#student-space');
+  await expect(page.locator('#gs-l-email')).toBeVisible();
+  const tabs=page.locator('#student-space-content .gs-auth-tabs');
+  await expect(tabs).toHaveAttribute('role','group');
+  await expect(tabs.locator('[role="tablist"], [role="tab"]')).toHaveCount(0);
+  await expect(tabs.locator('[data-view="login"]')).toHaveAttribute('aria-pressed','true');
+  await page.locator('#gs-l-email').fill('student@example.invalid');
+  await page.locator('#gs-l-pwd').fill('fixture-password');
+  await page.locator('#gs-l-pwd').focus();
+  await page.evaluate(()=>window.StudentAccount.renderGate(document.getElementById('student-space-content')));
+  await expect(page.locator('#gs-l-email')).toHaveValue('student@example.invalid');
+  await expect(page.locator('#gs-l-pwd')).toHaveValue('fixture-password');
+  await expect(page.locator('#gs-l-pwd')).toBeFocused();
+  await tabs.locator('[data-view="register"]').click();
+  await expect(tabs.locator('[data-view="register"]')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#gs-r-email')).toHaveValue('student@example.invalid');
+  await expect(page.locator('#gs-r-pwd')).toHaveValue('');
+  await expect(tabs.locator('[data-view="register"]')).toBeFocused();
+  await page.locator('#gs-r-email').fill('changed@example.invalid');
+  await tabs.locator('[data-view="login"]').click();
+  await expect(page.locator('#gs-l-email')).toHaveValue('changed@example.invalid');
+});
+
 test('login, token refresh and logout use the new learning platform',async({page})=>{
   await isolate(page);
   await page.goto('/index.html#student-space');
