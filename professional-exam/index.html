@@ -90,6 +90,7 @@ body.pexam-auth-pending .pexam-shell{display:none!important}
 <link rel="stylesheet" href="../live-meetings.css?v=20261207-fullscreen-stage-v1">
 <link rel="stylesheet" href="../platform-accessibility.css?v=20261226-workspace-a11y-v1">
 <script src="../audit-reason-dialog.js?v=20261230-audit-dialog-v2"></script>
+<script src="../auth-recovery.js?v=20261230-password-recovery-v1"></script>
 </head>
 <body class="pexam-auth-pending">
 <a class="a11y-skip-link" href="#pexam-auth-title">تجاوز إلى المحتوى الرئيسي</a>
@@ -227,6 +228,7 @@ body.pexam-auth-pending .pexam-shell{display:none!important}
  const submit=document.getElementById('pexam-auth-submit');
  const message=document.getElementById('pexam-auth-message');
  const client=window.supabaseClient;
+ if(window.GOSVTAuthRecovery&&client)window.GOSVTAuthRecovery.attach({client,formId:'pexam-auth-form',emailId:'pexam-email',messageId:'pexam-auth-message',forgotId:'pexam-forgot-password'});
  let view='login';
  function say(text,error){message.textContent=text||'';message.classList.toggle('error',!!error)}
  function setView(next){

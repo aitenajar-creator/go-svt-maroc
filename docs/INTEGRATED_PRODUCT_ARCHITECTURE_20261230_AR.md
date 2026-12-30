@@ -65,7 +65,6 @@
 - زر «سحب طلب النشر العام / إيقاف النشر» يظهر على كل مورد حتى دون وجود طلب نشر ثم يرمي خطأ.
 - حوارات `window.confirm` الحاجبة باقية في الحذف والاستيراد وفي بعض وحدات الأستاذ.
 - `teacher-public-library.js` يقرأ حتى 500 صف فقط دون ترقيم أو فرز أو تصفية سنة.
-- لم تُضف بعد استعادة كلمة المرور إلى مراجعة النشر ومساحة الهاتف والمحادثات والامتحان المهني، بينما أصبحت متاحة في مجتمع الأساتذة والمدرسة الافتراضية وفضاء التلميذ والإدارة وإدارة المؤسسة وولي الأمر وبوابة الأولياء.
 - المدرسة الافتراضية: لا تعديل للجذاذات ولا للتقويمات أو الواجبات أو الموارد، وقائمة الحضور تعتبر غير المسجل «حاضراً» عند الحفظ، وقد يفسر ذلك غياب تلميذ. حفظ الحضور يتم صفاً بصف دون معالجة فشل جزئي.
 - لوحة إدارة المجتمع تعرض الأعضاء على دفعات من 50 وتفتقر إلى إجراءات جماعية وتصدير قائمة الأعضاء.
 
@@ -156,6 +155,7 @@
 | 12 | المختبر: فهرس المحطات وزر المحطة التالية والتنقل مع حفظ التقدم على الهاتف والحاسوب | وظيفي وتجربة، آمن | منفذ ومختبر |
 | 13 | إدارة المجتمع: بحث وتصفية خادمية للأعضاء وعرض ملف العضو في حوار متاح | وظيفي، آمن | منفذ ومختبر |
 | 14 | استعادة كلمة المرور في بوابة الإدارة وإدارة المؤسسة وفضاء ولي الأمر وبوابة الأولياء | وصول وحسابات، آمن (Auth فقط) | منفذ ومختبر |
+| 15 | استعادة كلمة المرور في مساحة الهاتف والمحادثات والامتحان المهني ومراجعة النشر | وصول وحسابات، آمن (Auth فقط) | منفذ ومختبر |
 
 ## 5. قيود السلامة والموافقات
 
@@ -191,3 +191,5 @@
 - التحقق النهائي للمرحلة 12: `npm test` 553/553 ناجح؛ Playwright للـ`community-profile` و`global-navigation` و`workspace-responsive` 29/29 ناجح؛ حراس `check-site.py` و`check-basic-accessibility.py` و`check-student-catalog.py` و`check-teacher-community-security.py` و`check-migration-rls.py` و`migration-plan.py --check` و`check-seo-indexing.py` ناجحة.
 - المرحلة 13 (استعادة كلمة المرور في الإدارة والعائلة): رُبط `auth-recovery.js` مع حوار `audit-reason-dialog.js` في `admin.html/js` و`school-direction.html/js` و`school-guardian.html/js` و`parent-portal.html`، مع إظهار زر «نسيت كلمة المرور؟» بعد زر الدخول واستعمال `resetPasswordForEmail` ثم حوار تعيين كلمة مرور جديدة عند العودة برابط الاستعادة. بقيت نماذج الدخول والصلاحيات كما هي دون أي تعديل على قاعدة البيانات أو RLS أو Storage أو Edge Functions، ورُفعت إصدارات السكربتات المعدلة لكسر التخزين المؤقت. أُضيف اختبار بنيوي في `tests/auth-recovery.test.cjs` يغطي الصفحات الأربع وترتيب تحميل الحوار والمساعد.
 - التحقق النهائي للمرحلة 13: `npm test` 554/554 ناجح؛ Playwright للـ`workspace-responsive` و`global-navigation` و`mobile-app-workspace` 29/29 ناجح؛ حراس `check-site.py` و`check-basic-accessibility.py` و`check-student-catalog.py` و`check-teacher-community-security.py` و`check-migration-rls.py` و`migration-plan.py --check` و`check-seo-indexing.py` ناجحة.
+- المرحلة 14 (استعادة كلمة المرور في بقية بوابات الدخول): رُبط `auth-recovery.js` في `mobile-app.html` و`chat.html` و`professional-exam/index.html` و`teacher-publication-admin.html`، مع تحميل `audit-reason-dialog.js` قبل المساعد في كل صفحة، وتوصيل `formId/emailId/messageId/forgotId` المناسبة داخل السكربت المضمن أو وحدة التحكم. في مراجعة النشر استُعمل `client:db` الخاص بمجتمع الأساتذة دون أي تغيير على Edge Functions أو RLS أو Storage أو قاعدة البيانات. أُضيف اختبار بنيوي في `tests/auth-recovery.test.cjs` يغطي الصفحات الأربع وترتيب السكربتات.
+- التحقق النهائي للمرحلة 14: `npm test` 555/555 ناجح؛ Playwright للـ`chat-messaging` و`mobile-app` و`mobile-app-workspace` 12/12 ناجح، وللـ`auth-recovery` و`workspace-responsive` و`global-navigation` 27/27 ناجح؛ حراس `check-site.py` و`check-basic-accessibility.py` و`check-student-catalog.py` و`check-teacher-community-security.py` و`check-migration-rls.py` و`migration-plan.py --check` و`check-seo-indexing.py` ناجحة.

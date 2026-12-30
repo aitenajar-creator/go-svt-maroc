@@ -76,8 +76,10 @@ window.addEventListener('unhandledrejection',event=>showChatBootError(event.reas
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/supabase-config.js?v=20261125-review1"></script><script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script><script src="/language-system.js?v=20261230-shared-language-v1" defer></script>
+<script src="/audit-reason-dialog.js?v=20261230-audit-dialog-v2"></script>
+<script src="/auth-recovery.js?v=20261230-password-recovery-v1"></script>
 <script>
-(()=>{'use strict';const $=id=>document.getElementById(id),db=window.supabaseClient;let user=null,sessionEpoch=0,sendingMessage=false,active=null,activeGroup=null,channel=null,channelSubscribed=false,threadLoadToken=0,conversations=[],groups=[],searchTerm='',typingStopTimer=null,remoteTypingTimer=null,lastTypingAt=0,remoteTyping=false,currentMessageRows=[],messageSearch='',contactsMode=false,availableContacts=[],hasOlderMessages=false,loadingOlderMessages=false,currentReadIds=new Set();
+(()=>{'use strict';const $=id=>document.getElementById(id),db=window.supabaseClient;if(window.GOSVTAuthRecovery&&db)window.GOSVTAuthRecovery.attach({client:db,formId:'login-form',emailId:'email',messageId:'login-status',forgotId:'chat-forgot-password'});let user=null,sessionEpoch=0,sendingMessage=false,active=null,activeGroup=null,channel=null,channelSubscribed=false,threadLoadToken=0,conversations=[],groups=[],searchTerm='',typingStopTimer=null,remoteTypingTimer=null,lastTypingAt=0,remoteTyping=false,currentMessageRows=[],messageSearch='',contactsMode=false,availableContacts=[],hasOlderMessages=false,loadingOlderMessages=false,currentReadIds=new Set();
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const status=s=>$('status').textContent=s||'';
 function peerId(c){return c.participant_one===user.id?c.participant_two:c.participant_one;}

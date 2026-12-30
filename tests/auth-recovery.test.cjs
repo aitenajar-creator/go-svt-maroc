@@ -72,3 +72,25 @@ test('administration and family portals load recovery helper before their contro
     for (const id of ids) assert.ok(js.includes("'" + id + "'") || js.includes('"' + id + '"'), controller + ' must wire ' + id);
   }
 });
+
+test('mobile, chat, professional exam and publication review portals wire recovery helper', () => {
+  const pages = [
+    ['mobile-app.html', "formId:'login-form'", "emailId:'email'", "messageId:'login-status'", "forgotId:'mobile-app-forgot-password'"],
+    ['chat.html', "formId:'login-form'", "emailId:'email'", "messageId:'login-status'", "forgotId:'chat-forgot-password'"],
+    ['professional-exam/index.html', "formId:'pexam-auth-form'", "emailId:'pexam-email'", "messageId:'pexam-auth-message'", "forgotId:'pexam-forgot-password'"],
+    ['teacher-publication-admin.html', "formId:'login'", "emailId:'email'", "messageId:'status'", "forgotId:'tpub-forgot-password'"]
+  ];
+  for (const [page, ...markers] of pages) {
+    const html = read(page);
+    const helperIndex = html.indexOf('auth-recovery.js');
+    const dialogIndex = html.indexOf('audit-reason-dialog.js');
+    assert.ok(helperIndex > 0, page + ' must load auth-recovery.js');
+    assert.ok(dialogIndex > 0 && dialogIndex < helperIndex, page + ' must load the audit dialog before recovery');
+    const code = page === 'teacher-publication-admin.html' ? read('teacher-publication-admin.js') : html;
+    assert.ok(code.includes('GOSVTAuthRecovery.attach({'), page + ' must call attach');
+    for (const marker of markers) assert.ok(code.includes(marker), page + ' must wire ' + marker);
+    if (page === 'teacher-publication-admin.html') {
+      assert.ok(html.indexOf('auth-recovery.js') < html.indexOf('teacher-publication-admin.js'), 'publication helper must load before its controller');
+    }
+  }
+});

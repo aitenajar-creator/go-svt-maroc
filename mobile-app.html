@@ -84,10 +84,13 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/supabase-config.js?v=20261125-review1"></script>
+<script src="/audit-reason-dialog.js?v=20261230-audit-dialog-v2"></script>
+<script src="/auth-recovery.js?v=20261230-password-recovery-v1"></script>
 
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),client=window.supabaseClient;
+if(window.GOSVTAuthRecovery&&client)window.GOSVTAuthRecovery.attach({client,formId:'login-form',emailId:'email',messageId:'login-status',forgotId:'mobile-app-forgot-password'});
 let installPrompt=null,currentUser=null,currentProfile=null,currentRoleSet=new Set(),currentCanAccessFinance=false,notificationChannel=null,chatLoadTimer=null,sessionLoadGeneration=0,latestNotifications=[],platformAnnouncementsAvailable=false,platformContactNotificationsAvailable=false;
 const roles={student:'تلميذ(ة)',teacher:'أستاذ(ة)',parent:'ولي الأمر',guardian:'ولي الأمر',admin:'الإدارة',school_admin:'إدارة المؤسسة',schoolAdmin:'إدارة المؤسسة',financeManager:'المسؤول المالي'};
 const tile=(icon,title,desc,url,disabled=false)=>'<a class="tile'+(disabled?' disabled':'')+'" '+(disabled?'aria-disabled="true"':'href="'+url+'"')+'><span class="ico">'+icon+'</span><strong>'+esc(title)+'</strong><small>'+esc(desc)+'</small></a>';
