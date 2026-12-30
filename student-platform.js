@@ -63,15 +63,37 @@
   }
   function schedule(){if(renderScheduled)return;renderScheduled=true;requestAnimationFrame(()=>{renderScheduled=false;if(store?.current()&&container?.querySelector('.gs-learning-platform'))renderView();});}
   function navigate(next){if(!NAV.some(x=>x[0]===next))return;uiRevision++;view=next;store.preference('view',view);container.querySelector('.gs-learning-platform')?.classList.remove('sp-sidebar-open');container.querySelector('.sp-mobile-menu')?.setAttribute('aria-expanded','false');container.querySelector('[data-sp-breadcrumb]').textContent=NAV.find(x=>x[0]===view)[1];container.querySelectorAll('.sp-nav button').forEach(el=>{el.setAttribute('aria-current',el.dataset.spRoute===view?'page':'false');el.querySelector('.sp-nav-dot')?.remove();if(el.dataset.spRoute===view){const dot=document.createElement('span');dot.className='sp-nav-dot';el.append(dot);}});renderView();window.scrollTo({top:0,behavior:'instant'});}
+  function focusTarget(el,main){
+    if(!el||!main||!main.contains(el))return null;
+    if(el.dataset?.spFocus)return {selector:'[data-sp-focus="'+CSS.escape(el.dataset.spFocus)+'"]'};
+    if(el.id)return {selector:'#'+CSS.escape(el.id)};
+    if(el.dataset?.spAction){
+      const base='[data-sp-action="'+CSS.escape(el.dataset.spAction)+'"]';
+      if(el.dataset.id){const scoped=base+'[data-id="'+CSS.escape(el.dataset.id)+'"]';if(main.querySelectorAll(scoped).length===1)return {selector:scoped};}
+      if(main.querySelectorAll(base).length===1)return {selector:base};
+    }
+    const path=[];let node=el;
+    while(node&&node!==main){
+      if(!node.tagName)return null;
+      let index=1,sibling=node.previousElementSibling;
+      while(sibling){if(sibling.tagName===node.tagName)index+=1;sibling=sibling.previousElementSibling;}
+      path.unshift(node.tagName.toLowerCase()+':nth-of-type('+index+')');
+      node=node.parentElement;
+    }
+    return path.length?{selector:'#sp-main > '+path.join(' > ')}:null;
+  }
   function renderView(){
     const main=container?.querySelector('#sp-main');if(!main||!store?.current())return;
-    const focus=document.activeElement?.dataset.spFocus;
+    const active=document.activeElement;
+    const focus=active?.dataset?.spFocus;
+    const focusSelector=focus?null:focusTarget(active,main);
     const userName=container.querySelector('.sp-user strong');if(userName)userName.textContent=store.state.profile.name;
     const avatar=container.querySelector('.sp-avatar');if(avatar)avatar.textContent=Array.from(store.state.profile.name)[0]||'م';
     const content=!store.state.ready?'<div class="sp-loading">نجهّز مساحتك حسب المستوى والمسلك المسجّلين…</div><div class="sp-grid-two"><div class="sp-skeleton"></div><div class="sp-skeleton"></div></div>':({dashboard:dashboard,learning:learning,library:library,labs:labs,quizzes:quizzes,exams:papers,planner:planner,notes:notes,progress:progress,classroom:classroom}[view]||dashboard)();
     const sync=window.StudentAccount?.getSyncStatus?.();
     main.innerHTML=(sync?.phase==='partial'?'<div class="sp-notice">'+I('cloud')+' بعض بيانات الحساب لم تكتمل مزامنتها. يمكنك العمل محليًا وإعادة المحاولة. <button type="button" class="sp-text-link" data-gs-sync-retry>إعادة المحاولة</button></div>':'')+(store.state.errors.includes('catalog')?'<div class="sp-notice">تعذر تحميل الفهرس. '+btn('إعادة المحاولة','refresh')+'</div>':'')+(exams?.getActive()?'<div class="sp-notice">'+I('clock')+' لديك محاولة موقّتة قيد الإنجاز. <b data-active-exam-time dir="ltr"></b>'+btn('استكمال المحاولة','resume')+'</div>':'')+content+'<footer class="sp-footer-note"><span>GO SVT Maroc · تعلّم بفهم، وتقدّم بثقة.</span><span>'+(window.GoSVTPlatformPreview?'معاينة محلية · لا بيانات أو نقط إنتاجية':'بيانات مساحتك تخص حسابك · المؤشرات للتعلّم الذاتي')+'</span></footer>';
     if(focus)main.querySelector('[data-sp-focus="'+CSS.escape(focus)+'"]')?.focus();
+    else if(focusSelector)main.querySelector(focusSelector.selector)?.focus();
     if(view==='classroom'&&store.client)window.GoSVTClassroom?.mount?.();
     scopeLayout();
   }

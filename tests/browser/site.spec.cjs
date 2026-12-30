@@ -81,6 +81,18 @@ test('login, token refresh and logout use the new learning platform',async({page
   await expect(page.locator('#student-space-content .gs-learning-platform')).toHaveCount(0);
 });
 
+test('platform data refresh keeps keyboard focus on the active control',async({page})=>{
+  await isolate(page,{signedIn:true});
+  await page.goto('/index.html#student-space');
+  const platform=page.locator('#student-space-content .gs-learning-platform');
+  await expect(platform).toBeVisible();
+  const selector='#sp-main [data-sp-action="route"][data-view="learning"]';
+  await platform.locator(selector).first().focus();
+  await expect(platform.locator(selector).first()).toBeFocused();
+  await page.evaluate(()=>window.GoSVTStudentPlatform.refresh());
+  await expect(platform.locator(selector).first()).toBeFocused();
+});
+
 test('partial cloud failure retains quiz history and offers retry',async({page})=>{
   await isolate(page,{signedIn:true,failTable:'student_learning_state'});
   await page.goto('/index.html#student-space');

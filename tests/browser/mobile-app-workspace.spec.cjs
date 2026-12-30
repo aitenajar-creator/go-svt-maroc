@@ -45,6 +45,23 @@ test('workspace keeps one language selector and translates the sign-in interface
  await expect(page.locator('#login-button')).toHaveText('الدخول إلى التطبيق');
 });
 
+test('workspace language switch uses the shared translator for workspace-only labels',async({page})=>{
+ await prepareGuestWorkspace(page);
+ await page.setViewportSize({width:1280,height:900});
+ await page.goto('/mobile-app.html');
+ await expect(page.locator('#workspace-language')).toHaveCount(1);
+ await page.locator('#workspace-language').selectOption('en');
+ await expect(page.locator('html')).toHaveAttribute('lang','en');
+ await expect(page.locator('#login-button')).toHaveText('Open platform');
+ await expect(page.locator('.side-foot')).toContainText('Together for a connected, successful school');
+ await expect(page.locator('.side-foot')).toContainText('Education platform');
+ await page.locator('#workspace-language').selectOption('fr');
+ await expect(page.locator('.side-foot')).toContainText('Ensemble pour une école connectée et performante');
+ await page.locator('#workspace-language').selectOption('ar');
+ await expect(page.locator('#login-button')).toHaveText('الدخول إلى التطبيق');
+ await expect(page.locator('.side-foot')).toContainText('معاً من أجل مدرسة متصلة وناجحة');
+});
+
 test('guest workspace does not expose authenticated sidebar navigation',async({page})=>{
  await prepareGuestWorkspace(page);
  await page.setViewportSize({width:390,height:844});

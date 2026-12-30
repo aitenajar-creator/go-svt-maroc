@@ -35,11 +35,11 @@ class Handler(SimpleHTTPRequestHandler):
             return
         if path in {"supabase-config.js", "teacher-community-config.js"}:
             config_path = ROOT / "config.local.json"
-            config = json.loads(config_path.read_text()) if config_path.exists() else {}
+            config = json.loads(config_path.read_text(encoding="utf-8")) if config_path.exists() else {}
             public_config = {key: config.get(key, "") for key in (
                 "supabaseUrl", "supabasePublishableKey", "teacherSupabaseUrl", "teacherSupabasePublishableKey")}
             prefix = "window.GoSVTRuntimeConfig=" + json.dumps(public_config) + ";\n"
-            self.reply(prefix + (ROOT / path).read_text(), "application/javascript; charset=utf-8")
+            self.reply(prefix + (ROOT / path).read_text(encoding="utf-8"), "application/javascript; charset=utf-8")
             return
         super().do_GET()
     def do_HEAD(self):

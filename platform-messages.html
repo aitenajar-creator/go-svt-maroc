@@ -45,7 +45,7 @@
 </div><div class="actions"><button class="primary" type="submit" data-lang-ar="إرسال الرد" data-lang-fr="Envoyer la réponse" data-lang-en="Send reply">إرسال الرد</button><span id="reply-status" class="status"></span></div></form></section>
 <div id="no-thread" class="empty" data-lang-ar="اختر محادثة من القائمة، أو ابدأ تواصلاً جديداً إذا كنت تملك الصلاحية." data-lang-fr="Choisissez une conversation ou démarrez un nouvel échange si vous en avez l’autorisation." data-lang-en="Choose a conversation or start a new one if you have permission.">اختر محادثة من القائمة، أو ابدأ تواصلاً جديداً إذا كنت تملك الصلاحية.</div>
 </div></section></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/supabase-config.js?v=20261222-platform-messaging"></script><script src="/language-system.js?v=20261210-english-dictionary-v14" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/supabase-config.js?v=20261222-platform-messaging"></script><script src="/language-system.js?v=20261230-shared-language-v1" defer></script>
 <script>
 (()=>{'use strict';const $=id=>document.getElementById(id),db=window.supabaseClient;let user=null,canSend=false,threads=[],schools=[],activeId=null,poll=null;
 const lang=()=>{const x=window.GOSVTLanguage?.get?.();return ['ar','fr','en'].includes(x)?x:(document.documentElement.lang||'ar');};

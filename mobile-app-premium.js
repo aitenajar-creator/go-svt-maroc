@@ -42,7 +42,7 @@ const syncWorkspaceState=()=>document.body.classList.toggle('workspace-authentic
 syncWorkspaceState();
 if(dashboard&&'MutationObserver' in window)new MutationObserver(syncWorkspaceState).observe(dashboard,{attributes:true,attributeFilter:['class']});
 const side=document.createElement('aside');side.id='premium-sidebar';
-side.innerHTML='<div class="side-brand"><span class="side-mark" aria-hidden="true"><img src="/assets/brand/microscope-generated.jpg" alt=""></span><span class="side-name">GO SVT Maroc<small>SCIENCE · LEARNING · PROGRESS</small></span></div><nav aria-label="Main navigation"><button class="active" data-premium-view="home"><span class="side-icon" aria-hidden="true">⌂</span><span>الرئيسية</span></button><button data-premium-view="school"><span class="side-icon" aria-hidden="true">🏫</span><span>المدرسة</span></button><button data-premium-view="chats"><span class="side-icon" aria-hidden="true">💬</span><span>المحادثات</span></button><button data-premium-view="notifications"><span class="side-icon" aria-hidden="true">🔔</span><span>التنبيهات</span><span id="premium-notification-badge" class="side-badge hidden">0</span></button><button data-premium-view="account"><span class="side-icon" aria-hidden="true">👤</span><span>حسابي</span></button></nav><div class="side-foot">معاً من أجل مدرسة متصلة وناجحة<br>GO SVT Maroc · منصة تربوية</div>';
+side.innerHTML='<div class="side-brand"><span class="side-mark" aria-hidden="true"><img src="/assets/brand/microscope-generated.jpg" alt=""></span><span class="side-name">GO SVT Maroc<small>SCIENCE · LEARNING · PROGRESS</small></span></div><nav aria-label="Main navigation"><button class="active" data-premium-view="home"><span class="side-icon" aria-hidden="true">⌂</span><span>الرئيسية</span></button><button data-premium-view="school"><span class="side-icon" aria-hidden="true">🏫</span><span>المدرسة</span></button><button data-premium-view="chats"><span class="side-icon" aria-hidden="true">💬</span><span>المحادثات</span></button><button data-premium-view="notifications"><span class="side-icon" aria-hidden="true">🔔</span><span>التنبيهات</span><span id="premium-notification-badge" class="side-badge hidden">0</span></button><button data-premium-view="account"><span class="side-icon" aria-hidden="true">👤</span><span>حسابي</span></button></nav><div class="side-foot">معاً من أجل مدرسة متصلة وناجحة<br>GO SVT Maroc · <span>منصة تربوية</span></div>';
 document.body.insertBefore(side,main);
 const toolbar=document.createElement('div');toolbar.id='premium-toolbar';toolbar.innerHTML='<div class="search-wrap"><span class="search-icon">⌕</span><input id="workspace-search" type="search" placeholder="ابحث عن خدمة أو فضاء..." aria-label="بحث"></div><select id="workspace-language" aria-label="Language"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select>';
 const top=main.querySelector('.top');top.appendChild(toolbar);
@@ -50,17 +50,21 @@ const user=document.createElement('span');user.className='tool-user';user.textCo
 const nav=side.querySelector('nav');
 nav.addEventListener('click',e=>{const b=e.target.closest('[data-premium-view]');if(!b)return;document.querySelector('.app-nav [data-view="'+b.dataset.premiumView+'"]')?.click();nav.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));});
 document.querySelector('.app-nav')?.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;nav.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x.dataset.premiumView===b.dataset.view));});
-document.getElementById('workspace-language').addEventListener('change',e=>applyLanguage(e.target.value));
+const workspaceLanguage=document.getElementById('workspace-language');
+const sharedLanguage=!!(window.GOSVTLanguage&&typeof window.GOSVTLanguage.set==='function');
+if(sharedLanguage){workspaceLanguage.value=window.GOSVTLanguage.get();workspaceLanguage.addEventListener('change',()=>window.GOSVTLanguage.set(workspaceLanguage.value));workspaceLanguage.dataset.gosvtLanguageBound='true';}
+else workspaceLanguage.addEventListener('change',e=>{applyLanguage(e.target.value);try{localStorage.setItem('gosvt-app-language',e.target.value);}catch(_){}});
 const search=document.getElementById('workspace-search');
 const searchStatus=document.createElement('p');searchStatus.id='workspace-search-status';searchStatus.className='search-status';searchStatus.setAttribute('role','status');searchStatus.setAttribute('aria-live','polite');searchStatus.hidden=true;
 document.getElementById('school-view')?.insertBefore(searchStatus,document.getElementById('tiles'));
-const runSearch=()=>{const q=search.value.trim().toLocaleLowerCase();const tiles=[...document.querySelectorAll('#tiles .tile')];let count=0;tiles.forEach(tile=>{const match=!q||tile.textContent.toLocaleLowerCase().includes(q);tile.hidden=!match;if(match)count++;});searchStatus.hidden=!q;searchStatus.textContent=q?(count?`عدد الخدمات المطابقة: ${count}`:'لا توجد خدمة مطابقة. جرّب كلمة أخرى أو امسح البحث.') :'';if(q)document.querySelector('.app-nav [data-view="school"]')?.click();};
+const runSearch=()=>{const q=search.value.trim().toLocaleLowerCase();const tiles=[...document.querySelectorAll('#tiles .tile')];let count=0;tiles.forEach(tile=>{const match=!q||tile.textContent.toLocaleLowerCase().includes(q);tile.hidden=!match;if(match)count++;});searchStatus.hidden=!q;searchStatus.textContent=q?(count?`عدد الخدمات المطابقة: ${count}`:'لا توجد خدمة مطابقة. جرّب كلمة أخرى أو امسح البحث.') :'';if(q){const schoolTab=document.querySelector('.app-nav [data-view="school"]');if(schoolTab&&!schoolTab.classList.contains('active'))schoolTab.click();}};
 search.addEventListener('input',runSearch);
 search.addEventListener('keydown',e=>{if(e.key==='Escape'){search.value='';runSearch();search.blur();}});
+if(!sharedLanguage){
 const observer=new MutationObserver(records=>{if(language==='ar')return;for(const r of records){if(r.type==='childList')r.addedNodes.forEach(n=>{if(n.nodeType===Node.ELEMENT_NODE)translateText(n);else if(n.nodeType===Node.TEXT_NODE){if(!originals.has(n))originals.set(n,n.nodeValue);const source=originals.get(n),t=source.trim(),v=dict[language]?.[t];n.nodeValue=v!==undefined?source.replace(t,v):source;}});}});
 observer.observe(document.body,{subtree:true,childList:true,characterData:false});
-const initial=localStorage.getItem('gosvt-app-language');if(['ar','fr','en'].includes(initial)){document.getElementById('workspace-language').value=initial;applyLanguage(initial);}
-document.getElementById('workspace-language').addEventListener('change',e=>localStorage.setItem('gosvt-app-language',e.target.value));
+const initial=localStorage.getItem('gosvt-app-language');if(['ar','fr','en'].includes(initial)){workspaceLanguage.value=initial;applyLanguage(initial);}
+}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});else setup();
 })();
