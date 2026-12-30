@@ -55,7 +55,7 @@ test('administration pages load the shared dialog before their controller script
 
 test('remaining workspace and classroom pages replace native confirms with the shared dialog', () => {
   const pages = [
-    ['index.html', ['student-platform.js', 'teacher-classroom.js']],
+    ['index.html', ['student-platform-exams.js', 'student-platform.js', 'teacher-classroom.js']],
     ['teacher-school.html', ['teacher-school.js']],
     ['teacher-community.html', ['teacher-community.js']]
   ];
@@ -70,7 +70,7 @@ test('remaining workspace and classroom pages replace native confirms with the s
     }
   }
 
-  const modules = ['student-platform.js', 'teacher-classroom.js', 'teacher-school.js', 'teacher-community.js'];
+  const modules = ['student-platform.js', 'student-platform-exams.js', 'teacher-classroom.js', 'teacher-school.js', 'teacher-community.js'];
   for (const file of modules) {
     const source = read(file);
     assert.match(source, /GOSVTAuditDialog\.confirm\(/, file + ' must use the shared confirm dialog');

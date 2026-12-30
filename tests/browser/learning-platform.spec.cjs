@@ -137,3 +137,61 @@ test('deleting a learner note uses the non-blocking confirmation dialog and pres
   await expect.poll(() => page.evaluate(() => (window.StudentSpace.getProfileData(window.StudentAccount.activeProfileId()).notes || []).length)).toBe(0);
   await expect(page.locator('#sp-dialog')).not.toBeVisible();
 });
+
+test('quizzes link back to their lesson and the dashboard recommends a practice', async ({ page }) => {
+  await prepare(page);
+  await page.goto('/index.html#student-space');
+  await page.locator('#gs-l-email').fill('student@fixture.invalid');
+  await page.locator('#gs-l-pwd').fill('fixture-password');
+  await page.locator('form[data-form="login"] button[type="submit"]').click();
+  await expect.poll(() => page.evaluate(() => window.StudentAccount?.getSyncStatus().phase)).toBe('ready');
+  const workspace = page.locator('#student-space-content');
+  await expect(workspace.locator('.gs-learning-platform')).toBeVisible();
+
+  const dashboardRecommendation = workspace.locator('.sp-panel').filter({ hasText: 'اختبار صغير، فهم أعمق' });
+  await expect(dashboardRecommendation).toContainText('لم تجرّب هذا التدريب بعد');
+  await dashboardRecommendation.locator('[data-sp-action="practice"]').click();
+  const exam = page.locator('#sp-dialog');
+  await expect(exam.locator('[data-exam-finish]')).toBeVisible();
+  await exam.locator('[data-sp-close]').click();
+
+  await workspace.locator('.sp-nav [data-sp-route="quizzes"]').click();
+  const firstCard = workspace.locator('.sp-assessment-card').filter({ hasText: 'مرتبط بدرس' }).first();
+  await expect(firstCard).toBeVisible();
+  await expect(firstCard).toContainText('فتح الدرس');
+  await firstCard.locator('[data-sp-action="open"]').click();
+  await expect(page.locator('#sp-dialog')).toContainText('أنهيت هذا الدرس');
+});
+
+test('finishing practice with unanswered questions uses the shared confirmation dialog', async ({ page }) => {
+  await prepare(page);
+  await page.goto('/index.html#student-space');
+  await page.locator('#gs-l-email').fill('student@fixture.invalid');
+  await page.locator('#gs-l-pwd').fill('fixture-password');
+  await page.locator('form[data-form="login"] button[type="submit"]').click();
+  await expect.poll(() => page.evaluate(() => window.StudentAccount?.getSyncStatus().phase)).toBe('ready');
+  const workspace = page.locator('#student-space-content');
+  await workspace.locator('.sp-nav [data-sp-route="quizzes"]').click();
+  const firstCard = workspace.locator('.sp-assessment-card').filter({ hasText: 'أسئلة' }).first();
+  await firstCard.locator('[data-sp-action="practice"]').click();
+
+  const exam = page.locator('#sp-dialog');
+  await expect(exam.locator('input[name="sp-answer"][value="0"]')).toBeVisible();
+  await exam.locator('input[name="sp-answer"][value="0"]').check();
+  await exam.locator('[data-exam-finish]').click();
+
+  const confirmDialog = page.locator('dialog.gosvt-audit-dialog');
+  await expect(confirmDialog).toBeVisible();
+  await expect(confirmDialog).toContainText('تأكيد إنهاء المحاولة');
+  await expect(confirmDialog).toContainText('دون إجابة');
+  await confirmDialog.locator('.gosvt-audit-dialog-cancel').click();
+  await expect(confirmDialog).toHaveCount(0);
+  await expect(exam.locator('[data-exam-finish]')).toBeVisible();
+
+  await exam.locator('[data-exam-finish]').click();
+  await expect(confirmDialog).toBeVisible();
+  await confirmDialog.locator('.gosvt-audit-dialog-confirm').click();
+  await expect(confirmDialog).toHaveCount(0);
+  await expect(exam.locator('[data-result-close]')).toBeVisible();
+  await expect(exam).toContainText('نتيجة تدريب ذاتي');
+});

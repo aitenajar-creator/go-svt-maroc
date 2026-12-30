@@ -108,7 +108,14 @@
     async function finish(automatic){
       if(!active||active.finishing||!store.current())return;
       const unanswered=active.questions.filter(q=>!Number.isInteger(active.answers[q.id])).length;
-      if(!automatic&&unanswered&&!window.confirm('بقي '+unanswered+' سؤالًا دون إجابة. هل تريد إنهاء المحاولة؟'))return;
+      const attemptId=active.id;
+      if(!automatic&&unanswered){
+        if(!window.GOSVTAuditDialog||typeof window.GOSVTAuditDialog.confirm!=='function')return;
+        active.finishing=true;
+        const confirmed=await window.GOSVTAuditDialog.confirm({title:'تأكيد إنهاء المحاولة',message:'بقي '+unanswered+' سؤالًا دون إجابة. هل تريد إنهاء المحاولة؟',cancelLabel:'إلغاء',confirmLabel:'إنهاء المحاولة'});
+        if(!same(attemptId))return;
+        if(!confirmed){active.finishing=false;return;}
+      }
       active.finishing=true;const attempt=active,intent=ui.intent?.();
       body?.querySelectorAll('input,button').forEach(el=>el.disabled=true);
       status('جارٍ التصحيح…');
