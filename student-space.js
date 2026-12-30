@@ -1014,8 +1014,11 @@
         if (!canTrack()) return false;
         const profileData = getProfileData(currentProfileId);
         const lessons = profileData.progress.lessons;
-        if (!Object.prototype.hasOwnProperty.call(lessons, lessonId)) return false;
-        const entry = lessons[lessonId];
+        const normalized = normalizeItemKey(lessonId);
+        const candidates = [normalized, String(lessonId == null ? '' : lessonId), normalized ? '/' + normalized : ''];
+        const key = candidates.find(candidate => candidate && Object.prototype.hasOwnProperty.call(lessons, candidate));
+        if (!key) return false;
+        const entry = lessons[key];
         // Keep malformed legacy records untouched instead of throwing or
         // replacing them while marking a lesson complete.
         if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return false;

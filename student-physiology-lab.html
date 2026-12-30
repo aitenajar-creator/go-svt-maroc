@@ -89,7 +89,7 @@ respiratory:{title:'Appareil respiratoire',stages:[
 }
 };
 const labels={ar:{back:'العودة إلى مساحة التلميذ',title:'مختبر وظائف الأعضاء',subtitle:'اكتشف مسار الغذاء وتبادل الغازات خطوة بخطوة.',digestive:'الجهاز الهضمي',respiratory:'الجهاز التنفسي',stage:'المرحلة',remember:'تذكّر:',journey:'مراحل الرحلة',choose:'اختر مرحلة لقراءة دورها، أو استخدم زري السابق والتالي.',prev:'السابق',next:'التالي',done:'اكتملت الرحلة',quizTitle:'اختبر فهمك',question:'السؤال',of:'من',score:'النقاط',correct:'إجابة صحيحة! أحسنت.',incorrect:'ليست الإجابة الصحيحة. حاول فهم التفسير.',nextQuestion:'السؤال التالي',finish:'عرض النتيجة',restart:'إعادة الاختبار',result:'نتيجتك',outOf:'من'},fr:{back:'Retour à l’espace élève',title:'Laboratoire de physiologie',subtitle:'Découvrez le trajet des aliments et les échanges gazeux étape par étape.',digestive:'Appareil digestif',respiratory:'Appareil respiratoire',stage:'Étape',remember:'À retenir :',journey:'Étapes du parcours',choose:'Choisissez une étape ou utilisez les boutons précédent et suivant.',prev:'Précédent',next:'Suivant',done:'Parcours terminé',quizTitle:'Vérifiez vos acquis',question:'Question',of:'sur',score:'Score',correct:'Bonne réponse ! Bravo.',incorrect:'Ce n’est pas la bonne réponse. Lisez l’explication.',nextQuestion:'Question suivante',finish:'Voir le résultat',restart:'Recommencer',result:'Votre résultat',outOf:'sur'}};
-let lang='ar',system='digestive',index=0,quizIndex=0,quizScore=0,quizAnswered=false;
+let lang='ar',system='digestive',index=0,quizIndex=0,quizScore=0,quizAnswered=false,quizSelected=-1;
 const $=id=>document.getElementById(id);
 function t(k){return labels[lang][k]}
 function render(){
@@ -130,6 +130,10 @@ const quizData={
   ]
  }
 };
+function paintQuizAnswer(options,q,selected){
+ Array.from(options.children).forEach((item,n)=>{item.disabled=true;if(n===q.a)item.classList.add('correct');else if(n===selected)item.classList.add('wrong')});
+ $('quiz-feedback').textContent=(selected===q.a?t('correct'):t('incorrect'))+' '+q.e;
+}
 function renderQuiz(){
  const questions=quizData[lang][system],q=questions[quizIndex];
  const options=$('quiz-options');options.replaceChildren();
@@ -147,26 +151,25 @@ function renderQuiz(){
  q.o.forEach((choice,i)=>{
   const b=document.createElement('button');b.type='button';b.className='quiz-option';b.textContent=choice;
   b.addEventListener('click',()=>{
-   if(quizAnswered)return;quizAnswered=true;
-   const correct=i===q.a;if(correct)quizScore++;
-   Array.from(options.children).forEach((item,n)=>{item.disabled=true;if(n===q.a)item.classList.add('correct');else if(n===i)item.classList.add('wrong')});
-   $('quiz-feedback').textContent=(correct?t('correct'):t('incorrect'))+' '+q.e;
+   if(quizAnswered)return;quizAnswered=true;quizSelected=i;
+   if(i===q.a)quizScore++;
+   paintQuizAnswer(options,q,i);
    $('quiz-score').textContent=t('score')+': '+quizScore;
    $('quiz-next').disabled=false;
   });
   options.append(b);
  });
- $('quiz-feedback').textContent='';
  $('quiz-next').textContent=quizIndex===questions.length-1?t('finish'):t('nextQuestion');
- $('quiz-next').disabled=true;
+ if(quizAnswered&&quizSelected>=0){paintQuizAnswer(options,q,quizSelected);$('quiz-next').disabled=false;}
+ else{$('quiz-feedback').textContent='';$('quiz-next').disabled=true;}
 }
 
-document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;quizIndex=0;quizScore=0;quizAnswered=false;render()}));
-document.querySelectorAll('[data-system]').forEach(b=>b.addEventListener('click',()=>{system=b.dataset.system;index=0;quizIndex=0;quizScore=0;quizAnswered=false;render()}));
+document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;quizIndex=0;quizScore=0;quizAnswered=false;quizSelected=-1;render()}));
+document.querySelectorAll('[data-system]').forEach(b=>b.addEventListener('click',()=>{system=b.dataset.system;index=0;quizIndex=0;quizScore=0;quizAnswered=false;quizSelected=-1;render()}));
 $('quiz-next').addEventListener('click',()=>{
  const questions=quizData[lang][system];
  if(quizIndex>=questions.length){quizIndex=0;quizScore=0;}else if(quizIndex<questions.length-1){quizIndex++;}else{quizIndex=questions.length;}
- quizAnswered=false;renderQuiz();
+ quizAnswered=false;quizSelected=-1;renderQuiz();
 });
 $('prev').addEventListener('click',()=>{if(index>0){index--;render()}});
 $('next').addEventListener('click',()=>{const max=data[lang][system].stages.length-1;if(index<max){index++;render()}});
