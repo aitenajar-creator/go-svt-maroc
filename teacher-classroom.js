@@ -346,14 +346,29 @@
   }
   function mount() {
     const root=document.getElementById(rootId);
+    const existing=root?root.querySelector('#gs-classroom'):null;
     const account=window.StudentAccount;
-    if(!root||!account||!account.isReady()||!account.isLoggedIn()) return;
+    if(!root||!account||!account.isReady()||!account.isLoggedIn()){
+      if(existing)existing.remove();
+      mountedFor=null;
+      return;
+    }
     const p=account.getProfile();
-    if(!p||!['student','teacher','admin'].includes(p.role)) return;
-    if(root.querySelector('#gs-classroom')) return;
+    if(!p||!['student','teacher','admin'].includes(p.role)){
+      if(existing)existing.remove();
+      mountedFor=null;
+      return;
+    }
+    const activeUser=typeof account.getUser==='function'?account.getUser():null;
+    const key=((activeUser&&activeUser.id)||p.id||'')+':'+p.role;
+    if(existing){
+      if(mountedFor===key) return;
+      existing.remove();
+    }
+    mountedFor=key;
     root.insertAdjacentHTML('beforeend',panelShell(p.role));
     styles();
-    load(p).catch(err=>{const el=document.getElementById('gs-cl-content');if(el)el.innerHTML=`<p class="gs-cl-msg">${esc(err.message||tr('تعذر تحميل القسم.','Impossible de charger la classe.'))}</p>`;});
+    load(p).catch(err=>{if(mountedFor!==key)return;const el=document.getElementById('gs-cl-content');if(el)el.innerHTML=`<p class="gs-cl-msg">${esc(err.message||tr('تعذر تحميل القسم.','Impossible de charger la classe.'))}</p>`;});
   }
 
   async function load(profile) {
@@ -1417,7 +1432,7 @@
     const button=e.target.closest&&e.target.closest('#gs-classroom [data-action]');
     if(button){e.preventDefault();act(button);}
   });
-  document.addEventListener('gosvt:auth-changed',()=>{mountedFor=null;setTimeout(mount,0);});
+  document.addEventListener('gosvt:auth-changed',()=>{mountedFor=null;const panel=document.querySelector('#gs-classroom');if(panel)panel.remove();setTimeout(mount,0);});
   const observer=new MutationObserver(()=>mount());
   function start(){const root=document.getElementById(rootId);if(root)observer.observe(root,{childList:true});mount();}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
