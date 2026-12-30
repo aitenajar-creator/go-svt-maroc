@@ -181,3 +181,76 @@ test('workspace markup exposes edit and cancel controls for lesson plans, homewo
   for(const attr of ['data-plan-edit','data-homework-edit','data-homework-delete','data-assessment-edit','data-assessment-delete'])assert.ok(js.includes(attr),attr);
   assert.match(js,/<option value="" '\+\(!r\?'selected':''\)\+'>غير مسجل<\/option>/);
 });
+
+test('class resources edit metadata without breaking link and uploaded-file invariants',async()=>{
+  const ops=[],messages=[];
+  const link={id:'res-link',title:'رابط تعليمي',lesson_topic:'محور',description:'قديم',resource_type:'link',resource_url:'https://example.org/a',storage_path:null,file_name:null,file_size:null,mime_type:null,is_published:false};
+  const file={id:'res-file',title:'ملف القسم',lesson_topic:'',description:'',resource_type:'document',resource_url:null,storage_path:'s1/assign-1/res-file/doc.pdf',file_name:'doc.pdf',file_size:120,mime_type:'application/pdf',is_published:true};
+  const b=browser({
+    state:{assignment:{id:'assign-1',school_id:'s1',class_id:'c1'},user:{id:'teacher-1'},resources:[link,file]},
+    editingResourceId:null,
+    assignmentLoadRequest:1,
+    isCurrentAssignment:()=>true,
+    msg:text=>messages.push(text),
+    loadResources:async()=>{},
+    client:{from:()=>query({data:null,error:null},ops)}
+  });
+  const $=bindDollar(b);
+  $('ts-resource-form').scrollIntoView=()=>{};
+  b.run(between(source('teacher-school.js'),'function editResource(','async function toggleResource('));
+
+  b.context.editResource('res-file');
+  assert.equal(b.context.editingResourceId,'res-file');
+  assert.equal($('ts-resource-title').value,'ملف القسم');
+  assert.equal($('ts-resource-url-wrap').hidden,true,'uploaded-file resources hide the link field');
+  assert.equal($('ts-resource-file-wrap').hidden,true,'editing must not offer replacing the uploaded file');
+  assert.equal($('ts-resource-file').disabled,true);
+  assert.equal($('ts-resource-edit-hint').hidden,false);
+  assert.equal($('ts-resource-submit').textContent,'تحديث المورد');
+  assert.equal($('ts-resource-cancel').hidden,false);
+  $('ts-resource-title').value='ملف محدث';$('ts-resource-topic').value='محور';$('ts-resource-description').value='وصف';$('ts-resource-type').value='document';
+  await b.context.createResource({preventDefault(){}});
+  const fileUpdate=ops.find(op=>op[0]==='update');
+  assert.ok(fileUpdate&&fileUpdate[1].title==='ملف محدث');
+  assert.equal(fileUpdate[1].resource_url,undefined,'file-backed resources must never receive a resource_url');
+  assert.equal(fileUpdate[1].storage_path,undefined,'editing metadata must not rewrite the storage path');
+  assert.equal(fileUpdate[1].created_by,undefined);
+  assert.ok(ops.some(op=>op[0]==='eq'&&op[1]==='id'&&op[2]==='res-file'));
+  assert.ok(ops.some(op=>op[0]==='eq'&&op[1]==='teacher_assignment_id'&&op[2]==='assign-1'));
+  assert.equal(b.context.editingResourceId,null);
+  assert.equal($('ts-resource-submit').textContent,'إضافة المورد');
+  assert.equal($('ts-resource-url-wrap').hidden,false);
+  assert.equal($('ts-resource-file-wrap').hidden,false);
+  assert.equal($('ts-resource-file').disabled,false);
+  assert.match(messages[messages.length-1],/تم تحديث بيانات المورد/);
+
+  ops.length=0;
+  b.context.editResource('res-link');
+  assert.equal($('ts-resource-url-wrap').hidden,false);
+  assert.equal($('ts-resource-url').value,'https://example.org/a');
+  $('ts-resource-title').value='رابط محدث';$('ts-resource-url').value='https://example.org/b';
+  await b.context.createResource({preventDefault(){}});
+  const linkUpdate=ops.find(op=>op[0]==='update');
+  assert.ok(linkUpdate&&linkUpdate[1].resource_url==='https://example.org/b');
+  assert.equal(linkUpdate[1].storage_path,undefined);
+
+  ops.length=0;
+  b.context.editResource('res-link');
+  $('ts-resource-title').value='رابط';$('ts-resource-url').value='http://insecure.example';
+  await assert.rejects(()=>b.context.createResource({preventDefault(){}}),/HTTPS/);
+  assert.equal(ops.length,0,'insecure links must be rejected before any write');
+
+  b.context.editResource('missing-id');
+  assert.equal(b.context.editingResourceId,'res-link');
+  b.context.cancelResourceEdit();
+  assert.equal(b.context.editingResourceId,null);
+  assert.equal($('ts-resource-url-wrap').hidden,false);
+  assert.equal($('ts-resource-file-wrap').hidden,false);
+  assert.equal($('ts-resource-cancel').hidden,true);
+});
+
+test('workspace markup exposes class resource edit controls',()=>{
+  const html=source('teacher-school.html'),js=source('teacher-school.js');
+  for(const id of ['ts-resource-url-wrap','ts-resource-file-wrap','ts-resource-edit-hint','ts-resource-submit','ts-resource-cancel'])assert.ok(html.includes('id="'+id+'"'),id);
+  for(const marker of ['data-resource-edit','function editResource','function cancelResourceEdit','cancelResourceEdit()'])assert.ok(js.includes(marker),marker);
+});

@@ -4,7 +4,7 @@ const client=window.supabaseClient,$=id=>document.getElementById(id);
 if(!client)return;
 const state={user:null,assignments:[],assignment:null,students:[],assessments:[],scores:[],attendance:[],activeAssessment:null,homework:[],activeHomework:null,homeworkSubmissions:[],lessonPlans:[],resources:[],meetingSessions:[]};
 let assignmentLoadRequest=0,resourceLoadRequest=0,homeworkDetailRequest=0,scoreDetailRequest=0,teacherBootRequest=0;
-let editingLessonPlanId=null,editingHomeworkId=null,editingAssessmentId=null;
+let editingLessonPlanId=null,editingHomeworkId=null,editingAssessmentId=null,editingResourceId=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const msg=(s,error=false)=>{const loginVisible=!$('ts-login').hidden,el=$(loginVisible?'ts-login-message':'ts-message');if(!el)return;el.textContent=s;el.className='ts-message'+(error?' error':'');};
 function confirmDialog(message,title='تأكيد الإجراء',confirmLabel='تأكيد'){
@@ -34,13 +34,60 @@ async function loadResources(requestId=assignmentLoadRequest){
  const {data,error}=await client.from('school_class_resources').select('id,title,lesson_topic,description,resource_type,resource_url,storage_path,file_name,file_size,mime_type,is_published,created_at').eq('teacher_assignment_id',a.id).order('created_at',{ascending:false});
  if(!isCurrentAssignment(a,requestId)||resourceRequestId!==resourceLoadRequest)return;if(error)throw error;const resources=await Promise.all((data||[]).map(async r=>{if(!r.storage_path)return r;const {data:signed,error:signedError}=await client.storage.from(RESOURCE_BUCKET).createSignedUrl(r.storage_path,600);return {...r,signed_url:signedError?null:signed?.signedUrl||null};}));if(!isCurrentAssignment(a,requestId)||resourceRequestId!==resourceLoadRequest)return;state.resources=resources;
  const labels={document:'وثيقة / ملف',video:'فيديو',simulation:'محاكاة',article:'مقال علمي',link:'رابط تعليمي'};
- $('ts-resource-list').innerHTML=state.resources.length?state.resources.map(r=>'<article class="ts-row"><div><strong>'+esc(r.title)+'</strong><small>'+esc(r.lesson_topic||'مورد عام')+' · '+labels[r.resource_type]+'</small><small>'+esc(r.description||'')+'</small>'+(r.file_name?'<small>📎 '+esc(r.file_name)+' · '+(Math.max(1,Math.round((r.file_size||0)/1024)))+' كيلوبايت</small>':'')+(r.resource_url?'<a href="'+esc(r.resource_url)+'" target="_blank" rel="noopener noreferrer">فتح الرابط ↗</a>':'')+(r.storage_path&&r.signed_url?'<a href="'+esc(r.signed_url)+'" target="_blank" rel="noopener noreferrer">فتح الملف ↗</a>':r.storage_path?'<small>تعذر إنشاء رابط مؤقت للملف.</small>':'')+'</div><div><span class="ts-status">'+(r.is_published?'منشور للتلاميذ':'مسودة')+'</span><button type="button" class="ts-secondary" data-resource-publish="'+r.id+'">'+(r.is_published?'إيقاف النشر':'نشر')+'</button> <button type="button" class="ts-danger-link" data-resource-delete="'+r.id+'">حذف</button></div></article>').join(''):'<div class="ts-empty">لم تضف موارد لهذا القسم بعد.</div>';
+ $('ts-resource-list').innerHTML=state.resources.length?state.resources.map(r=>'<article class="ts-row"><div><strong>'+esc(r.title)+'</strong><small>'+esc(r.lesson_topic||'مورد عام')+' · '+labels[r.resource_type]+'</small><small>'+esc(r.description||'')+'</small>'+(r.file_name?'<small>📎 '+esc(r.file_name)+' · '+(Math.max(1,Math.round((r.file_size||0)/1024)))+' كيلوبايت</small>':'')+(r.resource_url?'<a href="'+esc(r.resource_url)+'" target="_blank" rel="noopener noreferrer">فتح الرابط ↗</a>':'')+(r.storage_path&&r.signed_url?'<a href="'+esc(r.signed_url)+'" target="_blank" rel="noopener noreferrer">فتح الملف ↗</a>':r.storage_path?'<small>تعذر إنشاء رابط مؤقت للملف.</small>':'')+'</div><div><span class="ts-status">'+(r.is_published?'منشور للتلاميذ':'مسودة')+'</span><button type="button" class="ts-secondary" data-resource-publish="'+r.id+'">'+(r.is_published?'إيقاف النشر':'نشر')+'</button> <button type="button" class="ts-secondary" data-resource-edit="'+r.id+'">تعديل</button> <button type="button" class="ts-danger-link" data-resource-delete="'+r.id+'">حذف</button></div></article>').join(''):'<div class="ts-empty">لم تضف موارد لهذا القسم بعد.</div>';
+}
+function editResource(id){
+ const r=state.resources.find(x=>x.id===id);if(!r)return;
+ editingResourceId=id;
+ $('ts-resource-title').value=r.title||'';
+ $('ts-resource-topic').value=r.lesson_topic||'';
+ $('ts-resource-type').value=r.resource_type||'link';
+ $('ts-resource-description').value=r.description||'';
+ const isFile=Boolean(r.storage_path);
+ $('ts-resource-url').value=isFile?'':(r.resource_url||'');
+ $('ts-resource-url').required=!isFile;
+ $('ts-resource-url-wrap').hidden=isFile;
+ $('ts-resource-file-wrap').hidden=true;
+ $('ts-resource-file').disabled=true;
+ $('ts-resource-edit-hint').hidden=!isFile;
+ $('ts-resource-submit').textContent='تحديث المورد';
+ $('ts-resource-cancel').hidden=false;
+ $('ts-resource-form').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function cancelResourceEdit(){
+ editingResourceId=null;
+ $('ts-resource-form').reset();
+ $('ts-resource-url').required=false;
+ $('ts-resource-url-wrap').hidden=false;
+ $('ts-resource-file-wrap').hidden=false;
+ $('ts-resource-file').disabled=false;
+ $('ts-resource-edit-hint').hidden=true;
+ $('ts-resource-submit').textContent='إضافة المورد';
+ $('ts-resource-cancel').hidden=true;
 }
 async function createResource(e){
- e.preventDefault();const a=state.assignment,requestId=assignmentLoadRequest,teacherId=state.user?.id,url=$('ts-resource-url').value.trim(),file=$('ts-resource-file').files[0]||null;
+ e.preventDefault();const a=state.assignment,requestId=assignmentLoadRequest,teacherId=state.user?.id,url=$('ts-resource-url').value.trim(),editing=editingResourceId,file=editing?null:($('ts-resource-file').files[0]||null);
  if(!a||!teacherId)throw new Error('انتهت جلسة الأستاذ أو لم يتم اختيار قسم نشط. أعد تسجيل الدخول والمحاولة.');
  const operationIsCurrent=()=>isCurrentAssignment(a,requestId)&&state.user?.id===teacherId;
  const cleanupUploadedFile=async()=>{if(!storagePath)return null;const result=await client.storage.from(RESOURCE_BUCKET).remove([storagePath]);return result.error||null;};
+ if(editing){
+  const r=state.resources.find(x=>x.id===editing);
+  if(!r||r.teacher_assignment_id&&r.teacher_assignment_id!==a.id)throw new Error('المورد لا ينتمي إلى الإسناد النشط.');
+  const title=$('ts-resource-title').value.trim(),lessonTopic=$('ts-resource-topic').value.trim(),resourceType=$('ts-resource-type').value,description=$('ts-resource-description').value.trim();
+  if(title.length<3||title.length>180)throw new Error('أدخل عنواناً صالحاً بين 3 و180 حرفاً.');
+  if(lessonTopic.length>180)throw new Error('عنوان الدرس أو المحور يتجاوز 180 حرفاً.');
+  if(description.length>3000)throw new Error('تقديم المورد يتجاوز 3000 حرف.');
+  if(!['document','video','simulation','article','link'].includes(resourceType))throw new Error('نوع المورد غير صالح.');
+  const fields={title,lesson_topic:lessonTopic,resource_type:resourceType,description,updated_at:new Date().toISOString()};
+  if(!r.storage_path){if(!url||!/^https:\/\//i.test(url))throw new Error('يجب إدخال رابط خارجي يبدأ بـ HTTPS للمورد الرابط.');fields.resource_url=url;}
+  if(!operationIsCurrent())throw new Error('تغير الحساب أو القسم قبل حفظ التعديل؛ لم يتم تحديث المورد.');
+  const {error}=await client.from('school_class_resources').update(fields).eq('id',editing).eq('teacher_assignment_id',a.id);
+  if(error)throw error;
+  if(!operationIsCurrent())return;
+  cancelResourceEdit();await loadResources(requestId);
+  if(operationIsCurrent())msg('تم تحديث بيانات المورد.');
+  return;
+ }
  if(Boolean(url)===Boolean(file))throw new Error('أدخل رابطاً خارجياً أو اختر ملفاً واحداً للرفع.');
  if(url&&!/^https:\/\//i.test(url))throw new Error('يجب أن يبدأ الرابط الخارجي بـ HTTPS.');
  if(file&&file.size<1)throw new Error('الملف فارغ. اختر ملفاً يحتوي على بيانات.');
@@ -149,7 +196,7 @@ async function createAssessment(e){e.preventDefault();const a=state.assignment,f
 function cancelAssessmentEdit(){editingAssessmentId=null;$('ts-assessment-form').reset();$('ts-assessment-date').value=today();$('ts-assessment-max').value=20;$('ts-assessment-coef').value=1;if($('ts-assessment-submit'))$('ts-assessment-submit').textContent='إنشاء التقويم';if($('ts-assessment-cancel'))$('ts-assessment-cancel').hidden=true;}
 function editAssessment(id){const item=state.assessments.find(x=>x.id===id);if(!item)return;editingAssessmentId=id;$('ts-assessment-title').value=item.title||'';$('ts-assessment-type').value=item.assessment_type||'exam';$('ts-assessment-date').value=item.held_on||today();$('ts-assessment-max').value=item.max_score??20;$('ts-assessment-coef').value=item.coefficient??1;$('ts-assessment-desc').value=item.description||'';$('ts-assessment-submit').textContent='تحديث التقويم';$('ts-assessment-cancel').hidden=false;$('ts-assessment-form').scrollIntoView({behavior:'smooth',block:'start'});}
 async function deleteAssessment(id){const item=state.assessments.find(x=>x.id===id),a=state.assignment;if(!item||!a||item.teacher_assignment_id!==a.id)return;if(!await confirmDialog('هل تريد حذف هذا التقويم؟ سيتم حذف جميع النقط والتغذية الراجعة المرتبطة به نهائياً.','تأكيد الحذف','حذف'))return;const {error}=await client.from('school_assessments').delete().eq('id',id).eq('school_id',a.school_id).eq('class_id',a.class_id).eq('teacher_assignment_id',a.id);if(error)throw error;if(editingAssessmentId===id)cancelAssessmentEdit();if(state.activeAssessment?.id===id){state.activeAssessment=null;state.scores=[];$('ts-score-editor').hidden=true;}await loadAssessments();msg('تم حذف التقويم ونقطه.');}
-function resetEditingForms(){cancelLessonPlanEdit();cancelHomeworkEdit();cancelAssessmentEdit();}
+function resetEditingForms(){cancelLessonPlanEdit();cancelHomeworkEdit();cancelAssessmentEdit();cancelResourceEdit();}
 async function openScores(id){const assessment=state.assessments.find(x=>x.id===id),a=state.assignment,requestId=assignmentLoadRequest,detailId=++scoreDetailRequest;if(!assessment||!a||assessment.teacher_assignment_id!==a.id)return;const {data,error}=await client.from('school_assessment_scores').select('student_id,score,feedback').eq('assessment_id',id).eq('school_id',assessment.school_id).eq('class_id',assessment.class_id);if(!isCurrentAssignment(a,requestId)||detailId!==scoreDetailRequest||!state.assessments.some(x=>x.id===id))return;if(error)throw error;state.activeAssessment=assessment;state.scores=data||[];$('ts-score-editor').hidden=false;$('ts-score-title').textContent='النقط: '+assessment.title;$('ts-score-subtitle').textContent='السقف الأعلى: '+assessment.max_score+' · اترك الخانة فارغة إذا لم يصحح العمل بعد.';$('ts-score-rows').innerHTML=state.students.map(s=>{const score=state.scores.find(x=>x.student_id===s.student_id);return '<div class="ts-score-row" data-student="'+s.student_id+'"><div><strong>'+esc(s.profile?.display_name||'تلميذ')+'</strong><small>'+esc(s.student_id)+'</small></div><input class="ts-score-value" type="number" min="0" max="'+assessment.max_score+'" step=".01" placeholder="—" value="'+(score?esc(score.score):'')+'"><input class="ts-score-feedback" maxlength="1500" placeholder="تغذية راجعة (اختياري)" value="'+esc(score?.feedback||'')+'"></div>';}).join('');$('ts-score-editor').scrollIntoView({behavior:'smooth',block:'start'});}
 async function saveScores(){const a=state.assignment,assessment=state.activeAssessment,requestId=assignmentLoadRequest;if(!assessment)throw new Error('اختر تقويماً أولاً.');if(!a||assessment.teacher_assignment_id!==a.id)throw new Error('التقويم لا ينتمي إلى الإسناد النشط. أعد اختياره قبل حفظ النقط.');const rows=[...$('ts-score-rows').querySelectorAll('[data-student]')];for(const el of rows){const raw=el.querySelector('.ts-score-value').value;if(raw==='')continue;const score=Number(raw);if(!Number.isFinite(score)||score<0||score>assessment.max_score)throw new Error('تأكد من أن كل نقطة بين صفر وسقف التقويم ('+assessment.max_score+').');const row={school_id:a.school_id,class_id:a.class_id,assessment_id:assessment.id,student_id:el.dataset.student,score,feedback:el.querySelector('.ts-score-feedback').value.trim(),entered_by:state.user.id,updated_at:new Date().toISOString()};const {error}=await client.from('school_assessment_scores').upsert(row,{onConflict:'assessment_id,student_id'});if(error)throw error;if(!isCurrentAssignment(a,requestId)||state.activeAssessment?.id!==assessment.id)return;}if(!isCurrentAssignment(a,requestId)||state.activeAssessment?.id!==assessment.id)return;await loadAssessments(requestId);if(!isCurrentAssignment(a,requestId))return;await openScores(assessment.id);if(!isCurrentAssignment(a,requestId))return;msg('تم حفظ النقط المدخلة بنجاح.');}
 async function publish(id){const item=state.assessments.find(x=>x.id===id);if(!item)return;const {error}=await client.from('school_assessments').update({is_published:!item.is_published,updated_at:new Date().toISOString()}).eq('id',id).eq('school_id',item.school_id).eq('class_id',item.class_id);if(error)throw error;await loadAssessments();msg(item.is_published?'تم إيقاف نشر النتائج.':'أصبحت النتائج منشورة ومتاحة للتلاميذ المعنيين.');}
@@ -179,7 +226,8 @@ activeTab('attendance');
 $('ts-homework-form').addEventListener('submit',e=>action(e.submitter,()=>createHomework(e)));
 $('ts-plan-form').addEventListener('submit',e=>action(e.submitter,()=>saveLessonPlan(e)));
 $('ts-resource-form').addEventListener('submit',e=>action(e.submitter,()=>createResource(e)));
-$('ts-resource-list').addEventListener('click',e=>{const pub=e.target.closest('[data-resource-publish]'),del=e.target.closest('[data-resource-delete]');if(pub)action(pub,()=>toggleResource(pub.dataset.resourcePublish));if(del)action(del,()=>deleteResource(del.dataset.resourceDelete));});
+$('ts-resource-cancel').addEventListener('click',cancelResourceEdit);
+$('ts-resource-list').addEventListener('click',e=>{const pub=e.target.closest('[data-resource-publish]'),edit=e.target.closest('[data-resource-edit]'),del=e.target.closest('[data-resource-delete]');if(pub)action(pub,()=>toggleResource(pub.dataset.resourcePublish));if(edit)editResource(edit.dataset.resourceEdit);if(del)action(del,()=>deleteResource(del.dataset.resourceDelete));});
 $('ts-plan-list').addEventListener('click',e=>{const open=e.target.closest('[data-plan-open]'),del=e.target.closest('[data-plan-delete]'),back=e.target.closest('[data-plan-back]'),edit=e.target.closest('[data-plan-edit]');if(open)showLessonPlan(open.dataset.planOpen);if(edit)editLessonPlan(edit.dataset.planEdit);if(del)action(del,()=>deleteLessonPlan(del.dataset.planDelete));if(back)loadLessonPlans();});
 $('ts-plan-cancel').addEventListener('click',cancelLessonPlanEdit);
 $('ts-homework-cancel').addEventListener('click',cancelHomeworkEdit);

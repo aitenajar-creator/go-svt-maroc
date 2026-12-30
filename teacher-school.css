@@ -49,3 +49,5 @@
 .ts-row-actions .ts-danger-link{min-height:36px;padding:8px 4px;font-size:12px}
 .ts-plan-card-head .ts-plan-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 @media(max-width:700px){.ts-form-actions{flex-direction:column;align-items:stretch}.ts-form-actions button{width:100%}}
+
+.ts-form>div[hidden]{display:none}

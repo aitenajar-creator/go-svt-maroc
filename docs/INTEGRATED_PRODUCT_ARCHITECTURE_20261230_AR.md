@@ -65,7 +65,7 @@
 - زر «سحب طلب النشر العام / إيقاف النشر» يظهر على كل مورد حتى دون وجود طلب نشر ثم يرمي خطأ.
 - حوارات `window.confirm` الحاجبة باقية في الحذف والاستيراد وفي بعض وحدات الأستاذ.
 - `teacher-public-library.js` يقرأ حتى 500 صف فقط دون ترقيم أو فرز أو تصفية سنة.
-- المدرسة الافتراضية: لا تعديل للجذاذات ولا للتقويمات أو الواجبات أو الموارد، وقائمة الحضور تعتبر غير المسجل «حاضراً» عند الحفظ، وقد يفسر ذلك غياب تلميذ. حفظ الحضور يتم صفاً بصف دون معالجة فشل جزئي.
+- المدرسة الافتراضية: تعديل الجذاذات والتقويمات والواجبات وبيانات موارد القسم أصبح متاحاً بنطاق الإسناد؛ يبقى حفظ الحضور صفاً بصف دون معالجة فشل جزئي، واستبدال ملف مورد مرفوع يتطلب حذفه وإعادة رفعه.
 - لوحة إدارة المجتمع تعرض الأعضاء على دفعات من 50 وتفتقر إلى إجراءات جماعية وتصدير قائمة الأعضاء.
 
 ### 2.3 المختبر العلمي
@@ -156,6 +156,7 @@
 | 13 | إدارة المجتمع: بحث وتصفية خادمية للأعضاء وعرض ملف العضو في حوار متاح | وظيفي، آمن | منفذ ومختبر |
 | 14 | استعادة كلمة المرور في بوابة الإدارة وإدارة المؤسسة وفضاء ولي الأمر وبوابة الأولياء | وصول وحسابات، آمن (Auth فقط) | منفذ ومختبر |
 | 15 | استعادة كلمة المرور في مساحة الهاتف والمحادثات والامتحان المهني ومراجعة النشر | وصول وحسابات، آمن (Auth فقط) | منفذ ومختبر |
+| 16 | المدرسة الافتراضية: تعديل بيانات موارد القسم (العنوان والمحور والنوع والوصف والرابط) مع الحفاظ على ثبات مصدر الملف/الرابط | وظيفي، آمن (سياسة التحديث الحالية تكفي) | منفذ ومختبر |
 
 ## 5. قيود السلامة والموافقات
 
@@ -193,3 +194,5 @@
 - التحقق النهائي للمرحلة 13: `npm test` 554/554 ناجح؛ Playwright للـ`workspace-responsive` و`global-navigation` و`mobile-app-workspace` 29/29 ناجح؛ حراس `check-site.py` و`check-basic-accessibility.py` و`check-student-catalog.py` و`check-teacher-community-security.py` و`check-migration-rls.py` و`migration-plan.py --check` و`check-seo-indexing.py` ناجحة.
 - المرحلة 14 (استعادة كلمة المرور في بقية بوابات الدخول): رُبط `auth-recovery.js` في `mobile-app.html` و`chat.html` و`professional-exam/index.html` و`teacher-publication-admin.html`، مع تحميل `audit-reason-dialog.js` قبل المساعد في كل صفحة، وتوصيل `formId/emailId/messageId/forgotId` المناسبة داخل السكربت المضمن أو وحدة التحكم. في مراجعة النشر استُعمل `client:db` الخاص بمجتمع الأساتذة دون أي تغيير على Edge Functions أو RLS أو Storage أو قاعدة البيانات. أُضيف اختبار بنيوي في `tests/auth-recovery.test.cjs` يغطي الصفحات الأربع وترتيب السكربتات.
 - التحقق النهائي للمرحلة 14: `npm test` 555/555 ناجح؛ Playwright للـ`chat-messaging` و`mobile-app` و`mobile-app-workspace` 12/12 ناجح، وللـ`auth-recovery` و`workspace-responsive` و`global-navigation` 27/27 ناجح؛ حراس `check-site.py` و`check-basic-accessibility.py` و`check-student-catalog.py` و`check-teacher-community-security.py` و`check-migration-rls.py` و`migration-plan.py --check` و`check-seo-indexing.py` ناجحة.
+- المرحلة 15 (تعديل موارد القسم في المدرسة الافتراضية): بعد التحقق من سياسة `school_class_resources_update` الحالية ومن قيود `school_class_resources_source_check` و`school_class_resources_resource_url_check` تبيّن أن الأستاذ المسند إليه يمكنه تحديث بيانات المورد دون أي تغيير SQL أو RLS أو Storage. أُضيف في `teacher-school.html/js/css` زر «تعديل» لكل مورد ونموذج تعديل داخل النموذج نفسه مع زر «إلغاء التعديل» ورسالة إرشادية للملفات المرفوعة، وتُحدَّث فقط الحقول الوصفية (`title/lesson_topic/resource_type/description/updated_at`) مع إبقاء `resource_url` حصرياً للموارد الرابط والتحقق من HTTPS، وعدم لمس `storage_path` أو بيانات الملف أو الملكية للموارد المرفوعة، وبقاء تحديث المورد مقيّداً بـ`teacher_assignment_id` وجلسة الأستاذ الحالية. في وضع تعديل مورد رابط يُخفى حقل الملف ويُمنع استبداله، وفي وضع تعديل مورد ملف يُخفى حقل الرابط وحقل الملف مع إبقاء الرسالة الإرشادية. أُضيف اختباران في `tests/virtual-school-workspace-editing.test.cjs` (التحقق من التعديل والثوابت والرفض قبل الكتابة والتحقق البنيوي) ورُفعت نسخة `teacher-school.js` مع تحديث `tests/teacher-workspace-tabs.test.cjs`.
+- التحقق النهائي للمرحلة 15: `npm test` 557/557 ناجح؛ Playwright للـ`workspace-responsive` و`global-navigation` و`audit-reason-dialog` 27/27 ناجح؛ حراس `check-site.py` و`check-basic-accessibility.py` و`check-student-catalog.py` و`check-teacher-community-security.py` و`check-migration-rls.py` و`migration-plan.py --check` و`check-seo-indexing.py` ناجحة.
