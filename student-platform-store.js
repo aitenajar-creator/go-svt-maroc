@@ -20,10 +20,10 @@
     local.events=local.events.filter(x=>x&&x.student_id===profile.id&&['lab','focus'].includes(x.event_kind));
     local.pending=local.pending.filter(x=>x&&x.student_id===profile.id&&['lab','focus'].includes(x.event_kind));
     if(!local.preferences||typeof local.preferences!=='object'||Array.isArray(local.preferences))local.preferences={};
-    const state={profile,resources:[],assessments:[],history:[],historyMore:false,privateFavorites:new Set(),events:local.events,ready:false,loading:false,cloud:client?'loading':'local',errors:[]};
+    const state={profile,resources:[],assessments:[],history:[],historyMore:false,privateFavorites:new Set(),events:local.events,ready:false,loading:false,cloud:client?'loading':'local',localStorageAvailable:true,errors:[]};
     const current=()=>alive&&window.StudentAccount&&window.StudentAccount.getUser&&window.StudentAccount.getUser()?.id===profile.id;
     const notify=()=>{if(current())document.dispatchEvent(new CustomEvent('gosvt:platform-data',{detail:{userId:profile.id}}));};
-    function persist(){localStorage.setItem(key,JSON.stringify(local));}
+    function persist(){try{localStorage.setItem(key,JSON.stringify(local));state.localStorageAvailable=true;return true;}catch(error){state.localStorageAvailable=false;console.warn('[Learning platform] Local persistence unavailable; server-backed activity remains active.',error?.message||error);return false;}}
     async function timed(request){
       let timer;try{return await Promise.race([Promise.resolve(request),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('انتهت مهلة الاتصال.')),12000);})]);}finally{clearTimeout(timer);}
     }
