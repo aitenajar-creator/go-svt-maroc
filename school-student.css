@@ -56,3 +56,4 @@
 /* Private classroom resource uploads */
 .ts-form input[type=file]{width:100%;padding:12px;border:1px dashed #b9cec1;border-radius:10px;background:#f7fbf8;font:inherit;color:var(--ink)}.ts-hint{display:block;color:var(--muted);font-size:11px;margin-top:6px}#ts-resource-list [data-resource-open]{margin-top:8px}
 #ss-resource-list .ss-row{grid-template-columns:minmax(0,1fr) auto}#ss-resource-list .ss-row a{white-space:nowrap}@media(max-width:700px){#ss-resource-list .ss-row{grid-template-columns:1fr}}
+.resource-open-link{display:inline-flex;align-items:center;gap:.35rem;background:none;border:0;border-radius:0;padding:0;color:#176b54;font-weight:800;cursor:pointer;margin-top:.45rem}.resource-open-link:hover{text-decoration:underline}.resource-open-link:disabled{opacity:.55;cursor:wait}

@@ -55,3 +55,4 @@
 @media(max-width:700px){.ts-form-actions{flex-direction:column;align-items:stretch}.ts-form-actions button{width:100%}}
 
 .ts-form>div[hidden]{display:none}
+.resource-open-link{display:inline-flex;align-items:center;gap:.35rem;background:none;border:0;border-radius:0;padding:0;color:#176b54;font-weight:800;cursor:pointer;margin-top:.45rem}.resource-open-link:hover{text-decoration:underline}.resource-open-link:disabled{opacity:.55;cursor:wait}

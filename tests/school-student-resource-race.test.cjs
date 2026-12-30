@@ -11,26 +11,36 @@ test('student class resources discard stale reads after switching class or accou
   assert.match(loader,/const activeClass=state\.activeClass/);
   assert.match(loader,/const classId=activeClass\.id,schoolId=activeClass\.school_id,userId=state\.user\.id/);
   assert.match(loader,/\.eq\('school_id',schoolId\)\.eq\('class_id',classId\)/);
-  assert.equal((loader.match(/resourceRequestId!==resourceLoadRequest/g)||[]).length,2,
-    'identity is checked after the database read and after signed URL creation');
+  assert.equal((loader.match(/resourceRequestId!==resourceLoadRequest/g)||[]).length,1,
+    'identity is checked after the database read without presigning files');
   assert.match(loader,/resourceRequestId=\+\+resourceLoadRequest/);
-  assert.match(loader,/state\.resources=signedResources/);
+  assert.match(loader,/state\.resources=data\|\|\[\]/);
+  assert.doesNotMatch(loader,/createSignedUrl/);
   assert.ok(loader.indexOf('resourceRequestId!==resourceLoadRequest')<loader.indexOf('if(error)throw error'),
     'stale resource query failures are discarded before they can surface in the active class');
 });
 
 
-test('student class resources receive signed links during the initial class load',()=>{
+test('student class resources load without presigning and open fresh links on demand',()=>{
   const code=source('school-student.js');
   const start=code.indexOf('async function loadClass(){');
   const end=code.indexOf('async function loadLiveSessions(){',start);
   assert(start>=0&&end>start,'class loader exists');
   const loader=code.slice(start,end);
-  assert.match(loader,/const signedResources=await Promise\.all\(\(resources\|\|\[\]\)\.map/);
-  assert.match(loader,/storage\.from\(RESOURCE_BUCKET\)\.createSignedUrl\(resource\.storage_path,600\)/);
+  assert.doesNotMatch(loader,/createSignedUrl/,'initial class load must not wait for one signing request per file');
   assert.match(loader,/resourceRequestId=\+\+resourceLoadRequest/);
-  assert.match(loader,/state\.resources=signedResources/);
-  assert.match(loader,/if\(resourceRequestId===resourceLoadRequest\)state\.resources=signedResources/);
+  assert.match(loader,/if\(resourceRequestId===resourceLoadRequest\)state\.resources=resources\|\|\[\]/);
+  const openStart=code.indexOf('async function openResourceFile(');
+  const openEnd=code.indexOf('async function loadClassResources(){',openStart);
+  assert.ok(openStart>=0&&openEnd>openStart,'on-demand file opener exists');
+  const opener=code.slice(openStart,openEnd);
+  assert.match(opener,/createSignedUrl\(r\.storage_path,600\)/);
+  assert.match(code,/function openResourceTab\(\)\{const tab=window\.open\('about:blank','_blank'\)/);
+  assert.match(opener,/const classId=activeClass\.id,schoolId=activeClass\.school_id,tab=openResourceTab\(\)/);
+  assert.match(opener,/state\.user\?\.id!==userId\|\|state\.activeClass\?\.id!==classId\|\|state\.activeClass\?\.school_id!==schoolId/);
+  assert.match(opener,/current\?\.storage_path!==r\.storage_path/);
+  assert.match(code,/\[data-open-resource\]/);
+  assert.match(code,/openResourceFile\(open\.dataset\.openResource\)/);
 });
 
 
@@ -60,7 +70,7 @@ test('initial class load ignores a superseded resource query error without abort
   assert.match(loader,/resourceRequestId=\+\+resourceLoadRequest/);
   assert.match(loader,/if\(resourceRequestId===resourceLoadRequest&&resourceError\)throw resourceError/);
   assert.ok(loader.indexOf('resourceRequestId===resourceLoadRequest&&resourceError')<
-    loader.indexOf('const signedResources='),
+    loader.indexOf('if(resourceRequestId===resourceLoadRequest)state.resources=resources||[]'),
     'only the current resource request may fail the class load');
-  assert.match(loader,/if\(resourceRequestId===resourceLoadRequest\)state\.resources=signedResources/);
+  assert.match(loader,/if\(resourceRequestId===resourceLoadRequest\)state\.resources=resources\|\|\[\]/);
 });

@@ -32,9 +32,24 @@ function resourceFileType(file){if(file.type&&RESOURCE_MIME_TYPES.has(file.type)
 async function loadResources(requestId=assignmentLoadRequest){
  const a=state.assignment,resourceRequestId=++resourceLoadRequest;if(!a)return;
  const {data,error}=await client.from('school_class_resources').select('id,title,lesson_topic,description,resource_type,resource_url,storage_path,file_name,file_size,mime_type,is_published,created_at').eq('teacher_assignment_id',a.id).order('created_at',{ascending:false});
- if(!isCurrentAssignment(a,requestId)||resourceRequestId!==resourceLoadRequest)return;if(error)throw error;const resources=await Promise.all((data||[]).map(async r=>{if(!r.storage_path)return r;const {data:signed,error:signedError}=await client.storage.from(RESOURCE_BUCKET).createSignedUrl(r.storage_path,600);return {...r,signed_url:signedError?null:signed?.signedUrl||null};}));if(!isCurrentAssignment(a,requestId)||resourceRequestId!==resourceLoadRequest)return;state.resources=resources;
+ if(!isCurrentAssignment(a,requestId)||resourceRequestId!==resourceLoadRequest)return;if(error)throw error;const resources=data||[];if(!isCurrentAssignment(a,requestId)||resourceRequestId!==resourceLoadRequest)return;state.resources=resources;
  const labels={document:'وثيقة / ملف',video:'فيديو',simulation:'محاكاة',article:'مقال علمي',link:'رابط تعليمي'};
- $('ts-resource-list').innerHTML=state.resources.length?state.resources.map(r=>'<article class="ts-row"><div><strong>'+esc(r.title)+'</strong><small>'+esc(r.lesson_topic||'مورد عام')+' · '+labels[r.resource_type]+'</small><small>'+esc(r.description||'')+'</small>'+(r.file_name?'<small>📎 '+esc(r.file_name)+' · '+(Math.max(1,Math.round((r.file_size||0)/1024)))+' كيلوبايت</small>':'')+(r.resource_url?'<a href="'+esc(r.resource_url)+'" target="_blank" rel="noopener noreferrer">فتح الرابط ↗</a>':'')+(r.storage_path&&r.signed_url?'<a href="'+esc(r.signed_url)+'" target="_blank" rel="noopener noreferrer">فتح الملف ↗</a>':r.storage_path?'<small>تعذر إنشاء رابط مؤقت للملف.</small>':'')+'</div><div><span class="ts-status">'+(r.is_published?'منشور للتلاميذ':'مسودة')+'</span><button type="button" class="ts-secondary" data-resource-publish="'+r.id+'">'+(r.is_published?'إيقاف النشر':'نشر')+'</button> <button type="button" class="ts-secondary" data-resource-edit="'+r.id+'">تعديل</button> <button type="button" class="ts-danger-link" data-resource-delete="'+r.id+'">حذف</button></div></article>').join(''):'<div class="ts-empty">لم تضف موارد لهذا القسم بعد.</div>';
+ $('ts-resource-list').innerHTML=state.resources.length?state.resources.map(r=>'<article class="ts-row"><div><strong>'+esc(r.title)+'</strong><small>'+esc(r.lesson_topic||'مورد عام')+' · '+labels[r.resource_type]+'</small><small>'+esc(r.description||'')+'</small>'+(r.file_name?'<small>📎 '+esc(r.file_name)+' · '+(Math.max(1,Math.round((r.file_size||0)/1024)))+' كيلوبايت</small>':'')+(r.resource_url?'<a href="'+esc(r.resource_url)+'" target="_blank" rel="noopener noreferrer">فتح الرابط ↗</a>':'')+(r.storage_path?'<button type="button" class="resource-open-link" data-open-resource="'+r.id+'">فتح الملف ↗</button>':'')+'</div><div><span class="ts-status">'+(r.is_published?'منشور للتلاميذ':'مسودة')+'</span><button type="button" class="ts-secondary" data-resource-publish="'+r.id+'">'+(r.is_published?'إيقاف النشر':'نشر')+'</button> <button type="button" class="ts-secondary" data-resource-edit="'+r.id+'">تعديل</button> <button type="button" class="ts-danger-link" data-resource-delete="'+r.id+'">حذف</button></div></article>').join(''):'<div class="ts-empty">لم تضف موارد لهذا القسم بعد.</div>';
+}
+function openResourceTab(){const tab=window.open('about:blank','_blank');if(tab){try{tab.opener=null;}catch(_){}try{tab.document.title='جارٍ تجهيز الملف...';}catch(_){}}return tab;}
+async function openResourceFile(id){
+ const a=state.assignment,teacherId=state.user?.id,requestId=assignmentLoadRequest,r=state.resources.find(x=>x.id===id&&x.storage_path);
+ if(!a||!teacherId||!r)throw new Error('تعذر العثور على الملف المطلوب.');
+ const tab=openResourceTab();
+ if(!tab)throw new Error('تعذر فتح نافذة جديدة. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.');
+ try{
+  const {data:signed,error}=await client.storage.from(RESOURCE_BUCKET).createSignedUrl(r.storage_path,600);
+  if(error)throw error;
+  if(!signed?.signedUrl)throw new Error('تعذر إنشاء رابط مؤقت للملف.');
+  const current=state.resources.find(x=>x.id===r.id);
+  if(state.user?.id!==teacherId||!isCurrentAssignment(a,requestId)||current?.storage_path!==r.storage_path)throw new Error('تغير الحساب أو القسم قبل تجهيز الملف؛ أعد المحاولة.');
+  tab.location.replace(signed.signedUrl);
+ }catch(err){if(tab&&!tab.closed){try{tab.close();}catch(_){}}throw err;}
 }
 function editResource(id){
  const r=state.resources.find(x=>x.id===id);if(!r)return;
@@ -297,7 +312,7 @@ $('ts-homework-form').addEventListener('submit',e=>action(e.submitter,()=>create
 $('ts-plan-form').addEventListener('submit',e=>action(e.submitter,()=>saveLessonPlan(e)));
 $('ts-resource-form').addEventListener('submit',e=>action(e.submitter,()=>createResource(e)));
 $('ts-resource-cancel').addEventListener('click',cancelResourceEdit);
-$('ts-resource-list').addEventListener('click',e=>{const pub=e.target.closest('[data-resource-publish]'),edit=e.target.closest('[data-resource-edit]'),del=e.target.closest('[data-resource-delete]');if(pub)action(pub,()=>toggleResource(pub.dataset.resourcePublish));if(edit)editResource(edit.dataset.resourceEdit);if(del)action(del,()=>deleteResource(del.dataset.resourceDelete));});
+$('ts-resource-list').addEventListener('click',e=>{const open=e.target.closest('[data-open-resource]'),pub=e.target.closest('[data-resource-publish]'),edit=e.target.closest('[data-resource-edit]'),del=e.target.closest('[data-resource-delete]');if(open)action(open,()=>openResourceFile(open.dataset.openResource));if(pub)action(pub,()=>toggleResource(pub.dataset.resourcePublish));if(edit)editResource(edit.dataset.resourceEdit);if(del)action(del,()=>deleteResource(del.dataset.resourceDelete));});
 $('ts-plan-list').addEventListener('click',e=>{const open=e.target.closest('[data-plan-open]'),del=e.target.closest('[data-plan-delete]'),back=e.target.closest('[data-plan-back]'),edit=e.target.closest('[data-plan-edit]');if(open)showLessonPlan(open.dataset.planOpen);if(edit)editLessonPlan(edit.dataset.planEdit);if(del)action(del,()=>deleteLessonPlan(del.dataset.planDelete));if(back)loadLessonPlans();});
 $('ts-plan-cancel').addEventListener('click',cancelLessonPlanEdit);
 $('ts-homework-cancel').addEventListener('click',cancelHomeworkEdit);
