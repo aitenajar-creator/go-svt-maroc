@@ -353,6 +353,8 @@ test('guided experiment completion is counted after three distinct trials and su
   await expect(overview).toContainText('0 / 8 وحدات مكتملة');
   const geneticsUnit = overview.locator('[data-lab-unit="guided:genetics"]');
   await expect(geneticsUnit).not.toHaveClass(/is-done/);
+  await expect(geneticsUnit.locator('[data-lab-related]')).toContainText('الخبر الوراثي');
+  await expect(geneticsUnit.locator('[data-lab-related]')).toContainText('مختبر الوراثة');
 
   await overview.locator('[data-lab-open="guided:genetics"]').click();
   const dialog = page.locator('#sp-dialog');

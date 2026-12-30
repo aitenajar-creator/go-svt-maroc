@@ -259,7 +259,7 @@ body.sp-platform-active #student-space{background:#f5f7f3;min-height:100vh}
 .sp-digital-lab h3{margin:0 0 4px;font-size:13px;color:#2d4f3a}
 .sp-digital-lab-head p{margin:0;font-size:10px;line-height:1.9;color:#65735d}
 .sp-digital-lab-items{list-style:none;padding:0;margin:0;display:grid;gap:8px}
-.sp-digital-lab-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid #e7eee3;border-radius:10px;background:#fff}
+.sp-digital-lab-item{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid #e7eee3;border-radius:10px;background:#fff}
 .sp-digital-lab-item>span{display:grid;gap:2px;min-width:0}
 .sp-digital-lab-item b{font-size:11px;color:#34553f}
 .sp-digital-lab-item small{font-size:9px;color:#758273}
@@ -268,6 +268,11 @@ body.sp-platform-active #student-space{background:#f5f7f3;min-height:100vh}
 .sp-digital-lab-item-open{border:0;background:none;padding:0;color:#2d6b47;font:inherit;font-size:10px;font-weight:800;cursor:pointer;text-decoration:underline;white-space:nowrap}
 .sp-digital-lab-item.is-done{border-color:#b8d7bd;background:#eef7ee}
 .sp-digital-lab-item.is-done strong{color:#25623d}
+.sp-lab-related{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px}
+.sp-lab-related-link{border:1px solid #dbe6d6;background:#f7faf4;color:#2f5a3c;border-radius:999px;padding:4px 9px;font:inherit;font-size:9px;font-weight:700;line-height:1.4;text-decoration:none;cursor:pointer;text-align:start;max-width:100%}
+.sp-lab-related-link:hover{border-color:#9cc5a1;background:#eef7ee}
+.sp-lab-related-link.is-quiz{color:#7c5a2b;border-color:#e8dac4;background:#fbf7ee}
+.sp-lab-related-link.is-station{color:#4d5b7a;border-color:#d6ddef;background:#f4f6fb}
 .sp-digital-lab .sp-dialog-actions{margin-top:auto;padding-top:2px}
 .sp-lab-stations-card{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:14px;border:1px solid #dbe6d6;border-radius:14px;padding:14px 16px;background:#f7faf4}
 .sp-lab-stations-card h3{margin:0 0 4px;font-size:13px;color:#2d4f3a}

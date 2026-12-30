@@ -19,9 +19,9 @@ test('student space loads the lab overview covering digital labs and guided expe
   const overview = html.indexOf('student-platform-lab-overview.js');
   assert.ok(overview > html.indexOf('student-platform-labs.js'));
   assert.ok(overview < html.indexOf('student-platform.js'));
-  assert.match(html, /student-platform-lab-overview\.js\?v=20261230-guided-check-save-v1/);
-  assert.match(html, /student-platform\.css\?v=20261230-station-progress-v1/);
-  assert.match(html, /student-platform\.css\?v=20261230-station-progress-v1/);
+  assert.match(html, /student-platform-lab-overview\.js\?v=20261230-lab-links-v1/);
+  assert.match(html, /student-platform\.css\?v=20261230-lab-links-v1/);
+  assert.match(html, /student-platform\.js\?v=20261230-lab-links-v1/);
   const css = fs.readFileSync(path.join(root, 'student-platform.css'), 'utf8');
   assert.ok(css.includes('.sp-digital-lab-grid'));
   assert.ok(css.includes('.sp-digital-progress-list'));
@@ -190,4 +190,41 @@ test('laboratory station completions are summarized and shown with the digital l
   const progress = overview.renderProgress(events);
   assert.ok(progress.includes('data-lab-stations-progress'));
   assert.ok(progress.includes('1 / 21 محطة منجزة'));
+});
+
+test('lab overview links each unit to related lessons, practice and stations', () => {
+  const overview = loadOverview({ catalog: true });
+  const resources = [
+    { id: 'c1', type: 'cours', title: 'امتصاص الماء والأملاح المعدنية عند النباتات' },
+    { id: 'c2', type: 'cours', title: 'تحويل الطاقة الضوئية وتركيب المادة العضوية' },
+    { id: 'q1', type: 'quiz', title: 'اختبر فهمك: وظائف النبات والتركيب الضوئي' },
+    { id: 'soil-c', type: 'cours', title: 'العوامل الترابية وعلاقتها بالكائنات الحية' },
+    { id: 'soil-q', type: 'quiz', title: 'العوامل الترابية وعلاقتها بالكائنات الحية' },
+    { id: 'gen-res', type: 'resumes', title: 'طبيعة الخبر الوراثي وآلية تعبيره' },
+    { id: 'unrelated', type: 'cours', title: 'إنجاز خريطة الجغرافيا القديمة' }
+  ];
+  const related = overview.buildRelated(resources);
+  assert.equal(related['guided:photosynthesis'].lessons.length, 2);
+  assert.ok(related['guided:photosynthesis'].lessons.some(item => item.id === 'c1'));
+  assert.ok(related['guided:photosynthesis'].lessons.some(item => item.id === 'c2'));
+  assert.equal(related['guided:photosynthesis'].quiz.id, 'q1');
+  assert.equal(related['guided:photosynthesis'].stations.map(item => item.id).join(','), 'photosynthesis-lab');
+  assert.equal(related['guided:soil'].lessons[0].id, 'soil-c');
+  assert.equal(related['guided:soil'].quiz.id, 'soil-q');
+  assert.equal(related['guided:genetics'].lessons[0].id, 'gen-res');
+  assert.equal(related['guided:genetics'].stations.map(item => item.id).join(','), 'genetics-lab,dna-pairing-lab');
+  assert.equal(related['physiology:digestive'].stations.map(item => item.id).join(','), 'digestive-journey');
+  assert.equal(related['physiology:respiratory'].lessons.length, 0);
+  assert.equal(related['physiology:respiratory'].stations.length, 0);
+  assert.equal(related['molecular:animal'].lessons.length, 0);
+  assert.equal(related['molecular:animal'].stations.map(item => item.id).join(','), 'cell-lab');
+  assert.ok(!related['guided:photosynthesis'].lessons.some(item => item.id === 'unrelated'));
+
+  const html = overview.renderOverview([], resources);
+  assert.ok(html.includes('data-lab-related="guided:photosynthesis"'));
+  assert.ok(html.includes('data-sp-action="open" data-id="c1"'));
+  assert.ok(html.includes('data-sp-action="practice" data-id="q1"'));
+  assert.ok(html.includes('href="/laboratory.html#photosynthesis-lab"'));
+  assert.ok(html.includes('href="/laboratory.html#digestive-journey"'));
+  assert.ok(!html.includes('data-lab-related="physiology:respiratory"'));
 });

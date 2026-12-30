@@ -46,6 +46,17 @@
   ]);
   const ITEMS = {};
   LABS.forEach(lab => lab.items.forEach(item => { ITEMS[item.resourceKey || item.key] = { lab, item }; }));
+  const RELATED = Object.freeze({
+    'physiology:digestive': Object.freeze({ queries: Object.freeze([]), stations: Object.freeze(['digestive-journey']) }),
+    'physiology:respiratory': Object.freeze({ queries: Object.freeze([]), stations: Object.freeze([]) }),
+    'molecular:plant': Object.freeze({ queries: Object.freeze(['النبات', 'الضوئي']), stations: Object.freeze(['cell-lab', 'photosynthesis-lab']) }),
+    'molecular:animal': Object.freeze({ queries: Object.freeze([]), stations: Object.freeze(['cell-lab']) }),
+    'molecular:dna': Object.freeze({ queries: Object.freeze(['وراث']), stations: Object.freeze(['dna-pairing-lab', 'transcription-lab']) }),
+    'guided:genetics': Object.freeze({ queries: Object.freeze(['وراث']), stations: Object.freeze(['genetics-lab', 'dna-pairing-lab']) }),
+    'guided:photosynthesis': Object.freeze({ queries: Object.freeze(['الضوئي', 'النبات']), stations: Object.freeze(['photosynthesis-lab']) }),
+    'guided:soil': Object.freeze({ queries: Object.freeze(['التراب']), stations: Object.freeze([]) })
+  });
+  const LESSON_LABEL = Object.freeze({ cours: 'درس', private: 'درس تفاعلي', resumes: 'ملخص', exercices: 'تمرين' });
 
   function integer(value, min, max, fallback) {
     const n = Number(value);
@@ -54,6 +65,63 @@
   }
   function escapeHtml(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+  }
+  function fold(value) {
+    return String(value == null ? '' : value).normalize('NFKD').replace(/\p{M}/gu, '').replace(/[ـ]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/[ؤ]/g, 'و').replace(/[ئىي]/g, 'ي').replace(/[ة]/g, 'ه').toLowerCase();
+  }
+  function matchesResource(resource, query) {
+    const domain = window.GoSVTPlatformDomain;
+    if (domain && typeof domain.matchesSearch === 'function') return domain.matchesSearch(resource, query);
+    const haystack = fold([resource.title, resource.original_title, resource.description, resource.topic].join(' '));
+    return fold(query).split(/\s+/).filter(Boolean).every(word => haystack.includes(word));
+  }
+  function clip(value, limit) {
+    const text = String(value == null ? '' : value);
+    return text.length > limit ? text.slice(0, limit - 1) + '…' : text;
+  }
+  function buildRelated(resources) {
+    const list = Array.isArray(resources) ? resources : [];
+    const catalog = window.GoSVTLaboratoryCatalog;
+    const related = {};
+    Object.keys(RELATED).forEach(key => {
+      const rule = RELATED[key];
+      const seen = new Set();
+      const matched = list.filter(resource => {
+        if (!resource || !['cours', 'private', 'resumes', 'exercices', 'quiz'].includes(resource.type)) return false;
+        if (!rule.queries.some(query => matchesResource(resource, query))) return false;
+        const id = resource.id || resource.path;
+        if (!id || seen.has(id)) return false;
+        seen.add(id);
+        return true;
+      });
+      const lessonRank = resource => ['cours', 'private', 'resumes', 'exercices'].indexOf(resource.type);
+      const lessons = matched.filter(resource => resource.type !== 'quiz')
+        .sort((a, b) => lessonRank(a) - lessonRank(b) || String(a.title).localeCompare(String(b.title), 'ar'))
+        .slice(0, 2)
+        .map(resource => ({ id: resource.id, title: resource.title || resource.original_title || '', type: resource.type }));
+      const quizzes = matched.filter(resource => resource.type === 'quiz')
+        .sort((a, b) => Number(String(b.title).includes('اختبر فهمك')) - Number(String(a.title).includes('اختبر فهمك')))
+        .slice(0, 1)
+        .map(resource => ({ id: resource.id, title: resource.title || '' }));
+      const stations = rule.stations.map(id => catalog && catalog.byId ? catalog.byId[id] : null).filter(Boolean).slice(0, 2)
+        .map(station => ({ id: station.id, title: station.title }));
+      related[key] = { lessons, quiz: quizzes[0] || null, stations };
+    });
+    return related;
+  }
+  function renderRelated(key, related) {
+    const entry = related && related[key];
+    if (!entry) return '';
+    const parts = [];
+    (entry.lessons || []).forEach(resource => {
+      parts.push('<button type="button" class="sp-lab-related-link" data-sp-action="open" data-id="' + escapeHtml(resource.id) + '">' + escapeHtml(LESSON_LABEL[resource.type] || 'مورد') + ': ' + escapeHtml(clip(resource.title, 44)) + '</button>');
+    });
+    if (entry.quiz) parts.push('<button type="button" class="sp-lab-related-link is-quiz" data-sp-action="practice" data-id="' + escapeHtml(entry.quiz.id) + '">تدريب مرتبط: ' + escapeHtml(clip(entry.quiz.title, 44)) + '</button>');
+    (entry.stations || []).forEach(station => {
+      parts.push('<a class="sp-lab-related-link is-station" href="/laboratory.html#' + encodeURIComponent(station.id) + '" target="_blank" rel="noopener">محطة: ' + escapeHtml(clip(station.title, 36)) + '</a>');
+    });
+    return parts.length ? '<div class="sp-lab-related" data-lab-related="' + escapeHtml(key) + '">' + parts.join('') + '</div>' : '';
   }
   function blankSummary() {
     const summary = {};
@@ -172,8 +240,9 @@
   function totalUnits() {
     return LABS.reduce((sum, lab) => sum + lab.items.length, 0);
   }
-  function renderOverview(events) {
+  function renderOverview(events, resources) {
     const summary = summarize(events);
+    const related = buildRelated(resources);
     const total = totalUnits();
     const completed = LABS.reduce((sum, lab) => sum + lab.items.filter(item => summary[item.key].completed).length, 0);
     const stations = summary['laboratory:stations'];
@@ -190,7 +259,7 @@
             const action = lab.kind === 'guided'
               ? '<button type="button" class="sp-digital-lab-item-open" data-sp-action="lab" data-id="' + item.actionId + '" data-lab-open="' + item.key + '" aria-label="فتح ' + escapeHtml(item.label) + '">افتح</button>'
               : '';
-            return '<li class="sp-digital-lab-item' + (status.completed ? ' is-done' : '') + '" data-lab-unit="' + item.key + '"><span><b>' + escapeHtml(item.label) + '</b><small>' + item.total + ' ' + escapeHtml(item.unit) + '</small></span><div class="sp-digital-lab-item-meta"><strong>' + escapeHtml(statusLabel(status, item)) + '</strong>' + action + '</div></li>';
+            return '<li class="sp-digital-lab-item' + (status.completed ? ' is-done' : '') + '" data-lab-unit="' + item.key + '"><span><b>' + escapeHtml(item.label) + '</b><small>' + item.total + ' ' + escapeHtml(item.unit) + '</small></span><div class="sp-digital-lab-item-meta"><strong>' + escapeHtml(statusLabel(status, item)) + '</strong>' + action + '</div>' + renderRelated(item.key, related) + '</li>';
           }).join('') + '</ul>' +
           (lab.page ? '<div class="sp-dialog-actions"><a class="sp-button primary" href="' + escapeHtml(lab.page) + '" target="_blank" rel="noopener" data-lab-open="' + lab.id + '">افتح المختبر</a></div>' : '') +
           '</article>';
@@ -227,5 +296,5 @@
         : '<button type="button" class="sp-button" data-sp-action="lab" data-id="' + lab.items[0].actionId + '">' + escapeHtml(lab.shortTitle) + '</button>').join('') + '</div>' +
       '</section>';
   }
-  window.GoSVTPlatformLabOverview = Object.freeze({ labs: LABS, summarize, renderOverview, renderProgress });
+  window.GoSVTPlatformLabOverview = Object.freeze({ labs: LABS, summarize, buildRelated, renderOverview, renderProgress });
 })();
