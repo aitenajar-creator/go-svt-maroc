@@ -73,19 +73,18 @@ test('admin library renders an edit action and scopes metadata updates to active
   const handler = admin.slice(handlerStart, handlerEnd);
   assert.match(handler, /buildResourceMetadataUpdate\(item,/);
   assert.match(handler, /if \(!sessionIsCurrent\(\)\) throw new Error/);
-  assert.match(handler, /\.update\(payload\)\s*\.eq\('id', item\.id\)\s*\.eq\('is_deleted', false\)\s*\.select\('id'\)\s*\.maybeSingle\(\)/);
+  assert.match(handler, /const updateQuery = client\.from\('site_content_items'\)\s*\.update\(payload\)\s*\.eq\('id', item\.id\)\s*\.eq\('is_deleted', false\);/);
+  assert.match(handler, /if \(uploadedPath && item\.storage_path\) updateQuery\.eq\('storage_path', item\.storage_path\);/);
   assert.doesNotMatch(handler, /audience\s*:/);
-  assert.doesNotMatch(handler, /storage_path\s*:/);
-  assert.doesNotMatch(handler, /file_sha256\s*:/);
   assert.match(handler, /Object\.assign\(item, payload\)/);
   assert.match(admin, /if \(editingId && !resourceCache\.some\(item => item\.id === editingId && !item\.is_deleted\)\) hideResourceEdit\(\);/);
 });
 
 test('admin page exposes the metadata edit form and clears it with the admin session', () => {
-  for (const id of ['resource-edit-form', 'resource-edit-id', 'resource-edit-title', 'resource-edit-category', 'resource-edit-language', 'resource-edit-level', 'resource-edit-track', 'resource-edit-info', 'resource-edit-cancel', 'resource-edit-message']) {
+  for (const id of ['resource-edit-form', 'resource-edit-id', 'resource-edit-title', 'resource-edit-category', 'resource-edit-language', 'resource-edit-level', 'resource-edit-track', 'resource-edit-file', 'resource-edit-info', 'resource-edit-cancel', 'resource-edit-message']) {
     assert.ok(html.includes('id="' + id + '"'), 'missing admin edit control ' + id);
   }
-  assert.ok(html.includes('admin.js?v=20261230-admin-resource-edit-v1'));
+  assert.ok(html.includes('admin.js?v=20261230-admin-resource-file-replace-v1'));
   assert.match(admin, /const resourceEditForm = \$\('resource-edit-form'\);\s*if \(resourceEditForm\) \{ resourceEditForm\.reset\(\); resourceEditForm\.hidden = true; \}/);
   assert.match(admin, /\$\('resource-edit-cancel'\)\.addEventListener\('click'/);
   assert.match(admin, /تعديل البيانات لا يغيّر الملف المرفوع ولا رابط تخزينه/);

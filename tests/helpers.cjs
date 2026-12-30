@@ -39,7 +39,7 @@ function browser(extra={}) {
 }
 function query(result, operations=[]) {
   const builder={};
-  for(const method of ['select','eq','in','is','not','order','range','limit','upsert','insert','update','delete'])builder[method]=(...args)=>{operations.push([method,...args]);return builder;};
+  for(const method of ['select','eq','neq','in','is','not','order','range','limit','upsert','insert','update','delete'])builder[method]=(...args)=>{operations.push([method,...args]);return builder;};
   const resolve=()=>typeof result==='function'?result(operations):result;
   builder.then=(yes,no)=>Promise.resolve().then(resolve).then(yes,no);
   builder.maybeSingle=()=>Promise.resolve().then(resolve);

@@ -65,7 +65,7 @@
     node.textContent = text || '';
     node.className = 'message' + (kind ? ' ' + kind : '');
   }
-  function buildResourceMetadataUpdate(item, values) {
+  function buildResourceMetadataUpdate(item, values, replacementFile) {
     if (!item || item.is_deleted) throw new Error('لا يمكن تعديل مورد مخفي أو غير موجود.');
     const title = String(values && values.title || '').trim();
     if (title.length < 2 || title.length > 180) throw new Error('عنوان المورد يجب أن يكون بين حرفين و180 حرفاً.');
@@ -81,8 +81,9 @@
     if (requiredAudience && audience !== requiredAudience) {
       throw new Error('جمهور هذا المورد لا يطابق التصنيف المختار وفق تنظيم المنصة.');
     }
-    const isInteractiveHtml = /\.html?$/i.test(String(item.file_name || '')) ||
-      ['text/html','application/xhtml+xml'].includes(String(item.mime_type || ''));
+    const effectiveFile = replacementFile || item;
+    const isInteractiveHtml = /\.html?$/i.test(String(effectiveFile.file_name || '')) ||
+      ['text/html','application/xhtml+xml'].includes(String(effectiveFile.mime_type || ''));
     if (isInteractiveHtml && (!['exercices','examens'].includes(category) || audience !== 'student')) {
       throw new Error('ملفات HTML التفاعلية تبقى ضمن التمارين أو الامتحانات لفضاء التلميذ فقط.');
     }
@@ -119,6 +120,19 @@
       typeof type === 'string' && type.trim() &&
       !['application/octet-stream', 'binary/octet-stream'].includes(type.trim().toLowerCase())
     ) || 'application/octet-stream';
+  }
+  function buildResourceReplacementFile(file) {
+    if (!file) throw new Error('لم يتم اختيار ملف بديل.');
+    const fileName = String(file.name || '').trim();
+    if (!fileName) throw new Error('اسم الملف البديل غير صالح.');
+    const sizeBytes = Number(file.size);
+    if (!Number.isFinite(sizeBytes) || sizeBytes <= 0) throw new Error('حجم الملف البديل غير صالح.');
+    const isInteractiveHtml = /\.html?$/i.test(fileName);
+    if (isInteractiveHtml && sizeBytes > MAX_INTERACTIVE_HTML_SIZE) throw new Error('حجم تمرين HTML يتجاوز 10MB.');
+    if (!isInteractiveHtml && sizeBytes > MAX_FILE_SIZE) throw new Error('حجم الملف يتجاوز 50MB.');
+    const mimeType = isInteractiveHtml ? 'text/html' : supportedStorageMime(fileName, file.type, file.type);
+    if (!isInteractiveHtml && !ALLOWED.has(mimeType)) throw new Error('نوع الملف غير مسموح به.');
+    return { file_name: fileName, mime_type: mimeType, size_bytes: sizeBytes };
   }
 
   function publicUrl(path) {
@@ -871,7 +885,7 @@
         const pending = document.createElement('small'); pending.textContent = 'مخفي عن الزوار — في انتظار إتمام حذف الملف'; pending.className = 'muted'; info.append(pending);
       }
       const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'quiet-btn'; edit.textContent = 'تعديل البيانات';
-      edit.title = 'تعديل العنوان والتصنيف واللغة والمستوى والشعبة دون تغيير الملف المرفوع.';
+      edit.title = 'تعديل العنوان والتصنيف واللغة والمستوى والشعبة، مع إمكانية استبدال الملف المرفوع اختيارياً دون تغيير الجمهور.';
       edit.addEventListener('click', () => startResourceEdit(item));
       const del = document.createElement('button'); del.type = 'button'; del.className = 'delete-btn'; del.textContent = item.is_deleted ? 'إعادة محاولة الحذف' : 'حذف';
       if (!item.is_deleted) actions.append(edit, del);
@@ -895,9 +909,10 @@
     $('resource-edit-language').value = item.language || '';
     $('resource-edit-level').value = item.study_level || '';
     $('resource-edit-track').value = item.study_track || '';
+    if ($('resource-edit-file')) $('resource-edit-file').value = '';
     const audienceLabel = ({ student: 'التلميذ', teacher: 'الأستاذ', shared: 'مشترك' })[item.audience] || 'غير مصنف';
     $('resource-edit-info').textContent = 'الملف الحالي: ' + (item.file_name || '—') + ' · الجمهور: ' + audienceLabel +
-      ' · تعديل البيانات لا يغيّر الملف المرفوع ولا رابط تخزينه.';
+      ' · تعديل البيانات لا يغيّر الملف المرفوع ولا رابط تخزينه. عند اختيار ملف بديل يُستبدل الملف بأمان بعد التحقق.';
     const form = $('resource-edit-form');
     form.hidden = false;
     message($('resource-edit-message'), '');
@@ -1383,33 +1398,78 @@
     const userId = currentUser.id, sessionGeneration = adminSessionGeneration;
     const sessionIsCurrent = () => !!currentUser && currentUser.id === userId && adminSessionGeneration === sessionGeneration;
     const item = resourceCache.find(row => row.id === $('resource-edit-id').value && !row.is_deleted);
+    let uploadedPath = null, replacementBucketName = null;
     try {
       if (!item) throw new Error('لم يعد المورد متاحاً للتعديل؛ حدّث القائمة وحاول مجدداً.');
+      const selectedFile = $('resource-edit-file').files[0] || null;
+      const replacementFile = selectedFile ? buildResourceReplacementFile(selectedFile) : null;
       const payload = buildResourceMetadataUpdate(item, {
         title: $('resource-edit-title').value,
         category: $('resource-edit-category').value,
         language: $('resource-edit-language').value,
         study_level: $('resource-edit-level').value,
         study_track: $('resource-edit-track').value
-      });
+      }, replacementFile);
       if (!sessionIsCurrent()) throw new Error('انتهت جلسة المدير أو تغيرت؛ أُوقف التعديل.');
       button.disabled = true;
-      message(editMessage, 'جارٍ حفظ تعديلات بيانات المورد...');
-      const { data: updated, error } = await client.from('site_content_items')
+      message(editMessage, replacementFile ? 'جارٍ رفع الملف البديل والتحقق من بصمته...' : 'جارٍ حفظ تعديلات بيانات المورد...');
+      if (replacementFile) {
+        const fileSha256 = await getFileSha256(selectedFile);
+        if (!sessionIsCurrent()) throw new Error('انتهت جلسة المدير أو تغيرت؛ أُوقف التعديل.');
+        let duplicateQuery = client.from('site_content_items').select('id')
+          .eq('category', payload.category).eq('file_sha256', fileSha256).neq('id', item.id);
+        duplicateQuery = payload.language === null ? duplicateQuery.is('language', null) : duplicateQuery.eq('language', payload.language);
+        duplicateQuery = payload.study_level === null ? duplicateQuery.is('study_level', null) : duplicateQuery.eq('study_level', payload.study_level);
+        duplicateQuery = payload.study_track === null ? duplicateQuery.is('study_track', null) : duplicateQuery.eq('study_track', payload.study_track);
+        const { data: duplicates, error: duplicateError } = await duplicateQuery.limit(1);
+        if (duplicateError) throw duplicateError;
+        if (duplicates && duplicates.length) {
+          throw new Error('هذا الملف نفسه منشور مسبقاً في التصنيف واللغة والمستوى والشعبة المحددين. اختر ملفاً آخر أو غيّر التصنيف.');
+        }
+        replacementBucketName = storageBucketFor(item);
+        const prefix = replacementBucketName === 'teacher-content-private' ? 'private/' : '';
+        const nextPath = prefix + payload.category + '/' + crypto.randomUUID() + '-' + safeName(replacementFile.file_name);
+        const { error: uploadError } = await client.storage.from(replacementBucketName)
+          .upload(nextPath, selectedFile, { contentType: replacementFile.mime_type, upsert: false });
+        if (uploadError) throw uploadError;
+        uploadedPath = nextPath;
+        Object.assign(payload, {
+          file_sha256: fileSha256,
+          storage_path: nextPath,
+          file_name: replacementFile.file_name,
+          mime_type: replacementFile.mime_type,
+          size_bytes: replacementFile.size_bytes
+        });
+        if (!sessionIsCurrent()) throw new Error('انتهت جلسة المدير أو تغيرت؛ أُوقف التعديل.');
+      }
+      const updateQuery = client.from('site_content_items')
         .update(payload)
         .eq('id', item.id)
-        .eq('is_deleted', false)
-        .select('id')
-        .maybeSingle();
+        .eq('is_deleted', false);
+      if (uploadedPath && item.storage_path) updateQuery.eq('storage_path', item.storage_path);
+      const { data: updated, error } = await updateQuery.select('id').maybeSingle();
       if (error) throw error;
       if (!updated || !updated.id) throw new Error('لم يتم العثور على المورد أو عُدّل في جلسة أخرى.');
+      let cleanupWarning = '';
+      if (uploadedPath && item.storage_path) {
+        const previousPath = item.storage_path;
+        uploadedPath = null;
+        const { error: removeError } = await client.storage.from(replacementBucketName).remove([previousPath]);
+        if (removeError) cleanupWarning = 'تم تحديث المورد وملفه الجديد، لكن تعذر حذف الملف القديم من التخزين.';
+      } else uploadedPath = null;
       if (!sessionIsCurrent()) return;
       Object.assign(item, payload);
       hideResourceEdit();
       await loadResources();
       if (!sessionIsCurrent()) return;
-      message(editMessage, 'تم حفظ تعديلات بيانات المورد. لم يُغيَّر الملف المرفوع ولا رابط تخزينه.', 'success');
+      if (cleanupWarning) message(editMessage, cleanupWarning, 'error');
+      else if (replacementFile) message(editMessage, 'تم استبدال ملف المورد وتحديث بياناته. حُذف الملف القديم بعد نجاح التحديث.', 'success');
+      else message(editMessage, 'تم حفظ تعديلات بيانات المورد. لم يُغيَّر الملف المرفوع ولا رابط تخزينه.', 'success');
     } catch (error) {
+      if (uploadedPath) {
+        await client.storage.from(replacementBucketName).remove([uploadedPath]).catch(() => {});
+        uploadedPath = null;
+      }
       if (sessionIsCurrent()) message(editMessage, error.message || 'تعذر حفظ تعديلات المورد.', 'error');
     } finally {
       button.disabled = false;

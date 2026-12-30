@@ -236,6 +236,7 @@
           <div class="field"><label for="resource-edit-language">اللغة</label><select id="resource-edit-language"><option value="">غير محددة</option><option value="francais">Français</option><option value="arabe">العربية</option></select></div>
           <div class="field"><label for="resource-edit-level">المستوى</label><select id="resource-edit-level"><option value="">غير محدد</option><option value="TC">TC</option><option value="1BAC">1BAC</option><option value="2BAC">2BAC</option></select></div>
           <div class="field"><label for="resource-edit-track">الشعبة</label><select id="resource-edit-track"><option value="">غير محددة</option><option>TCS</option><option>TCL</option><option>1BACSE</option><option>1BACSM</option><option>1BACL</option><option>2BACSVT</option><option>2BACSP</option><option>2BACSM</option></select></div>
+          <div class="field wide"><label for="resource-edit-file">استبدال الملف المرفوع (اختياري)</label><input id="resource-edit-file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.jpg,.jpeg,.png,.webp,.html,.htm"><small class="muted">اتركه فارغاً لتعديل البيانات فقط. عند اختيار ملف بديل يُرفع الجديد أولاً ثم يُحدَّث السجل ثم يُحذف القديم بعد النجاح، مع الحفاظ على الجمهور وفحص التكرار والبصمة.</small></div>
           <div class="field wide"><p id="resource-edit-info" class="muted"></p><div class="learning-admin-actions"><button class="primary-btn" type="submit">حفظ تعديلات البيانات</button><button class="quiet-btn" id="resource-edit-cancel" type="button">إلغاء التعديل</button></div></div>
         </form>
         <p id="resource-edit-message" class="message" role="status"></p>
@@ -512,7 +513,7 @@
   <script src="supabase-config.js?v=20261125-review1"></script>
   <script src="audit-reason-dialog.js?v=20261230-audit-dialog-v2"></script>
   <script src="auth-recovery.js?v=20261230-password-recovery-v1"></script>
-  <script src="admin.js?v=20261230-admin-resource-edit-v1"></script>
+  <script src="admin.js?v=20261230-admin-resource-file-replace-v1"></script>
   <script src="admin-private-lessons.js?v=20261230-dialog-v1"></script>
   <script src="admin-virtual-school.js?v=20261211-collapsible-sections-v1"></script>
   <script src="admin-tutoring-platform.js?v=20261207-settlements-v1"></script>
