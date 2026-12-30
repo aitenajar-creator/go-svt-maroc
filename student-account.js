@@ -26,7 +26,7 @@
   }
   async function refreshProfile() {
     if (!client) return;
-    const { data, error } = await client.auth.getSession();
+    const { data, error } = await withAuthTimeout(client.auth.getSession(), 'Profile session read', 9000);
     if (error) throw error;
     return applySession(data && data.session, true);
   }
@@ -100,6 +100,30 @@
       if (generation === sessionGeneration) setAccountSwitching(false);
       if (sessionApply && sessionApply.promise === promise) sessionApply = null;
     }
+  }
+
+  let sessionRecoveryBound = false;
+  let recoveryInFlight = false;
+  function retrySessionRecovery() {
+    if (recoveryInFlight || user || recoveryMode || !client || !client.auth ||
+        typeof client.auth.getSession !== 'function') return;
+    if (document.visibilityState === 'hidden') return;
+    recoveryInFlight = true;
+    withAuthTimeout(client.auth.getSession(), 'Session recovery', 9000)
+      .then(({ data, error }) => {
+        if (error) throw error;
+        if (data && data.session) return applySession(data.session);
+      })
+      .catch(err => console.warn('[GoSVT Auth] Session recovery deferred:', err && err.message))
+      .finally(() => { recoveryInFlight = false; });
+  }
+  function bindSessionRecovery() {
+    if (sessionRecoveryBound) return;
+    sessionRecoveryBound = true;
+    window.addEventListener('online', retrySessionRecovery);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') retrySessionRecovery();
+    });
   }
 
   function withAuthTimeout(promise, label, ms = 9000) {
@@ -531,7 +555,7 @@
         user = session.user;
         return;
       }
-      if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') && session) {
+      if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') && session) {
         setTimeout(() => applySession(session, event === 'USER_UPDATED').catch(e => console.error('[GoSVT Auth]', e)), 0);
         return;
       }
@@ -571,6 +595,7 @@
         console.error('[GoSVT Auth] Session bootstrap failed:', e);
         ready = true;
         emit();
+        bindSessionRecovery();
       })
       .finally(() => {
         clearTimeout(bootstrapTimer);

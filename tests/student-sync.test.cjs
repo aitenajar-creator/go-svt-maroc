@@ -33,11 +33,12 @@ test('first account claims guest favorites without giving them to the next accou
   assert.equal(c.GoSVTStudyFavorites.get().length,0);
 });
 
-function authFixture(failMethod){
+function authFixture(failMethod, options = {}){
   let handler,refreshes=0;const merged=[],tables=[];
   const person={id:'fixture-user',email:'fixture@example.invalid',user_metadata:{display_name:'Fixture Student',study_level:'TC',study_track:'TCS'}};
   const b=browser(),c=b.context;c.document.readyState='complete';
-  c.supabaseClient={auth:{onAuthStateChange:fn=>{handler=fn;},getSession:async()=>({data:{session:{user:person}},error:null})},from:table=>{
+  const initialSession = options.initialSession === undefined ? {user:person} : options.initialSession;
+  c.supabaseClient={auth:{onAuthStateChange:fn=>{handler=fn;},getSession: options.getSession || (async()=>({data:{session:initialSession},error:null}))},from:table=>{
     tables.push(table);return query({error:null,data:table==='profiles'?{id:person.id,display_name:'Fixture Student',role:'student'}:{study_level:'2BAC',study_track:'2BACSVT'}});
   }};
   c.StudentSpace={refresh(){refreshes++;},getProfiles:()=>({'fixture-profile':{name:'Fixture Student'}}),createProfile:()=>'fixture-profile',switchProfile(){},
@@ -83,6 +84,31 @@ test('same-account token refresh and repeated sign-in preserve the workspace',as
   f.event('TOKEN_REFRESHED');f.event('SIGNED_IN');
   await new Promise(resolve=>setTimeout(resolve,0));await flush();
   assert.equal(f.refreshes(),before);
+});
+
+test('a restored INITIAL_SESSION signs in when the initial getSession returned no session',async()=>{
+  const f=authFixture(null,{initialSession:null});await flush();
+  assert.equal(f.c.StudentAccount.isLoggedIn(),false);
+  f.event('INITIAL_SESSION');
+  await new Promise(resolve=>setTimeout(resolve,0));await flush();
+  assert.equal(f.c.StudentAccount.isLoggedIn(),true);
+  assert.equal(f.c.StudentAccount.getProfile().role,'student');
+});
+
+test('a transient bootstrap session failure recovers when the page becomes visible',async()=>{
+  let calls=0,f;
+  f=authFixture(null,{getSession:async()=>{
+    calls++;
+    if(calls===1)throw new Error('temporary network failure');
+    return {data:{session:{user:f.person}},error:null};
+  }});
+  await flush();
+  assert.equal(f.c.StudentAccount.isLoggedIn(),false);
+  f.c.document.visibilityState='visible';
+  f.c.document.dispatchEvent({type:'visibilitychange'});
+  await flush();
+  assert.equal(f.c.StudentAccount.isLoggedIn(),true);
+  assert.equal(f.c.StudentAccount.getProfile().role,'student');
 });
 
 test('resource recommendations fall back to the language that has content',async()=>{
