@@ -73,6 +73,20 @@ test('laboratory activity persistence is account scoped, local-first and uses th
   assert.ok(!/\.insert\(/.test(code), 'events use idempotent upserts only');
 });
 
+test('laboratory activity exposes station index and next-station navigation', () => {
+  const code = fs.readFileSync(path.join(root, 'laboratory-activity.js'), 'utf8');
+  assert.ok(code.includes('data-lab-next-station'));
+  assert.ok(code.includes('data-lab-station-nav'));
+  assert.ok(code.includes('data-lab-station-link'));
+  assert.ok(code.includes('function createStationNav()'));
+  assert.ok(code.includes('function goToStation(stationId)'));
+  assert.ok(code.includes('function nextStationChoice()'));
+  assert.ok(code.includes('scrollIntoView'));
+  const css = fs.readFileSync(path.join(root, 'laboratory-activity.css'), 'utf8');
+  assert.ok(css.includes('.gs-lab-station-nav'));
+  assert.ok(css.includes('scroll-margin-top'));
+});
+
 test('student platform links laboratory stations, progress and deep links without breaking lesson flow', () => {
   const platform = fs.readFileSync(path.join(root, 'student-platform.js'), 'utf8');
   assert.ok(platform.includes("params.get('view')") && platform.includes("params.get('q')"));

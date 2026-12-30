@@ -21,10 +21,33 @@
 .gs-lab-progress-link{
   display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:.45rem .85rem;
   border-radius:11px;border:1px solid #d4e4d8;background:#fff;color:#285f42;text-decoration:none;
-  font-size:.78rem;font-weight:800;line-height:1.5;text-align:center;
+  font:inherit;font-size:.78rem;font-weight:800;line-height:1.5;text-align:center;cursor:pointer;appearance:none;
 }
 .gs-lab-progress-link.is-primary{background:#236b48;border-color:#236b48;color:#fff}
-.gs-lab-progress-link:focus-visible,.gs-lab-complete:focus-visible,.gs-lab-lesson-link:focus-visible{outline:3px solid #e3bd62;outline-offset:3px}
+.gs-lab-progress-link:focus-visible,.gs-lab-complete:focus-visible,.gs-lab-lesson-link:focus-visible,.gs-lab-station-nav a:focus-visible,.gs-lab-station-nav summary:focus-visible{outline:3px solid #e3bd62;outline-offset:3px}
+
+.gs-lab-station-nav{margin-top:14px;border:1px solid #dbe8dd;border-radius:16px;background:#fff;box-shadow:0 12px 28px #214f3808}
+.gs-lab-station-nav-details{width:100%}
+.gs-lab-station-nav-summary{display:list-item;cursor:pointer;min-height:44px;padding:13px 16px;color:#22573a;font-weight:800;font-size:.86rem;line-height:1.7}
+.gs-lab-station-nav-summary::marker{color:#2b7a50}
+.gs-lab-station-nav-list{list-style:none;margin:0;padding:0 12px 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;max-height:340px;overflow:auto;overscroll-behavior:contain}
+.gs-lab-station-nav-list li{min-width:0}
+.gs-lab-station-nav-list a{
+  display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;align-items:center;min-height:44px;
+  padding:8px 10px;border:1px solid #e1ece4;border-radius:10px;background:#f8fbf8;
+  color:#2c5a40;text-decoration:none;font-size:.78rem;line-height:1.6;
+}
+.gs-lab-station-nav-list a:hover{background:#eef6ef}
+.gs-lab-station-nav-list a.is-lab-explored{border-color:#b7d4bf;background:#f2f9f3}
+.gs-lab-station-nav-list a.is-lab-completed{border-color:#8fbf9b;background:#e6f4e8}
+.gs-lab-station-nav-number{color:#6f8a78;font-size:.72rem;font-weight:800;font-variant-numeric:tabular-nums}
+.gs-lab-station-nav-title{min-width:0;font-weight:800}
+.gs-lab-station-nav-state{grid-column:2;color:#6a7e70;font-size:.68rem;font-weight:700}
+.gs-lab-station-nav-list a.is-lab-explored .gs-lab-station-nav-state{color:#2f6a45}
+.gs-lab-station-nav-list a.is-lab-completed .gs-lab-station-nav-state{color:#1f5a3a}
+.gs-lab-section[id]{scroll-margin-top:96px}
+.gs-lab-section-heading h2:focus{outline:none}
+.gs-lab-section-heading h2:focus-visible{outline:3px solid #e3bd62;outline-offset:4px;border-radius:6px}
 
 .gs-lab-activity-tools{
   display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:-6px 0 16px;
@@ -57,6 +80,9 @@
   .gs-lab-activity-tools{padding:9px 10px;gap:7px}
   .gs-lab-complete,.gs-lab-lesson-link{flex:1 1 auto;justify-content:center;font-size:.74rem;padding:.45rem .65rem}
   .gs-lab-activity-state{flex:1 1 100%}
+  .gs-lab-station-nav-list{grid-template-columns:1fr;max-height:300px;padding:0 10px 12px}
+  .gs-lab-station-nav-summary{padding:12px 13px;font-size:.8rem}
+  .gs-lab-section[id]{scroll-margin-top:84px}
 }
 @media(prefers-reduced-motion:reduce){
   .gs-lab-progress-meter progress::-webkit-progress-value{transition:none}

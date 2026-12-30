@@ -11,7 +11,8 @@
   const client = window.supabaseClient || null;
   const refs = new Map();
   let activeUserId = null, activeScope = 'guest', state = blankState();
-  let summary = null, statusMessage = '', busy = new Set(), flushPromise = null, switchVersion = 0;
+  let summary = null, nav = null, statusMessage = '', busy = new Set(), flushPromise = null, switchVersion = 0;
+  const navLinks = new Map();
 
   function isArabic() { const lang = document.documentElement.lang; return lang !== 'fr' && lang !== 'en'; }
   function t(ar, fr) { return isArabic() ? ar : fr; }
@@ -140,18 +141,88 @@
 
     const links = document.createElement('div');
     links.className = 'gs-lab-progress-links';
+    const next = document.createElement('button');
+    next.type = 'button';
+    next.className = 'gs-lab-progress-link is-primary';
+    next.dataset.labNextStation = '';
     const journey = document.createElement('a');
-    journey.className = 'gs-lab-progress-link is-primary';
+    journey.className = 'gs-lab-progress-link';
     journey.href = '/index.html?view=learning#student-space';
     journey.dataset.labJourneyLink = '';
     const guided = document.createElement('a');
     guided.className = 'gs-lab-progress-link';
     guided.href = '/index.html?view=labs#student-space';
     guided.dataset.labGuidedLink = '';
-    links.append(journey, guided);
+    links.append(next, journey, guided);
 
     summary.append(copy, meter, links);
     hero.insertAdjacentElement('afterend', summary);
+  }
+
+  function createStationNav() {
+    if (!summary) return;
+    nav = document.createElement('nav');
+    nav.className = 'gs-lab-station-nav';
+    nav.dataset.labStationNav = '';
+    nav.setAttribute('aria-label', t('فهرس محطات المختبر', 'Index des stations du laboratoire'));
+    const details = document.createElement('details');
+    details.className = 'gs-lab-station-nav-details';
+    const toggle = document.createElement('summary');
+    toggle.className = 'gs-lab-station-nav-summary';
+    toggle.dataset.labStationNavSummary = '';
+    const list = document.createElement('ol');
+    list.className = 'gs-lab-station-nav-list';
+    catalog.stations.forEach((station, index) => {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = '#' + station.id;
+      link.dataset.labStationLink = station.id;
+      const number = document.createElement('span');
+      number.className = 'gs-lab-station-nav-number';
+      number.textContent = String(index + 1).padStart(2, '0');
+      const label = document.createElement('span');
+      label.className = 'gs-lab-station-nav-title';
+      const stateText = document.createElement('span');
+      stateText.className = 'gs-lab-station-nav-state';
+      stateText.dataset.labStationState = station.id;
+      link.append(number, label, stateText);
+      item.append(link);
+      list.append(item);
+      navLinks.set(station.id, { link, label, stateText });
+    });
+    details.append(toggle, list);
+    nav.append(details);
+    summary.insertAdjacentElement('afterend', nav);
+  }
+
+  function stationHeading(stationId) {
+    const section = document.getElementById(stationId);
+    if (!section) return null;
+    return section.querySelector('.gs-lab-section-heading h2') || section.querySelector('h2, h3, h1') || section;
+  }
+
+  function goToStation(stationId) {
+    if (!STATIONS[stationId]) return;
+    const section = document.getElementById(stationId);
+    if (!section) return;
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    section.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    const heading = stationHeading(stationId);
+    if (heading) {
+      if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
+      heading.focus({ preventScroll: true });
+    }
+    if (nav && nav.querySelector('details')?.open && window.matchMedia && window.matchMedia('(max-width: 720px)').matches) {
+      nav.querySelector('details').open = false;
+    }
+  }
+
+  function nextStationChoice() {
+    const resumed = catalog.stations.find(station => state.stations[station.id]?.exploredAt && !state.stations[station.id]?.completedAt);
+    if (resumed) return { station: resumed, mode: 'resume' };
+    const remaining = catalog.stations.find(station => !state.stations[station.id]?.completedAt);
+    if (remaining) return { station: remaining, mode: 'next' };
+    return { station: catalog.stations[0], mode: 'review' };
   }
 
   function createTools(section, station) {
@@ -195,6 +266,28 @@
     bar.value = completed;
     bar.setAttribute('aria-label', t('تقدّم محطات المختبر: ' + completed + ' من ' + TOTAL, 'Progression des stations : ' + completed + ' sur ' + TOTAL));
     summary.querySelector('[data-lab-progress-status]').textContent = statusMessage;
+    const choice = nextStationChoice();
+    const nextButton = summary.querySelector('[data-lab-next-station]');
+    if (nextButton) {
+      const title = stationTitle(choice.station);
+      nextButton.dataset.labNextStation = choice.station.id;
+      nextButton.textContent = choice.mode === 'review'
+        ? t('مراجعة المحطات', 'Revoir les stations')
+        : choice.mode === 'resume'
+          ? t('أكمل المحطة', 'Reprendre la station')
+          : t('المحطة التالية', 'Station suivante');
+      nextButton.setAttribute('aria-label', choice.mode === 'review'
+        ? t('مراجعة المحطات من البداية', 'Revoir les stations depuis le début')
+        : choice.mode === 'resume'
+          ? t('أكمل المحطة: ' + title, 'Reprendre la station : ' + title)
+          : t('الانتقال إلى المحطة التالية: ' + title, 'Aller à la station suivante : ' + title));
+      nextButton.title = title;
+    }
+    if (nav) {
+      nav.setAttribute('aria-label', t('فهرس محطات المختبر', 'Index des stations du laboratoire'));
+      const toggle = nav.querySelector('[data-lab-station-nav-summary]');
+      if (toggle) toggle.textContent = t('فهرس المحطات (' + completed + ' / ' + TOTAL + ' منجزة)', 'Index des stations (' + completed + ' / ' + TOTAL + ' terminées)');
+    }
     const journey = summary.querySelector('[data-lab-journey-link]');
     journey.textContent = t('فتح مسار التعلّم', 'Ouvrir mon parcours');
     const guided = summary.querySelector('[data-lab-guided-link]');
@@ -236,6 +329,18 @@
       : explored
         ? t('تمت الاستكشاف — يمكنك تسجيل الإنجاز.', 'Station explorée — vous pouvez marquer la réussite.')
         : t('جرّب المحطة ثم سجّل إنجازك.', 'Essayez la station puis marquez la réussite.');
+    const navRef = navLinks.get(station.id);
+    if (navRef) {
+      navRef.link.classList.toggle('is-lab-completed', complete);
+      navRef.link.classList.toggle('is-lab-explored', explored && !complete);
+      navRef.label.textContent = stationTitle(station);
+      navRef.label.setAttribute('aria-label', t('الانتقال إلى محطة ' + stationTitle(station), 'Aller à la station : ' + stationTitle(station)));
+      navRef.stateText.textContent = complete
+        ? t('منجزة', 'Terminée')
+        : explored
+          ? t('مستكشفة', 'Explorée')
+          : t('غير مستكشفة', 'À découvrir');
+    }
   }
 
   function renderAll() {
@@ -447,6 +552,7 @@
 
   function setup() {
     createSummary();
+    createStationNav();
     catalog.stations.forEach(station => {
       const section = document.getElementById(station.id);
       if (section) createTools(section, station);
@@ -459,6 +565,18 @@
   function onDocumentClick(event) {
     const target = event.target;
     if (!target || typeof target.closest !== 'function') return;
+    const nextButton = target.closest('[data-lab-next-station]');
+    if (nextButton) {
+      event.preventDefault();
+      goToStation(nextButton.dataset.labNextStation);
+      return;
+    }
+    const stationLink = target.closest('[data-lab-station-link]');
+    if (stationLink) {
+      event.preventDefault();
+      goToStation(stationLink.dataset.labStationLink);
+      return;
+    }
     const completeButton = target.closest('[data-lab-complete]');
     if (completeButton) {
       event.preventDefault();

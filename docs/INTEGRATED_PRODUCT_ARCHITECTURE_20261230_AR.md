@@ -81,7 +81,7 @@
 - لا ربط بين أي محطة مختبر وبين درس أو تدريب مرجعي، ولا رجوع إلى مساحة التلميذ.
 - ثلاث أنظمة مختبرات متوازية لا تشترك في نموذج إنجاز أو سجل محاولات.
 - `student-platform-labs.js` يسجل المعاملات الخام لكنه لا يحسب إتقاناً أو يربط المحاولة بسؤال تقييم.
-- على الهاتف، الصفحة طويلة جداً وتحتاج أدوات تقدّم داخل الصفحة وتنقلاً بين المحطات.
+- على الهاتف، الصفحة طويلة جداً؛ عولجت جزئياً في المرحلة 11 بفهرس محطات قابل للطي وزر «المحطة التالية» وتركيز على عنوان المحطة، وتبقى الحاجة إلى تجميع المختبرات الثلاثة المتوازية في نموذج إنجاز واحد.
 
 ### 2.4 بنك التمارين وQCM والامتحانات
 
@@ -153,6 +153,7 @@
 | 9 | تحليلات إتقان الأسئلة ومحفظة أسئلة قابلة للتوصية | يتطلب موافقة مخطط قاعدة البيانات | لاحقاً |
 | 10 | استبدال الحوارات الحاجبة المتبقية في المختبرات والسبورة والاجتماعات والإدارة ومساحة التلميذ | وصول وتجربة، آمن | منفذ ومختبر |
 | 11 | استعادة كلمة المرور وتحديثها في بوابات مجتمع الأساتذة والمدرسة الافتراضية ومساحة التلميذ | وصول وحسابات، آمن (Auth فقط دون تغيير RLS/Storage/Edge) | منفذ ومختبر |
+| 12 | المختبر: فهرس المحطات وزر المحطة التالية والتنقل مع حفظ التقدم على الهاتف والحاسوب | وظيفي وتجربة، آمن | منفذ ومختبر |
 
 ## 5. قيود السلامة والموافقات
 
@@ -182,3 +183,5 @@
 - التحقق النهائي للمرحلة 9: `npm test` 549/549 ناجح؛ Playwright للـ`audit-reason-dialog` و`labs-interactions` 3/3 ناجح؛ حراس `check-site.py` و`check-basic-accessibility.py` و`check-student-catalog.py` و`check-teacher-community-security.py` و`check-migration-rls.py` و`migration-plan.py --check` ناجحة.
 - المرحلة 10 (استعادة كلمة المرور): أضيف `auth-recovery.js` (`GOSVTAuthRecovery.attach` و`openPasswordResetDialog`) بزر «نسيت كلمة المرور؟» بعد نموذج الدخول، يستعمل حوار `GOSVTAuditDialog.open` لطلب البريد والتحقق منه ثم `client.auth.resetPasswordForEmail` مع `redirectTo`، ويستمع لحدث `PASSWORD_RECOVERY` ولرابط `type=recovery` لفتح حوار متاح لتعيين كلمة مرور جديدة (حقلان `autocomplete=new-password`، حد أدنى 8 أحرف، تطابق، رسالة دور `alert`، استعادة التركيز) ثم `client.auth.updateUser` وتسجيل الخروج وتنظيف الرابط. رُبط في `teacher-community.html/js` و`teacher-school.html/js` و`school-student.html/js` دون أي تعديل على قاعدة البيانات أو سياسات RLS أو Storage أو Edge Functions. اختبارات جديدة في `tests/auth-recovery.test.cjs` (اختباران بنيويان) و`tests/browser/auth-recovery.spec.cjs` (نموذج البريد، حوار الاستعادة، أخطاء الطول والتطابق، والتحديث الناجح).
 - التحقق النهائي للمرحلة 10: `npm test` 551/551 ناجح؛ Playwright للـ`auth-recovery` و`audit-reason-dialog` و`global-navigation` و`workspace-responsive` 28/28 ناجح؛ حراس `check-site.py` و`check-basic-accessibility.py` و`check-student-catalog.py` و`check-teacher-community-security.py` و`check-migration-rls.py` و`migration-plan.py --check` و`check-seo-indexing.py` ناجحة.
+- المرحلة 11 (ملاحة المختبر العلمي): أضيف في `laboratory-activity.js` فهرس محطات قابل للطي (`details`/`summary`) يعرض 21 محطة مع حالتها (غير مستكشفة/مستكشفة/منجزة) ويحدّث الحالة بعد الإنجاز، وزر «المحطة التالية / أكمل المحطة / مراجعة المحطات» يختار أول محطة قيد الاستكشاف ثم أول محطة غير منجزة، مع تمرير سلس وتركيز على عنوان المحطة وإغلاق الفهرس تلقائياً على الهاتف. أضيف `scroll-margin-top` لضمان ظهور العناوين تحت الترويسة الثابتة، وبقيت المزامنة المحلية/السحابية على عقد `student_learning_events` الحالي دون أي تغيير خادمي. اختبار جديد في `tests/browser/laboratory-navigation.spec.cjs` يتحقق من الفهرس والتنقل والتركيز والحفظ بعد إعادة التحميل والهاتف، وتوسيع `tests/laboratory-activity.test.cjs`.
+- التحقق النهائي للمرحلة 11: `npm test` 552/552 ناجح؛ Playwright للـ`laboratory-navigation` و`labs-interactions` و`global-navigation` 28/28 ناجح؛ حراس `check-site.py` و`check-basic-accessibility.py` و`check-student-catalog.py` ناجحة.
