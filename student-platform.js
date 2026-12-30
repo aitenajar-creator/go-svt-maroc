@@ -163,7 +163,7 @@
   function openResource(r,correction){
     if(!r)return;
     const path=correction?r.correction_path:r.path,url=D.safeUrl(path,location.origin);if(!url){toast('الرابط غير صالح.',true);return;}
-    if(r.type==='private'){window.open(url,'_blank','noopener');return;}
+    if(r.type==='private'){if(!correction)window.StudentSpace?.updateProgress?.('lesson',r.id,{title:r.title,path:r.id});window.open(url,'_blank','noopener');return;}
     if(r.type==='quiz'){exams.startPractice(r);return;}
     if(!correction&&['cours','exercices'].includes(r.type))window.StudentSpace?.updateProgress?.(r.type==='cours'?'lesson':'exercise',trackingKey(r),{title:r.title,path:trackingKey(r)});
     if(r.is_interactive_html){
@@ -237,6 +237,14 @@
   document.addEventListener('gosvt:platform-data',event=>{if(store&&event.detail?.userId===store.state.profile.id)schedule();});
   document.addEventListener('gosvt:auth-changed',()=>{if(!store)return;const p=currentProfile();if(!p||p.id!==store.state.profile.id||p.level!==store.state.profile.level||p.track!==store.state.profile.track)dispose();else{store.state.profile=p;schedule();}});
   window.addEventListener('online',()=>store?.syncEvents());
+  window.addEventListener('storage',event=>{
+    if(event.key!=='gosvt-progress-notice'||!event.newValue||!store?.current())return;
+    let notice;try{notice=JSON.parse(event.newValue);}catch(_){return;}
+    if(!notice||notice.studentId!==store.state.profile.id||typeof notice.lessonId!=='string')return;
+    const r=available().find(x=>x.id==='private-lesson:'+notice.lessonId&&x.type==='private');if(!r)return;
+    window.StudentSpace?.updateProgress?.('lesson',r.id,{title:r.title,path:r.id});
+    if(window.StudentSpace?.markLessonComplete?.(r.id))schedule();
+  });
   window.addEventListener('hashchange',()=>{uiRevision++;scopeLayout();if(!document.body.classList.contains('sp-platform-active'))closeDialog();});
   document.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'&&document.body.classList.contains('sp-platform-active')){event.preventDefault();container.querySelector('#sp-global-search')?.focus();}if(event.key==='Escape')container?.querySelector('.gs-learning-platform')?.classList.remove('sp-sidebar-open');});
   window.GoSVTStudentPlatform=Object.freeze({canRender,render,navigate,dispose,refresh:schedule});

@@ -282,6 +282,53 @@ async function start(){
  frame.srcdoc=html;
  $('lesson-frame-wrap').hidden=false;$('lesson-status').hidden=false;
  say('تم تحميل الدرس. إذا لم يظهر المحتوى، أعد المحاولة أو أرسل هذه الرسالة للإدارة.');
+ let markReaderCompletionSaved=null;
+ function notifyReaderProgress(){
+  try{localStorage.setItem('gosvt-progress-notice',JSON.stringify({studentId:user.id,lessonId:id,at:Date.now()}));}catch(noticeError){}
+ }
+ const completionPanel=document.createElement('section');completionPanel.className='gs-lesson-completion';completionPanel.setAttribute('aria-label','تسجيل إنجاز الدرس');
+ const completionText=document.createElement('p');completionText.textContent='أنهيت قراءة هذا الدرس؟ سجّل إنجازه في حسابك لمتابعة تقدمك في مساحة التلميذ.';
+ const completionButton=document.createElement('button');completionButton.id='gs-lesson-complete';completionButton.type='button';completionButton.textContent='✓ أتممت هذا الدرس';
+ const completionStatus=document.createElement('span');completionStatus.id='gs-lesson-complete-status';completionStatus.className='gs-lesson-completion-status';completionStatus.setAttribute('role','status');completionStatus.setAttribute('aria-live','polite');
+ completionPanel.append(completionText,completionButton,completionStatus);
+ $('lesson-frame-wrap').after(completionPanel);
+ let lessonCompletionSaved=false;
+ function showLessonCompleted(message){
+  lessonCompletionSaved=true;
+  completionButton.disabled=true;
+  completionButton.textContent='✓ تم تسجيل الإنجاز';
+  completionStatus.textContent=message||'تم حفظ إنجاز هذا الدرس في حسابك.';
+ }
+ markReaderCompletionSaved=showLessonCompleted;
+ (async function(){
+  try{
+   const result=await client.from('student_progress').select('completed').eq('student_id',user.id).eq('content_key','private-lesson:'+id).eq('content_type','lesson').maybeSingle();
+   if(!lessonSessionIsCurrent())return;
+   if(!result.error&&result.data&&result.data.completed===true){
+    completionButton.disabled=true;completionButton.textContent='✓ تم إنجاز هذا الدرس';completionStatus.textContent='هذا الدرس مسجل كمكتمل في حسابك.';
+   }
+  }catch(completionLoadError){console.warn('[GoSVT reader] Completion state unavailable:',completionLoadError);}
+ })();
+ completionButton.addEventListener('click',async function(){
+  if(completionButton.disabled||lessonCompletionSaved)return;
+  if(!lessonSessionIsCurrent()){
+   completionButton.disabled=true;completionStatus.textContent='تغير الحساب. أعد فتح الدرس من مساحة التلميذ قبل تسجيل الإنجاز.';return;
+  }
+  completionButton.disabled=true;completionStatus.textContent='جارٍ حفظ الإنجاز…';
+  try{
+   const result=await client.from('student_progress').upsert({student_id:user.id,content_key:'private-lesson:'+id,content_type:'lesson',completed:true,updated_at:new Date().toISOString()},{onConflict:'student_id,content_key,content_type'});
+   if(!lessonSessionIsCurrent())return;
+   if(result.error)throw result.error;
+   completionButton.textContent='✓ تم تسجيل الإنجاز';
+   completionStatus.textContent='تم حفظ إنجاز هذا الدرس في حسابك.';
+   lessonCompletionSaved=true;
+   notifyReaderProgress();
+  }catch(completionError){
+   if(!lessonSessionIsCurrent())return;
+   completionButton.disabled=false;completionStatus.textContent='تعذر حفظ الإنجاز. تحقق من الاتصال ثم أعد المحاولة.';
+   console.warn('[GoSVT reader] Explicit completion save failed:',completionError);
+  }
+ });
 
  const banks=[
  {match:/flux de la matière|flux de la matiere/i,questions:[
@@ -327,6 +374,8 @@ async function start(){
    if(!lessonSessionIsCurrent())return;
    if(result.error)throw result.error;
    feedback.insertAdjacentHTML('beforeend','<p>تم تسجيل إنجاز الدرس في حسابك.</p>');
+   if(typeof markReaderCompletionSaved==='function')markReaderCompletionSaved('تم تسجيل الإنجاز في حسابك وظهوره في مساحة التلميذ.');
+   if(typeof notifyReaderProgress==='function')notifyReaderProgress();
   }catch(error){
    if(!lessonSessionIsCurrent())return;
    feedback.insertAdjacentHTML('beforeend','<p role="alert">تعذر حفظ إنجاز الدرس. نتيجتك ظاهرة أعلاه؛ اضغط التصحيح مجدداً لإعادة محاولة الحفظ.</p>');

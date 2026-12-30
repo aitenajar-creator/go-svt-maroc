@@ -24,6 +24,6 @@ test('lesson reader reveals structural roots without exposing authored hidden an
 });
 
 test('lesson reader pages bust cached script versions after the sanitizer change', () => {
-  assert.match(source('lesson-reader.html'), /lesson-reader\.js\?v=20261230-reading-integrity-v1/);
-  assert.match(source('lesson-reader-bootstrap.js'), /lesson-reader\.js\?v=20261230-reading-integrity-v1/);
+  assert.match(source('lesson-reader.html'), /lesson-reader\.js\?v=20261230-lesson-completion-v1/);
+  assert.match(source('lesson-reader-bootstrap.js'), /lesson-reader\.js\?v=20261230-lesson-completion-v1/);
 });

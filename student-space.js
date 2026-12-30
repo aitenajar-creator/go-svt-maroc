@@ -968,6 +968,7 @@
     // (les dossiers d'examens "2BAC SM" sont reconnus après suppression des espaces)
     const TRACK_CODE = /^(TC[SL]|1BAC(SE|SM|L)|2BAC(SVT|SP|SM))$/;
     function parseContentPath(key) {
+        if (/^private-lesson:/i.test(String(key || ''))) return { category: 'private', lang: '', level: '', track: '' };
         const segs = String(key || '').split('/').filter(Boolean);
         const info = { category: segs[0] || '', lang: segs[1] || '', level: segs[2] || '', track: '' };
         segs.slice(3, -1).some(function (d) {
@@ -1041,13 +1042,39 @@
         const normalized = normalizeItemKey(lessonId);
         const candidates = [normalized, String(lessonId == null ? '' : lessonId), normalized ? '/' + normalized : ''];
         const key = candidates.find(candidate => candidate && Object.prototype.hasOwnProperty.call(lessons, candidate));
-        if (!key) return false;
-        const entry = lessons[key];
-        // Keep malformed legacy records untouched instead of throwing or
-        // replacing them while marking a lesson complete.
-        if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return false;
+        const now = Date.now();
+        let entry;
+        if (key) {
+            entry = lessons[key];
+            // Keep malformed legacy records untouched instead of throwing or
+            // replacing them while marking a lesson complete.
+            if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return false;
+        } else {
+            const createdKey = normalized || String(lessonId == null ? '' : lessonId).replace(/^\/+/, '');
+            if (!createdKey) return false;
+            const filename = createdKey.split('/').pop() || createdKey;
+            let title = filename.replace(/\.[^/.]+$/, '').replace(/[_-]/g, ' ');
+            if (/^private-lesson:/i.test(createdKey)) title = 'درس تفاعلي';
+            entry = lessons[createdKey] = {
+                id: createdKey,
+                title: title,
+                path: createdKey,
+                viewed: true,
+                firstViewed: now,
+                lastViewed: now,
+                viewCount: 1,
+                attempts: 1,
+                completed: false
+            };
+            const where = parseContentPath(createdKey);
+            entry.category = where.category; entry.lang = where.lang;
+            entry.level = where.level; entry.track = where.track;
+        }
+        entry.viewed = true;
+        entry.firstViewed = entry.firstViewed || entry.lastViewed || now;
+        entry.lastViewed = entry.lastViewed || now;
         entry.completed = true;
-        entry.completedAt = Date.now();
+        entry.completedAt = now;
         saveProfileData(currentProfileId, profileData);
         updateStreak();
         return true;
