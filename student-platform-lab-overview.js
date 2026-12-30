@@ -58,7 +58,7 @@
   function blankSummary() {
     const summary = {};
     LABS.forEach(lab => lab.items.forEach(item => {
-      summary[item.key] = { completed: false, bestScore: null, bestTotal: null, trials: 0 };
+      summary[item.key] = { completed: false, bestScore: null, bestTotal: null, trials: 0, checkAttempted: false, checkPassed: false };
     }));
     return summary;
   }
@@ -137,6 +137,13 @@
         if (payload.source !== 'molecular-lab' || payload.kind !== 'model-complete') return;
         if (integer(payload.partsExplored, 0, item.total, 0) >= item.total) status.completed = true;
       } else if (item.key.startsWith('guided:')) {
+        if (payload.source === 'guided-check' && payload.kind === 'understanding-check' && payload.lab === item.actionId) {
+          if (Number.isInteger(payload.selected) && payload.selected >= 0 && payload.selected <= 2) {
+            status.checkAttempted = true;
+            if (payload.correct === true) status.checkPassed = true;
+          }
+          return;
+        }
         const signature = guidedSignature(item, payload);
         if (signature === null) return;
         const set = guidedSets[item.key] || (guidedSets[item.key] = new Set());
@@ -152,6 +159,7 @@
   }
   function statusLabel(status, item) {
     if (item.key.startsWith('guided:')) {
+      if (status.completed && status.checkPassed) return 'مكتمل · ' + item.total + '/' + item.total + ' ' + item.unit + ' · فهم متحقق';
       if (status.completed) return 'مكتمل · ' + item.total + '/' + item.total + ' ' + item.unit;
       if (status.trials > 0) return status.trials + ' / ' + item.total + ' ' + item.unit;
       return 'لم تُسجّل ' + item.unit;

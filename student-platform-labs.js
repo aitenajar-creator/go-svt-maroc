@@ -15,8 +15,9 @@
   function mount(root, id, existing, onRecord) {
     const lab = labs.find(x => x.id === id);
     if (!lab) throw new Error('التجربة غير موجودة.');
-    let records = (existing || []).filter(x => x.resource_key === 'lab:' + id).slice(-30);
-    let active = true, lastSignature = '', trial = null;
+    let records = (existing || []).filter(x => x.resource_key === 'lab:' + id && x.payload && x.payload.parameters).slice(-30);
+    let lastCheck = (existing || []).filter(x => x.resource_key === 'lab:' + id && x.payload && x.payload.source === 'guided-check' && x.payload.kind === 'understanding-check' && x.payload.lab === id && Number.isInteger(x.payload.selected)).slice(-1)[0] || null;
+    let active = true, lastSignature = '', trial = null, checkRequest = 0;
     const initial = id === 'genetics' ? {mother:'Aa',father:'Aa'} : id === 'soil' ? {sand:50} : {light:55,co2:600,temperature:25};
     const values = {...initial};
     const control = (key,label,min,max,step,value,unit) => '<label for="sp-lab-'+key+'">'+label+'<b data-lab-value="'+key+'">'+value+' '+unit+'</b></label><input id="sp-lab-'+key+'" data-lab-control="'+key+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'" aria-label="'+label+'">';
@@ -83,7 +84,10 @@
       if(existing)existing.remove();
       if(distinctSignatures().size<3)return;
       const check=checks[id];
-      conclusion.insertAdjacentHTML('beforeend','<div class="sp-lab-check" data-lab-check style="margin-top:12px"><p><strong>04 · تحقّق من فهمك:</strong> '+check.prompt+'</p><div class="sp-toolbar">'+check.options.map((label,index)=>'<button type="button" class="sp-filter" data-lab-check-option="'+index+'" aria-pressed="false">'+label+'</button>').join('')+'</div><p data-lab-check-feedback role="status" style="font-size:10px;color:#8a9b70"></p></div>');
+      const selected=lastCheck&&lastCheck.payload?Number(lastCheck.payload.selected):-1;
+      const hasSelection=Number.isInteger(selected)&&selected>=0&&selected<check.options.length;
+      const feedback=hasSelection?((selected===check.answer?'إجابة صحيحة. ':'ليست الإجابة المتوقعة. ')+check.explanation):'';
+      conclusion.insertAdjacentHTML('beforeend','<div class="sp-lab-check" data-lab-check style="margin-top:12px"><p><strong>04 · تحقّق من فهمك:</strong> '+check.prompt+'</p><div class="sp-toolbar">'+check.options.map((label,index)=>'<button type="button" class="sp-filter'+(hasSelection&&selected===index?' active':'')+'" data-lab-check-option="'+index+'" aria-pressed="'+(hasSelection&&selected===index)+'">'+label+'</button>').join('')+'</div><p data-lab-check-feedback role="status" style="font-size:10px;color:#8a9b70">'+feedback+'</p></div>');
     }
     async function record() {
       const button=root.querySelector('[data-lab-record]');button.disabled=true;
@@ -99,16 +103,24 @@
       finally{if(active)button.disabled=JSON.stringify(values)===lastSignature||distinctSignatures().has(signatureOf(values));}
     }
     function input(event){const key=event.target.dataset.labControl;if(!key)return;values[key]=id==='genetics'?event.target.value:Number(event.target.value);draw();}
+    async function chooseCheck(option) {
+      const check=checks[id],choice=Number(option.dataset.labCheckOption),feedback=root.querySelector('[data-lab-check-feedback]');
+      if(!Number.isInteger(choice)||choice<0||choice>=check.options.length)return;
+      const correct=choice===check.answer,ticket=++checkRequest;
+      root.querySelectorAll('[data-lab-check-option]').forEach(button=>{button.classList.remove('active');button.setAttribute('aria-pressed','false');});
+      option.classList.add('active');option.setAttribute('aria-pressed','true');
+      if(feedback)feedback.textContent=(correct?'إجابة صحيحة. ':'ليست الإجابة المتوقعة. ')+check.explanation;
+      if(lastCheck&&lastCheck.payload&&lastCheck.payload.selected===choice&&lastCheck.payload.correct===correct)return;
+      try{
+        const saved=await onRecord({event_kind:'lab',resource_key:'lab:'+id,payload:{lab:id,source:'guided-check',kind:'understanding-check',selected:choice,correct,model:'illustrative-check-v1'}});
+        if(active&&ticket===checkRequest)lastCheck=saved;
+      }catch(error){if(active&&ticket===checkRequest&&feedback)feedback.textContent+=' تعذر حفظ النتيجة في سجلك.';}
+    }
     function click(event){if(event.target.closest('[data-lab-record]'))record();if(event.target.closest('[data-lab-export]')){
       const rows=records.map(row).filter(Boolean);if(!rows.length){root.querySelector('[data-lab-status]').textContent='سجّل حالة أولًا.';return;}
       const csv=String.fromCodePoint(0xfeff)+[headers,...rows].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
       const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='gosvt-'+id+'-trials.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-    }const option=event.target.closest('[data-lab-check-option]');if(option){
-      const check=checks[id],choice=Number(option.dataset.labCheckOption),feedback=root.querySelector('[data-lab-check-feedback]');
-      root.querySelectorAll('[data-lab-check-option]').forEach(button=>{button.classList.remove('active');button.setAttribute('aria-pressed','false');});
-      option.classList.add('active');option.setAttribute('aria-pressed','true');
-      if(feedback)feedback.textContent=(choice===check.answer?'إجابة صحيحة. ':'ليست الإجابة المتوقعة. ')+check.explanation;
-    }}
+    }const option=event.target.closest('[data-lab-check-option]');if(option)chooseCheck(option);}
     root.addEventListener('input',input);root.addEventListener('change',input);root.addEventListener('click',click);draw();renderTable();renderCheck();
     return {dispose(){active=false;root.removeEventListener('input',input);root.removeEventListener('change',input);root.removeEventListener('click',click);}};
   }

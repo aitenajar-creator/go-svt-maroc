@@ -19,7 +19,8 @@ test('student space loads the lab overview covering digital labs and guided expe
   const overview = html.indexOf('student-platform-lab-overview.js');
   assert.ok(overview > html.indexOf('student-platform-labs.js'));
   assert.ok(overview < html.indexOf('student-platform.js'));
-  assert.match(html, /student-platform-lab-overview\.js\?v=20261230-station-progress-v1/);
+  assert.match(html, /student-platform-lab-overview\.js\?v=20261230-guided-check-save-v1/);
+  assert.match(html, /student-platform\.css\?v=20261230-station-progress-v1/);
   assert.match(html, /student-platform\.css\?v=20261230-station-progress-v1/);
   const css = fs.readFileSync(path.join(root, 'student-platform.css'), 'utf8');
   assert.ok(css.includes('.sp-digital-lab-grid'));
@@ -38,6 +39,9 @@ test('student space loads the lab overview covering digital labs and guided expe
   assert.ok(store.includes('function cleanLabEvent(event,studentId)'));
   assert.ok(store.includes('physiology:'));
   assert.ok(store.includes('molecular:'));
+  assert.ok(store.includes("payload.source!=='guided-check'"));
+  assert.ok(store.includes("kind:'understanding-check'"));
+  assert.ok(store.includes('clampLabInt(payload.selected,0,2,0)'));
   for (const file of ['student-physiology-lab-progress.js', 'student-molecular-lab-progress.js']) {
     const code = fs.readFileSync(path.join(root, file), 'utf8');
     assert.ok(code.includes("NOTICE_KEY = 'gosvt-laboratory-notice'"), file + ' publishes the shared lab notice key');
@@ -137,6 +141,32 @@ test('lab overview renders all units, guided actions and completed progress entr
   const emptyProgress = overview.renderProgress([]);
   assert.ok(emptyProgress.includes('ابدأ بوحدة واحدة'));
   assert.ok(emptyProgress.includes('0 / 8'));
+});
+
+test('guided understanding checks are tracked without inflating trial counts', () => {
+  const overview = loadOverview();
+  const summary = overview.summarize([
+    { event_kind: 'lab', resource_key: 'lab:genetics', payload: { parameters: { mother: 'Aa', father: 'Aa' } } },
+    { event_kind: 'lab', resource_key: 'lab:genetics', payload: { parameters: { mother: 'AA', father: 'aa' } } },
+    { event_kind: 'lab', resource_key: 'lab:genetics', payload: { parameters: { mother: 'aa', father: 'aa' } } },
+    { event_kind: 'lab', resource_key: 'lab:genetics', payload: { source: 'guided-check', kind: 'understanding-check', lab: 'genetics', selected: 0, correct: true } },
+    { event_kind: 'lab', resource_key: 'lab:soil', payload: { source: 'guided-check', kind: 'understanding-check', lab: 'soil', selected: 1, correct: false } },
+    { event_kind: 'lab', resource_key: 'lab:photosynthesis', payload: { source: 'guided-check', kind: 'understanding-check', lab: 'photosynthesis', selected: 9, correct: true } }
+  ]);
+  assert.equal(summary['guided:genetics'].trials, 3);
+  assert.equal(summary['guided:genetics'].checkAttempted, true);
+  assert.equal(summary['guided:genetics'].checkPassed, true);
+  assert.equal(summary['guided:soil'].trials, 0);
+  assert.equal(summary['guided:soil'].checkAttempted, true);
+  assert.equal(summary['guided:soil'].checkPassed, false);
+  assert.equal(summary['guided:photosynthesis'].trials, 0);
+  assert.equal(summary['guided:photosynthesis'].checkPassed, false);
+  assert.ok(overview.renderOverview([
+    { event_kind: 'lab', resource_key: 'lab:genetics', payload: { parameters: { mother: 'Aa', father: 'Aa' } } },
+    { event_kind: 'lab', resource_key: 'lab:genetics', payload: { parameters: { mother: 'AA', father: 'aa' } } },
+    { event_kind: 'lab', resource_key: 'lab:genetics', payload: { parameters: { mother: 'aa', father: 'aa' } } },
+    { event_kind: 'lab', resource_key: 'lab:genetics', payload: { source: 'guided-check', kind: 'understanding-check', lab: 'genetics', selected: 0, correct: true } }
+  ]).includes('فهم متحقق'));
 });
 
 test('laboratory station completions are summarized and shown with the digital labs', () => {

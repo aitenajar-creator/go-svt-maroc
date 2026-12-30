@@ -381,6 +381,7 @@ test('guided experiment completion is counted after three distinct trials and su
   await expect(labCheck).toBeVisible();
   await labCheck.locator('[data-lab-check-option="0"]').click();
   await expect(labCheck).toContainText('إجابة صحيحة');
+  await expect.poll(() => page.evaluate(() => window.__learningFixture.snapshot().events.some(event => event.resource_key === 'lab:genetics' && event.payload?.source === 'guided-check' && event.payload?.correct === true))).toBe(true);
 
   await expect(geneticsUnit).toHaveClass(/is-done/);
   await expect(geneticsUnit).toContainText('3/3 حالات');
@@ -403,6 +404,16 @@ test('guided experiment completion is counted after three distinct trials and su
   const reloadedPanel = workspace.locator('.sp-digital-progress-panel');
   await expect(reloadedPanel.locator('[data-lab-progress-unit="guided:genetics"]')).toBeVisible();
   await expect(reloadedPanel.locator('[data-lab-progress-unit="guided:genetics"]')).toContainText('3/3 حالات');
+  await expect(reloadedPanel.locator('[data-lab-progress-unit="guided:genetics"]')).toContainText('فهم متحقق');
+  await workspace.locator('.sp-nav [data-sp-route="labs"]').click();
+  const reloadedGenetics = workspace.locator('.sp-digital-labs [data-lab-open="guided:genetics"]');
+  await reloadedGenetics.click();
+  const restoredCheck = page.locator('#sp-dialog [data-lab-check]');
+  await expect(restoredCheck).toBeVisible();
+  await expect(restoredCheck).toContainText('إجابة صحيحة');
+  await expect(restoredCheck.locator('[data-lab-check-option="0"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#sp-dialog [data-sp-close]').click();
+  await expect(workspace.locator('.sp-lab-card').filter({ hasText: 'مختبر الوراثة' })).toContainText('3 حالة مسجّلة');
 });
 
 test('lab completions older than thirty days remain visible in the student overview', async ({ context }) => {

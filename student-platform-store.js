@@ -37,6 +37,12 @@
     const station=/^laboratory:([a-z0-9-]+)$/.exec(key);
     if(station)return {...base,payload:{station:station[1],source:'laboratory',kind:'station-completion'}};
     if(!payload||typeof payload!=='object'||Array.isArray(payload))return null;
+    const guided=/^lab:(genetics|photosynthesis|soil)$/.exec(key);
+    if(guided){
+      const lab=guided[1];
+      if(payload.source!=='guided-check'||payload.kind!=='understanding-check'||payload.lab!==lab)return null;
+      return {...base,payload:{lab,source:'guided-check',kind:'understanding-check',selected:clampLabInt(payload.selected,0,2,0),correct:payload.correct===true,model:'illustrative-check-v1'}};
+    }
     const physiology=/^physiology:(digestive|respiratory)$/.exec(key);
     if(physiology){
       const system=physiology[1],total=DIGITAL_LAB_TOTALS.physiology[system];
