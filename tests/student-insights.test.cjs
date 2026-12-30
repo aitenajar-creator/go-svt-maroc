@@ -88,7 +88,10 @@ test('render escapes content, exposes review actions and respects the display li
   assert.doesNotMatch(html, /<img src=x/);
   assert.doesNotMatch(html, /<script>الإجابة/);
   assert.match(html, /&lt;b&gt;سؤال&lt;\/b&gt; &amp; &quot;اختبار&quot;/);
+  assert.match(html, /data-sp-action="review-practice" data-id="quiz-1"/);
   assert.match(html, /data-sp-action="practice" data-id="quiz-1"/);
+  assert.equal((html.match(/data-sp-action="review-practice"/g) || []).length, 2);
+  assert.equal((html.match(/data-sp-action="practice"/g) || []).length, 2);
   assert.match(html, /data-insight-question data-insight-state="review"/);
   assert.match(html, /آخر اختيار خاطئ/);
   assert.match(html, /الإجابة الصحيحة/);
@@ -105,9 +108,9 @@ test('index loads the insights module after mastery and before exams and platfor
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const css = fs.readFileSync(path.join(root, 'student-platform.css'), 'utf8');
   const mastery = html.indexOf('student-platform-mastery.js?v=20261230-mastery-v1');
-  const insights = html.indexOf('student-platform-insights.js?v=20261230-insights-v1');
-  const exams = html.indexOf('student-platform-exams.js?v=20261230-practice-insights-v1');
-  const platform = html.indexOf('student-platform.js?v=20261230-insights-v1');
+  const insights = html.indexOf('student-platform-insights.js?v=20261230-focused-review-v1');
+  const exams = html.indexOf('student-platform-exams.js?v=20261230-focused-review-v1');
+  const platform = html.indexOf('student-platform.js?v=20261230-focused-review-v1');
   assert.ok(mastery > 0 && insights > mastery && exams > insights && platform > exams);
   assert.match(html, /student-platform\.css\?v=20261230-insights-v1/);
   assert.match(css, /\.sp-insights-panel\{/);

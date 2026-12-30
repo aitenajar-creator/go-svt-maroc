@@ -137,12 +137,15 @@
           (question.correctAnswer ? '<p><span>الإجابة الصحيحة:</span> ' + esc(question.correctAnswer) + '</p>' : '') +
           '</div>'
         : '';
+      const action = question.state === 'review'
+        ? '<button type="button" class="sp-text-link" data-sp-action="review-practice" data-id="' + esc(question.quizId) + '">تدرّب على أسئلة المراجعة</button>'
+        : '<button type="button" class="sp-text-link" data-sp-action="practice" data-id="' + esc(question.quizId) + '">أعد تدريب هذا الاختبار</button>';
       return '<article class="sp-insight-card" data-insight-question data-insight-state="' + esc(question.state) + '" data-insight-quiz="' + esc(question.quizId) + '">' +
         '<div class="sp-insight-head"><div><small class="sp-insight-quiz">' + esc(question.quizTitle) + '</small><h4 dir="auto">' + esc(question.prompt) + '</h4></div>' +
         '<span class="sp-insight-badge is-' + esc(question.state) + '">' + esc(question.stateLabel) + '</span></div>' +
         '<p class="sp-insight-evidence">' + evidence + '</p>' +
         answers +
-        '<div class="sp-insight-actions"><button type="button" class="sp-text-link" data-sp-action="practice" data-id="' + esc(question.quizId) + '">أعد تدريب هذا الاختبار</button></div>' +
+        '<div class="sp-insight-actions">' + action + '</div>' +
         '</article>';
     }).join('');
     return '<section class="sp-panel sp-insights-panel" data-insights-panel>' +

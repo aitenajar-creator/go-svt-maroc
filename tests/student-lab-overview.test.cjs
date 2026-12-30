@@ -21,7 +21,7 @@ test('student space loads the lab overview covering digital labs and guided expe
   assert.ok(overview < html.indexOf('student-platform.js'));
   assert.match(html, /student-platform-lab-overview\.js\?v=20261230-unit-deeplinks-v1/);
   assert.match(html, /student-platform\.css\?v=20261230-insights-v1/);
-  assert.match(html, /student-platform\.js\?v=20261230-insights-v1/);
+  assert.match(html, /student-platform\.js\?v=20261230-focused-review-v1/);
   const css = fs.readFileSync(path.join(root, 'student-platform.css'), 'utf8');
   assert.ok(css.includes('.sp-digital-lab-grid'));
   assert.ok(css.includes('.sp-digital-progress-list'));

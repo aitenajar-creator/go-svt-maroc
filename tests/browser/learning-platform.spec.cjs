@@ -263,12 +263,20 @@ test('saved practice attempts produce per-question review insights in the progre
   const unansweredReview = panel.locator('[data-insight-question][data-insight-state="review"]').filter({ hasText: 'لم تتم الإجابة' });
   await expect(unansweredReview.first()).toBeVisible();
   await expect(unansweredReview.first()).toContainText('آخر اختيار خاطئ');
-  await expect(unansweredReview.first().locator('[data-sp-action="practice"]')).toBeVisible();
+  await expect(unansweredReview.first().locator('[data-sp-action="review-practice"]')).toBeVisible();
 
   await page.reload();
   await expect(page.locator('#student-space-content .gs-learning-platform')).toBeVisible();
   await page.locator('#student-space-content .sp-nav [data-sp-route="progress"]').click();
-  await expect(page.locator('#student-space-content .sp-insights-panel [data-insight-state="review"]').first()).toBeVisible();
+  const reloaded = page.locator('#student-space-content .sp-insights-panel');
+  await expect(reloaded.locator('[data-insight-state="review"]').first()).toBeVisible();
+  const reviewCount = Number((await reloaded.locator('.sp-insight-chip.is-review').innerText()).match(/\d+/)[0]);
+  expect(reviewCount).toBeGreaterThan(0);
+  await reloaded.locator('[data-insight-state="review"] [data-sp-action="review-practice"]').first().click();
+  const focused = page.locator('#sp-dialog');
+  await expect(focused).toContainText('مراجعة مركزة');
+  await expect(focused.locator('.sp-question-nav button')).toHaveCount(reviewCount);
+  await expect(focused.locator('[data-exam-finish]')).toBeVisible();
 });
 
 test('laboratory station progress persists locally and in the learner account and links back to the learning path', async ({ page }) => {

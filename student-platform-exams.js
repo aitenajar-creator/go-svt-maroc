@@ -52,13 +52,20 @@
       if(event.target.closest('[data-exam-previous]')){active.index=Math.max(0,active.index-1);persist();draw();}
       if(event.target.closest('[data-exam-finish]'))finish(false);
     }
-    async function startPractice(resource){
+    function practiceKey(question){const id=String(question?.id||'').trim().slice(0,80),prompt=String(question?.prompt||'').trim().slice(0,2000);return id?id+'|'+prompt:prompt;}
+    async function startPractice(resource,questionKeys){
       if(serverStarting){ui.toast('جارٍ تجهيز محاولة خادمية.');return;}
       if(active){display();ui.toast('لديك محاولة جارية. أنهها قبل بدء اختبار آخر.');return;}
       const request=++requestId,intent=ui.intent?.();
       try{
         const response=await fetch(resource.path,{cache:'no-cache'});if(!response.ok)throw new Error('تعذر تحميل أسئلة التدريب.');
         const quiz=D.normalizeQuiz(await response.json());
+        const keys=Array.isArray(questionKeys)?[...new Set(questionKeys.filter(key=>typeof key==='string'&&key.length<=2100))]:[];
+        if(keys.length){
+          const wanted=new Set(keys),selected=quiz.questions.filter(question=>wanted.has(practiceKey(question)));
+          if(!selected.length)throw new Error('الأسئلة المطلوبة للمراجعة لم تعد متاحة في بنك التدريب.');
+          quiz.questions=selected;quiz.title=quiz.title+' · مراجعة مركزة';
+        }
         if(disposed||!store.current()||request!==requestId||(ui.intent&&ui.intent()!==intent))return;
         active={id:crypto.randomUUID(),owner:store.state.profile.id,mode:'practice',resourceId:resource.id,path:resource.path,title:quiz.title,questions:quiz.questions,answers:{},index:0,sequence:0,deadline:Date.now()+quiz.duration*60000,startedAt:Date.now()};
         persist();display();ui.refresh();
