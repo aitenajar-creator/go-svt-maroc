@@ -253,6 +253,26 @@ test('laboratory station progress persists locally and in the learner account an
   await expect(labPanel).toContainText('محاكاة تأثير الحرارة ودرجة الحموضة على نشاط الإنزيم');
 });
 
+test('2BAC laboratory stations link to related summaries and open them in the student library', async ({ page }) => {
+  await prepare(page);
+  await signInStudent(page);
+
+  await page.goto('/laboratory.html#dna-pairing-lab');
+  const genetics = page.locator('#dna-pairing-lab');
+  const geneticsLink = genetics.locator('.gs-lab-lesson-link');
+  await expect(geneticsLink).toContainText('دروس مرتبطة');
+  await expect(geneticsLink).toHaveAttribute('href', '/index.html?view=library&q=' + encodeURIComponent('وراث') + '#student-space');
+  await geneticsLink.click();
+  await expect(page.locator('#sp-global-search')).toHaveValue('وراث');
+  await expect(page.locator('#sp-main')).toContainText('طبيعة الخبر الوراثي وآلية تعبيره');
+  await expect(page.locator('#sp-main')).toContainText('ملخص وراثة الساكنة');
+
+  await page.goto('/laboratory.html#enzyme-lab');
+  await expect(page.locator('#enzyme-lab .gs-lab-lesson-link')).toHaveAttribute('href', '/index.html?view=library&q=' + encodeURIComponent('التفاعلات') + '#student-space');
+  await page.goto('/laboratory.html#ecosystem-balance');
+  await expect(page.locator('#ecosystem-balance .gs-lab-lesson-link')).toHaveAttribute('href', '/index.html?view=library&q=' + encodeURIComponent('التوازنات') + '#student-space');
+});
+
 test('student space surfaces molecular and physiology completions from live lab notices and keeps them after reload', async ({ context }) => {
   const page = await context.newPage();
   await prepare(page);

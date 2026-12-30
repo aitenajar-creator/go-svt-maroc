@@ -28,16 +28,25 @@ test('laboratory station catalog matches every interactive station on the page',
   }
 });
 
-test('laboratory related-lesson queries resolve to an available course at the station level', () => {
+test('laboratory related-lesson queries resolve to an available learning resource at the station level', () => {
   const catalog = JSON.parse(fs.readFileSync(path.join(root, 'student-platform-catalog.json'), 'utf8'));
   const laboratory = loadCatalog();
-  const courses = catalog.resources.filter(resource => resource.type === 'cours');
+  const lessonTypes = new Set(['cours', 'private', 'resumes', 'exercices']);
+  const lessons = catalog.resources.filter(resource => lessonTypes.has(resource.type));
   const queries = [...new Set(laboratory.stations.map(station => station.query).filter(Boolean))];
-  assert.deepEqual(queries, ['التفاعلات', 'الضوئية', 'الجيولوجي', 'النظام البيئي', 'البيئية']);
-  for (const station of laboratory.stations.filter(item => item.query)) {
-    const matches = courses.filter(course => domain.matchesSearch(course, station.query) && course.level === station.level);
-    assert.ok(matches.length > 0, station.id + ' query should match a course at ' + station.level);
+  assert.deepEqual(queries, ['وراث', 'التفاعلات', 'الضوئية', 'الجيولوجي', 'النظام البيئي', 'التوازنات', 'البيئية']);
+  const linked = laboratory.stations.filter(item => item.query);
+  assert.ok(linked.length >= 18, 'most stations link to at least one available learning resource');
+  for (const station of linked) {
+    const matches = lessons.filter(resource => domain.matchesSearch(resource, station.query) && resource.level === station.level);
+    assert.ok(matches.length > 0, station.id + ' query should match a learning resource at ' + station.level);
   }
+  const byId = laboratory.byId;
+  assert.equal(byId['dna-pairing-lab'].query, 'وراث');
+  assert.equal(byId['transcription-lab'].query, 'وراث');
+  assert.equal(byId['genetics-lab'].query, 'وراث');
+  assert.equal(byId['enzyme-lab'].query, 'التفاعلات');
+  assert.equal(byId['ecosystem-balance'].query, 'التوازنات');
 });
 
 test('laboratory page loads activity styles and deferred catalog/activity scripts after the lab script', () => {
