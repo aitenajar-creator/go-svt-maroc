@@ -22,7 +22,7 @@ test('student space loads the lab overview covering digital labs and guided expe
   assert.match(html, /student-platform-domain\.js\?v=20261230-enzyme-lab-v1/);
   assert.match(html, /student-platform-store\.js\?v=20261230-enzyme-lab-v1/);
   assert.match(html, /student-platform-labs\.js\?v=20261230-enzyme-lab-v1/);
-  assert.match(html, /student-platform-lab-overview\.js\?v=20261230-mastery-coverage-v1/);
+  assert.match(html, /student-platform-lab-overview\.js\?v=20261230-station-links-v1/);
   assert.match(html, /student-platform\.css\?v=20261230-insights-v1/);
   assert.match(html, /student-platform\.js\?v=20261230-mastery-coverage-v1/);
   const css = fs.readFileSync(path.join(root, 'student-platform.css'), 'utf8');
@@ -257,6 +257,15 @@ test('resources link back to matching digital lab units', () => {
   assert.ok(compact.includes('sp-course-lab-link'));
   assert.ok(compact.includes('data-sp-action="lab" data-id="genetics"'));
   assert.ok(compact.includes('تجربة مرتبطة'));
+  assert.ok(!compact.includes('data-lab-station'));
+  const geneticsFull = overview.renderLabLinks({ id: 'g1', type: 'resumes', level: '2BAC', title: 'طبيعة الخبر الوراثي وآلية تعبيره' });
+  assert.ok(geneticsFull.includes('data-lab-station="dna-pairing-lab"'));
+  assert.ok(geneticsFull.includes('href="/laboratory.html#genetics-lab"'));
+  assert.ok(geneticsFull.includes('محطة:'));
+  const geology = overview.renderLabLinks({ id: 'geo1', type: 'cours', level: '1BAC', title: 'استرداد التاريخ الجيولوجي لمنطقة رسوبية' });
+  assert.ok(geology.includes('data-lab-station="geology-lab"'));
+  assert.ok(geology.includes('data-lab-resource="laboratory:geology-lab"'));
+  assert.equal(overview.renderLabLinks({ id: 'geo2', type: 'cours', level: '2BAC', title: 'استرداد التاريخ الجيولوجي لمنطقة رسوبية' }), '');
   assert.equal(overview.renderLabLinks({ id: 'u1', type: 'cours', title: 'إنجاز خريطة الجغرافيا القديمة' }), '');
 
   const platform = fs.readFileSync(path.join(root, 'student-platform.js'), 'utf8');

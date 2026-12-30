@@ -323,8 +323,9 @@
   }
   function renderLabLinks(resource, options) {
     const labs = labsForResource(resource);
-    if (!labs.length) return '';
     const compact = !!(options && options.compact);
+    const stations = compact ? [] : stationsForResource(resource);
+    if (!labs.length && !stations.length) return '';
     const list = compact ? labs.slice(0, 1) : labs;
     const parts = list.map(entry => {
       const attr = entry.kind === 'guided'
@@ -334,6 +335,9 @@
       const text = compact ? 'تجربة مرتبطة: ' + clip(entry.label, 30) : entry.label;
       if (entry.kind === 'guided') return '<button type="button" class="' + className + '" ' + attr + ' data-lab-resource="' + escapeHtml(entry.key) + '" title="' + escapeHtml(entry.labTitle) + '">' + escapeHtml(text) + '</button>';
       return '<a class="' + className + '" ' + attr + ' data-lab-resource="' + escapeHtml(entry.key) + '" title="' + escapeHtml(entry.labTitle) + '">' + escapeHtml(text) + '</a>';
+    });
+    stations.forEach(station => {
+      parts.push('<a class="sp-lab-related-link is-station" href="/laboratory.html#' + encodeURIComponent(station.id) + '" target="_blank" rel="noopener" data-lab-station="' + escapeHtml(station.id) + '" data-lab-resource="' + escapeHtml(station.key) + '" title="' + escapeHtml(station.title) + '">محطة: ' + escapeHtml(clip(station.title, 36)) + '</a>');
     });
     const id = escapeHtml(resource.id || resource.path || '');
     return compact
