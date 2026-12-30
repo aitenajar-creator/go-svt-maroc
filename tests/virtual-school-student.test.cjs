@@ -60,7 +60,8 @@ test('student class switching ignores stale asynchronous results from a previous
  const js=read('school-student.js');
  assert.match(js,/let (?:studentBootRequest=0,)?classLoadRequest=0/);
  assert.match(js,/const requestId=\+\+classLoadRequest/);
- assert.ok((js.match(/requestId!==classLoadRequest/g)||[]).length>=4,'each asynchronous class data stage must verify the active request');
+ assert.ok((js.match(/requestId!==classLoadRequest/g)||[]).length>=2,'initial class read and the parallel follow-up read batch must verify the active request');
+ assert.match(js,/const \[[^\]]+\]=await Promise\.all\(\[client\.from\('tutoring_subjects'\)[\s\S]*school_homework_submissions[\s\S]*school_assessment_scores/);
  assert.match(js,/state\.activeClass\?\.id!==c\.id/);
 });
 
