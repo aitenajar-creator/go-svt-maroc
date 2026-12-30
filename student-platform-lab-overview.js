@@ -34,14 +34,15 @@
       kind: 'guided',
       title: 'التجارب الموجهة',
       shortTitle: 'تجربة موجهة',
-      description: 'أربع تجارب افتراضية موجهة؛ سجّل ثلاث حالات مختلفة في كل تجربة لتُحتسب منجزة.',
+      description: 'خمس تجارب افتراضية موجهة؛ سجّل ثلاث حالات مختلفة في كل تجربة لتُحتسب منجزة.',
       page: null,
       color: 'sage',
       items: Object.freeze([
         Object.freeze({ key: 'guided:genetics', resourceKey: 'lab:genetics', actionId: 'genetics', label: 'مختبر الوراثة', total: 3, unit: 'حالات' }),
         Object.freeze({ key: 'guided:photosynthesis', resourceKey: 'lab:photosynthesis', actionId: 'photosynthesis', label: 'ورقة خضراء، تجربة حيّة', total: 3, unit: 'حالات' }),
         Object.freeze({ key: 'guided:soil', resourceKey: 'lab:soil', actionId: 'soil', label: 'ماذا تخفي التربة؟', total: 3, unit: 'حالات' }),
-        Object.freeze({ key: 'guided:enzyme', resourceKey: 'lab:enzyme', actionId: 'enzyme', label: 'مختبر الإنزيمات', total: 3, unit: 'حالات' })
+        Object.freeze({ key: 'guided:enzyme', resourceKey: 'lab:enzyme', actionId: 'enzyme', label: 'مختبر الإنزيمات', total: 3, unit: 'حالات' }),
+        Object.freeze({ key: 'guided:glycemia', resourceKey: 'lab:glycemia', actionId: 'glycemia', label: 'مختبر تنظيم تحلون الدم', total: 3, unit: 'حالات' })
       ])
     })
   ]);
@@ -60,7 +61,8 @@
     'guided:genetics': Object.freeze({ queries: Object.freeze(['وراث']), stations: Object.freeze(['genetics-lab', 'dna-pairing-lab']) }),
     'guided:photosynthesis': Object.freeze({ queries: Object.freeze(['الضوئي', 'النبات']), stations: Object.freeze(['photosynthesis-lab']) }),
     'guided:soil': Object.freeze({ queries: Object.freeze(['التراب']), stations: Object.freeze([]) }),
-    'guided:enzyme': Object.freeze({ queries: Object.freeze(['الإنزيم', 'التفاعلات']), stations: Object.freeze(['enzyme-lab', 'enzyme-factors-lab']) })
+    'guided:enzyme': Object.freeze({ queries: Object.freeze(['الإنزيم', 'التفاعلات']), stations: Object.freeze(['enzyme-lab', 'enzyme-factors-lab']) }),
+    'guided:glycemia': Object.freeze({ queries: Object.freeze(['الهرموني', 'تحلون']), stations: Object.freeze([]) })
   });
   const LESSON_LABEL = Object.freeze({ cours: 'درس', private: 'درس تفاعلي', resumes: 'ملخص', exercices: 'تمرين' });
 
@@ -177,6 +179,14 @@
       const substrate = Number(parameters.substrate);
       if (![temperature, ph, substrate].every(Number.isFinite)) return null;
       return [integer(temperature, 0, 60, 0), integer(ph, 0, 14, 0), integer(substrate, 0, 100, 0)].join('|');
+    }
+    if (item.actionId === 'glycemia') {
+      const glucose = Number(parameters.glucose);
+      const insulin = Number(parameters.insulin);
+      const glucagon = Number(parameters.glucagon);
+      if (![glucose, insulin, glucagon].every(Number.isFinite)) return null;
+      const clampedGlucose = Math.round(Math.min(2.2, Math.max(0.4, glucose)) * 10) / 10;
+      return [clampedGlucose.toFixed(1), integer(insulin, 0, 100, 0), integer(glucagon, 0, 100, 0)].join('|');
     }
     if (item.actionId === 'photosynthesis') {
       const light = Number(parameters.light);

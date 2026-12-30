@@ -26,6 +26,7 @@
   const UUID_RE=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const DIGITAL_LAB_TOTALS={physiology:{digestive:5,respiratory:4},molecular:{plant:6,animal:5,dna:3}};
   const clampLabInt=(value,min,max,fallback)=>{const n=Number(value);return Number.isFinite(n)?Math.min(max,Math.max(min,Math.round(n))):fallback;};
+  const clampLabTenth=(value,min,max,fallback)=>{const n=Number(value);return Number.isFinite(n)?Math.round(Math.min(max,Math.max(min,n))*10)/10:fallback;};
   const safeLabLanguage=value=>value==='fr'?'fr':'ar';
   function cleanLabEvent(event,studentId){
     if(!event||typeof event!=='object'||Array.isArray(event))return null;
@@ -37,7 +38,7 @@
     const station=/^laboratory:([a-z0-9-]+)$/.exec(key);
     if(station)return {...base,payload:{station:station[1],source:'laboratory',kind:'station-completion'}};
     if(!payload||typeof payload!=='object'||Array.isArray(payload))return null;
-    const guided=/^lab:(genetics|photosynthesis|soil|enzyme)$/.exec(key);
+    const guided=/^lab:(genetics|photosynthesis|soil|enzyme|glycemia)$/.exec(key);
     if(guided){
       const lab=guided[1];
       if(payload.source==='guided-check'&&payload.kind==='understanding-check'&&payload.lab===lab){
@@ -57,6 +58,10 @@
       if(lab==='enzyme'){
         if(![parameters.temperature,parameters.ph,parameters.substrate].every(value=>Number.isFinite(Number(value))))return null;
         return {...base,payload:{parameters:{temperature:clampLabInt(parameters.temperature,0,60,37),ph:clampLabInt(parameters.ph,0,14,7),substrate:clampLabInt(parameters.substrate,0,100,60)},model:'illustrative-v1'}};
+      }
+      if(lab==='glycemia'){
+        if(![parameters.glucose,parameters.insulin,parameters.glucagon].every(value=>Number.isFinite(Number(value))))return null;
+        return {...base,payload:{parameters:{glucose:clampLabTenth(parameters.glucose,0.4,2.2,1.4),insulin:clampLabInt(parameters.insulin,0,100,20),glucagon:clampLabInt(parameters.glucagon,0,100,20)},model:'illustrative-v1'}};
       }
       if(![parameters.light,parameters.co2,parameters.temperature].every(value=>Number.isFinite(Number(value))))return null;
       return {...base,payload:{parameters:{light:clampLabInt(parameters.light,0,100,55),co2:clampLabInt(parameters.co2,0,1200,600),temperature:clampLabInt(parameters.temperature,0,50,25)},model:'illustrative-v1'}};

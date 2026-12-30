@@ -84,3 +84,28 @@ test('enzyme lab events are validated and clamped to the model ranges', () => {
   })), false, 'missing enzyme parameters are rejected');
   store.dispose();
 });
+
+test('glycemia lab events are validated and clamped to the model ranges', () => {
+  const { profile, store } = loadStore();
+  const savedId = '50000000-0000-4000-8000-000000000020';
+
+  assert.equal(store.ingestLabEvent(event(profile, savedId, 'lab:glycemia', {
+    parameters: { glucose: 1.4, insulin: 20, glucagon: 20 }, result: { level: 1.4 }, model: 'illustrative-v1'
+  })), true);
+  const saved = store.state.events.find(item => item.id === savedId);
+  assert.deepEqual(JSON.parse(JSON.stringify(saved.payload)), { parameters: { glucose: 1.4, insulin: 20, glucagon: 20 }, model: 'illustrative-v1' });
+
+  assert.equal(store.ingestLabEvent(event(profile, '50000000-0000-4000-8000-000000000021', 'lab:glycemia', {
+    parameters: { glucose: 9, insulin: 999, glucagon: -5 }, model: 'illustrative-v1'
+  })), true);
+  const clamped = store.state.events.find(item => item.id === '50000000-0000-4000-8000-000000000021');
+  assert.deepEqual(JSON.parse(JSON.stringify(clamped.payload.parameters)), { glucose: 2.2, insulin: 100, glucagon: 0 });
+
+  assert.equal(store.ingestLabEvent(event(profile, '50000000-0000-4000-8000-000000000022', 'lab:glycemia', {
+    parameters: { glucose: 'bad', insulin: 20, glucagon: 20 }, model: 'illustrative-v1'
+  })), false, 'non-numeric glycemia parameters are rejected');
+  assert.equal(store.ingestLabEvent(event(profile, '50000000-0000-4000-8000-000000000023', 'lab:glycemia', {
+    parameters: { glucose: 1.4, insulin: 20 }, model: 'illustrative-v1'
+  })), false, 'missing glycemia parameters are rejected');
+  store.dispose();
+});
