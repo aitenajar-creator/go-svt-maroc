@@ -8,6 +8,20 @@ import subprocess
 from urllib.parse import unquote, urlsplit
 from site_files import site_files
 
+PRIVATE_ARTIFACT_DIRS = ("docs", "tests", "scripts", "supabase", "node_modules", "design-upgrade-v2", "test-results", "playwright-report")
+PRIVATE_ARTIFACT_FILES = (
+    "AUDIT_TEST_SUITE.js",
+    "AUDIT_REPORT_FINAL.md",
+    "VERSION_7_AUDIT.md",
+    "phase3-changes.patch",
+    "TEST_REPORT_STUDENT_SPACE.md",
+    "DELIVERY_STUDENT_SPACE.md",
+    "GO_SVT_STUDENT_SPACE_V8_AR.md",
+    "package.json",
+    "package-lock.json",
+    "playwright.config.cjs",
+)
+
 class PageParser(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=False)
@@ -44,6 +58,12 @@ def check(root, built=False):
         fiches_dir = root / "fiches"
         if fiches_dir.exists():
             failures.append("Built Pages artifact must not contain the teacher-only fiches/ directory")
+        for directory in PRIVATE_ARTIFACT_DIRS:
+            if (root / directory).exists():
+                failures.append(f"Built Pages artifact must not contain the private {directory}/ directory")
+        for name in PRIVATE_ARTIFACT_FILES:
+            if (root / name).exists():
+                failures.append(f"Built Pages artifact must not contain the private file {name}")
         sitemap_path = root / "sitemap.xml"
         if not sitemap_path.is_file():
             failures.append("Built Pages artifact is missing sitemap.xml")

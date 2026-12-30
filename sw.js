@@ -5,6 +5,7 @@ const SHELL_CACHE = 'gosvt-shell-' + RELEASE;
 const RUNTIME_CACHE = 'gosvt-runtime-' + RELEASE;
 const OFFLINE_CACHE = 'gosvt-offline';
 const KEEP_CACHES = [SHELL_CACHE, RUNTIME_CACHE, OFFLINE_CACHE];
+const MAX_RUNTIME_ENTRIES = 80;
 
 const APP_SHELL = [
   '/',
@@ -43,9 +44,47 @@ const APP_SHELL = [
 ];
 
 const isSameOrigin = url => url.origin === self.location.origin;
+const sitePath = path => self.location.origin + path;
+const pathKeyFor = request => {
+  const url = new URL(request.url);
+  return url.origin + url.pathname;
+};
 const cacheKeyFor = request => {
   const url = new URL(request.url);
-  return new Request(url.origin + url.pathname);
+  return url.origin + url.pathname + url.search;
+};
+const isVersionedAsset = url =>
+  url.searchParams.has('v') || url.pathname.startsWith('/assets/student-platform/');
+
+const trimRuntimeCache = async cache => {
+  if (!cache || typeof cache.keys !== 'function' || typeof cache.delete !== 'function') return;
+  const keys = await cache.keys();
+  const excess = keys.length - MAX_RUNTIME_ENTRIES;
+  for (let index = 0; index < excess; index += 1) await cache.delete(keys[index]);
+};
+
+const rememberResponse = async (request, response) => {
+  if (!response || !response.ok) return;
+  try {
+    const cache = await caches.open(RUNTIME_CACHE);
+    await cache.put(cacheKeyFor(request), response.clone());
+    await trimRuntimeCache(cache);
+  } catch (_) { /* A full cache must not replace a successful network response. */ }
+};
+
+const matchCached = async (request, { exact = true, path = true, shell = true } = {}) => {
+  const runtime = await caches.open(RUNTIME_CACHE);
+  if (exact) {
+    const hit = await runtime.match(cacheKeyFor(request));
+    if (hit) return hit;
+  }
+  if (!path) return undefined;
+  const key = pathKeyFor(request);
+  const runtimeHit = await runtime.match(key);
+  if (runtimeHit) return runtimeHit;
+  if (!shell) return undefined;
+  const shellCache = await caches.open(SHELL_CACHE);
+  return shellCache.match(key);
 };
 
 self.addEventListener('install', event => {
@@ -144,34 +183,52 @@ self.addEventListener('fetch', event => {
 
   if (!isNavigation && !isAppAsset) return;
 
+  const offlineResponse = () => new Response(
+    'المحتوى غير متاح دون اتصال. افتح الدروس التي حفظتها مسبقاً أو أعد الاتصال بالإنترنت.',
+    { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } }
+  );
+
   event.respondWith((async () => {
-    const key = cacheKeyFor(request);
+    if (isNavigation) {
+      try {
+        const response = await fetch(request);
+        await rememberResponse(request, response);
+        return response;
+      } catch (_) {
+        const cached = await matchCached(request);
+        if (cached) return cached;
+        const shell = await caches.open(SHELL_CACHE);
+        const offline = await shell.match(sitePath('/offline.html'));
+        if (offline) return offline;
+        const home = await shell.match(sitePath('/'));
+        if (home) return home;
+        return offlineResponse();
+      }
+    }
+
+    // Versioned assets are immutable per URL, so serve the exact cached copy first.
+    if (isVersionedAsset(url)) {
+      const cached = await matchCached(request, { exact: true, path: false, shell: false });
+      if (cached) return cached;
+      try {
+        const response = await fetch(request);
+        await rememberResponse(request, response);
+        return response;
+      } catch (_) {
+        const fallback = await matchCached(request);
+        if (fallback) return fallback;
+        return offlineResponse();
+      }
+    }
+
     try {
       const response = await fetch(request);
-      if (response && response.ok) {
-        try {
-          const cache = await caches.open(RUNTIME_CACHE);
-          await cache.put(key, response.clone());
-        } catch (_) { /* A full cache must not replace a successful network response. */ }
-      }
+      await rememberResponse(request, response);
       return response;
     } catch (_) {
-      const runtime = await caches.open(RUNTIME_CACHE);
-      const shell = await caches.open(SHELL_CACHE);
-      const cached = await runtime.match(key) || await shell.match(key);
+      const cached = await matchCached(request);
       if (cached) return cached;
-
-      if (isNavigation) {
-        const home = await runtime.match('/') || await shell.match('/');
-        if (home) return home;
-        const offline = await shell.match('/offline.html');
-        if (offline) return offline;
-      }
-
-      return new Response('المحتوى غير متاح دون اتصال. افتح الدروس التي حفظتها مسبقاً أو أعد الاتصال بالإنترنت.', {
-        status: 503,
-        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-      });
+      return offlineResponse();
     }
   })());
 });

@@ -4,9 +4,16 @@ exclude:
   - design-upgrade-v2
   - documents
   - fiches
+  - docs
   - tests
   - test-runner.html
   - AUDIT_TEST_SUITE.js
+  - AUDIT_REPORT_FINAL.md
+  - VERSION_7_AUDIT.md
+  - phase3-changes.patch
+  - TEST_REPORT_STUDENT_SPACE.md
+  - DELIVERY_STUDENT_SPACE.md
+  - GO_SVT_STUDENT_SPACE_V8_AR.md
   - test-results
   - playwright-report
   - scripts

@@ -53,7 +53,7 @@ test('premium workspace uses the microscope mark in header and sidebar',()=>{
 });
 test('language system binds the existing workspace dropdown and does not inject another control',()=>{const js=source('language-system.js');assert.match(js,/getElementById\('workspace-language'\)/);assert.match(js,/workspaceSelector\.addEventListener\('change', function \(\) \{ setLanguage\(workspaceSelector\.value\); \}\)/);});
 
-test('installed school app manifest uses the shared microscope SVG icon',()=>{const manifest=JSON.parse(source('mobile-app.webmanifest'));assert.deepEqual(manifest.icons,[{src:'/gosvt-microscope.svg',sizes:'any',type:'image/svg+xml',purpose:'any'}]);});
+test('installed school app manifest uses the shared microscope SVG icon and installable PNG icons',()=>{const manifest=JSON.parse(source('mobile-app.webmanifest'));assert.equal(manifest.id,'/mobile-app.html');assert.deepEqual(manifest.icons[0],{src:'/gosvt-microscope.svg',sizes:'any',type:'image/svg+xml',purpose:'any'});for(const size of ['192x192','512x512'])for(const purpose of ['any','maskable'])assert.ok(manifest.icons.some(icon=>icon.src==='/android-chrome-'+size+'.png'&&icon.sizes===size&&icon.type==='image/png'&&icon.purpose===purpose),'missing '+size+' '+purpose);});
 
 test('mobile workspace mounts its only language selector before the language system boots',()=>{
  const html=source('mobile-app.html');
