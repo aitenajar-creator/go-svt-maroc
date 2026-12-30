@@ -149,15 +149,25 @@ test('fixture enforces expected student, sequence conflicts and server deadline 
       p_attempt_id: attempt.id, p_answers: { [qid]: 0 }, p_sequence: 1,
       p_expected_student: '20000000-0000-4000-8000-000000000002'
     });
+    const conflict = await window.supabaseClient.rpc('gosvt_platform_save_answers', {
+      p_attempt_id: attempt.id, p_answers: { [qid]: 1 }, p_sequence: 1,
+      p_expected_student: '20000000-0000-4000-8000-000000000002'
+    });
     window.__learningFixture.expireActiveAttempt();
+    const lateSave = await window.supabaseClient.rpc('gosvt_platform_save_answers', {
+      p_attempt_id: attempt.id, p_answers: { [qid]: 1 }, p_sequence: 2,
+      p_expected_student: '20000000-0000-4000-8000-000000000002'
+    });
     const submitted = await window.supabaseClient.rpc('gosvt_platform_submit_assessment', {
       p_attempt_id: attempt.id, p_answers: { [qid]: 1 }, p_sequence: 2,
       p_expected_student: '20000000-0000-4000-8000-000000000002'
     });
     const finalAttempt = window.__learningFixture.snapshot().attempts[0];
-    return { denied: denied.error?.message, submitted: !!submitted.data?.submitted_at, savedAnswer: finalAttempt.answers[qid] };
+    return { denied: denied.error?.message, conflictAccepted: conflict.data?.accepted, lateSaveError: lateSave.error?.message, submitted: !!submitted.data?.submitted_at, savedAnswer: finalAttempt.answers[qid] };
   });
   expect(state.denied).toBe('not_authorized');
+  expect(state.conflictAccepted).toBe(false);
+  expect(state.lateSaveError).toBe('attempt_deadline_passed');
   expect(state.submitted).toBe(true);
   expect(state.savedAnswer).toBe(0);
 });
