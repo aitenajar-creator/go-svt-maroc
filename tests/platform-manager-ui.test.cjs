@@ -130,7 +130,9 @@ test('communications center is permission-gated and publishes fully translated a
   assert.match(js, /permissions\.includes\('communications\.send'\)/);
   assert.match(js, /gosvt_platform_publish_announcement/);
   assert.match(js, /school_owner','school_admin','academic_director','coordinator','finance_manager/);
-  assert.match(js, /window\.confirm\(t\('announcementConfirm'\)\)/);
+  assert.match(js, /window\.GOSVTAuditDialog\.confirm\(/);
+  assert.match(js, /t\('announcementConfirm'\)/);
+  assert.doesNotMatch(js, /window\.(confirm|prompt)\(/);
   assert.match(js, /t\('announcementSuccess'\)\.replace\('\{count\}'/);
   assert.match(js, /announcementUnauthorized:/);
 });

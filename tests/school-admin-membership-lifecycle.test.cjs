@@ -40,6 +40,8 @@ test('school admin UI calls the audited RPC only after confirmation',()=>{
   const js=read('school-admin.js');
   assert.match(js,/gosvt_school_admin_set_member_status/);
   assert.match(js,/window\.GOSVTAuditDialog\.open/);
+  assert.match(js,/window\.GOSVTAuditDialog\.confirm/);
+  assert.doesNotMatch(js,/window\.(confirm|prompt)\(/);
   assert.match(js,/minLength:5/);
   assert.match(js,/maxLength:500/);
   assert.doesNotMatch(js,/window\.prompt/);

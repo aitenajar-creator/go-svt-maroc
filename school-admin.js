@@ -163,7 +163,13 @@ async function createInvitation(event){
  finally{button.disabled=false;}
 }
 async function revokeInvitation(id,button){
- if(button.disabled||!window.confirm(tr('هل تريد إلغاء هذه الدعوة؟','Révoquer cette invitation ?','Revoke this invitation?')))return;
+ if(button.disabled)return;
+ if(!(await window.GOSVTAuditDialog.confirm({
+  title:tr('إلغاء الدعوة','Révoquer l’invitation','Revoke invitation'),
+  message:tr('هل تريد إلغاء هذه الدعوة؟','Révoquer cette invitation ?','Revoke this invitation?'),
+  confirmLabel:tr('إلغاء الدعوة','Révoquer','Revoke'),
+  cancelLabel:tr('رجوع','Retour','Go back')
+ })))return;
  button.disabled=true;
  try{
   const {error}=await db.rpc('gosvt_school_admin_revoke_invitation',{p_invitation_id:id});
@@ -286,7 +292,12 @@ function refreshWithdrawStudents(enrollments=[]){
 async function submitWithdrawal(event){
  event.preventDefault();
  const studentLabel=$('withdraw-student').selectedOptions?.[0]?.textContent||'';
- if(!window.confirm(tr('تأكيد سحب التلميذ من هذا القسم؟ ','Confirmer le retrait de cet élève de la classe ? ','Confirm withdrawing this student from the class? ')+studentLabel))return;
+ if(!(await window.GOSVTAuditDialog.confirm({
+  title:tr('سحب تلميذ من قسم','Retirer un élève d’une classe','Withdraw student from class'),
+  message:tr('تأكيد سحب التلميذ من هذا القسم؟ ','Confirmer le retrait de cet élève de la classe ? ','Confirm withdrawing this student from the class? ')+studentLabel,
+  confirmLabel:tr('تأكيد السحب','Confirmer le retrait','Withdraw'),
+  cancelLabel:tr('رجوع','Retour','Go back')
+ })))return;
  const button=$('withdraw-student-form').querySelector('button[type=submit]');button.disabled=true;
  try{
   const {error}=await db.rpc('gosvt_school_admin_withdraw_student',{p_school_id:selectedSchool,p_class_id:$('withdraw-class').value,p_student_id:$('withdraw-student').value,p_reason:$('withdraw-reason').value.trim()});
@@ -299,7 +310,12 @@ async function submitWithdrawal(event){
 async function submitEndAssignment(event){
  event.preventDefault();
  const assignmentLabel=$('end-assignment').selectedOptions?.[0]?.textContent||'';
- if(!window.confirm(tr('تأكيد إنهاء الإسناد التالي؟ ','Confirmer la fin de cette affectation ? ','Confirm ending this assignment? ')+assignmentLabel))return;
+ if(!(await window.GOSVTAuditDialog.confirm({
+  title:tr('إنهاء إسناد أستاذ','Terminer une affectation','End teacher assignment'),
+  message:tr('تأكيد إنهاء الإسناد التالي؟ ','Confirmer la fin de cette affectation ? ','Confirm ending this assignment? ')+assignmentLabel,
+  confirmLabel:tr('إنهاء الإسناد','Terminer','End assignment'),
+  cancelLabel:tr('رجوع','Retour','Go back')
+ })))return;
  const button=$('end-assignment-form').querySelector('button[type=submit]');button.disabled=true;
  try{
   const {error}=await db.rpc('gosvt_school_admin_end_teacher_assignment',{p_school_id:selectedSchool,p_assignment_id:$('end-assignment').value,p_reason:$('end-assignment-reason').value.trim()});

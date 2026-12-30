@@ -22,6 +22,9 @@ test('audited reason dialog uses modal semantics, validation and focus restorati
   assert.match(js, /previousFocus\.focus\(\)/);
   assert.match(js, /addEventListener\('cancel'/);
   assert.match(js, /textContent = options\.title/);
+  assert.match(js, /confirmAuditDialog/);
+  assert.match(js, /confirmOnly/);
+  assert.match(js, /cancelButton\.focus\(\)/);
   assert.doesNotMatch(js, /innerHTML/);
 });
 

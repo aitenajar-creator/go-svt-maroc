@@ -66,8 +66,8 @@ test('school admin interface wires all class operations in three languages',()=>
  assert.match(html,/data-lang-fr=/);
  assert.match(html,/data-lang-en=/);
  assert.match(html,/id="class-operations-forms" class="class-forms hidden"/);
- assert.match(html,/audit-reason-dialog\.js\?v=20261230-audit-dialog-v1/);
- assert.match(html,/school-admin\.js\?v=20261230-audit-dialog-v1/);
+ assert.match(html,/audit-reason-dialog\.js\?v=20261230-audit-dialog-v2/);
+ assert.match(html,/school-admin\.js\?v=20261230-audit-dialog-v2/);
  assert.match(js,/school_academic_years/);
  assert.match(js,/tutoring_subjects/);
  assert.match(js,/async function loadAllClassMembers/);

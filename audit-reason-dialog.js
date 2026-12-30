@@ -35,6 +35,7 @@
     options = options || {};
     ensureStyles();
     const previousFocus = document.activeElement;
+    const confirmOnly = options.confirmOnly === true;
     const minLength = Number.isFinite(Number(options.minLength)) ? Math.max(0, Number(options.minLength)) : 0;
     const maxLength = Number.isFinite(Number(options.maxLength)) ? Math.max(minLength, Number(options.maxLength)) : 0;
 
@@ -48,7 +49,7 @@
       dialog.className = 'gosvt-audit-dialog';
       dialog.setAttribute('aria-modal', 'true');
       dialog.setAttribute('aria-labelledby', titleId);
-      dialog.setAttribute('aria-describedby', messageId + ' ' + errorId);
+      dialog.setAttribute('aria-describedby', confirmOnly ? messageId : messageId + ' ' + errorId);
 
       const form = document.createElement('form');
       form.className = 'gosvt-audit-dialog-form';
@@ -65,28 +66,34 @@
       message.textContent = options.message || '';
       if (!options.message) message.hidden = true;
 
-      const field = document.createElement('div');
-      field.className = 'gosvt-audit-dialog-field';
+      let textarea = null;
+      let error = null;
 
-      const label = document.createElement('label');
-      label.htmlFor = uid + '-reason';
-      label.textContent = options.label || '';
+      if (!confirmOnly) {
+        const field = document.createElement('div');
+        field.className = 'gosvt-audit-dialog-field';
 
-      const textarea = document.createElement('textarea');
-      textarea.id = uid + '-reason';
-      textarea.rows = 4;
-      textarea.value = options.value || '';
-      if (minLength) textarea.minLength = minLength;
-      if (maxLength) textarea.maxLength = maxLength;
+        const label = document.createElement('label');
+        label.htmlFor = uid + '-reason';
+        label.textContent = options.label || '';
 
-      const error = document.createElement('p');
-      error.className = 'gosvt-audit-dialog-error';
-      error.id = errorId;
-      error.setAttribute('role', 'alert');
-      error.textContent = '';
-      error.hidden = true;
+        textarea = document.createElement('textarea');
+        textarea.id = uid + '-reason';
+        textarea.rows = 4;
+        textarea.value = options.value || '';
+        if (minLength) textarea.minLength = minLength;
+        if (maxLength) textarea.maxLength = maxLength;
 
-      field.append(label, textarea);
+        error = document.createElement('p');
+        error.className = 'gosvt-audit-dialog-error';
+        error.id = errorId;
+        error.setAttribute('role', 'alert');
+        error.textContent = '';
+        error.hidden = true;
+
+        field.append(label, textarea);
+        form.append(field, error);
+      }
 
       const actions = document.createElement('div');
       actions.className = 'gosvt-audit-dialog-actions';
@@ -102,15 +109,18 @@
       confirmButton.textContent = options.confirmLabel || 'Confirm';
 
       actions.append(cancelButton, confirmButton);
-      form.append(heading, message, field, error, actions);
+      form.prepend(heading, message);
+      form.append(actions);
       dialog.append(form);
       document.body.append(dialog);
 
       let settled = false;
       let errorText = options.errorMessage || '';
+      const cancelValue = () => confirmOnly ? false : null;
 
       function showError(text) {
         errorText = text;
+        if (!error) return;
         error.textContent = text;
         error.hidden = !text;
       }
@@ -130,17 +140,21 @@
 
       function onCancel(event) {
         event.preventDefault();
-        finish(null);
+        finish(cancelValue());
       }
 
       function onClose() {
-        if (!settled) finish(null);
+        if (!settled) finish(cancelValue());
       }
 
       form.addEventListener('submit', event => {
         event.preventDefault();
+        if (confirmOnly) {
+          finish(true);
+          return;
+        }
         const value = textarea.value.trim();
-        if (minLength && value.length < minLength || maxLength && value.length > maxLength) {
+        if ((minLength && value.length < minLength) || (maxLength && value.length > maxLength)) {
           showError(errorText || options.errorMessage || '');
           textarea.focus();
           return;
@@ -148,19 +162,26 @@
         finish(value);
       });
 
-      textarea.addEventListener('input', () => {
-        if (!error.hidden) showError('');
-      });
+      if (textarea) {
+        textarea.addEventListener('input', () => {
+          if (error && !error.hidden) showError('');
+        });
+      }
 
-      cancelButton.addEventListener('click', () => finish(null));
+      cancelButton.addEventListener('click', () => finish(cancelValue()));
       dialog.addEventListener('cancel', onCancel);
       dialog.addEventListener('close', onClose);
 
       if (typeof dialog.showModal === 'function') dialog.showModal();
       else dialog.setAttribute('open', '');
-      textarea.focus();
+      if (confirmOnly) cancelButton.focus();
+      else textarea.focus();
     });
   }
 
-  window.GOSVTAuditDialog = { open: openAuditDialog };
+  function confirmAuditDialog(options) {
+    return openAuditDialog(Object.assign({}, options || {}, { confirmOnly: true }));
+  }
+
+  window.GOSVTAuditDialog = { open: openAuditDialog, confirm: confirmAuditDialog };
 })();

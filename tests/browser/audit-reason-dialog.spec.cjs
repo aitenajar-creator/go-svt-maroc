@@ -57,4 +57,33 @@ test('audited reason dialog validates length, restores focus and resolves cancel
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
   expect(await page.evaluate(() => window.__auditDialogResult)).toBeNull();
+
+  await page.evaluate(() => {
+    const trigger = document.createElement('button');
+    trigger.id = 'audit-confirm-trigger';
+    trigger.type = 'button';
+    trigger.textContent = 'Open confirm dialog';
+    document.body.append(trigger);
+    window.__auditConfirmResult = 'pending';
+    trigger.addEventListener('click', async () => {
+      window.__auditConfirmResult = await window.GOSVTAuditDialog.confirm({
+        title: 'Publish announcement',
+        message: 'Send notifications to selected audiences?',
+        confirmLabel: 'Publish',
+        cancelLabel: 'Cancel'
+      });
+    });
+  });
+  await page.click('#audit-confirm-trigger');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('textarea')).toHaveCount(0);
+  await expect(dialog.locator('.gosvt-audit-dialog-cancel')).toBeFocused();
+  await page.click('dialog button[type="submit"]');
+  await expect(dialog).toHaveCount(0);
+  expect(await page.evaluate(() => window.__auditConfirmResult)).toBe(true);
+
+  await page.click('#audit-confirm-trigger');
+  await page.click('dialog .gosvt-audit-dialog-cancel');
+  await expect(dialog).toHaveCount(0);
+  expect(await page.evaluate(() => window.__auditConfirmResult)).toBe(false);
 });

@@ -160,7 +160,7 @@ test('school finance workspace uses audited RPCs, hides itself from unrelated ro
  assert.match(page,/id="entry-form"/);
  assert.match(page,/id="export-csv"/);
  assert.match(page,/school-finance\.js\?v=20261230-audit-dialog-v1/);
- assert.match(page,/audit-reason-dialog\.js\?v=20261230-audit-dialog-v1/);
+ assert.match(page,/audit-reason-dialog\.js\?v=20261230-audit-dialog-v2/);
  const dialogInPage=page.indexOf('audit-reason-dialog.js');
  const scriptInPage=page.indexOf('school-finance.js');
  assert.ok(dialogInPage>0&&dialogInPage<scriptInPage);
