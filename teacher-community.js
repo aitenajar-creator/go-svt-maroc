@@ -55,11 +55,14 @@
     resources = [];
     publicationRequests.clear();
     favoriteResourceIds.clear();
+    adminMembersById.clear();
     favoriteOffset = 0; favoriteHasMore = false;
     favoriteLoadRequest++; favoriteLoading = false; favoriteRefreshPending = false;
     ['tc-resource-grid','tc-my-resources','tc-favorites-grid','tc-admin-members','tc-admin-resources','tc-admin-activity'].forEach(id => {
       const node = $(id); if (node) node.replaceChildren();
     });
+    if ($('tc-admin-members-summary')) $('tc-admin-members-summary').textContent = '';
+    if ($('tc-member-dialog')?.open) $('tc-member-dialog').close();
     ['tc-admin-panel','tc-admin-tab','tc-dashboard'].forEach(id => { if ($(id)) $(id).hidden = true; });
     document.querySelectorAll('.tc-dashboard-tabs [data-panel]').forEach(tab => {
       const active = tab.dataset.panel === 'mine';
@@ -82,7 +85,8 @@
   }
   const PAGE_SIZE = 50;
   let adminActivitySearchTimer = null;
-  let libraryOffset = 0, libraryHasMore = false, libraryRequest = 0, libraryLoading = false, libraryRefreshPending = false, librarySearchTimer = null, mySearchTimer = null, myOffset = 0, myHasMore = false, myLoading = false, myRefreshPending = false, adminMembersLoading = false, adminResourcesLoading = false, adminMembersOffset = 0, adminResourcesOffset = 0, adminMembersMore = false, adminResourcesMore = false, adminResourcesRefreshPending = false, adminResourceSearchTimer = null, adminActivityOffset = 0, adminActivityMore = false, adminActivityLoading = false, adminActivityRefreshPending = false;
+  let libraryOffset = 0, libraryHasMore = false, libraryRequest = 0, libraryLoading = false, libraryRefreshPending = false, librarySearchTimer = null, mySearchTimer = null, myOffset = 0, myHasMore = false, myLoading = false, myRefreshPending = false, adminMembersLoading = false, adminResourcesLoading = false, adminMembersOffset = 0, adminResourcesOffset = 0, adminMembersMore = false, adminResourcesMore = false, adminMembersRefreshPending = false, adminResourcesRefreshPending = false, adminMemberSearchTimer = null, adminResourceSearchTimer = null, adminActivityOffset = 0, adminActivityMore = false, adminActivityLoading = false, adminActivityRefreshPending = false;
+  const adminMembersById = new Map();
 
   function message(id, value, good) {
     const el = $(id); if (!el) return;
@@ -1287,6 +1291,7 @@
     if (!isAdmin) return;
     const session = captureCommunitySession();
     if ((loadMembers && adminMembersLoading) || (loadResources && adminResourcesLoading)) {
+      if (reset && loadMembers) adminMembersRefreshPending = true;
       if (reset && loadResources) adminResourcesRefreshPending = true;
       return;
     }
@@ -1299,13 +1304,24 @@
     if (reset) {
       if (loadMembers) {
         adminMembersOffset = 0; adminMembersMore = false;
+        adminMembersById.clear();
         $('tc-admin-members').replaceChildren();
+        if ($('tc-admin-members-summary')) $('tc-admin-members-summary').textContent = '';
       }
       if (loadResources) {
         adminResourcesOffset = 0; adminResourcesMore = false;
         $('tc-admin-resources').replaceChildren();
       }
     }
+    let adminMemberQuery = client.from('teacher_community_members').select('*');
+    const adminMemberSearch = ($('tc-admin-member-search')?.value || '').trim()
+      .replace(/[^\p{L}\p{N}\s_-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+    const adminMemberStatus = $('tc-admin-member-status')?.value || 'all';
+    if (adminMemberSearch) {
+      const pattern = '%' + adminMemberSearch + '%';
+      adminMemberQuery = adminMemberQuery.or('display_name.ilike.' + pattern + ',professional_title.ilike.' + pattern + ',school_name.ilike.' + pattern + ',city.ilike.' + pattern + ',region.ilike.' + pattern);
+    }
+    if (['pending','approved','suspended'].includes(adminMemberStatus)) adminMemberQuery = adminMemberQuery.eq('status', adminMemberStatus);
     let adminResourceQuery = client.from('teacher_community_resources').select('*');
     const adminSearch = ($('tc-admin-resource-search')?.value || '').trim()
       .replace(/[^\p{L}\p{N}\s_-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
@@ -1320,7 +1336,7 @@
     if (adminStatus === 'shared') adminResourceQuery = adminResourceQuery.eq('status', 'published').eq('is_shared', true);
     if (adminStatus === 'private') adminResourceQuery = adminResourceQuery.eq('status', 'published').eq('is_shared', false);
     const [members, docs] = await Promise.all([
-      only === 'resources' ? Promise.resolve({data:[],error:null}) : client.from('teacher_community_members').select('*').order('created_at',{ascending:false}).order('user_id',{ascending:false})
+      only === 'resources' ? Promise.resolve({data:[],error:null}) : adminMemberQuery.order('created_at',{ascending:false}).order('user_id',{ascending:false})
         .range(adminMembersOffset, adminMembersOffset + PAGE_SIZE - 1),
       only === 'members' ? Promise.resolve({data:[],error:null}) : adminResourceQuery.order('created_at',{ascending:false}).order('id',{ascending:false})
         .range(adminResourcesOffset, adminResourcesOffset + PAGE_SIZE - 1)
@@ -1350,12 +1366,21 @@
       } else {
         adminMembersOffset += memberPage.length;
         adminMembersMore = memberPage.length === PAGE_SIZE;
-        $('tc-admin-members').insertAdjacentHTML('beforeend', memberPage.map(m =>
-          '<div class="tc-admin-row"><span><b>' + escapeHtml(m.display_name) + '</b><br>' + escapeHtml(m.professional_title || m.school_name || memberStatusLabels[m.status] || m.status || '') + '</span><span class="tc-member-status is-' + escapeHtml(m.status || 'unknown') + '">' + escapeHtml(memberStatusLabels[m.status] || m.status || '') + '</span><span>' +
+        $('tc-admin-members').insertAdjacentHTML('beforeend', memberPage.map(m => {
+          adminMembersById.set(m.user_id, m);
+          return '<div class="tc-admin-row"><span><b>' + escapeHtml(m.display_name) + '</b><br>' + escapeHtml(m.professional_title || m.school_name || memberStatusLabels[m.status] || m.status || '') + '</span><span class="tc-member-status is-' + escapeHtml(m.status || 'unknown') + '">' + escapeHtml(memberStatusLabels[m.status] || m.status || '') + '</span><span>' +
+          '<button type="button" data-view-member="' + escapeHtml(m.user_id) + '">عرض الملف</button>' +
           (m.status !== 'approved' ? '<button data-approve-member="' + escapeHtml(m.user_id) + '">موافقة</button>' : '') +
-          (m.status !== 'suspended' ? '<button class="reject" data-suspend-member="' + escapeHtml(m.user_id) + '">تعليق</button>' : '') + '</span></div>'
-        ).join(''));
-        if (reset && !memberPage.length) $('tc-admin-members').innerHTML = '<div class="tc-state">لا توجد طلبات.</div>';
+          (m.status !== 'suspended' ? '<button class="reject" data-suspend-member="' + escapeHtml(m.user_id) + '">تعليق</button>' : '') + '</span></div>';
+        }).join(''));
+        const memberSummary = $('tc-admin-members-summary');
+        if (memberSummary) memberSummary.textContent = memberPage.length
+          ? 'عرض ' + memberPage.length + ' من الأعضاء' + (adminMembersMore ? ' · توجد نتائج إضافية ضمن الدفعة التالية.' : '')
+          : '';
+        if (reset && !memberPage.length) {
+          const filtered = adminMemberSearch || adminMemberStatus !== 'all';
+          $('tc-admin-members').innerHTML = '<div class="tc-state">' + (filtered ? 'لا يوجد أعضاء يطابقون البحث والتصفية الحالية.' : 'لا توجد طلبات.') + '</div>';
+        }
       }
       $('tc-admin-members-more').hidden = !adminMembersMore;
     }
@@ -1405,6 +1430,10 @@
       if (communitySessionIsCurrent(session) && loadResources && adminResourcesRefreshPending) {
         adminResourcesRefreshPending = false;
         void loadAdmin(true, 'resources');
+      }
+      if (communitySessionIsCurrent(session) && loadMembers && adminMembersRefreshPending) {
+        adminMembersRefreshPending = false;
+        void loadAdmin(true, 'members');
       }
     }
   }
@@ -2104,6 +2133,39 @@
     }
   }
 
+  function openMemberProfile(memberRow) {
+    const dialog = $('tc-member-dialog'), body = $('tc-member-dialog-body');
+    if (!dialog || !body || !memberRow) return;
+    body.replaceChildren();
+    const joined = value => Array.isArray(value) ? value.filter(Boolean).join('، ') : '';
+    const rows = [
+      ['الاسم الكامل', memberRow.display_name],
+      ['الصفة المهنية', memberRow.professional_title],
+      ['المؤسسة', memberRow.school_name],
+      ['المدينة', memberRow.city],
+      ['الجهة', memberRow.region],
+      ['السيرة المهنية', memberRow.bio],
+      ['الاهتمامات', joined(memberRow.interests)],
+      ['المهارات', joined(memberRow.skills)],
+      ['المستويات الدراسية', joined(memberRow.teaching_levels)],
+      ['المسالك', joined(memberRow.streams)],
+      ['حالة العضوية', memberStatusLabels[memberRow.status] || memberRow.status],
+      ['تاريخ الانضمام', memberRow.created_at ? dateLabel(memberRow.created_at) : ''],
+      ['آخر تحديث', memberRow.updated_at ? dateLabel(memberRow.updated_at) : ''],
+      ['الملف المهني عام', memberRow.is_profile_public ? 'نعم' : 'لا']
+    ];
+    rows.forEach(([label, value]) => {
+      if (value === undefined || value === null || value === '') return;
+      const term = document.createElement('dt');
+      term.textContent = label;
+      const detail = document.createElement('dd');
+      detail.textContent = String(value);
+      body.append(term, detail);
+    });
+    if (typeof dialog.showModal === 'function') {
+      if (!dialog.open) dialog.showModal();
+    } else dialog.setAttribute('open', '');
+  }
   async function handleAdminAction(e) {
     const b=e.target.closest('button'); if(!b || !isAdmin || b.disabled) return;
     const session = captureCommunitySession();
@@ -2114,6 +2176,10 @@
         await loadAdmin(true,'members');
       } else if (b.dataset.retryAdminResources) {
         await loadAdmin(true,'resources');
+      } else if (b.dataset.viewMember) {
+        const selectedMember = adminMembersById.get(b.dataset.viewMember);
+        if (!selectedMember) throw new Error('لم يعد ملف العضو متاحاً في القائمة الحالية.');
+        openMemberProfile(selectedMember);
       } else if (b.dataset.approveMember || b.dataset.suspendMember) {
         const id=b.dataset.approveMember || b.dataset.suspendMember, status=b.dataset.approveMember?'approved':'suspended';
         const updated=await client.from('teacher_community_members').update({status,updated_at:new Date().toISOString()})
@@ -2280,6 +2346,17 @@
     });
     $('tc-resource-grid').addEventListener('click',resourceAction); $('tc-my-resources').addEventListener('click',resourceAction); $('tc-favorites-grid').addEventListener('click',resourceAction);
     $('tc-admin-members').addEventListener('click',handleAdminAction); $('tc-admin-resources').addEventListener('click',handleAdminAction);
+    $('tc-admin-member-search')?.addEventListener('input',()=>{
+      clearTimeout(adminMemberSearchTimer);
+      adminMemberSearchTimer=setTimeout(()=>loadAdmin(true,'members'),300);
+    });
+    $('tc-admin-member-status')?.addEventListener('change',()=>loadAdmin(true,'members'));
+    $('tc-admin-member-reset')?.addEventListener('click',()=>{
+      clearTimeout(adminMemberSearchTimer);
+      $('tc-admin-member-search').value='';
+      $('tc-admin-member-status').value='all';
+      loadAdmin(true,'members');
+    });
     $('tc-admin-resource-search').addEventListener('input',()=>{
       clearTimeout(adminResourceSearchTimer);
       adminResourceSearchTimer=setTimeout(()=>loadAdmin(true,'resources'),300);

@@ -227,7 +227,7 @@ test('stale favorites loading from a prior account cannot unlock a newer account
   b.context.$=id=>{if(!b.nodes.has(id))b.nodes.set(id,node());return b.nodes.get(id);};
   b.context.document.querySelectorAll=()=>[];
   b.run(between(source('teacher-community.js'),'  async function loadFavorites(reset = true)','  async function updateMyStats'));
-  b.run(between(source('teacher-community.js'),'  function clearCommunityView()','  const PAGE_SIZE'));
+  b.run('const adminMembersById = new Map();'+between(source('teacher-community.js'),'  function clearCommunityView()','  const PAGE_SIZE'));
   const oldRequest=b.context.loadFavorites(true);
   assert.equal(b.context.favoriteLoading,true);
 

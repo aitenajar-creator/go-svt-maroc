@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { source, between, browser, query, flush } = require('./helpers.cjs');
+const { source, between, browser, node, query, flush } = require('./helpers.cjs');
 
 test('teacher community combines shared library, upload and personal tools in one workspace', () => {
   const html = source('teacher-community.html');
@@ -15,6 +15,42 @@ test('teacher community combines shared library, upload and personal tools in on
   assert.match(js, /\$\('tc-workspace-admin'\)\.hidden = !isAdmin/);
   assert.match(js, /memberStatusLabels = \{pending:'قيد المراجعة', approved:'مقبول', suspended:'معلق'\}/);
   assert.match(js, /memberStatusLabels\[m\.status\]/);
+});
+
+test('community admin can search, filter and inspect member profiles without loading every row', () => {
+  const html = source('teacher-community.html');
+  const js = source('teacher-community.js');
+  for (const marker of ['tc-admin-member-search', 'tc-admin-member-status', 'tc-admin-member-reset', 'tc-admin-members-summary', 'tc-member-dialog']) {
+    assert.ok(html.includes(marker), 'admin member UI is missing ' + marker);
+  }
+  assert.ok(js.includes('عرض الملف'));
+  assert.ok(js.includes("adminMemberQuery.or('display_name.ilike.' + pattern"));
+  assert.ok(js.includes("adminMemberQuery.eq('status', adminMemberStatus)"));
+  assert.ok(js.includes('data-view-member'));
+  assert.ok(js.includes('function openMemberProfile(memberRow)'));
+  assert.ok(js.includes("adminMembersById.get(b.dataset.viewMember)"));
+  assert.ok(js.includes("tc-admin-member-reset") && js.includes("loadAdmin(true,'members')"));
+
+  const b = browser();
+  const dialog = node(); dialog.open = false; let shown = 0; dialog.showModal = () => { shown++; dialog.open = true; };
+  const body = node();
+  b.nodes.set('tc-member-dialog', dialog);
+  b.nodes.set('tc-member-dialog-body', body);
+  b.context.$ = id => b.nodes.get(id) || null;
+  b.run("function dateLabel(v){return String(v).slice(0,10);}");
+  b.run("const memberStatusLabels = {pending:'قيد المراجعة', approved:'مقبول', suspended:'معلق'};");
+  b.run(between(js, '  function openMemberProfile(memberRow)', '  async function handleAdminAction'));
+  b.context.openMemberProfile({
+    user_id: 'teacher-1', display_name: 'أستاذة علوم', professional_title: 'أستاذة مادة', school_name: 'ثانوية',
+    city: 'الرباط', region: 'الرباط-سلا', bio: 'سيرة', interests: ['الوراثة', 'المناعة'], skills: ['البرمجة'],
+    teaching_levels: ['2BAC'], streams: ['SVT'], status: 'pending', created_at: '2026-12-01T00:00:00Z', is_profile_public: true
+  });
+  assert.equal(shown, 1);
+  const texts = body.children.map(child => child.textContent).join('|');
+  assert.match(texts, /أستاذة علوم/);
+  assert.match(texts, /قيد المراجعة/);
+  assert.match(texts, /الوراثة، المناعة/);
+  assert.match(texts, /الرباط/);
 });
 
 test('resource cards show publication state only for active own requests and offer resubmission after withdrawal or rejection', () => {

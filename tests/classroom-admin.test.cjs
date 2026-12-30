@@ -32,7 +32,7 @@ test('community reset erases administrative lists and hides the admin panel',()=
   c.$=id=>{if(!b.nodes.has(id))b.nodes.set(id,node());return b.nodes.get(id);};
   c.$('tc-admin-members').innerHTML='Private fixture';c.$('tc-admin-panel').hidden=false;
   c.$('tc-profile-panel').hidden=false;c.$('tc-profile-form').value='private profile data';
-  b.run(between(source('teacher-community.js'),'  function clearCommunityView()','  const PAGE_SIZE'));
+  b.run('const adminMembersById = new Map();'+between(source('teacher-community.js'),'  function clearCommunityView()','  const PAGE_SIZE'));
   c.clearCommunityView();
   assert.equal(c.$('tc-admin-members').innerHTML,'');assert.equal(c.$('tc-admin-panel').hidden,true);
   assert.equal(c.$('tc-profile-panel').hidden,true);assert.equal(c.$('tc-profile-form').value,'');
