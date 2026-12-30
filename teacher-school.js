@@ -47,8 +47,9 @@ function editResource(id){
  $('ts-resource-url').value=isFile?'':(r.resource_url||'');
  $('ts-resource-url').required=!isFile;
  $('ts-resource-url-wrap').hidden=isFile;
- $('ts-resource-file-wrap').hidden=true;
- $('ts-resource-file').disabled=true;
+ $('ts-resource-file-wrap').hidden=!isFile;
+ $('ts-resource-file').disabled=!isFile;
+ $('ts-resource-file').value='';
  $('ts-resource-edit-hint').hidden=!isFile;
  $('ts-resource-submit').textContent='تحديث المورد';
  $('ts-resource-cancel').hidden=false;
@@ -70,22 +71,50 @@ async function createResource(e){
  if(!a||!teacherId)throw new Error('انتهت جلسة الأستاذ أو لم يتم اختيار قسم نشط. أعد تسجيل الدخول والمحاولة.');
  const operationIsCurrent=()=>isCurrentAssignment(a,requestId)&&state.user?.id===teacherId;
  const cleanupUploadedFile=async()=>{if(!storagePath)return null;const result=await client.storage.from(RESOURCE_BUCKET).remove([storagePath]);return result.error||null;};
+ const cleanupPath=async path=>{if(!path)return null;const result=await client.storage.from(RESOURCE_BUCKET).remove([path]);return result.error||null;};
  if(editing){
   const r=state.resources.find(x=>x.id===editing);
   if(!r||r.teacher_assignment_id&&r.teacher_assignment_id!==a.id)throw new Error('المورد لا ينتمي إلى الإسناد النشط.');
-  const title=$('ts-resource-title').value.trim(),lessonTopic=$('ts-resource-topic').value.trim(),resourceType=$('ts-resource-type').value,description=$('ts-resource-description').value.trim();
+  const title=$('ts-resource-title').value.trim(),lessonTopic=$('ts-resource-topic').value.trim(),resourceType=$('ts-resource-type').value,description=$('ts-resource-description').value.trim(),replacement=r.storage_path?($('ts-resource-file').files?.[0]||null):null;
   if(title.length<3||title.length>180)throw new Error('أدخل عنواناً صالحاً بين 3 و180 حرفاً.');
   if(lessonTopic.length>180)throw new Error('عنوان الدرس أو المحور يتجاوز 180 حرفاً.');
   if(description.length>3000)throw new Error('تقديم المورد يتجاوز 3000 حرف.');
   if(!['document','video','simulation','article','link'].includes(resourceType))throw new Error('نوع المورد غير صالح.');
+  let replacementMime='';
+  if(replacement){
+   if(replacement.size<1)throw new Error('الملف الجديد فارغ. اختر ملفاً يحتوي على بيانات.');
+   if(replacement.size>RESOURCE_MAX_BYTES)throw new Error('حجم الملف الجديد يتجاوز الحد المسموح (50 ميغابايت).');
+   replacementMime=resourceFileType(replacement);if(!replacementMime)throw new Error('نوع الملف الجديد غير مدعوم. اختر PDF أو Office أو صورة أو فيديو أو ملفاً صوتياً.');
+  }
   const fields={title,lesson_topic:lessonTopic,resource_type:resourceType,description,updated_at:new Date().toISOString()};
   if(!r.storage_path){if(!url||!/^https:\/\//i.test(url))throw new Error('يجب إدخال رابط خارجي يبدأ بـ HTTPS للمورد الرابط.');fields.resource_url=url;}
+  let replacementPath=null;
+  if(replacement){
+   const safeName=replacement.name.normalize('NFKC').replace(/[^\p{L}\p{N}._-]+/gu,'_').slice(-120)||'resource';
+   replacementPath=a.school_id+'/'+a.id+'/'+r.id+'/'+crypto.randomUUID()+'-'+safeName;
+   if(!operationIsCurrent())throw new Error('تغير الحساب أو القسم قبل رفع الملف الجديد؛ لم يتم تحديث المورد.');
+   msg('جارٍ رفع الملف الجديد بأمان إلى مكتبة القسم...');
+   const {error:uploadError}=await client.storage.from(RESOURCE_BUCKET).upload(replacementPath,replacement,{contentType:replacementMime,cacheControl:'3600',upsert:false});
+   if(uploadError)throw uploadError;
+   if(!operationIsCurrent()){
+    const cleanupError=await cleanupPath(replacementPath);
+    throw new Error(cleanupError?'تغير الحساب أو القسم أثناء رفع الملف الجديد، وتعذر تنظيف الملف المؤقت: '+cleanupError.message:'تغير الحساب أو القسم أثناء رفع الملف الجديد؛ لم يتم تحديث المورد.');
+   }
+   Object.assign(fields,{storage_path:replacementPath,file_name:replacement.name.slice(0,180),file_size:replacement.size,mime_type:replacementMime});
+  }
   if(!operationIsCurrent())throw new Error('تغير الحساب أو القسم قبل حفظ التعديل؛ لم يتم تحديث المورد.');
   const {error}=await client.from('school_class_resources').update(fields).eq('id',editing).eq('teacher_assignment_id',a.id);
-  if(error)throw error;
+  if(error){
+   if(replacementPath){
+    const cleanupError=await cleanupPath(replacementPath);
+    if(cleanupError)throw new Error(error.message+' · وتعذر حذف الملف الجديد: '+cleanupError.message);
+   }
+   throw error;
+  }
+  const oldFileError=replacementPath?await cleanupPath(r.storage_path):null;
   if(!operationIsCurrent())return;
   cancelResourceEdit();await loadResources(requestId);
-  if(operationIsCurrent())msg('تم تحديث بيانات المورد.');
+  if(operationIsCurrent())msg(replacementPath?(oldFileError?'تم استبدال ملف المورد وتحديث بياناته، لكن تعذر حذف الملف القديم من التخزين: '+oldFileError.message:'تم استبدال ملف المورد وتحديث بياناته.'):'تم تحديث بيانات المورد.',Boolean(oldFileError));
   return;
  }
  if(Boolean(url)===Boolean(file))throw new Error('أدخل رابطاً خارجياً أو اختر ملفاً واحداً للرفع.');

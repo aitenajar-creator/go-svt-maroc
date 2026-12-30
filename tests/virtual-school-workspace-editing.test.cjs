@@ -257,8 +257,8 @@ test('class resources edit metadata without breaking link and uploaded-file inva
   assert.equal(b.context.editingResourceId,'res-file');
   assert.equal($('ts-resource-title').value,'ملف القسم');
   assert.equal($('ts-resource-url-wrap').hidden,true,'uploaded-file resources hide the link field');
-  assert.equal($('ts-resource-file-wrap').hidden,true,'editing must not offer replacing the uploaded file');
-  assert.equal($('ts-resource-file').disabled,true);
+  assert.equal($('ts-resource-file-wrap').hidden,false,'uploaded-file resources offer optional replacement');
+  assert.equal($('ts-resource-file').disabled,false);
   assert.equal($('ts-resource-edit-hint').hidden,false);
   assert.equal($('ts-resource-submit').textContent,'تحديث المورد');
   assert.equal($('ts-resource-cancel').hidden,false);
@@ -301,6 +301,117 @@ test('class resources edit metadata without breaking link and uploaded-file inva
   assert.equal($('ts-resource-url-wrap').hidden,false);
   assert.equal($('ts-resource-file-wrap').hidden,false);
   assert.equal($('ts-resource-cancel').hidden,true);
+});
+
+test('uploaded class resource files can be replaced safely during editing',async()=>{
+  const ops=[],messages=[],events=[],uploads=[],removes=[];
+  const file={id:'res-file',title:'ملف القسم',lesson_topic:'',description:'',resource_type:'document',resource_url:null,storage_path:'s1/assign-1/res-file/doc.pdf',file_name:'doc.pdf',file_size:120,mime_type:'application/pdf',is_published:true};
+  const replacement={name:'new-version.pdf',size:2048,type:'application/pdf'};
+  const storage={from:()=>({
+    upload:async(path,body,opts)=>{events.push('upload');uploads.push({path,body,opts});return {error:null};},
+    remove:async(paths)=>{events.push('remove');removes.push(paths);return {error:null};}
+  })};
+  const b=browser({
+    state:{assignment:{id:'assign-1',school_id:'s1',class_id:'c1'},user:{id:'teacher-1'},resources:[file]},
+    editingResourceId:null,
+    assignmentLoadRequest:1,
+    isCurrentAssignment:()=>true,
+    msg:(text,error)=>messages.push({text,error:Boolean(error)}),
+    loadResources:async()=>{},
+    client:{storage,from:()=>query(operations=>{if(operations.some(op=>op[0]==='update'))events.push('update');return {data:null,error:null};},ops)}
+  });
+  const $=bindDollar(b);
+  $('ts-resource-form').scrollIntoView=()=>{};
+  const js=source('teacher-school.js');
+  b.run(between(js,'const RESOURCE_BUCKET=','async function loadResources('));
+  b.run(between(js,'function editResource(','async function toggleResource('));
+  b.context.editResource('res-file');
+  assert.equal($('ts-resource-file-wrap').hidden,false);
+  assert.equal($('ts-resource-file').disabled,false);
+  $('ts-resource-title').value='ملف مستبدل';$('ts-resource-topic').value='محور';$('ts-resource-description').value='وصف';$('ts-resource-type').value='document';
+  $('ts-resource-file').files=[replacement];
+  await b.context.createResource({preventDefault(){}});
+  assert.equal(uploads.length,1);
+  assert.match(uploads[0].path,/^s1\/assign-1\/res-file\/[0-9a-f-]{36}-new-version\.pdf$/);
+  assert.equal(uploads[0].body,replacement);
+  assert.equal(uploads[0].opts.contentType,'application/pdf');
+  assert.equal(uploads[0].opts.upsert,false);
+  assert.deepEqual(events,['upload','update','remove'],'new file uploads first, row updates second, old file is removed last');
+  const fileUpdate=ops.find(op=>op[0]==='update');
+  assert.ok(fileUpdate&&fileUpdate[1].title==='ملف مستبدل');
+  assert.equal(fileUpdate[1].storage_path,uploads[0].path);
+  assert.equal(fileUpdate[1].file_name,'new-version.pdf');
+  assert.equal(fileUpdate[1].file_size,2048);
+  assert.equal(fileUpdate[1].mime_type,'application/pdf');
+  assert.equal(fileUpdate[1].resource_url,undefined);
+  assert.equal(fileUpdate[1].created_by,undefined);
+  assert.ok(ops.some(op=>op[0]==='eq'&&op[1]==='id'&&op[2]==='res-file'));
+  assert.ok(ops.some(op=>op[0]==='eq'&&op[1]==='teacher_assignment_id'&&op[2]==='assign-1'));
+  assert.deepEqual(removes.map(paths=>Array.from(paths)),[['s1/assign-1/res-file/doc.pdf']]);
+  assert.equal(b.context.editingResourceId,null);
+  assert.equal($('ts-resource-file-wrap').hidden,false);
+  assert.equal($('ts-resource-file').disabled,false);
+  assert.equal(messages[messages.length-1].error,false);
+  assert.match(messages[messages.length-1].text,/تم استبدال ملف المورد/);
+});
+
+test('replacement file validation and failed updates never leave orphaned or rewritten resources',async()=>{
+  const makeBrowser=(updateError=null,staleAfterUpload=false)=>{
+    const ops=[],messages=[],uploads=[],removes=[];
+    const file={id:'res-file',title:'ملف القسم',lesson_topic:'',description:'',resource_type:'document',resource_url:null,storage_path:'s1/assign-1/res-file/doc.pdf',file_name:'doc.pdf',file_size:120,mime_type:'application/pdf',is_published:true};
+    let current=true;
+    const storage={from:()=>({
+      upload:async(path,body,opts)=>{uploads.push({path,body,opts});if(staleAfterUpload)current=false;return {error:null};},
+      remove:async(paths)=>{removes.push(paths);return {error:null};}
+    })};
+    const b=browser({
+      state:{assignment:{id:'assign-1',school_id:'s1',class_id:'c1'},user:{id:'teacher-1'},resources:[file]},
+      editingResourceId:null,
+      assignmentLoadRequest:1,
+      isCurrentAssignment:()=>current,
+      msg:(text,error)=>messages.push({text,error:Boolean(error)}),
+      loadResources:async()=>{},
+      client:{storage,from:()=>query({data:null,error:updateError},ops)}
+    });
+    const $=bindDollar(b);
+    $('ts-resource-form').scrollIntoView=()=>{};
+    const js=source('teacher-school.js');
+    b.run(between(js,'const RESOURCE_BUCKET=','async function loadResources('));
+    b.run(between(js,'function editResource(','async function toggleResource('));
+    b.context.editResource('res-file');
+    $('ts-resource-title').value='ملف مستبدل';$('ts-resource-topic').value='محور';$('ts-resource-description').value='وصف';$('ts-resource-type').value='document';
+    return {b,$,ops,messages,uploads,removes};
+  };
+
+  const invalid=makeBrowser();
+  invalid.$('ts-resource-file').files=[{name:'payload.exe',size:100,type:'application/x-msdownload'}];
+  await assert.rejects(()=>invalid.b.context.createResource({preventDefault(){}}),/نوع الملف الجديد غير مدعوم/);
+  assert.equal(invalid.ops.length,0);
+  assert.equal(invalid.uploads.length,0);
+  assert.equal(invalid.removes.length,0);
+  assert.equal(invalid.b.context.editingResourceId,'res-file');
+  invalid.$('ts-resource-file').files=[{name:'empty.pdf',size:0,type:'application/pdf'}];
+  await assert.rejects(()=>invalid.b.context.createResource({preventDefault(){}}),/الملف الجديد فارغ/);
+  assert.equal(invalid.uploads.length,0);
+
+  const failed=makeBrowser(new Error('Fixture update failure'));
+  const replacement={name:'new.pdf',size:512,type:'application/pdf'};
+  failed.$('ts-resource-file').files=[replacement];
+  await assert.rejects(()=>failed.b.context.createResource({preventDefault(){}}),/Fixture update failure/);
+  assert.equal(failed.uploads.length,1);
+  assert.equal(failed.removes.length,1,'new upload is cleaned up when the row update fails');
+  assert.deepEqual(failed.removes.map(paths=>Array.from(paths)),[[failed.uploads[0].path]]);
+  assert.notEqual(failed.removes[0][0],'s1/assign-1/res-file/doc.pdf','old file must remain available after a failed replacement');
+  assert.equal(failed.b.context.editingResourceId,'res-file');
+  assert.equal(failed.messages.some(m=>/تم استبدال ملف المورد/.test(m.text)),false);
+
+  const stale=makeBrowser(null,true);
+  stale.$('ts-resource-file').files=[replacement];
+  await assert.rejects(()=>stale.b.context.createResource({preventDefault(){}}),/تغير الحساب أو القسم أثناء رفع الملف الجديد/);
+  assert.equal(stale.uploads.length,1);
+  assert.equal(stale.ops.length,0,'stale session update must not write to the database');
+  assert.equal(stale.removes.length,1,'stale upload is cleaned up without touching the old file');
+  assert.deepEqual(stale.removes.map(paths=>Array.from(paths)),[[stale.uploads[0].path]]);
 });
 
 test('workspace markup exposes class resource edit controls',()=>{
