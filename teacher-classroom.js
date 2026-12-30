@@ -632,19 +632,46 @@
     const type=document.createElement('select');
     [['file',tr('ملف مرفق','Fichier joint')],['link',tr('رابط خارجي آمن HTTPS','Lien externe HTTPS')]].forEach(([v,label])=>{const option=document.createElement('option');option.value=v;option.textContent=label;type.append(option);});
     typeLabel.append(type);
-    const fileLabel=document.createElement('label');fileLabel.textContent=tr('الملف (PDF أو Office أو صورة أو فيديو، حتى 25MB)','Fichier (PDF, Office, image ou vidéo, 25 Mo max)');
-    const file=document.createElement('input');file.type='file';file.accept='application/pdf,image/jpeg,image/png,image/webp,.doc,.docx,.ppt,.pptx,.xls,.xlsx,video/mp4,video/webm';fileLabel.append(file);
-    const linkLabel=document.createElement('label');linkLabel.textContent=tr('الرابط التعليمي (يجب أن يبدأ بـ https://)','Lien pédagogique (doit commencer par https://)');
-    const link=document.createElement('input');link.type='url';link.placeholder='https://';linkLabel.append(link);
+    const fileLabel=document.createElement('label');const fileText=document.createElement('span');fileText.textContent=tr('الملف (PDF أو Office أو صورة أو فيديو، حتى 25MB)','Fichier (PDF, Office, image ou vidéo, 25 Mo max)');
+    const file=document.createElement('input');file.type='file';file.accept='application/pdf,image/jpeg,image/png,image/webp,.doc,.docx,.ppt,.pptx,.xls,.xlsx,video/mp4,video/webm';fileLabel.append(fileText,file);
+    const linkLabel=document.createElement('label');const linkText=document.createElement('span');linkText.textContent=tr('الرابط التعليمي (يجب أن يبدأ بـ https://)','Lien pédagogique (doit commencer par https://)');
+    const link=document.createElement('input');link.type='url';link.placeholder='https://';linkLabel.append(linkText,link);
     const publishLabel=document.createElement('label');publishLabel.style.display='flex';publishLabel.style.alignItems='center';publishLabel.style.gap='.5rem';
     const publish=document.createElement('input');publish.type='checkbox';publish.checked=true;publishLabel.append(publish,document.createTextNode(tr('نشر المورد للتلاميذ بعد الحفظ','Publier la ressource après enregistrement')));
     const submit=document.createElement('button');submit.type='submit';submit.textContent=tr('إضافة المورد','Ajouter la ressource');
+    const editHint=document.createElement('p');editHint.className='gs-cl-muted';editHint.hidden=true;
+    const cancelEdit=document.createElement('button');cancelEdit.type='button';cancelEdit.hidden=true;cancelEdit.textContent=tr('إلغاء التعديل','Annuler la modification');
+    const allowedMimes=['application/pdf','image/jpeg','image/png','image/webp','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation','application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','video/mp4','video/webm'];
+    let editingResource=null;
     const feedback=document.createElement('p');feedback.className='gs-cl-msg';feedback.setAttribute('role','status');
     const list=document.createElement('div');list.className='gs-cl-list';
-    form.append(titleLabel,descriptionLabel,typeLabel,fileLabel,linkLabel,publishLabel,submit,feedback);
+    form.append(titleLabel,descriptionLabel,typeLabel,fileLabel,linkLabel,publishLabel,editHint,cancelEdit,submit,feedback);
     section.append(heading,intro,form,list);card.append(section);
-    const syncType=()=>{fileLabel.hidden=type.value!=='file';linkLabel.hidden=type.value!=='link';file.required=type.value==='file';link.required=type.value==='link';};
+    const syncType=()=>{const kind=editingResource?editingResource.resource_type:type.value;fileLabel.hidden=kind!=='file';linkLabel.hidden=kind!=='link';file.required=kind==='file'&&!editingResource;link.required=kind==='link';};
     type.addEventListener('change',syncType);syncType();
+    const resetForm=()=>{
+      form.reset();editingResource=null;type.disabled=false;publish.checked=true;type.value='file';
+      fileText.textContent=tr('الملف (PDF أو Office أو صورة أو فيديو، حتى 25MB)','Fichier (PDF, Office, image ou vidéo, 25 Mo max)');
+      linkText.textContent=tr('الرابط التعليمي (يجب أن يبدأ بـ https://)','Lien pédagogique (doit commencer par https://)');
+      editHint.hidden=true;editHint.textContent='';cancelEdit.hidden=true;submit.textContent=tr('إضافة المورد','Ajouter la ressource');syncType();
+    };
+    const startEdit=resource=>{
+      if(!sessionIsCurrent(user,panel))return;
+      editingResource=resource;type.value=resource.resource_type;type.disabled=true;
+      title.value=resource.title||'';description.value=resource.description||'';publish.checked=!!resource.is_published;
+      file.value='';link.value=resource.external_url||'';
+      if(resource.resource_type==='file'){
+        fileText.textContent=tr('ملف جديد لاستبدال الملف الحالي (اختياري، حتى 25MB)','Nouveau fichier pour remplacer l’actuel (facultatif, 25 Mo max)');
+        editHint.textContent=tr('تعديل المورد: يمكنك تحديث العنوان والوصف وحالة النشر، واختيار ملف جديد لاستبداله بعد نجاح الحفظ.','Modifier la ressource : actualisez le titre, la description et la publication ; choisissez un nouveau fichier pour remplacer l’actuel après enregistrement.');
+      }else{
+        linkText.textContent=tr('الرابط التعليمي (يجب أن يبدأ بـ https://)','Lien pédagogique (doit commencer par https://)');
+        editHint.textContent=tr('تعديل المورد: حدّث العنوان والوصف والرابط وحالة النشر.','Modifier la ressource : actualisez le titre, la description, le lien et la publication.');
+      }
+      editHint.hidden=false;cancelEdit.hidden=false;submit.textContent=tr('حفظ التعديل','Enregistrer la modification');feedback.textContent='';feedback.style.color='';
+      syncType();
+      if(typeof form.scrollIntoView==='function')form.scrollIntoView({behavior:'smooth',block:'nearest'});
+    };
+    cancelEdit.addEventListener('click',()=>{if(!sessionIsCurrent(user,panel))return;resetForm();feedback.textContent='';feedback.style.color='';});
     async function refresh(){
       if(!sessionIsCurrent(user,panel))return;
       const {data,error}=await client.from('tutoring_course_resources')
@@ -684,6 +711,8 @@
           catch(error){feedback.textContent=error.message||tr('تعذر تحديث حالة النشر.','Impossible de modifier la publication.');feedback.style.color='#b42318';}
           finally{toggle.disabled=false;}
         });
+        const edit=document.createElement('button');edit.type='button';edit.textContent=tr('تعديل','Modifier');
+        edit.addEventListener('click',()=>startEdit(resource));
         const remove=document.createElement('button');remove.type='button';remove.textContent=tr('حذف','Supprimer');
         remove.addEventListener('click',async()=>{
           if(!await confirmAction(tr('هل تريد حذف هذا المورد نهائياً؟','Supprimer définitivement cette ressource ?'),tr('تأكيد الحذف','Confirmation de suppression'),tr('حذف','Supprimer')))return;
@@ -698,36 +727,73 @@
           }catch(error){feedback.textContent=error.message||tr('تعذر حذف المورد.','Impossible de supprimer la ressource.');feedback.style.color='#b42318';}
           finally{remove.disabled=false;}
         });
-        actions.append(open,toggle,remove);row.append(name,desc,state,actions);list.append(row);
+        actions.append(open,toggle,edit,remove);row.append(name,desc,state,actions);list.append(row);
       });
     }
     form.addEventListener('submit',async event=>{
       event.preventDefault();if(!sessionIsCurrent(user,panel))return;
-      submit.disabled=true;feedback.textContent=tr('جارٍ حفظ المورد...','Enregistrement de la ressource...');
+      submit.disabled=true;feedback.textContent=tr('جارٍ حفظ المورد...','Enregistrement de la ressource...');feedback.style.color='';
       let uploadedPath=null;
       try{
-        const resourceId=crypto.randomUUID();
-        const payload={id:resourceId,course_id:course.id,title:title.value.trim(),description:description.value.trim(),resource_type:type.value,is_published:publish.checked,created_by:user.id};
-        if(payload.title.length<2)throw new Error(tr('أدخل عنواناً واضحاً للمورد.','Saisissez un titre valide.'));
-        if(type.value==='file'){
+        const cleanTitle=title.value.trim(),cleanDescription=description.value.trim();
+        if(cleanTitle.length<2)throw new Error(tr('أدخل عنواناً واضحاً للمورد.','Saisissez un titre valide.'));
+        const parseSelectedFile=()=>{
           const selected=file.files?.[0];if(!selected)throw new Error(tr('اختر ملفاً أولاً.','Choisissez d’abord un fichier.'));
-          const allowed=['application/pdf','image/jpeg','image/png','image/webp','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation','application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','video/mp4','video/webm'];
-          if(!allowed.includes(selected.type)||selected.size<1||selected.size>26214400)throw new Error(tr('نوع الملف غير مدعوم أو يتجاوز 25MB.','Type de fichier non pris en charge ou fichier supérieur à 25 Mo.'));
-          const safeName=selected.name.replace(/[^a-zA-Z0-9._-]+/g,'-').slice(-120)||'resource-file';
-          uploadedPath=course.id+'/'+resourceId+'/'+safeName;
+          if(!allowedMimes.includes(selected.type)||selected.size<1||selected.size>26214400)throw new Error(tr('نوع الملف غير مدعوم أو يتجاوز 25MB.','Type de fichier non pris en charge ou fichier supérieur à 25 Mo.'));
+          return selected;
+        };
+        const parseLink=()=>{
+          let parsed;try{parsed=new URL(link.value.trim());}catch(_){throw new Error(tr('أدخل رابطاً صالحاً.','Saisissez un lien valide.'));}
+          if(parsed.protocol!=='https:')throw new Error(tr('يجب أن يبدأ الرابط بـ https://','Le lien doit commencer par https://'));
+          return parsed.href;
+        };
+        const safeFileName=name=>name.replace(/[^a-zA-Z0-9._-]+/g,'-').slice(-120)||'resource-file';
+        if(editingResource){
+          const resource=editingResource,isFile=resource.resource_type==='file';
+          const payload={title:cleanTitle,description:cleanDescription,is_published:publish.checked,updated_at:new Date().toISOString()};
+          if(isFile){
+            const selected=file.files?.[0]||null;
+            if(selected){
+              if(!allowedMimes.includes(selected.type)||selected.size<1||selected.size>26214400)throw new Error(tr('نوع الملف غير مدعوم أو يتجاوز 25MB.','Type de fichier non pris en charge ou fichier supérieur à 25 Mo.'));
+              uploadedPath=course.id+'/'+resource.id+'/'+crypto.randomUUID()+'-'+safeFileName(selected.name);
+              const {error:uploadError}=await client.storage.from('tutoring-course-resources').upload(uploadedPath,selected,{contentType:selected.type,upsert:false});
+              if(uploadError)throw uploadError;
+              if(!sessionIsCurrent(user,panel))throw new Error(tr('تغيرت الجلسة أثناء رفع الملف؛ لم يتم تحديث المورد.','Session modifiée pendant l’envoi ; la ressource n’a pas été mise à jour.'));
+              Object.assign(payload,{file_path:uploadedPath,file_name:selected.name.slice(0,180),mime_type:selected.type,file_size_bytes:selected.size});
+            }
+          }else payload.external_url=parseLink();
+          if(!sessionIsCurrent(user,panel))throw new Error(tr('تغيرت الجلسة؛ لم يتم تحديث المورد.','Session modifiée ; la ressource n’a pas été mise à jour.'));
+          let update=client.from('tutoring_course_resources').update(payload).eq('id',resource.id).eq('course_id',course.id);
+          if(uploadedPath&&resource.file_path)update=update.eq('file_path',resource.file_path);
+          const {data:updated,error}=await update.select('id').maybeSingle();
+          if(error)throw error;
+          if(!updated?.id)throw new Error(tr('لم يتم العثور على المورد أو تغيّر من طرف آخر؛ أعد التحميل وحاول مجدداً.','Ressource introuvable ou modifiée ailleurs ; rechargez et réessayez.'));
+          const previousPath=uploadedPath?(resource.file_path||null):null;
+          if(previousPath){
+            uploadedPath=null;
+            const {error:storageError}=await client.storage.from('tutoring-course-resources').remove([previousPath]);
+            if(!sessionIsCurrent(user,panel))return;
+            if(storageError){resetForm();await refresh();feedback.textContent=tr('تم تحديث المورد، لكن تعذر حذف الملف القديم من التخزين.','Ressource mise à jour, mais l’ancien fichier n’a pas pu être supprimé du stockage.');feedback.style.color='#b42318';return;}
+          }else uploadedPath=null;
+          if(!sessionIsCurrent(user,panel))return;
+          resetForm();feedback.textContent=tr('تم تحديث المورد بنجاح.','Ressource mise à jour avec succès.');feedback.style.color='';await refresh();return;
+        }
+        const resourceId=crypto.randomUUID();
+        const payload={id:resourceId,course_id:course.id,title:cleanTitle,description:cleanDescription,resource_type:type.value,is_published:publish.checked,created_by:user.id};
+        if(type.value==='file'){
+          const selected=parseSelectedFile();
+          uploadedPath=course.id+'/'+resourceId+'/'+safeFileName(selected.name);
           const {error:uploadError}=await client.storage.from('tutoring-course-resources').upload(uploadedPath,selected,{contentType:selected.type,upsert:false});
           if(uploadError)throw uploadError;
           Object.assign(payload,{file_path:uploadedPath,file_name:selected.name.slice(0,180),mime_type:selected.type,file_size_bytes:selected.size});
-        }else{
-          let parsed;try{parsed=new URL(link.value.trim());}catch(_){throw new Error(tr('أدخل رابطاً صالحاً.','Saisissez un lien valide.'));}
-          if(parsed.protocol!=='https:')throw new Error(tr('يجب أن يبدأ الرابط بـ https://','Le lien doit commencer par https://'));
-          payload.external_url=parsed.href;
-        }
+        }else payload.external_url=parseLink();
+        if(!sessionIsCurrent(user,panel))throw new Error(tr('تغيرت الجلسة؛ لم يتم حفظ المورد.','Session modifiée ; la ressource n’a pas été enregistrée.'));
         const {error}=await client.from('tutoring_course_resources').insert(payload);if(error)throw error;
-        form.reset();publish.checked=true;type.value='file';syncType();feedback.textContent=tr('تمت إضافة المورد بنجاح.','Ressource ajoutée avec succès.');await refresh();
+        uploadedPath=null;
+        resetForm();feedback.textContent=tr('تمت إضافة المورد بنجاح.','Ressource ajoutée avec succès.');feedback.style.color='';await refresh();
       }catch(error){
         if(uploadedPath)await client.storage.from('tutoring-course-resources').remove([uploadedPath]).catch(()=>{});
-        feedback.textContent=error.message||tr('تعذر حفظ المورد.','Impossible d’enregistrer la ressource.');feedback.style.color='#b42318';
+        if(sessionIsCurrent(user,panel)){feedback.textContent=error.message||tr('تعذر حفظ المورد.','Impossible d’enregistrer la ressource.');feedback.style.color='#b42318';}
       }finally{submit.disabled=false;}
     });
     try{await refresh();}catch(error){feedback.textContent=error.message||tr('تعذر تحميل الموارد.','Impossible de charger les ressources.');feedback.style.color='#b42318';}
