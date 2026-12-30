@@ -46,3 +46,91 @@ test('evolution lab keeps simulated points inside the chart after lowering the g
   expect(Math.min(...xs)).toBeGreaterThanOrEqual(35);
   expect(Math.max(...xs)).toBeLessThanOrEqual(565);
 });
+
+
+test('physiology lab restores saved stage, visited journey and best quiz score after reload',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  await page.goto('/student-physiology-lab.html');
+  await expect(page.locator('#journey-status')).toContainText('1 من 5');
+  await page.locator('#next').click();
+  await page.locator('#next').click();
+  await expect(page.locator('#organ-title')).toHaveText('المعدة');
+  await expect(page.locator('#journey-status')).toContainText('3 من 5');
+
+  const options=page.locator('#quiz-options .quiz-option');
+  await options.nth(0).click();await page.locator('#quiz-next').click();
+  await options.nth(1).click();await page.locator('#quiz-next').click();
+  await options.nth(2).click();await page.locator('#quiz-next').click();
+  await expect(page.locator('#quiz-question')).toContainText('نتيجتك');
+  await expect(page.locator('#quiz-best')).toContainText('3 من 3');
+  await expect(page.locator('#save-status')).toContainText('محفوظ على هذا الجهاز');
+
+  await page.reload();
+  await expect(page.locator('#organ-title')).toHaveText('المعدة');
+  await expect(page.locator('#stage-count')).toHaveText('3 / 5');
+  await expect(page.locator('#journey-status')).toContainText('3 من 5');
+  await expect(page.locator('#quiz-best')).toContainText('3 من 3');
+  await expect(page.locator('#steps .step.is-visited')).toHaveCount(3);
+
+  await page.locator('#steps .step').nth(3).click();
+  await page.locator('#steps .step').nth(4).click();
+  await expect(page.locator('#journey-status')).toContainText('اكتملت الرحلة');
+  await expect(page.locator('#steps .step.is-visited')).toHaveCount(5);
+  await page.reload();
+  await expect(page.locator('#organ-title')).toHaveText('الأمعاء الغليظة');
+  await expect(page.locator('#journey-status')).toContainText('اكتملت الرحلة');
+
+  await page.locator('[data-lang="fr"]').click();
+  await page.locator('[data-system="respiratory"]').click();
+  await expect(page.locator('#organ-title')).toHaveText('Nez');
+  await page.reload();
+  await expect(page.locator('#organ-title')).toHaveText('Nez');
+  await expect(page.locator('[data-lang="fr"]')).toHaveAttribute('aria-pressed','true');
+  await page.setViewportSize({width:375,height:812});
+  await expect(page.locator('#save-status')).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+});
+
+test('signed-in physiology lab syncs journey and quiz completion through the existing learning event contract',async({page})=>{
+  await page.addInitScript(()=>{
+    const uid='11111111-1111-4111-8111-111111111111';
+    window.__physiologyEvents=[];
+    const builder={
+      select(){return this},eq(){return this},in(){return this},order(){return this},limit(){return this},
+      then(resolve,reject){return Promise.resolve({data:[],error:null}).then(resolve,reject);},
+      upsert(batch){window.__physiologyEvents.push(...batch.map(row=>JSON.parse(JSON.stringify(row))));return Promise.resolve({error:null});}
+    };
+    window.supabaseClient={
+      auth:{
+        async getSession(){return {data:{session:{user:{id:uid}}}};},
+        async getUser(){return {data:{user:{id:uid}}};},
+        onAuthStateChange(){return {data:{subscription:{unsubscribe(){}}}};}
+      },
+      from(){return builder;}
+    };
+  });
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  await page.goto('/student-physiology-lab.html');
+  await expect(page.locator('#save-status')).toContainText('محفوظ في حسابك');
+
+  for(let i=0;i<4;i++)await page.locator('#next').click();
+  await expect.poll(()=>page.evaluate(()=>window.__physiologyEvents.length)).toBe(1);
+  const journey=await page.evaluate(()=>window.__physiologyEvents[0]);
+  expect(journey.event_kind).toBe('lab');
+  expect(journey.resource_key).toBe('physiology:digestive');
+  expect(journey.payload.kind).toBe('journey-complete');
+  expect(journey.payload.source).toBe('physiology-lab');
+  expect(journey.payload.stagesVisited).toBe(5);
+
+  const options=page.locator('#quiz-options .quiz-option');
+  await options.nth(0).click();await page.locator('#quiz-next').click();
+  await options.nth(1).click();await page.locator('#quiz-next').click();
+  await options.nth(2).click();await page.locator('#quiz-next').click();
+  await expect.poll(()=>page.evaluate(()=>window.__physiologyEvents.length)).toBe(2);
+  const quiz=await page.evaluate(()=>window.__physiologyEvents[1]);
+  expect(quiz.resource_key).toBe('physiology:digestive');
+  expect(quiz.payload.kind).toBe('quiz-complete');
+  expect(quiz.payload.score).toBe(3);
+  expect(quiz.payload.total).toBe(3);
+  await expect(page.locator('#save-status')).toContainText('محفوظ في حسابك');
+});

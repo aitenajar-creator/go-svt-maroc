@@ -15,8 +15,10 @@ a.back,.lang button,.system button,.controls button{border:1px solid var(--line)
 .system{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}.system button{padding:16px;font-size:1rem}
 .layout{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 8px 22px #173f2510}
 .stage-no{color:var(--green);font-weight:850}.organ{font-size:3.4rem;text-align:center;margin:8px}.panel h2{margin:4px 0;color:#174d36}.panel p{color:var(--muted)}
-.steps{display:grid;gap:8px}.step{display:flex;align-items:center;gap:10px;text-align:start;width:100%;padding:11px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;cursor:pointer}.step[aria-current=step]{background:var(--mint);border-color:#80b895;font-weight:800}.step span{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:50%;background:#edf3ee;color:var(--green);font-weight:800}
+.steps{display:grid;gap:8px}.step{display:flex;align-items:center;gap:10px;text-align:start;width:100%;padding:11px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;cursor:pointer}.step[aria-current=step]{background:var(--mint);border-color:#80b895;font-weight:800}.step span{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:50%;background:#edf3ee;color:var(--green);font-weight:800}.step.is-visited span{background:#d7ecdd}.step .step-check{margin-inline-start:auto;font-style:normal;color:#27834c;font-weight:850}
 .progress{height:10px;background:#e8efe9;border-radius:99px;overflow:hidden;margin:12px 0 18px}.progress>span{display:block;height:100%;background:linear-gradient(90deg,#176b4b,#62a879);width:0;transition:width .2s}
+.save-strip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 16px;padding:12px 15px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--muted);font-size:.92rem}
+.save-strip #save-status{font-weight:750;color:var(--green)}
 .controls{display:flex;justify-content:space-between;gap:10px;margin-top:18px}.controls button:disabled{opacity:.45;cursor:not-allowed}
 .fact{margin-top:14px;padding:13px;border-radius:12px;background:#f0f7f1;border-inline-start:4px solid #58a276;color:#345b40}
 
@@ -26,7 +28,7 @@ html.dark .quiz-option{background:#213329;color:#e7f0e9;border-color:#405b49}htm
 
 @media(max-width:700px){.layout{grid-template-columns:1fr}.hero{padding:20px}.wrap{margin:14px auto}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
-html.dark body{background:#15221a;color:#e7f0e9}html.dark .panel,html.dark .step,html.dark .system button,html.dark .lang button,html.dark a.back,html.dark .controls button{background:#213329;color:#e7f0e9;border-color:#405b49}html.dark .step[aria-current=step],html.dark .fact{background:#293f30;color:#e7f0e9}html.dark .panel p{color:#bdcfc1}
+html.dark body{background:#15221a;color:#e7f0e9}html.dark .panel,html.dark .step,html.dark .system button,html.dark .lang button,html.dark a.back,html.dark .controls button{background:#213329;color:#e7f0e9;border-color:#405b49}html.dark .step[aria-current=step],html.dark .fact{background:#293f30;color:#e7f0e9}html.dark .panel p{color:#bdcfc1}html.dark .save-strip{background:#213329;border-color:#405b49;color:#bdcfc1}html.dark .save-strip #save-status,html.dark .step .step-check{color:#a9d9b5}
 </style>
 <link rel="stylesheet" href="/platform-accessibility.css?v=20261226-workspace-a11y-v1">
 </head>
@@ -37,6 +39,11 @@ html.dark body{background:#15221a;color:#e7f0e9}html.dark .panel,html.dark .step
 <div class="top"><a class="back" href="index.html#student-space">← <span data-t="back">العودة إلى مساحة التلميذ</span></a><div class="lang"><button type="button" data-lang="ar" aria-pressed="true">العربية</button><button type="button" data-lang="fr" aria-pressed="false">Français</button></div></div>
 <header class="hero"><div>🫁 · 🧬 GO SVT MAROC</div><h1 data-t="title">مختبر وظائف الأعضاء</h1><p data-t="subtitle">اكتشف مسار الغذاء وتبادل الغازات خطوة بخطوة.</p></header>
 <div class="system" role="group" aria-label="اختيار الجهاز"><button type="button" data-system="digestive" aria-pressed="true">🍽️ <span data-t="digestive">الجهاز الهضمي</span></button><button type="button" data-system="respiratory" aria-pressed="false">🫁 <span data-t="respiratory">الجهاز التنفسي</span></button></div>
+<div class="save-strip">
+  <span id="journey-status" role="status" aria-live="polite"></span>
+  <span id="quiz-best"></span>
+  <span id="save-status" role="status" aria-live="polite"></span>
+</div>
 <div class="layout">
 <section class="panel" aria-live="polite">
 <div class="stage-no"><span data-t="stage">المرحلة</span> <strong id="stage-count">1 / 5</strong></div>
@@ -57,6 +64,7 @@ html.dark body{background:#15221a;color:#e7f0e9}html.dark .panel,html.dark .step
   <div class="quiz-actions"><button type="button" id="quiz-next" disabled>السؤال التالي</button></div>
 </section>
 </main>
+<script src="student-physiology-lab-progress.js?v=20261230-physiology-progress-v1"></script>
 <script>
 (()=>{
 'use strict';
@@ -88,10 +96,64 @@ respiratory:{title:'Appareil respiratoire',stages:[
 ['Alvéoles pulmonaires','🫧','Les échanges d’O₂ et de CO₂ entre l’air et le sang se réalisent à travers une paroi fine.','La diffusion dépend des gradients de pression partielle.']]}
 }
 };
-const labels={ar:{back:'العودة إلى مساحة التلميذ',title:'مختبر وظائف الأعضاء',subtitle:'اكتشف مسار الغذاء وتبادل الغازات خطوة بخطوة.',digestive:'الجهاز الهضمي',respiratory:'الجهاز التنفسي',stage:'المرحلة',remember:'تذكّر:',journey:'مراحل الرحلة',choose:'اختر مرحلة لقراءة دورها، أو استخدم زري السابق والتالي.',prev:'السابق',next:'التالي',done:'اكتملت الرحلة',quizTitle:'اختبر فهمك',question:'السؤال',of:'من',score:'النقاط',correct:'إجابة صحيحة! أحسنت.',incorrect:'ليست الإجابة الصحيحة. حاول فهم التفسير.',nextQuestion:'السؤال التالي',finish:'عرض النتيجة',restart:'إعادة الاختبار',result:'نتيجتك',outOf:'من'},fr:{back:'Retour à l’espace élève',title:'Laboratoire de physiologie',subtitle:'Découvrez le trajet des aliments et les échanges gazeux étape par étape.',digestive:'Appareil digestif',respiratory:'Appareil respiratoire',stage:'Étape',remember:'À retenir :',journey:'Étapes du parcours',choose:'Choisissez une étape ou utilisez les boutons précédent et suivant.',prev:'Précédent',next:'Suivant',done:'Parcours terminé',quizTitle:'Vérifiez vos acquis',question:'Question',of:'sur',score:'Score',correct:'Bonne réponse ! Bravo.',incorrect:'Ce n’est pas la bonne réponse. Lisez l’explication.',nextQuestion:'Question suivante',finish:'Voir le résultat',restart:'Recommencer',result:'Votre résultat',outOf:'sur'}};
+const labels={ar:{back:'العودة إلى مساحة التلميذ',title:'مختبر وظائف الأعضاء',subtitle:'اكتشف مسار الغذاء وتبادل الغازات خطوة بخطوة.',digestive:'الجهاز الهضمي',respiratory:'الجهاز التنفسي',stage:'المرحلة',remember:'تذكّر:',journey:'مراحل الرحلة',choose:'اختر مرحلة لقراءة دورها، أو استخدم زري السابق والتالي.',prev:'السابق',next:'التالي',done:'اكتملت الرحلة',quizTitle:'اختبر فهمك',question:'السؤال',of:'من',score:'النقاط',correct:'إجابة صحيحة! أحسنت.',incorrect:'ليست الإجابة الصحيحة. حاول فهم التفسير.',nextQuestion:'السؤال التالي',finish:'عرض النتيجة',restart:'إعادة الاختبار',result:'نتيجتك',outOf:'من',current:'المرحلة الحالية',visited:'تمت زيارتها',journeyDone:'اكتملت الرحلة',journeyProgress:'المراحل المستكشفة',noQuiz:'لم تُنجز الاختبار بعد',bestScore:'أفضل نتيجة',noProgress:'ابدأ بالتنقل بين المراحل ليُحفظ تقدمك.',saveLocal:'محفوظ على هذا الجهاز',saveAccount:'محفوظ في حسابك',savePending:'محفوظ على الجهاز؛ بانتظار المزامنة',saving:'جارٍ حفظ التقدم…',saveError:'تعذر الحفظ الدائم في المتصفح؛ التقدم مؤقت في هذه الصفحة.'},fr:{back:'Retour à l’espace élève',title:'Laboratoire de physiologie',subtitle:'Découvrez le trajet des aliments et les échanges gazeux étape par étape.',digestive:'Appareil digestif',respiratory:'Appareil respiratoire',stage:'Étape',remember:'À retenir :',journey:'Étapes du parcours',choose:'Choisissez une étape ou utilisez les boutons précédent et suivant.',prev:'Précédent',next:'Suivant',done:'Parcours terminé',quizTitle:'Vérifiez vos acquis',question:'Question',of:'sur',score:'Score',correct:'Bonne réponse ! Bravo.',incorrect:'Ce n’est pas la bonne réponse. Lisez l’explication.',nextQuestion:'Question suivante',finish:'Voir le résultat',restart:'Recommencer',result:'Votre résultat',outOf:'sur',current:'Étape actuelle',visited:'déjà visitée',journeyDone:'Parcours terminé',journeyProgress:'Étapes explorées',noQuiz:'Quiz non terminé',bestScore:'Meilleur score',noProgress:'Avancez dans les étapes pour enregistrer votre progression.',saveLocal:'Enregistré sur cet appareil',saveAccount:'Enregistré dans votre compte',savePending:'Enregistré sur l’appareil ; en attente de synchronisation',saving:'Enregistrement de la progression…',saveError:'Enregistrement durable impossible dans le navigateur ; progression temporaire sur cette page.'}};
 let lang='ar',system='digestive',index=0,quizIndex=0,quizScore=0,quizAnswered=false,quizSelected=-1;
+let progress=null,progressInfo=null,progressState=null,userInteracted=false;
 const $=id=>document.getElementById(id);
 function t(k){return labels[lang][k]}
+function entryForUI(systemId){return progressState&&progressState.systems?progressState.systems[systemId]:null}
+function stagesVisited(systemId){const entry=entryForUI(systemId);const total=data[lang][systemId].stages.length;if(entry&&entry.journeyCompleted)return total;return entry&&Array.isArray(entry.visited)?entry.visited.slice(0,total).filter(Boolean).length:0}
+function updateProgressUI(){
+ if(!$('journey-status'))return;
+ const entry=entryForUI(system),total=data[lang][system].stages.length,visited=stagesVisited(system);
+ $('journey-status').textContent=entry&&entry.journeyCompleted
+  ?'✓ '+t('journeyDone')+' · '+visited+' '+t('outOf')+' '+total
+  :t('journeyProgress')+': '+visited+' '+t('outOf')+' '+total;
+ const questions=quizData[lang][system];
+ $('quiz-best').textContent=entry&&entry.attempts>0
+  ?t('bestScore')+': '+entry.bestScore+' '+t('outOf')+' '+questions.length
+  :t('noQuiz');
+ const info=progressInfo||{status:'local',userId:null,pendingCount:0,hasProgress:false,localSaved:true};
+ let saveText='';
+ if(!info.hasProgress)saveText=t('noProgress');
+ else if(!info.localSaved&&info.status==='error')saveText=t('saveError');
+ else if(info.userId){
+  if(info.status==='saving')saveText=t('saving');
+  else if(info.status==='pending'||info.pendingCount>0)saveText=t('savePending');
+  else saveText=t('saveAccount');
+ }else saveText=info.status==='error'?t('saveError'):t('saveLocal');
+ $('save-status').textContent=saveText;
+}
+function applyProgress(info){
+ progressInfo=info;progressState=info.state;
+ if(info.reason==='scope'&&info.userId&&!userInteracted&&progress){
+  const saved=info.state,savedSystem=saved.lastSystem;
+  if(data[lang]&&data[lang][savedSystem]){
+   const nextLang=saved.language==='fr'?'fr':'ar';
+   const savedEntry=saved.systems&&saved.systems[savedSystem];
+   const total=data[nextLang][savedSystem].stages.length;
+   lang=nextLang;system=savedSystem;
+   index=Math.max(0,Math.min(total-1,Number(savedEntry&&savedEntry.stage)||0));
+   quizIndex=0;quizScore=0;quizAnswered=false;quizSelected=-1;
+   progress.visit(system,index);
+   render();
+   return;
+  }
+ }
+ const entry=progressState&&progressState.systems?progressState.systems[system]:null;
+ if(document.getElementById('steps')){
+  $('steps').querySelectorAll('.step').forEach((b,i)=>{
+   const visited=!!(entry&&Array.isArray(entry.visited)&&entry.visited[i]===true);
+   b.classList.toggle('is-visited',visited);
+   let check=b.querySelector('.step-check');
+   if(visited&&!check){check=document.createElement('em');check.className='step-check';check.setAttribute('aria-hidden','true');check.textContent='✓';b.append(check);}
+   else if(!visited&&check)check.remove();
+   const stageName=data[lang][system].stages[i]?.[0]||'';
+   b.setAttribute('aria-label',stageName+(i===index?' — '+t('current'):'')+(visited?' — '+t('visited'):''));
+  });
+ }
+ updateProgressUI();
+}
 function render(){
  const stages=data[lang][system].stages, current=stages[index],pct=Math.round((index+1)/stages.length*100);
  document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
@@ -101,8 +163,20 @@ function render(){
  $('stage-count').textContent=(index+1)+' / '+stages.length;$('organ-icon').textContent=current[1];$('organ-title').textContent=current[0];$('organ-description').textContent=current[2];$('organ-fact').textContent=current[3];
  $('progress-fill').style.width=pct+'%';$('progress').setAttribute('aria-valuenow',String(pct));
  $('prev').disabled=index===0;$('next').disabled=index===stages.length-1;
- $('steps').replaceChildren(...stages.map((s,i)=>{const b=document.createElement('button');b.type='button';b.className='step';b.setAttribute('aria-current',i===index?'step':'false');const n=document.createElement('span');n.textContent=String(i+1);const label=document.createElement('strong');label.textContent=s[0];b.append(n,label);b.addEventListener('click',()=>{index=i;render()});return b}));
+ const entry=entryForUI(system);
+ $('steps').replaceChildren(...stages.map((s,i)=>{
+  const b=document.createElement('button');b.type='button';b.className='step';b.setAttribute('aria-current',i===index?'step':'false');
+  const visited=!!(entry&&Array.isArray(entry.visited)&&entry.visited[i]===true);
+  if(visited){b.classList.add('is-visited');const check=document.createElement('em');check.className='step-check';check.setAttribute('aria-hidden','true');check.textContent='✓';b.append(check);}
+  const n=document.createElement('span');n.textContent=String(i+1);
+  const label=document.createElement('strong');label.textContent=s[0];
+  b.prepend(n,label);
+  b.setAttribute('aria-label',s[0]+(i===index?' — '+t('current'):'')+(visited?' — '+t('visited'):''));
+  b.addEventListener('click',()=>{userInteracted=true;if(index!==i){index=i;if(progress)progress.visit(system,index);render();}});
+  return b
+ }));
  renderQuiz();
+ updateProgressUI();
 }
 const quizData={
  ar:{
@@ -151,7 +225,7 @@ function renderQuiz(){
  q.o.forEach((choice,i)=>{
   const b=document.createElement('button');b.type='button';b.className='quiz-option';b.textContent=choice;
   b.addEventListener('click',()=>{
-   if(quizAnswered)return;quizAnswered=true;quizSelected=i;
+   if(quizAnswered)return;userInteracted=true;quizAnswered=true;quizSelected=i;
    if(i===q.a)quizScore++;
    paintQuizAnswer(options,q,i);
    $('quiz-score').textContent=t('score')+': '+quizScore;
@@ -164,19 +238,40 @@ function renderQuiz(){
  else{$('quiz-feedback').textContent='';$('quiz-next').disabled=true;}
 }
 
-document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;quizIndex=0;quizScore=0;quizAnswered=false;quizSelected=-1;render()}));
-document.querySelectorAll('[data-system]').forEach(b=>b.addEventListener('click',()=>{system=b.dataset.system;index=0;quizIndex=0;quizScore=0;quizAnswered=false;quizSelected=-1;render()}));
+document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{userInteracted=true;lang=b.dataset.lang;if(progress)progress.setLanguage(lang);quizIndex=0;quizScore=0;quizAnswered=false;quizSelected=-1;render()}));
+document.querySelectorAll('[data-system]').forEach(b=>b.addEventListener('click',()=>{userInteracted=true;system=b.dataset.system;const saved=entryForUI(system),total=data[lang][system].stages.length;index=Math.max(0,Math.min(total-1,Number(saved&&saved.stage)||0));quizIndex=0;quizScore=0;quizAnswered=false;quizSelected=-1;if(progress)progress.visit(system,index);render()}));
 $('quiz-next').addEventListener('click',()=>{
+ userInteracted=true;
  const questions=quizData[lang][system];
- if(quizIndex>=questions.length){quizIndex=0;quizScore=0;}else if(quizIndex<questions.length-1){quizIndex++;}else{quizIndex=questions.length;}
+ if(quizIndex>=questions.length){quizIndex=0;quizScore=0;}
+ else if(quizIndex<questions.length-1){quizIndex++;}
+ else if(quizAnswered){quizIndex=questions.length;if(progress)progress.saveQuiz(system,quizScore,questions.length,stagesVisited(system),lang);}
  quizAnswered=false;quizSelected=-1;renderQuiz();
 });
-$('prev').addEventListener('click',()=>{if(index>0){index--;render()}});
-$('next').addEventListener('click',()=>{const max=data[lang][system].stages.length-1;if(index<max){index++;render()}});
+$('prev').addEventListener('click',()=>{if(index>0){userInteracted=true;index--;if(progress)progress.visit(system,index);render()}});
+$('next').addEventListener('click',()=>{const max=data[lang][system].stages.length-1;if(index<max){userInteracted=true;index++;if(progress)progress.visit(system,index);render()}});
 try{if(localStorage.getItem('gosvt-theme')==='dark')document.documentElement.classList.add('dark')}catch(_){}
-render();
+if(window.GoSVTPhysiologyProgress){
+ progress=window.GoSVTPhysiologyProgress.create({onChange:applyProgress});
+ const saved=progress.getState();
+ if(saved.language==='fr')lang='fr';
+ if(saved.lastSystem&&data[lang][saved.lastSystem]){
+  system=saved.lastSystem;
+  const entry=saved.systems&&saved.systems[system];
+  const total=data[lang][system].stages.length;
+  index=Math.max(0,Math.min(total-1,Number(entry&&entry.stage)||0));
+ }
+ progressState=saved;
+ progress.visit(system,index);
+ render();
+ progress.start();
+}else{
+ render();
+}
 })();
 </script>
 
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="supabase-config.js?v=20261230-physiology-progress-v1"></script>
 <script src="/language-system.js?v=20261230-shared-language-v1" defer></script>
 </body></html>
