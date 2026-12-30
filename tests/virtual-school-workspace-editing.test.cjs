@@ -51,6 +51,31 @@ test('saving attendance upserts marked learners and removes learners set back to
   assert.match(messages[messages.length-1],/1 حالة مسجلة/);
 });
 
+test('partial attendance save keeps going, reports saved and failed rows, and marks only failed learners',async()=>{
+  const log=[],messages=[];
+  const rowFor=(student,status)=>{const row=node();row.dataset.student=student;row.querySelector=sel=>sel==='.ts-att-status'?{value:status}:sel==='.ts-att-note'?{value:''}:sel==='strong'?{textContent:student}:null;return row;};
+  const b=browser({
+    assignmentLoadRequest:1,
+    isCurrentAssignment:()=>true,
+    msg:(text)=>messages.push(text),
+    loadAttendance:async()=>{},
+    state:{assignment:{id:'assign-1',school_id:'s1',class_id:'c1'},user:{id:'teacher-1'},attendance:[]},
+    client:{from:()=>query(operations=>{const upsert=operations.find(op=>op[0]==='upsert');if(upsert){log.push(upsert[1].student_id);if(upsert[1].student_id==='stu-b')return {data:null,error:new Error('Fixture failure')};}return {data:null,error:null};})}
+  });
+  const $=bindDollar(b);$('ts-date').value='2026-12-30';
+  const rows=[rowFor('stu-a','late'),rowFor('stu-b','absent'),rowFor('stu-c','present')];
+  $('ts-attendance-list').querySelectorAll=()=>rows;
+  b.run(between(source('teacher-school.js'),'async function saveAttendance(','async function loadAssessments('));
+  await b.context.saveAttendance();
+  assert.deepEqual(log,['stu-a','stu-b','stu-c'],'all learners are attempted even after one row fails');
+  assert.equal(rows[0].classList.contains('has-error'),false);
+  assert.equal(rows[1].classList.contains('has-error'),true);
+  assert.equal(rows[2].classList.contains('has-error'),false);
+  assert.ok(rows[1].children.some(child=>child.className==='ts-att-error'),'failed row receives an inline error message');
+  assert.match(messages[messages.length-1],/تم حفظ 2 حالة/);
+  assert.match(messages[messages.length-1],/تعذر حفظ 1 حالة/);
+});
+
 test('lesson plans can be edited in place with assignment scope and still insert new plans intact',async()=>{
   const ops=[],messages=[];
   const plan={id:'plan-1',teacher_assignment_id:'assign-1',title:'خطة',lesson_topic:'محور',learning_objectives:'أهداف',prerequisites:'مكتسبات',learning_situation:'وضعية',lesson_steps:'مراحل',didactic_materials:'وسائل',assessment_method:'تقويم',updated_at:'2026-12-01T00:00:00Z'};
