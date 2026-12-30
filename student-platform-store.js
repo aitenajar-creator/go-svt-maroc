@@ -40,8 +40,22 @@
     const guided=/^lab:(genetics|photosynthesis|soil)$/.exec(key);
     if(guided){
       const lab=guided[1];
-      if(payload.source!=='guided-check'||payload.kind!=='understanding-check'||payload.lab!==lab)return null;
-      return {...base,payload:{lab,source:'guided-check',kind:'understanding-check',selected:clampLabInt(payload.selected,0,2,0),correct:payload.correct===true,model:'illustrative-check-v1'}};
+      if(payload.source==='guided-check'&&payload.kind==='understanding-check'&&payload.lab===lab){
+        return {...base,payload:{lab,source:'guided-check',kind:'understanding-check',selected:clampLabInt(payload.selected,0,2,0),correct:payload.correct===true,model:'illustrative-check-v1'}};
+      }
+      const parameters=payload.parameters;
+      if(!parameters||typeof parameters!=='object'||Array.isArray(parameters))return null;
+      if(lab==='genetics'){
+        const mother=String(parameters.mother||''),father=String(parameters.father||'');
+        if(!['AA','Aa','aa'].includes(mother)||!['AA','Aa','aa'].includes(father))return null;
+        return {...base,payload:{parameters:{mother,father},model:'illustrative-v1'}};
+      }
+      if(lab==='soil'){
+        if(!Number.isFinite(Number(parameters.sand)))return null;
+        return {...base,payload:{parameters:{sand:clampLabInt(parameters.sand,0,100,50)},model:'illustrative-v1'}};
+      }
+      if(![parameters.light,parameters.co2,parameters.temperature].every(value=>Number.isFinite(Number(value))))return null;
+      return {...base,payload:{parameters:{light:clampLabInt(parameters.light,0,100,55),co2:clampLabInt(parameters.co2,0,1200,600),temperature:clampLabInt(parameters.temperature,0,50,25)},model:'illustrative-v1'}};
     }
     const physiology=/^physiology:(digestive|respiratory)$/.exec(key);
     if(physiology){

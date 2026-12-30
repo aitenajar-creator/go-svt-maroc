@@ -97,11 +97,12 @@
         if(distinctSignatures().has(signatureOf(values))){if(active)root.querySelector('[data-lab-status]').textContent='هذه الحالة موجودة في الدفتر؛ غيّر أحد العوامل لتسجيل حالة مختلفة.';return;}
         const event=await onRecord({event_kind:'lab',resource_key:'lab:'+id,payload:{parameters:{...values},result:calculate(),model:'illustrative-v1'}});
         if(!active)return;
-        records.push(event);lastSignature=signature;renderTable();renderCheck();
+        records.push(event);lastSignature=signature;renderTable();renderCheck();notifyNotice(event);
         root.querySelector('[data-lab-status]').textContent='حُفظت الحالة في دفتر التجربة على هذا الجهاز. ('+distinctSignatures().size+' / 3 حالات مختلفة)';
       }catch(error){if(active)root.querySelector('[data-lab-status]').textContent=error.message||'تعذر حفظ الحالة.';}
       finally{if(active)button.disabled=JSON.stringify(values)===lastSignature||distinctSignatures().has(signatureOf(values));}
     }
+    function notifyNotice(event){if(!event||!event.student_id)return;try{localStorage.setItem('gosvt-laboratory-notice',JSON.stringify({studentId:event.student_id,event:{id:event.id,student_id:event.student_id,event_kind:event.event_kind,resource_key:event.resource_key,payload:event.payload,occurred_at:event.occurred_at},savedAt:Date.now()}));}catch(_){}}
     function input(event){const key=event.target.dataset.labControl;if(!key)return;values[key]=id==='genetics'?event.target.value:Number(event.target.value);draw();}
     async function chooseCheck(option) {
       const check=checks[id],choice=Number(option.dataset.labCheckOption),feedback=root.querySelector('[data-lab-check-feedback]');
@@ -113,7 +114,7 @@
       if(lastCheck&&lastCheck.payload&&lastCheck.payload.selected===choice&&lastCheck.payload.correct===correct)return;
       try{
         const saved=await onRecord({event_kind:'lab',resource_key:'lab:'+id,payload:{lab:id,source:'guided-check',kind:'understanding-check',selected:choice,correct,model:'illustrative-check-v1'}});
-        if(active&&ticket===checkRequest)lastCheck=saved;
+        if(active&&ticket===checkRequest){lastCheck=saved;notifyNotice(saved);}
       }catch(error){if(active&&ticket===checkRequest&&feedback)feedback.textContent+=' تعذر حفظ النتيجة في سجلك.';}
     }
     function click(event){if(event.target.closest('[data-lab-record]'))record();if(event.target.closest('[data-lab-export]')){

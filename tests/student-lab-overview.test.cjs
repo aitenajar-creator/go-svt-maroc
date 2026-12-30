@@ -39,9 +39,11 @@ test('student space loads the lab overview covering digital labs and guided expe
   assert.ok(store.includes('function cleanLabEvent(event,studentId)'));
   assert.ok(store.includes('physiology:'));
   assert.ok(store.includes('molecular:'));
-  assert.ok(store.includes("payload.source!=='guided-check'"));
+  assert.ok(store.includes("payload.source==='guided-check'"));
   assert.ok(store.includes("kind:'understanding-check'"));
   assert.ok(store.includes('clampLabInt(payload.selected,0,2,0)'));
+  assert.ok(store.includes("lab==='genetics'"));
+  assert.ok(store.includes("lab==='soil'"));
   for (const file of ['student-physiology-lab-progress.js', 'student-molecular-lab-progress.js']) {
     const code = fs.readFileSync(path.join(root, file), 'utf8');
     assert.ok(code.includes("NOTICE_KEY = 'gosvt-laboratory-notice'"), file + ' publishes the shared lab notice key');
