@@ -20,3 +20,35 @@ test('professional profile panel remains RTL and usable on desktop and mobile', 
   expect(overflow).toBe(false);
   await expect(page.locator('#tc-profile-panel')).toBeVisible();
 });
+
+test('teacher community keeps the shared library and workspace tools reachable together', async ({ page }) => {
+  await page.route('**/*', route => new URL(route.request().url()).origin === 'http://127.0.0.1:8765' ? route.continue() : route.abort());
+  await page.setViewportSize({ width: 1365, height: 900 });
+  await page.goto('/teacher-community.html', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#library')).toBeVisible();
+  await expect(page.locator('#tc-workspace-nav')).toHaveCount(1);
+  await expect(page.locator('#tc-workspace-nav')).toBeHidden();
+  await page.locator('#tc-workspace-nav').evaluate(element => { element.hidden = false; });
+  await expect(page.locator('#tc-workspace-nav')).toBeVisible();
+  await expect(page.locator('#tc-workspace-nav [data-workspace-upload]')).toBeVisible();
+  await expect(page.locator('#tc-workspace-nav [data-workspace-panel="mine"]')).toBeVisible();
+  await page.locator('#tc-dashboard').evaluate(element => { element.hidden = false; });
+  await expect(page.locator('#tc-dashboard')).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  expect(overflow).toBe(false);
+});
+
+test('category pages keep the shared library focus while exposing workspace shortcuts', async ({ page }) => {
+  await page.route('**/*', route => new URL(route.request().url()).origin === 'http://127.0.0.1:8765' ? route.continue() : route.abort());
+  await page.setViewportSize({ width: 1365, height: 900 });
+  await page.goto('/teacher-community.html?category=lesson#library', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#library')).toBeVisible();
+  await expect(page.locator('#tc-category')).toHaveValue('lesson');
+  await page.locator('#tc-workspace-nav').evaluate(element => { element.hidden = false; });
+  await expect(page.locator('#tc-workspace-nav [data-workspace-upload]')).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  expect(overflow).toBe(false);
+});

@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="teacher-community.css?v=20261208-photo-hub-v1">
+  <link rel="stylesheet" href="teacher-community.css?v=20261230-workspace-v1">
   <link rel="stylesheet" href="premium-experience.css?v=20261208-premium-home-v1">
   <link rel="stylesheet" href="live-meetings.css?v=20261207-fullscreen-stage-v1">
   <link rel="stylesheet" href="platform-accessibility.css?v=20261226-workspace-a11y-v1">
@@ -26,6 +26,15 @@
 
   <main id="tc-main-content" tabindex="-1">
     <p id="tc-action-status" class="tc-action-status" role="status" aria-live="polite" aria-atomic="true"></p>
+    <nav id="tc-workspace-nav" class="tc-workspace-nav" aria-label="أدوات مساحة الأستاذ" hidden>
+      <a href="#library" data-workspace-link="library">المكتبة المشتركة</a>
+      <button type="button" data-workspace-upload>＋ مشاركة مورد</button>
+      <button type="button" data-workspace-panel="mine">ملفاتي</button>
+      <button type="button" data-workspace-panel="favorites">المفضلة</button>
+      <button type="button" data-workspace-panel="directory">دليل الأساتذة</button>
+      <button type="button" data-workspace-panel="profile">ملفي المهني</button>
+      <button type="button" data-workspace-panel="admin" id="tc-workspace-admin" hidden>إدارة المجتمع</button>
+    </nav>
     <section class="tc-hero">
       <div class="tc-hero-copy">
         <span class="tc-kicker">COMMUNAUTÉ DES ENSEIGNANTS · SVT</span>
@@ -155,7 +164,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="teacher-community-config.js?v=20261125-review1"></script>
   <script src="audit-reason-dialog.js?v=20261230-audit-dialog-v2"></script>
-  <script src="teacher-community.js?v=20261230-dialog-replacement-v1"></script>
+  <script src="teacher-community.js?v=20261230-workspace-v1"></script>
   
   <style>
     .tc-invite{border:1px solid #cfe3d8;border-radius:12px;padding:10px 15px;background:#edf7f1;color:#17634f;font:700 13px Cairo,Arial,sans-serif;cursor:pointer;white-space:nowrap}

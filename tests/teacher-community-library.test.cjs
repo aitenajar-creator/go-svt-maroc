@@ -170,7 +170,7 @@ test('library query applies the chosen facets and hydrates favorite state withou
   let rendered=false;
   const activeUser={id:'teacher-a'};
   const b = browser({
-    user:activeUser,member:{status:'approved'},isAdmin:false,resources:[],favoriteResourceIds:new Set(),
+    user:activeUser,member:{status:'approved'},isAdmin:false,resources:[],favoriteResourceIds:new Set(),publicationRequests:new Map(),
     PAGE_SIZE:50,libraryOffset:0,libraryHasMore:false,libraryRequest:0,libraryLoading:false,libraryRefreshPending:false,
     captureCommunitySession:()=>({user:activeUser,generation:1}),communitySessionIsCurrent:s=>!!activeUser&&s.user.id===activeUser.id,
     updateMyStats:async()=>{},renderLibrary:()=>{rendered=true;}, 
@@ -212,7 +212,7 @@ test('stale favorites loading from a prior account cannot unlock a newer account
   let currentUser={id:'teacher-a'}, generation=1;
   const deferred=[];
   const b=browser({
-    user:currentUser,member:{status:'approved'},isAdmin:false,resources:[],favoriteResourceIds:new Set(),
+    user:currentUser,member:{status:'approved'},isAdmin:false,resources:[],favoriteResourceIds:new Set(),publicationRequests:new Map(),
     favoriteOffset:0,favoriteHasMore:false,favoriteLoading:false,favoriteRefreshPending:false,favoriteLoadRequest:0,PAGE_SIZE:50,
     captureCommunitySession:()=>({user:currentUser,generation}),communitySessionIsCurrent:s=>s.generation===generation&&s.user.id===currentUser.id,
     client:{from:()=>{

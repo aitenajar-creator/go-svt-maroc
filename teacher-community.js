@@ -37,6 +37,9 @@
   let client = null, user = null, member = null, isAdmin = false, authView = 'login', resources = [];
   let favoriteResourceIds = new Set(), favoriteOffset = 0, favoriteHasMore = false, favoriteLoading = false, favoriteRefreshPending = false, favoriteLoadRequest = 0;
   const pendingFavoriteIds = new Set();
+  const publicationRequests = new Map();
+  const memberStatusLabels = {pending:'قيد المراجعة', approved:'مقبول', suspended:'معلق'};
+  const publicationStatusLabels = {pending:'طلب النشر العام قيد المراجعة', approved:'منشور في المكتبة العامة', rejected:'طلب النشر العام مرفوض', withdrawn:'تم سحب طلب النشر العام'};
   let uploadInProgress = false;
   let resourceScope = 'all';
   let sessionGeneration = 0;
@@ -50,6 +53,7 @@
   }
   function clearCommunityView() {
     resources = [];
+    publicationRequests.clear();
     favoriteResourceIds.clear();
     favoriteOffset = 0; favoriteHasMore = false;
     favoriteLoadRequest++; favoriteLoading = false; favoriteRefreshPending = false;
@@ -73,6 +77,8 @@
     if (actionStatus) { actionStatus.textContent = ''; actionStatus.classList.remove('is-error','is-success'); }
     if ($('tc-password')) $('tc-password').value = '';
     if ($('tc-member-label')) $('tc-member-label').textContent = '';
+    const workspaceNav = $('tc-workspace-nav');
+    if (workspaceNav) workspaceNav.hidden = true;
   }
   const PAGE_SIZE = 50;
   let adminActivitySearchTimer = null;
@@ -146,6 +152,8 @@
   }
   function setSignedInUI() {
     const approved = isAdmin || (member && member.status === 'approved');
+    if ($('tc-workspace-nav')) $('tc-workspace-nav').hidden = !user;
+    if ($('tc-workspace-admin')) $('tc-workspace-admin').hidden = !isAdmin;
     $('tc-account').textContent = user ? 'حسابي المهني' : 'دخول الأساتذة';
     $('tc-dashboard').hidden = !user;
     $('tc-upload-open').disabled = !approved;
@@ -370,9 +378,19 @@
       (trainingDomains.find(domain => domain.id === resource.chapter)?.title || resource.chapter), resource.theme
     ].filter(Boolean).map(value => '<span class="tc-resource-facet">' + escapeHtml(value) + '</span>').join('');
   }
+  function publicationState(resource, own) {
+    const request = publicationRequests.get(resource.id);
+    return {
+      request,
+      label: request ? (publicationStatusLabels[request.status] || '') : '',
+      canWithdraw: Boolean(own && request && ['pending','approved'].includes(request.status)),
+      canSubmit: Boolean(own && resource.status === 'published' && (!request || ['withdrawn','rejected'].includes(request.status)))
+    };
+  }
   function resourceCard(r, own) {
     const owner = r.owner_id === (user && user.id) ? 'ملفي' : 'مساهمة من المجتمع';
     const adminOwn = isAdmin && r.owner_id === user.id ? 'إدارة المنصة' : owner;
+    const publication = publicationState(r, own);
     const statusLabel = r.status === 'hidden' ? 'مخفي عن المكتبة' : (r.is_shared ? 'منشور ومشترك' : 'منشور — خاص');
     const statusClass = r.status === 'hidden' ? 'tc-resource-status-hidden' : (r.is_shared ? 'tc-resource-status-shared' : 'tc-resource-status-private');
     const canFavorite = !!(user && (isAdmin || (member && member.status === 'approved')) && r.status === 'published' && r.is_shared);
@@ -381,7 +399,8 @@
       '<div class="tc-resource-top"><span class="tc-file-icon">' + fileIcon(r.file_name) + '</span><span class="tc-pill">' + escapeHtml(categories[r.category] || categories.other) + '</span></div>' +
       '<h3>' + escapeHtml(r.title) + '</h3><p>' + escapeHtml(r.description || 'لا يوجد وصف إضافي لهذه الوثيقة.') + '</p>' +
       '<div class="tc-resource-meta"><span>' + escapeHtml(adminOwn) + '</span><span>· ' + escapeHtml(dateLabel(r.created_at)) + '</span><span>· ' + (r.size_bytes/1048576).toFixed(1) + ' MB</span></div>' +
-      '<div class="tc-resource-meta"><span>' + escapeHtml(r.file_name) + '</span><span class="tc-resource-status ' + statusClass + '" role="status">' + statusLabel + '</span></div>' +
+      '<div class="tc-resource-meta"><span>' + escapeHtml(r.file_name) + '</span><span class="tc-resource-status ' + statusClass + '" role="status">' + statusLabel + '</span>' +
+      (publication.label ? '<span class="tc-publication-status is-' + escapeHtml(publication.request.status) + '" role="status">' + escapeHtml(publication.label) + '</span>' : '') + '</div>' +
       (resourceMetadataLabel(r) ? '<div class="tc-resource-facets">' + resourceMetadataLabel(r) + '</div>' : '') +
       '<div class="tc-resource-actions">' +
       (canFavorite ? '<button type="button" class="tc-favorite-button ' + (favoriteOn ? 'is-active' : '') + '" data-favorite="' + escapeHtml(r.id) + '" aria-pressed="' + String(favoriteOn) + '">' + (favoriteOn ? '★ محفوظة' : '☆ أضف للمفضلة') + '</button>' : '') +
@@ -389,7 +408,8 @@
       ((isAdmin || !(r.mime_type === 'text/html' || ['html','htm'].includes(fileExt(r.file_name)))) ? '<button type="button" data-download="' + escapeHtml(r.id) + '">⬇ تحميل</button>' : '<button type="button" data-download="' + escapeHtml(r.id) + '">⬇ تحميل PDF</button>') +
       ((isAdmin || (own && member && member.status === 'approved')) ? '<button type="button" data-edit-resource="' + escapeHtml(r.id) + '">تعديل البيانات</button>' : '') +
       ((own || isAdmin) ? '<button type="button" class="danger" data-delete="' + escapeHtml(r.id) + '">حذف</button>' : '') +
-      (own ? '<button type="button" data-publication-withdraw="' + escapeHtml(r.id) + '">سحب طلب النشر العام / إيقاف النشر</button>' : '') +
+      (publication.canSubmit ? '<button type="button" data-publication-submit="' + escapeHtml(r.id) + '">طلب النشر في المكتبة العامة</button>' : '') +
+      (publication.canWithdraw ? '<button type="button" data-publication-withdraw="' + escapeHtml(r.id) + '">' + (publication.request.status === 'approved' ? 'إيقاف النشر العام' : 'سحب طلب النشر العام') + '</button>' : '') +
       ((isAdmin || (own && member && member.status === 'approved')) ? '<button type="button" data-toggle-share="' + escapeHtml(r.id) + '">' + (r.is_shared ? 'إلغاء المشاركة' : 'مشاركة') + '</button>' : '') +
       '</div></article>';
   }
@@ -404,6 +424,21 @@
       (result.data || []).forEach(row => favoriteResourceIds.add(row.resource_id));
     } catch (error) {
       if (communitySessionIsCurrent(session)) console.warn('[Teacher community favorites]',error);
+    }
+  }
+  async function loadPublicationRequests(resourceIds, session = captureCommunitySession()) {
+    if (!user || !resourceIds || !resourceIds.length) return;
+    try {
+      const result = await client.from('teacher_publication_requests')
+        .select('id,resource_id,status,review_note,reviewed_at,updated_at')
+        .in('resource_id', resourceIds);
+      if (!communitySessionIsCurrent(session)) return;
+      if (result.error) throw result.error;
+      (result.data || []).forEach(row => {
+        if (row && row.resource_id && row.status) publicationRequests.set(row.resource_id, row);
+      });
+    } catch (error) {
+      if (communitySessionIsCurrent(session)) console.warn('[Teacher community publication status]',error);
     }
   }
   let teacherDirectoryRows = [];
@@ -490,6 +525,7 @@
     if (moreButton) moreButton.disabled = true;
     if (reset) {
       resources = []; libraryOffset = 0; libraryHasMore = false;
+      publicationRequests.clear();
       $('tc-resource-grid').replaceChildren();
       if ($('tc-library-results-summary')) $('tc-library-results-summary').hidden = true;
       $('tc-library-state').hidden = false;
@@ -549,6 +585,7 @@
       }
       const page = data || [];
       await loadFavoriteIds(page.map(resource => resource.id),session);
+      await loadPublicationRequests(page.map(resource => resource.id),session);
       if (!communitySessionIsCurrent(session)) return;
       if (reset) void updateMyStats();
       resources = reset ? page : resources.concat(page);
@@ -780,6 +817,8 @@
         if (resourcesResult.error) throw resourcesResult.error;
         const byId = new Map((resourcesResult.data || []).map(resource => [resource.id,resource]));
         page = ids.map(id => byId.get(id)).filter(Boolean);
+        await loadPublicationRequests(page.map(resource => resource.id),session);
+        if (!communitySessionIsCurrent(session)) return;
         page.forEach(resource => favoriteResourceIds.add(resource.id));
       }
       favoriteOffset = start + favoriteRows.length;
@@ -878,6 +917,7 @@
       }
       const page = data || [];
       await loadFavoriteIds(page.map(resource => resource.id),session);
+      await loadPublicationRequests(page.map(resource => resource.id),session);
       if (!communitySessionIsCurrent(session)) return;
       myOffset = start + page.length; myHasMore = page.length === PAGE_SIZE;
       $('tc-my-resources').insertAdjacentHTML('beforeend', page.map(r => resourceCard(r,true)).join(''));
@@ -1298,6 +1338,10 @@
       if (ownerResult.error) console.warn('[Teacher community admin resource owners]', ownerResult.error);
       else resourceOwners = Object.fromEntries((ownerResult.data || []).map(m => [m.user_id, m]));
     }
+    if (loadResources && resourcePage.length) {
+      await loadPublicationRequests(resourcePage.map(r => r.id),session);
+      if (!communitySessionIsCurrent(session)) return;
+    }
     if (loadMembers) {
       if (members.error) {
         console.error('[Teacher community admin members]', members.error);
@@ -1307,7 +1351,7 @@
         adminMembersOffset += memberPage.length;
         adminMembersMore = memberPage.length === PAGE_SIZE;
         $('tc-admin-members').insertAdjacentHTML('beforeend', memberPage.map(m =>
-          '<div class="tc-admin-row"><span><b>' + escapeHtml(m.display_name) + '</b><br>' + escapeHtml(m.professional_title || m.school_name || m.status) + '</span><span>' + escapeHtml(m.status) + '</span><span>' +
+          '<div class="tc-admin-row"><span><b>' + escapeHtml(m.display_name) + '</b><br>' + escapeHtml(m.professional_title || m.school_name || memberStatusLabels[m.status] || m.status || '') + '</span><span class="tc-member-status is-' + escapeHtml(m.status || 'unknown') + '">' + escapeHtml(memberStatusLabels[m.status] || m.status || '') + '</span><span>' +
           (m.status !== 'approved' ? '<button data-approve-member="' + escapeHtml(m.user_id) + '">موافقة</button>' : '') +
           (m.status !== 'suspended' ? '<button class="reject" data-suspend-member="' + escapeHtml(m.user_id) + '">تعليق</button>' : '') + '</span></div>'
         ).join(''));
@@ -1328,10 +1372,15 @@
           const ownerLabel = owner ? owner.display_name : 'عضو غير متاح';
           const ownerDetail = owner && (owner.professional_title || owner.school_name);
           const statusLabel = r.status === 'hidden' ? 'مخفي' : (r.is_shared ? 'مشترك' : 'خاص');
+          const publication = publicationRequests.get(r.id);
+          const publicationBadge = publication && publication.status
+            ? '<span class="tc-publication-status is-' + escapeHtml(publication.status) + '">' + escapeHtml(publicationStatusLabels[publication.status] || publication.status) + '</span>'
+            : '';
           return '<article class="tc-admin-resource-row">' +
             '<div class="tc-admin-resource-main"><b>' + escapeHtml(r.title) + '</b><span>' + escapeHtml(r.file_name) + '</span>' +
             '<small>صاحب المورد: ' + escapeHtml(ownerLabel) + (ownerDetail ? ' · ' + escapeHtml(ownerDetail) : '') + '</small></div>' +
             '<div class="tc-admin-resource-meta"><span class="tc-admin-resource-status ' + (r.status === 'hidden' ? 'is-hidden' : (r.is_shared ? 'is-shared' : 'is-private')) + '">' + statusLabel + '</span>' +
+            publicationBadge +
             '<span>' + escapeHtml(categories[r.category] || categories.other) + '</span><span>' + escapeHtml(dateLabel(r.created_at)) + '</span>' +
             '<span>' + (Number(r.size_bytes) / 1048576).toFixed(1) + ' MB</span></div>' +
             '<div class="tc-admin-resource-actions"><button type="button" data-hide-resource="' + escapeHtml(r.id) + '">' + (r.status === 'hidden' ? 'إعادة النشر' : 'إخفاء') + '</button>' +
@@ -2128,6 +2177,11 @@
     }
   }
   function wire() {
+    function openUploadDialog() {
+      if (!user) openAuth('login');
+      else if (isAdmin || member?.status === 'approved') $('tc-upload-dialog').showModal();
+      else notifyAction('طلب عضويتك قيد المراجعة.');
+    }
     $('tc-invite-friends').addEventListener('click', inviteFriends);
     $('tc-account').addEventListener('click',()=>{if(!user){openAuth('login');return;}if(document.body.classList.contains('tc-standalone-category')){window.location.href='teacher-community.html#tc-dashboard';return;}$('tc-dashboard').scrollIntoView({behavior:'smooth'});});
     $('tc-hero-join').addEventListener('click',()=>user?$('tc-dashboard').scrollIntoView({behavior:'smooth'}):openAuth('register'));
@@ -2135,7 +2189,7 @@
     $('tc-profile-form').addEventListener('submit',handleProfileSave);
     $('tc-directory-search').addEventListener('input',()=>renderTeacherDirectory(teacherDirectoryRows));
     document.querySelectorAll('[data-auth-view]').forEach(b=>b.addEventListener('click',()=>{authView=b.dataset.authView;openAuth(authView);}));
-    $('tc-upload-open').addEventListener('click',()=>{if(!user)openAuth('login');else if(isAdmin || member?.status==='approved')$('tc-upload-dialog').showModal();else notifyAction('طلب عضويتك قيد المراجعة.');});
+    $('tc-upload-open').addEventListener('click',openUploadDialog);
     $('tc-upload-form').addEventListener('submit',handleUpload);
     if ($('tc-admin-html-import-button')) $('tc-admin-html-import-button').addEventListener('click',handleAdminHtmlBatchUpload);
     if ($('tc-admin-html-reclassify-button')) $('tc-admin-html-reclassify-button').addEventListener('click',handleAdminHtmlReclassify);
@@ -2279,6 +2333,26 @@
         }
       });
     });
+    const workspaceNav = $('tc-workspace-nav');
+    if (workspaceNav) workspaceNav.addEventListener('click', event => {
+      const uploadButton = event.target.closest('[data-workspace-upload]');
+      if (uploadButton) { openUploadDialog(); return; }
+      const panelButton = event.target.closest('[data-workspace-panel]');
+      if (!panelButton) return;
+      const panelName = panelButton.dataset.workspacePanel;
+      if (panelName === 'library') return;
+      if (document.body.classList.contains('tc-standalone-category')) {
+        window.location.href = 'teacher-community.html' + (panelName === 'admin' ? '#tc-admin-panel' : '#tc-dashboard');
+        return;
+      }
+      const targetTab = communityTabs.find(button => button.dataset.panel === panelName);
+      if (!targetTab || targetTab.hidden) return;
+      activateCommunityTab(targetTab, false);
+      if (panelName === 'directory') loadTeacherDirectory();
+      if (panelName === 'favorites') loadFavorites(true);
+      if (panelName === 'admin' && isAdmin) { loadAdmin(); loadAdminActivity(true); }
+      $('tc-dashboard').scrollIntoView({behavior:'smooth'});
+    });
 
     $('tc-admin-activity-more').addEventListener('click',()=>loadAdminActivity(false));
     $('tc-favorites-more').addEventListener('click',()=>loadFavorites(false));
@@ -2315,7 +2389,7 @@
   }
   async function resourceAction(e) {
     const b=e.target.closest('button'); if(!b || b.disabled)return;
-    if (!b.dataset.preview && !b.dataset.download && !b.dataset.editResource && !b.dataset.delete && !b.dataset.toggleShare && !b.dataset.favorite && !b.dataset.retryMyResources && !b.dataset.publicationWithdraw) return;
+    if (!b.dataset.preview && !b.dataset.download && !b.dataset.editResource && !b.dataset.delete && !b.dataset.toggleShare && !b.dataset.favorite && !b.dataset.retryMyResources && !b.dataset.publicationWithdraw && !b.dataset.publicationSubmit) return;
     b.disabled = true;
     try {
       if(b.dataset.retryMyResources) await loadMyResources(true);
@@ -2325,16 +2399,48 @@
       if(b.dataset.delete) await deleteResource(b.dataset.delete);
       if(b.dataset.toggleShare) await toggleShare(b.dataset.toggleShare);
       if(b.dataset.favorite) await toggleFavorite(b.dataset.favorite);
-      if(b.dataset.publicationWithdraw) {
-        const request = await client.from('teacher_publication_requests').select('id,status')
-          .eq('resource_id',b.dataset.publicationWithdraw).maybeSingle();
-        if (request.error) throw request.error;
-        if (!request.data) throw new Error('لا يوجد طلب نشر عام لهذا المورد.');
+      if(b.dataset.publicationSubmit) {
+        if (!user) throw new Error('سجّل الدخول أولاً.');
+        const session = captureCommunitySession();
+        const resource = await findResource(b.dataset.publicationSubmit);
+        if (!communitySessionIsCurrent(session)) return;
+        if (!resource) throw new Error('لم يتم العثور على المورد.');
+        if (resource.owner_id !== user.id) throw new Error('لا يمكنك طلب نشر مورد أستاذ آخر.');
+        const accepted = await confirmAction('أؤكد أنني أملك حق نشر هذا المورد في المكتبة العامة، وأوافق على عرضه وتنزيله للجميع بعد مراجعة الإدارة. يمكنني سحب الموافقة لاحقاً.','طلب النشر في المكتبة العامة','إرسال الطلب');
+        if (!accepted || !communitySessionIsCurrent(session)) return;
         const result = await client.functions.invoke('teacher-publication', {
-          body: { action: 'withdraw', request_id: request.data.id }
+          body: { action: 'submit', resource_id: resource.id, consent: true }
         });
+        if (!communitySessionIsCurrent(session)) return;
         if (result.error || (result.data && result.data.error)) throw result.error || new Error(result.data.error);
-        notifyAction('تم سحب الموافقة وإيقاف إتاحة المورد في المكتبة العامة.', 'success');
+        const savedRequest = result.data && result.data.request ? result.data.request : {};
+        publicationRequests.set(resource.id,{id:savedRequest.id,resource_id:resource.id,status:savedRequest.status || 'pending'});
+        notifyAction('تم إرسال طلب النشر العام، وسيبقى المورد خاصاً بالمجتمع إلى أن توافق الإدارة.', 'success');
+        await Promise.all([loadLibrary(true),loadMyResources(true),isAdmin?loadAdmin(true,'resources'):Promise.resolve(),isAdmin?loadAdminActivity(true):Promise.resolve()]);
+      }
+      if(b.dataset.publicationWithdraw) {
+        if (!user) throw new Error('سجّل الدخول أولاً.');
+        const session = captureCommunitySession();
+        const resourceId = b.dataset.publicationWithdraw;
+        let request = publicationRequests.get(resourceId);
+        if (!request || !request.id) {
+          const response = await client.from('teacher_publication_requests').select('id,resource_id,status')
+            .eq('resource_id', resourceId).eq('owner_id', user.id).maybeSingle();
+          if (!communitySessionIsCurrent(session)) return;
+          if (response.error) throw response.error;
+          request = response.data;
+        }
+        if (!communitySessionIsCurrent(session)) return;
+        if (!request) throw new Error('لا يوجد طلب نشر عام لهذا المورد.');
+        if (!['pending','approved'].includes(request.status)) throw new Error('لا يوجد طلب نشر عام نشط لهذا المورد.');
+        const result = await client.functions.invoke('teacher-publication', {
+          body: { action: 'withdraw', request_id: request.id }
+        });
+        if (!communitySessionIsCurrent(session)) return;
+        if (result.error || (result.data && result.data.error)) throw result.error || new Error(result.data.error);
+        publicationRequests.set(resourceId,{...request,status:'withdrawn'});
+        notifyAction(request.status === 'approved' ? 'تم إيقاف نشر المورد في المكتبة العامة وسحب الموافقة.' : 'تم سحب طلب النشر العام.', 'success');
+        await Promise.all([loadLibrary(true),loadMyResources(true),isAdmin?loadAdmin(true,'resources'):Promise.resolve(),isAdmin?loadAdminActivity(true):Promise.resolve()]);
       }
       if(isAdmin && (b.dataset.editResource || b.dataset.delete || b.dataset.toggleShare)) await loadAdminActivity(true);
     } catch(err) { notifyAction(err.message || 'تعذر تنفيذ العملية.', 'error'); }
@@ -2346,10 +2452,6 @@
     const validCategory = Object.prototype.hasOwnProperty.call(categories, requestedCategory);
     if (!validCategory) {
       document.body.classList.add('tc-category-index');
-      const indexStyle = document.createElement('style');
-      indexStyle.id = 'tc-category-index-style';
-      indexStyle.textContent = 'body.tc-category-index #library{display:none!important}';
-      document.head.appendChild(indexStyle);
     }
     if (validCategory) {
       document.body.classList.add('tc-standalone-category');

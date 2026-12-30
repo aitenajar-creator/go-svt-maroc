@@ -412,3 +412,23 @@ button:disabled {
 .tc-cat-icon svg{width:25px;height:25px;display:block;stroke:currentColor;fill:none}
 @media(max-width:760px){.tc-hero-art{height:300px}.tc-photo-float{right:8px;top:10px;padding:10px 12px}.tc-photo-overlay{inset-inline:15px;bottom:14px;display:block}.tc-photo-label{display:block;margin-bottom:7px}}
 @media(max-width:560px){.tc-hero-art{height:265px}.tc-photo-overlay strong{font-size:15px}}
+
+/* Unified teacher workspace navigation and publication lifecycle */
+.tc-workspace-nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:14px max(5vw,24px);background:#fff;border-bottom:1px solid var(--tc-line)}
+.tc-workspace-nav a,.tc-workspace-nav button{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 14px;border:1px solid #d5e6dd;border-radius:11px;background:#f2f8f4;color:#155743;text-decoration:none;font:700 12px Cairo,Arial,sans-serif;cursor:pointer}
+.tc-workspace-nav a:hover,.tc-workspace-nav button:hover{background:#e2f1e8;border-color:#b9d6c5}
+.tc-workspace-nav a:focus-visible,.tc-workspace-nav button:focus-visible{outline:3px solid #d9a94f;outline-offset:2px}
+.tc-workspace-nav [data-workspace-upload]{background:#176b54;border-color:#176b54;color:#fff}
+.tc-workspace-nav [data-workspace-upload]:hover{background:#0f5a46;border-color:#0f5a46}
+.tc-publication-status{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:800;background:#eef5f1;color:#356c5a;white-space:normal}
+.tc-publication-status.is-pending{background:#fff7e5;color:#8a6518}
+.tc-publication-status.is-approved{background:#e3f5ea;color:#17634f}
+.tc-publication-status.is-rejected{background:#fff0ee;color:#a4433c}
+.tc-publication-status.is-withdrawn{background:#eef2f5;color:#54677a}
+.tc-resource-actions{flex-wrap:wrap}
+.tc-resource-actions button{flex:1 1 calc(50% - 8px);min-width:0}
+@media(max-width:560px){.tc-workspace-nav{padding:10px 12px;gap:6px}.tc-workspace-nav a,.tc-workspace-nav button{padding:8px 10px;font-size:11px;flex:1 1 calc(50% - 6px)}}
+.tc-member-status{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:800;background:#eef5f1;color:#356c5a;white-space:nowrap}
+.tc-member-status.is-pending{background:#fff7e5;color:#8a6518}
+.tc-member-status.is-approved{background:#e3f5ea;color:#17634f}
+.tc-member-status.is-suspended{background:#fff0ee;color:#a4433c}
