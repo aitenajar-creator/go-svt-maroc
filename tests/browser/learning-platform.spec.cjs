@@ -128,6 +128,15 @@ test('server assessment starts and syncs answers when platform localStorage writ
     return state.attempts[0]?.answers?.[state.questions[0]?.id];
   }).toBe(0);
   await expect(exam.locator('[data-exam-save]')).toContainText('تمت مزامنة الإجابات مع الخادم');
+
+  // The browser copy is unavailable, but the server still owns the active attempt.
+  // Reopening the same published assessment must recover that attempt and its saved answer.
+  await learner.reload();
+  await signInStudent(learner);
+  await learner.locator('#student-space-content [data-sp-action="assessment"]').click();
+  const resumed = learner.locator('#sp-dialog');
+  await expect(resumed).toContainText('Quel organite réalise la respiration cellulaire');
+  await expect(resumed.locator('input[name="sp-answer"][value="0"]')).toBeChecked();
 });
 
 test('fixture enforces expected student, sequence conflicts and server deadline semantics', async ({ context }) => {
