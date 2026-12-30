@@ -19,7 +19,7 @@ test('student space loads the lab overview covering digital labs and guided expe
   const overview = html.indexOf('student-platform-lab-overview.js');
   assert.ok(overview > html.indexOf('student-platform-labs.js'));
   assert.ok(overview < html.indexOf('student-platform.js'));
-  assert.match(html, /student-platform-lab-overview\.js\?v=20261230-resource-labs-v1/);
+  assert.match(html, /student-platform-lab-overview\.js\?v=20261230-unit-deeplinks-v1/);
   assert.match(html, /student-platform\.css\?v=20261230-resource-labs-v1/);
   assert.match(html, /student-platform\.js\?v=20261230-resource-labs-v1/);
   const css = fs.readFileSync(path.join(root, 'student-platform.css'), 'utf8');
@@ -139,6 +139,8 @@ test('lab overview renders all units, guided actions and completed progress entr
   assert.ok(progress.includes('3 / 8'));
   assert.ok(progress.includes('الخلية النباتية'));
   assert.ok(progress.includes('الجهاز الهضمي'));
+  assert.ok(progress.includes('href="/student-physiology-lab.html?system=digestive"'));
+  assert.ok(progress.includes('href="/student-molecular-lab.html?model=plant"'));
   assert.match(progress, /<button type="button" class="sp-digital-progress-item" data-sp-action="lab" data-id="genetics" data-lab-progress-unit="guided:genetics">/);
   const emptyProgress = overview.renderProgress([]);
   assert.ok(emptyProgress.includes('ابدأ بوحدة واحدة'));
@@ -206,7 +208,7 @@ test('resources link back to matching digital lab units', () => {
   const html = overview.renderLabLinks({ id: 'c1', type: 'cours', title: 'تحويل الطاقة الضوئية وتركيب المادة العضوية' });
   assert.ok(html.includes('data-resource-labs="c1"'));
   assert.ok(html.includes('data-sp-action="lab" data-id="photosynthesis"'));
-  assert.ok(html.includes('href="/student-molecular-lab.html"'));
+  assert.ok(html.includes('href="/student-molecular-lab.html?model=plant"'));
   assert.ok(html.includes('جرّب الفكرة في المختبر'));
   const compact = overview.renderLabLinks({ id: 'g1', type: 'resumes', title: 'طبيعة الخبر الوراثي وآلية تعبيره' }, { compact: true });
   assert.ok(compact.includes('sp-course-lab-link'));

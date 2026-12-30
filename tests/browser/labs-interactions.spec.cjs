@@ -48,6 +48,34 @@ test('evolution lab keeps simulated points inside the chart after lowering the g
 });
 
 
+test('lab deep links open the requested system or model and clear the link after manual selection',async({page})=>{
+  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  await page.goto('/student-physiology-lab.html?system=unknown');
+  await expect(page.locator('#organ-title')).toHaveText('الفم');
+  await page.goto('/student-physiology-lab.html?system=respiratory');
+  await expect(page.locator('[data-system="respiratory"]')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#organ-title')).toHaveText('الأنف');
+  await expect(page.locator('#stage-count')).toHaveText('1 / 4');
+  await page.locator('[data-system="digestive"]').click();
+  await expect(page.locator('#organ-title')).toHaveText('الفم');
+  expect(new URL(page.url()).search).toBe('');
+  await page.reload();
+  await expect(page.locator('#organ-title')).toHaveText('الفم');
+
+  await page.goto('/student-molecular-lab.html?model=unknown');
+  await expect(page.locator('[data-model="plant"]')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#ml-model-title')).toHaveText('الخلية النباتية');
+  await page.goto('/student-molecular-lab.html?model=dna');
+  await expect(page.locator('[data-model="dna"]')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#ml-model-title')).toHaveText('الحمض النووي ADN');
+  await expect(page.locator('#ml-parts button')).toHaveCount(3);
+  await page.locator('[data-model="animal"]').click();
+  await expect(page.locator('#ml-model-title')).toHaveText('الخلية الحيوانية');
+  expect(new URL(page.url()).search).toBe('');
+  await page.reload();
+  await expect(page.locator('#ml-model-title')).toHaveText('الخلية الحيوانية');
+});
+
 test('physiology lab restores saved stage, visited journey and best quiz score after reload',async({page})=>{
   await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
   await page.goto('/student-physiology-lab.html');

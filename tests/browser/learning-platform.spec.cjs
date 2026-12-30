@@ -296,7 +296,7 @@ test('library resources open their matching digital lab from the card and the re
   await expect(labPanel).toContainText('جرّب الفكرة في المختبر');
   await expect(labPanel).toContainText('مختبر الوراثة');
   await expect(labPanel.locator('[data-lab-resource="guided:genetics"]')).toHaveAttribute('data-sp-action', 'lab');
-  await expect(labPanel.locator('[data-lab-resource="molecular:dna"]')).toHaveAttribute('href', '/student-molecular-lab.html');
+  await expect(labPanel.locator('[data-lab-resource="molecular:dna"]')).toHaveAttribute('href', '/student-molecular-lab.html?model=dna');
 });
 
 test('student space surfaces molecular and physiology completions from live lab notices and keeps them after reload', async ({ context }) => {

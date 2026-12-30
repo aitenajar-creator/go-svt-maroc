@@ -97,7 +97,8 @@ respiratory:{title:'Appareil respiratoire',stages:[
 }
 };
 const labels={ar:{back:'العودة إلى مساحة التلميذ',title:'مختبر وظائف الأعضاء',subtitle:'اكتشف مسار الغذاء وتبادل الغازات خطوة بخطوة.',digestive:'الجهاز الهضمي',respiratory:'الجهاز التنفسي',stage:'المرحلة',remember:'تذكّر:',journey:'مراحل الرحلة',choose:'اختر مرحلة لقراءة دورها، أو استخدم زري السابق والتالي.',prev:'السابق',next:'التالي',done:'اكتملت الرحلة',quizTitle:'اختبر فهمك',question:'السؤال',of:'من',score:'النقاط',correct:'إجابة صحيحة! أحسنت.',incorrect:'ليست الإجابة الصحيحة. حاول فهم التفسير.',nextQuestion:'السؤال التالي',finish:'عرض النتيجة',restart:'إعادة الاختبار',result:'نتيجتك',outOf:'من',current:'المرحلة الحالية',visited:'تمت زيارتها',journeyDone:'اكتملت الرحلة',journeyProgress:'المراحل المستكشفة',noQuiz:'لم تُنجز الاختبار بعد',bestScore:'أفضل نتيجة',noProgress:'ابدأ بالتنقل بين المراحل ليُحفظ تقدمك.',saveLocal:'محفوظ على هذا الجهاز',saveAccount:'محفوظ في حسابك',savePending:'محفوظ على الجهاز؛ بانتظار المزامنة',saving:'جارٍ حفظ التقدم…',saveError:'تعذر الحفظ الدائم في المتصفح؛ التقدم مؤقت في هذه الصفحة.'},fr:{back:'Retour à l’espace élève',title:'Laboratoire de physiologie',subtitle:'Découvrez le trajet des aliments et les échanges gazeux étape par étape.',digestive:'Appareil digestif',respiratory:'Appareil respiratoire',stage:'Étape',remember:'À retenir :',journey:'Étapes du parcours',choose:'Choisissez une étape ou utilisez les boutons précédent et suivant.',prev:'Précédent',next:'Suivant',done:'Parcours terminé',quizTitle:'Vérifiez vos acquis',question:'Question',of:'sur',score:'Score',correct:'Bonne réponse ! Bravo.',incorrect:'Ce n’est pas la bonne réponse. Lisez l’explication.',nextQuestion:'Question suivante',finish:'Voir le résultat',restart:'Recommencer',result:'Votre résultat',outOf:'sur',current:'Étape actuelle',visited:'déjà visitée',journeyDone:'Parcours terminé',journeyProgress:'Étapes explorées',noQuiz:'Quiz non terminé',bestScore:'Meilleur score',noProgress:'Avancez dans les étapes pour enregistrer votre progression.',saveLocal:'Enregistré sur cet appareil',saveAccount:'Enregistré dans votre compte',savePending:'Enregistré sur l’appareil ; en attente de synchronisation',saving:'Enregistrement de la progression…',saveError:'Enregistrement durable impossible dans le navigateur ; progression temporaire sur cette page.'}};
-let lang='ar',system='digestive',index=0,quizIndex=0,quizScore=0,quizAnswered=false,quizSelected=-1;
+const linkedSystem=(()=>{try{const value=new URLSearchParams(location.search).get('system');return value==='digestive'||value==='respiratory'?value:null;}catch(_){return null;}})();
+let lang='ar',system=linkedSystem||'digestive',index=0,quizIndex=0,quizScore=0,quizAnswered=false,quizSelected=-1;
 let progress=null,progressInfo=null,progressState=null,userInteracted=false;
 const $=id=>document.getElementById(id);
 function t(k){return labels[lang][k]}
@@ -127,12 +128,11 @@ function updateProgressUI(){
 function applyProgress(info){
  progressInfo=info;progressState=info.state;
  if(info.reason==='scope'&&info.userId&&!userInteracted&&progress){
-  const saved=info.state,savedSystem=saved.lastSystem;
-  if(data[lang]&&data[lang][savedSystem]){
-   const nextLang=saved.language==='fr'?'fr':'ar';
-   const savedEntry=saved.systems&&saved.systems[savedSystem];
-   const total=data[nextLang][savedSystem].stages.length;
-   lang=nextLang;system=savedSystem;
+  const saved=info.state,nextLang=saved.language==='fr'?'fr':'ar',targetSystem=linkedSystem||saved.lastSystem;
+  if(data[nextLang]&&data[nextLang][targetSystem]){
+   const savedEntry=saved.systems&&saved.systems[targetSystem];
+   const total=data[nextLang][targetSystem].stages.length;
+   lang=nextLang;system=targetSystem;
    index=Math.max(0,Math.min(total-1,Number(savedEntry&&savedEntry.stage)||0));
    quizIndex=0;quizScore=0;quizAnswered=false;quizSelected=-1;
    progress.visit(system,index);
@@ -239,7 +239,8 @@ function renderQuiz(){
 }
 
 document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{userInteracted=true;lang=b.dataset.lang;if(progress)progress.setLanguage(lang);quizIndex=0;quizScore=0;quizAnswered=false;quizSelected=-1;render()}));
-document.querySelectorAll('[data-system]').forEach(b=>b.addEventListener('click',()=>{userInteracted=true;system=b.dataset.system;const saved=entryForUI(system),total=data[lang][system].stages.length;index=Math.max(0,Math.min(total-1,Number(saved&&saved.stage)||0));quizIndex=0;quizScore=0;quizAnswered=false;quizSelected=-1;if(progress)progress.visit(system,index);render()}));
+function clearLinkedSystem(){if(!linkedSystem)return;try{const url=new URL(location.href);url.searchParams.delete('system');history.replaceState(null,'',url.pathname+url.search+url.hash);}catch(_){}}
+document.querySelectorAll('[data-system]').forEach(b=>b.addEventListener('click',()=>{userInteracted=true;clearLinkedSystem();system=b.dataset.system;const saved=entryForUI(system),total=data[lang][system].stages.length;index=Math.max(0,Math.min(total-1,Number(saved&&saved.stage)||0));quizIndex=0;quizScore=0;quizAnswered=false;quizSelected=-1;if(progress)progress.visit(system,index);render()}));
 $('quiz-next').addEventListener('click',()=>{
  userInteracted=true;
  const questions=quizData[lang][system];
@@ -255,8 +256,9 @@ if(window.GoSVTPhysiologyProgress){
  progress=window.GoSVTPhysiologyProgress.create({onChange:applyProgress});
  const saved=progress.getState();
  if(saved.language==='fr')lang='fr';
- if(saved.lastSystem&&data[lang][saved.lastSystem]){
-  system=saved.lastSystem;
+ const targetSystem=linkedSystem||saved.lastSystem;
+ if(targetSystem&&data[lang][targetSystem]){
+  system=targetSystem;
   const entry=saved.systems&&saved.systems[system];
   const total=data[lang][system].stages.length;
   index=Math.max(0,Math.min(total-1,Number(entry&&entry.stage)||0));

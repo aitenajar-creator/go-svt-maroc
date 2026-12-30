@@ -11,8 +11,8 @@
       page: '/student-physiology-lab.html',
       color: 'rose',
       items: Object.freeze([
-        Object.freeze({ key: 'physiology:digestive', label: 'الجهاز الهضمي', total: 5, unit: 'مراحل' }),
-        Object.freeze({ key: 'physiology:respiratory', label: 'الجهاز التنفسي', total: 4, unit: 'مراحل' })
+        Object.freeze({ key: 'physiology:digestive', label: 'الجهاز الهضمي', total: 5, unit: 'مراحل', page: '/student-physiology-lab.html?system=digestive' }),
+        Object.freeze({ key: 'physiology:respiratory', label: 'الجهاز التنفسي', total: 4, unit: 'مراحل', page: '/student-physiology-lab.html?system=respiratory' })
       ])
     }),
     Object.freeze({
@@ -24,9 +24,9 @@
       page: '/student-molecular-lab.html',
       color: 'lilac',
       items: Object.freeze([
-        Object.freeze({ key: 'molecular:plant', label: 'الخلية النباتية', total: 6, unit: 'عناصر' }),
-        Object.freeze({ key: 'molecular:animal', label: 'الخلية الحيوانية', total: 5, unit: 'عناصر' }),
-        Object.freeze({ key: 'molecular:dna', label: 'جزيء DNA', total: 3, unit: 'أجزاء' })
+        Object.freeze({ key: 'molecular:plant', label: 'الخلية النباتية', total: 6, unit: 'عناصر', page: '/student-molecular-lab.html?model=plant' }),
+        Object.freeze({ key: 'molecular:animal', label: 'الخلية الحيوانية', total: 5, unit: 'عناصر', page: '/student-molecular-lab.html?model=animal' }),
+        Object.freeze({ key: 'molecular:dna', label: 'جزيء DNA', total: 3, unit: 'أجزاء', page: '/student-molecular-lab.html?model=dna' })
       ])
     }),
     Object.freeze({
@@ -289,7 +289,7 @@
         labId: found.lab.id,
         labTitle: found.lab.title,
         actionId: found.item.actionId || null,
-        page: found.lab.page || null,
+        page: found.item.page || found.lab.page || null,
         label: found.item.label
       });
     });
@@ -328,7 +328,8 @@
       (done.length
         ? '<div class="sp-digital-progress-list">' + done.map(entry => {
           const content = '<span><b>' + escapeHtml(entry.item.label) + '</b><small>' + escapeHtml(entry.lab.title) + '</small></span><strong>' + escapeHtml(statusLabel(entry.status, entry.item)) + '</strong>';
-          if (entry.lab.page) return '<a class="sp-digital-progress-item" href="' + escapeHtml(entry.lab.page) + '" target="_blank" rel="noopener" data-lab-progress-unit="' + entry.item.key + '">' + content + '</a>';
+          const page = entry.item.page || entry.lab.page;
+          if (page) return '<a class="sp-digital-progress-item" href="' + escapeHtml(page) + '" target="_blank" rel="noopener" data-lab-progress-unit="' + entry.item.key + '">' + content + '</a>';
           return '<button type="button" class="sp-digital-progress-item" data-sp-action="lab" data-id="' + entry.item.actionId + '" data-lab-progress-unit="' + entry.item.key + '">' + content + '</button>';
         }).join('') + '</div>'
         : '<div class="sp-suggestion"><strong>ابدأ بوحدة واحدة.</strong>أكمل مسارًا في مختبر وظائف الأعضاء، أو نموذجًا في مختبر الخلية والوراثة، أو سجّل ثلاث حالات في تجربة موجهة ليظهر إنجازك هنا.</div>') +
