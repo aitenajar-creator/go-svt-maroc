@@ -21,6 +21,10 @@ async function prepare(page) {
   await page.addInitScript({ content: '(' + installFixture.toString() + ')();' });
 }
 
+async function offlineCatalog(page) {
+  await page.route('**/student-platform-catalog.json*', route => route.abort());
+}
+
 const questions = [
   { prompt: 'Quel organite réalise la respiration cellulaire ?', options: ['Mitochondrie', 'Ribosome', 'Noyau'], answer: 0, explanation: 'La mitochondrie participe à la respiration cellulaire.', points: 1 },
   { prompt: 'Quelle molécule porte l’information génétique ?', options: ['ADN', 'Glucose', 'Eau'], answer: 0, explanation: 'L’ADN porte l’information génétique.', points: 1 },
@@ -528,4 +532,86 @@ test('laboratory station progress appears in the unified digital lab overview', 
   await workspace.locator('.sp-nav [data-sp-route="progress"]').click();
   const progressPanel = workspace.locator('.sp-digital-progress-panel');
   await expect(progressPanel.locator('[data-lab-stations-progress]')).toContainText('1 / 21 محطة منجزة');
+});
+
+test('cached catalog and saved lab progress are restored in a new session when the catalog refresh is offline', async ({ context }) => {
+  const page = await context.newPage();
+  await prepare(page);
+  await offlineCatalog(page);
+  await page.goto('/offline.html');
+  await page.evaluate(() => {
+    localStorage.setItem('gosvt-learning-fixture-v1', JSON.stringify({
+      assessments: [],
+      questions: [],
+      attempts: [{
+        id: 'fixture-attempt-previous-session',
+        student_id: '20000000-0000-4000-8000-000000000002',
+        assessment_id: 'fixture-assessment',
+        title_snapshot: 'اختبار محفوظ من جلسة سابقة',
+        started_at: '2026-12-29T10:00:00.000Z',
+        submitted_at: '2026-12-29T10:10:00.000Z',
+        score: 2,
+        max_score: 3
+      }],
+      events: []
+    }));
+    localStorage.setItem('gosvt-platform-catalog-v1', JSON.stringify({
+      savedAt: Date.now(),
+      resources: [{
+        id: 'cached-resume',
+        path: '/resumes/arabe/2BAC/2BACSVT/cached-resume.pdf',
+        type: 'resumes',
+        language: 'arabe',
+        level: '2BAC',
+        tracks: ['2BACSVT'],
+        title: 'ملخص محفوظ للمراجعة',
+        scope: 'track'
+      }]
+    }));
+  });
+
+  await page.goto('/index.html#student-space');
+  await page.locator('#gs-l-email').fill('student@fixture.invalid');
+  await page.locator('#gs-l-pwd').fill('fixture-password');
+  await page.locator('form[data-form="login"] button[type="submit"]').click();
+  await expect.poll(() => page.evaluate(() => window.StudentAccount?.getSyncStatus().phase)).toBe('ready');
+  const workspace = page.locator('#student-space-content');
+  await expect(workspace.locator('.gs-learning-platform')).toBeVisible();
+  await workspace.locator('.sp-nav [data-sp-route="library"]').click();
+  await expect(workspace.locator('.sp-course-card').filter({ hasText: 'ملخص محفوظ للمراجعة' })).toBeVisible();
+
+  await page.goto('/student-physiology-lab.html');
+  await expect(page.locator('#save-status')).toContainText('محفوظ في حسابك');
+  for (let i = 0; i < 4; i += 1) await page.locator('#next').click();
+  const options = page.locator('#quiz-options .quiz-option');
+  await options.nth(0).click();
+  await page.locator('#quiz-next').click();
+  await options.nth(1).click();
+  await page.locator('#quiz-next').click();
+  await options.nth(2).click();
+  await page.locator('#quiz-next').click();
+  await expect(page.locator('#quiz-best')).toContainText('3 من 3');
+  await expect.poll(() => page.evaluate(() => window.__learningFixture.snapshot().events.some(event => event.resource_key === 'physiology:digestive' && event.payload?.kind === 'quiz-complete' && event.payload?.score === 3))).toBe(true);
+
+  const nextSession = await context.newPage();
+  await prepare(nextSession);
+  await offlineCatalog(nextSession);
+  await nextSession.goto('/index.html#student-space');
+  await nextSession.locator('#gs-l-email').fill('student@fixture.invalid');
+  await nextSession.locator('#gs-l-pwd').fill('fixture-password');
+  await nextSession.locator('form[data-form="login"] button[type="submit"]').click();
+  await expect.poll(() => nextSession.evaluate(() => window.StudentAccount?.getSyncStatus().phase)).toBe('ready');
+  const restored = nextSession.locator('#student-space-content');
+  await expect(restored.locator('.gs-learning-platform')).toBeVisible();
+  await restored.locator('.sp-nav [data-sp-route="library"]').click();
+  await expect(restored.locator('.sp-course-card').filter({ hasText: 'ملخص محفوظ للمراجعة' })).toBeVisible();
+  await restored.locator('.sp-nav [data-sp-route="progress"]').click();
+  const digitalProgress = restored.locator('.sp-digital-progress-panel');
+  await expect(digitalProgress).toContainText('الجهاز الهضمي');
+  await expect(digitalProgress).toContainText('أفضل نتيجة 3/3');
+  const restoredHistory = restored.locator('.sp-table').filter({ hasText: 'اختبار محفوظ من جلسة سابقة' });
+  await expect(restoredHistory).toContainText('67%');
+  await expect(restoredHistory).toContainText('خادمي');
+  await restored.locator('[data-sp-action="cloud"]').click();
+  await expect(nextSession.locator('#sp-dialog')).toContainText('بعض الخدمات غير متاحة');
 });
