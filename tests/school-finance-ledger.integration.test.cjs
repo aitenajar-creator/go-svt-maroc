@@ -159,7 +159,11 @@ test('school finance workspace uses audited RPCs, hides itself from unrelated ro
  assert.match(page,/id="finance-workspace"/);
  assert.match(page,/id="entry-form"/);
  assert.match(page,/id="export-csv"/);
- assert.match(page,/school-finance\.js\?v=20261224-language-refresh-v1/);
+ assert.match(page,/school-finance\.js\?v=20261230-audit-dialog-v1/);
+ assert.match(page,/audit-reason-dialog\.js\?v=20261230-audit-dialog-v1/);
+ const dialogInPage=page.indexOf('audit-reason-dialog.js');
+ const scriptInPage=page.indexOf('school-finance.js');
+ assert.ok(dialogInPage>0&&dialogInPage<scriptInPage);
  assert.match(app,/if\(canAccessFinance\)/);
  assert.match(app,/currentCanAccessFinance=canAccessFinance/);
  assert.match(app,/roleTiles\(currentRoleSet,currentCanAccessFinance\)/);
@@ -176,6 +180,11 @@ test('school finance workspace uses audited RPCs, hides itself from unrelated ro
  assert.match(script,/gosvt_school_finance_list_entries/);
  assert.match(script,/gosvt_school_finance_create_entry/);
  assert.match(script,/gosvt_school_finance_void_entry/);
+ assert.match(script,/window\.GOSVTAuditDialog\.open/);
+ assert.match(script,/minLength:8/);
+ assert.match(script,/maxLength:500/);
+ assert.doesNotMatch(script,/window\.prompt/);
+ assert.match(script,/cleanReason\.length<8\|\|cleanReason\.length>500/);
  assert.ok(script.includes(String.raw`/^[\s\uFEFF]*[=+\-@]/`),'CSV export must neutralize spreadsheet formulas even after leading whitespace');
  assert.match(script,/async function exportCsv\(\)[\s\S]*?p_limit:100,p_offset:page\*100[\s\S]*?while\(rows\.length===100\)/,'CSV export must fetch every filtered page');
  assert.doesNotMatch(script,/from\(['"]school_financial_(entries|audit_events)['"]\)/);

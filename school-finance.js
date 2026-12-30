@@ -88,11 +88,20 @@ async function createEntry(event){
 }
 async function voidEntry(id){
  if(!['school_owner','school_admin'].includes(role))return;
- const reason=window.prompt(tr('اذكر سبب إلغاء هذا القيد (8 أحرف على الأقل):','Indiquez le motif (8 caractères minimum) :','Enter a reason for voiding this entry (at least 8 characters):'));
+ const reason=await window.GOSVTAuditDialog.open({
+  title:tr('إلغاء القيد المالي','Annuler l’écriture financière','Void financial entry'),
+  message:tr('سيُلغى القيد مع الاحتفاظ بسجله التدقيقي. متابعة؟','L’écriture sera annulée et conservée dans l’audit. Continuer ?','This entry will be voided and retained in the audit trail. Continue?'),
+  label:tr('اذكر سبب إلغاء هذا القيد (8 أحرف على الأقل):','Indiquez le motif (8 caractères minimum) :','Enter a reason for voiding this entry (at least 8 characters):'),
+  confirmLabel:tr('إلغاء القيد','Annuler l’écriture','Void entry'),
+  cancelLabel:tr('رجوع','Retour','Go back'),
+  minLength:8,
+  maxLength:500,
+  errorMessage:tr('سبب الإلغاء قصير جداً.','Le motif est trop court.','The reason is too short.')
+ });
  if(reason===null)return;
- if(reason.trim().length<8){say(tr('سبب الإلغاء قصير جداً.','Le motif est trop court.','The reason is too short.'));return;}
- if(!window.confirm(tr('سيُلغى القيد مع الاحتفاظ بسجله التدقيقي. متابعة؟','L’écriture sera annulée et conservée dans l’audit. Continuer ?','This entry will be voided and retained in the audit trail. Continue?')))return;
- try{setBusy(true);const {error}=await db.rpc('gosvt_school_finance_void_entry',{p_school_id:schoolId,p_entry_id:id,p_reason:reason.trim()});if(error)throw error;say(tr('تم إلغاء القيد مع حفظ أثره التدقيقي.','Écriture annulée et audit conservé.','Entry voided; audit trail retained.'),true);await refresh();}
+ const cleanReason=reason.trim();
+ if(cleanReason.length<8||cleanReason.length>500){say(tr('سبب الإلغاء قصير جداً.','Le motif est trop court.','The reason is too short.'));return;}
+ try{setBusy(true);const {error}=await db.rpc('gosvt_school_finance_void_entry',{p_school_id:schoolId,p_entry_id:id,p_reason:cleanReason});if(error)throw error;say(tr('تم إلغاء القيد مع حفظ أثره التدقيقي.','Écriture annulée et audit conservé.','Entry voided; audit trail retained.'),true);await refresh();}
  catch(error){say(error.message||tr('تعذر إلغاء القيد.','Impossible d’annuler cette écriture.','Could not void this entry.'));}
  finally{setBusy(false);}
 }
