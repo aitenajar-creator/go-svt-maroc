@@ -8,6 +8,12 @@
   const uploadMessage = $('upload-message');
   const MAX_FILE_SIZE = 50 * 1024 * 1024;
   const MAX_INTERACTIVE_HTML_SIZE = 10 * 1024 * 1024;
+  const notify = (message, title = 'إدارة المنصة') => window.GOSVTAuditDialog
+    ? window.GOSVTAuditDialog.notice({ title, message: String(message ?? ''), confirmLabel: 'حسناً' })
+    : Promise.resolve();
+  const confirmAction = (message, title = 'تأكيد الإجراء') => window.GOSVTAuditDialog
+    ? window.GOSVTAuditDialog.confirm({ title, message: String(message ?? ''), confirmLabel: 'متابعة', cancelLabel: 'إلغاء' })
+    : Promise.resolve(false);
   const ALLOWED = new Set([
     'application/pdf','application/msword',
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
@@ -95,7 +101,7 @@
     // Open the tab synchronously in the click gesture; then assign the short-lived URL.
     const tab = window.open('about:blank', '_blank');
     if (!tab) {
-      alert('تعذر فتح تبويب جديد. اسمح بفتح النوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.');
+      await notify('تعذر فتح تبويب جديد. اسمح بفتح النوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.');
       return;
     }
     button.disabled = true;
@@ -107,7 +113,7 @@
       tab.location.replace(url);
     } catch (error) {
       tab.close();
-      alert('تعذر فتح الملف: ' + (error.message || String(error)));
+      await notify('تعذر فتح الملف: ' + (error.message || String(error)));
     } finally {
       button.disabled = false;
       button.textContent = previous;
@@ -855,12 +861,13 @@
     if (!currentUser || !item || item.audience !== 'teacher' || item.is_deleted ||
         !item.storage_path || String(item.storage_path).startsWith('private/')) return;
     if (!window.crypto || !window.crypto.subtle || typeof window.crypto.subtle.digest !== 'function') {
-      alert('المتصفح لا يدعم التحقق التشفيري SHA-256. لم يتم تغيير الملف.');
+      await notify('المتصفح لا يدعم التحقق التشفيري SHA-256. لم يتم تغيير الملف.');
       return;
     }
-    const confirmed = window.confirm(
+    const confirmed = await confirmAction(
       'سيتم إنشاء نسخة في الحاوية الخاصة والتحقق من تطابق SHA-256 ثم تحديث سجل المكتبة إلى النسخة الخاصة.\\n\\n' +
-      'لن تُحذف النسخة الأصلية من site-content وستبقى قابلة للوصول عبر رابطها العام القديم إلى أن تُنفذ مرحلة منفصلة لإغلاق الوصول العام.\\n\\nهل تريد المتابعة؟'
+      'لن تُحذف النسخة الأصلية من site-content وستبقى قابلة للوصول عبر رابطها العام القديم إلى أن تُنفذ مرحلة منفصلة لإغلاق الوصول العام.\\n\\nهل تريد المتابعة؟',
+      'نقل المورد إلى الحاوية الخاصة'
     );
     if (!confirmed) return;
 
@@ -936,24 +943,25 @@
       item.storage_path = privatePath;
       item.file_sha256 = sourceHash;
       item.access_url = null;
-      alert(
+      await notify(
         'نجح إنشاء النسخة الخاصة والتحقق من SHA-256.\\n' +
         'البصمة: ' + sourceHash + '\\n\\n' +
-        'تم تحديث سجل المكتبة إلى النسخة الخاصة، واحتُفظ بالنسخة الأصلية العامة دون حذف. تظل النسخة القديمة متاحة برابطها السابق إلى أن تُغلق الحاوية العامة في مرحلة مستقلة.'
+        'تم تحديث سجل المكتبة إلى النسخة الخاصة، واحتُفظ بالنسخة الأصلية العامة دون حذف. تظل النسخة القديمة متاحة برابطها السابق إلى أن تُغلق الحاوية العامة في مرحلة مستقلة.',
+        'اكتمل النقل إلى الحاوية الخاصة'
       );
       if (sessionIsCurrent()) await loadResources();
     } catch (error) {
       if (privateUploaded && !updateAttempted) {
         const { error: cleanupError } = await client.storage.from('teacher-content-private').remove([privatePath]);
         if (cleanupError) {
-          alert('فشلت عملية النسخ أو التحقق، وتعذر تنظيف النسخة الخاصة غير المعتمدة. احتفظنا بالأصل. المسار الجديد: ' + privatePath + ' — ' + cleanupError.message);
+          await notify('فشلت عملية النسخ أو التحقق، وتعذر تنظيف النسخة الخاصة غير المعتمدة. احتفظنا بالأصل. المسار الجديد: ' + privatePath + ' — ' + cleanupError.message);
         } else {
-          alert('لم يكتمل النسخ والتحقق؛ لم يتغير سجل المكتبة ولم تُحذف النسخة الأصلية. التفاصيل: ' + (error.message || String(error)));
+          await notify('لم يكتمل النسخ والتحقق؛ لم يتغير سجل المكتبة ولم تُحذف النسخة الأصلية. التفاصيل: ' + (error.message || String(error)));
         }
       } else if (updateAttempted) {
-        alert('تعذر تأكيد تحديث سجل المكتبة بعد محاولة الحفظ. لم نحذف الأصل أو النسخة الخاصة لتجنب فقدان البيانات. تحقق من السجل والمسار الخاص قبل إعادة المحاولة. التفاصيل: ' + (error.message || String(error)));
+        await notify('تعذر تأكيد تحديث سجل المكتبة بعد محاولة الحفظ. لم نحذف الأصل أو النسخة الخاصة لتجنب فقدان البيانات. تحقق من السجل والمسار الخاص قبل إعادة المحاولة. التفاصيل: ' + (error.message || String(error)));
       } else {
-        alert('تعذر نسخ الملف؛ لم يتغير سجل المكتبة ولم تُحذف النسخة الأصلية. التفاصيل: ' + (error.message || String(error)));
+        await notify('تعذر نسخ الملف؛ لم يتغير سجل المكتبة ولم تُحذف النسخة الأصلية. التفاصيل: ' + (error.message || String(error)));
       }
     } finally {
       button.disabled = false;
@@ -977,9 +985,10 @@
       message($('static-fiches-migration-status'), 'المتصفح لا يدعم أدوات التحقق التشفيري المطلوبة. لم يتم نقل أي ملف.', 'error');
       return;
     }
-    if (!window.confirm(
+    if (!await confirmAction(
       'سيتم نسخ 6 جذاذات ثابتة من نسخة GitHub موثوقة إلى الحاوية الخاصة، والتحقق من الحجم وSHA-256 قبل إنشاء سجلات مكتبة الأستاذ.\n\n' +
-      'لن تُحذف الملفات الأصلية من المستودع العام أو من تاريخ Git. ستبقى النسخ الأصلية محفوظة كما هي.\n\nهل تريد المتابعة؟'
+      'لن تُحذف الملفات الأصلية من المستودع العام أو من تاريخ Git. ستبقى النسخ الأصلية محفوظة كما هي.\n\nهل تريد المتابعة؟',
+      'نقل الجذاذات الثابتة إلى الحاوية الخاصة'
     )) return;
 
     const userId = currentUser.id;
@@ -1115,7 +1124,7 @@
   }
 
   async function removeResource(item, button) {
-    if (!item.is_deleted && !window.confirm('هل تريد حذف هذا الملف من الموقع؟')) return;
+    if (!item.is_deleted && !await confirmAction('هل تريد حذف هذا الملف من الموقع؟', 'حذف الملف من الموقع')) return;
     button.disabled = true;
     try {
       // Hide the database record first. Public catalogue queries are then filtered by RLS.
@@ -1130,20 +1139,20 @@
       // If storage cleanup fails, the hidden row remains as a retryable deletion task.
       const { error: storageError } = await client.storage.from(storageBucketFor(item)).remove([item.storage_path]);
       if (storageError) {
-        alert('أُخفي المورد عن الزوار، لكن تعذر حذف الملف من التخزين. يمكنك الضغط على «إعادة محاولة الحذف» لاحقاً. التفاصيل: ' + storageError.message);
+        await notify('أُخفي المورد عن الزوار، لكن تعذر حذف الملف من التخزين. يمكنك الضغط على «إعادة محاولة الحذف» لاحقاً. التفاصيل: ' + storageError.message);
         await loadResources();
         return;
       }
 
       const { error: metadataError } = await client.from('site_content_items').delete().eq('id', item.id);
       if (metadataError) {
-        alert('حُذف الملف من التخزين، لكن بقي سجل إداري مخفي. أعد محاولة الحذف لإكمال التنظيف. التفاصيل: ' + metadataError.message);
+        await notify('حُذف الملف من التخزين، لكن بقي سجل إداري مخفي. أعد محاولة الحذف لإكمال التنظيف. التفاصيل: ' + metadataError.message);
         await loadResources();
         return;
       }
       await loadResources();
     } catch (error) {
-      alert('تعذر حذف المورد: ' + (error.message || error));
+      await notify('تعذر حذف المورد: ' + (error.message || error));
     } finally {
       button.disabled = false;
     }

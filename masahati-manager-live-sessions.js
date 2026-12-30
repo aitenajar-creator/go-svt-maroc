@@ -112,7 +112,7 @@
         }
         if(session.status==='scheduled'){
           const cancel=document.createElement('button');cancel.className='secondary';cancel.textContent='إلغاء';
-          cancel.addEventListener('click',async()=>{if(!confirm('هل تريد إلغاء هذه الحصة؟'))return;cancel.disabled=true;try{await invoke({action:'cancel',sessionId:session.id});say('تم إلغاء الحصة.');await loadSessions();}catch(e){say(e.message,true);cancel.disabled=false;}});
+          cancel.addEventListener('click',async()=>{if(!window.GOSVTAuditDialog||!await window.GOSVTAuditDialog.confirm({title:'إلغاء الحصة',message:'هل تريد إلغاء هذه الحصة؟',confirmLabel:'إلغاء الحصة',cancelLabel:'تراجع'}))return;cancel.disabled=true;try{await invoke({action:'cancel',sessionId:session.id});say('تم إلغاء الحصة.');await loadSessions();}catch(e){say(e.message,true);cancel.disabled=false;}});
           actions.append(cancel);
         }
         card.append(info,actions);list.append(card);

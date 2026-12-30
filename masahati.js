@@ -408,7 +408,7 @@ function chooser() {
   v.innerHTML = `<div class="mh-card"><div class="mh-h"><h3>🎓 ${T('اختر مسارك الدراسي', 'Choisissez votre parcours')}</h3></div><p style="margin-bottom:1rem;color:var(--mh-soft)">${T('لم نجد مستوى ومسلكًا مرتبطين بحسابك. اختر ما يناسبك لتخصيص المنصة.', 'Aucun niveau/filière associé à votre compte. Choisissez pour personnaliser l’espace.')}</p>
   <form data-form="level" class="mh-tools"><select class="mh-input" name="tk" required>${Object.keys(TRACKS).map(l => `<optgroup label="${l}">${TRACKS[l].map(t => `<option value="${l}|${t}">${T(TRACK_NAMES[t][0], TRACK_NAMES[t][1])}</option>`).join('')}</optgroup>`).join('')}</select><button class="mh-btn p">${T('تأكيد', 'Valider')}</button></form></div>`;
 }
-function go(v) { if (S.sess && !S.sess.done && !confirm(T('سيتم إنهاء الاختبار الحالي دون حفظ. متابعة؟', 'Quitter le quiz sans enregistrer ?'))) return; leaveQuiz(); S.view = v; render(); window.scrollTo({ top: ($('#student-space') || document.body).offsetTop - 70, behavior: 'smooth' }); }
+async function go(v) { if (S.sess && !S.sess.done && !(window.GOSVTAuditDialog && await window.GOSVTAuditDialog.confirm({ title: T('إنهاء الاختبار', 'Quitter le quiz'), message: T('سيتم إنهاء الاختبار الحالي دون حفظ. متابعة؟', 'Quitter le quiz sans enregistrer ?'), confirmLabel: T('متابعة', 'Continuer'), cancelLabel: T('إلغاء', 'Annuler') }))) return; leaveQuiz(); S.view = v; render(); window.scrollTo({ top: ($('#student-space') || document.body).offsetTop - 70, behavior: 'smooth' }); }
 function leaveQuiz() { clearInterval(S._timer); S.sess = null; S.flash = null; S.busy = false; }
 const after = () => { const v = $('#mh-view'); if (S.sess && !S.sess.done && S.sess.limit) startTimer(); if (window.MasahatiLab && S.view === 'lab') labMount(); };
 
@@ -654,8 +654,8 @@ const ACT = {
   qnext: () => { const s = S.sess; if (s.i < s.qs.length - 1) { s.i++; render(); } },
   qprev: () => { const s = S.sess; if (s.i > 0) { s.i--; render(); } },
   qflag: () => { const s = S.sess; s.flag[s.i] = !s.flag[s.i]; render(); },
-  qfinish: () => { const s = S.sess; if (s.mode === 'exam') { const left = s.ans.filter(x => x == null).length; if (left && !confirm(T(`بقيت ${left} أسئلة بلا إجابة. إنهاء؟`, `${left} questions sans réponse. Terminer ?`))) return; } finishQuiz(); },
-  qquit: () => { if (S.sess && !S.sess.done && !confirm(T('إنهاء الاختبار دون حفظ؟', 'Quitter sans enregistrer ?'))) return; leaveQuiz(); render(); },
+  qfinish: async () => { const s = S.sess; if (s.mode === 'exam') { const left = s.ans.filter(x => x == null).length; if (left && !(window.GOSVTAuditDialog && await window.GOSVTAuditDialog.confirm({ title: T('إنهاء الاختبار', 'Terminer le quiz'), message: T(`بقيت ${left} أسئلة بلا إجابة. إنهاء؟`, `${left} questions sans réponse. Terminer ?`), confirmLabel: T('إنهاء', 'Terminer'), cancelLabel: T('متابعة الحل', 'Continuer') }))) return; } finishQuiz(); },
+  qquit: async () => { if (S.sess && !S.sess.done && !(window.GOSVTAuditDialog && await window.GOSVTAuditDialog.confirm({ title: T('إنهاء الاختبار', 'Quitter le quiz'), message: T('إنهاء الاختبار دون حفظ؟', 'Quitter sans enregistrer ?'), confirmLabel: T('إنهاء', 'Quitter'), cancelLabel: T('إلغاء', 'Annuler') }))) return; leaveQuiz(); render(); },
   qretry: () => { const s = S.sess; startQuiz(s.quiz, 'practice', s.res.wrong.map(w => w.q)); },
   srs: () => { const q = dueCards().slice(0, 20); if (!q.length) return; S.flash = { q, i: 0, show: false, n: 0 }; S.busy = true; S.view = 'practice'; S.sub.practice = 'srs'; render(); },
   reveal: () => { S.flash.show = true; render(); },
@@ -670,8 +670,8 @@ const ACT = {
   ptog: e => { const d = data(), p = d.studyPlan.find(x => x.id === e.dataset.id); if (p) { p.completed = !p.completed; p.updatedAt = Date.now(); SS().saveProfileData(pid(), d); if (p.completed) { bump(); afterAction(); } } render(); },
   pdel: e => { const d = data(); d.studyPlan = d.studyPlan.filter(p => p.id !== e.dataset.id); SS().saveProfileData(pid(), d); cloudDel('deleteStudyPlanItem', e.dataset.id); render(); },
   export: () => { try { const b = new Blob([SS().exportProfileData(pid())], { type: 'application/json' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'gosvt-mes-donnees.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); } catch (x) { toast(T('تعذّر التصدير', 'Export impossible')); } },
-  reset: () => { if (!confirm(T('سيتم مسح بطاقات المراجعة وسجل التجارب. متابعة؟', 'Effacer cartes et expériences ?'))) return; const ps = PS(); ps.cards = {}; ps.lab = {}; ps.atlas = {}; ps.cardsTotal = 0; ps._resetAt = Date.now(); savePS(); render(); },
-  legacy: () => { if (confirm(T('العودة للواجهة القديمة؟ يمكنك العودة للجديدة بتنظيف بيانات الموقع.', 'Revenir à l’ancienne interface ?'))) { localStorage.setItem('gosvt_legacy_space', '1'); location.reload(); } }
+  reset: async () => { if (!(window.GOSVTAuditDialog && await window.GOSVTAuditDialog.confirm({ title: T('إعادة تعيين بيانات المراجعة', 'Réinitialiser la révision'), message: T('سيتم مسح بطاقات المراجعة وسجل التجارب. متابعة؟', 'Effacer cartes et expériences ?'), confirmLabel: T('مسح البيانات', 'Effacer'), cancelLabel: T('إلغاء', 'Annuler') }))) return; const ps = PS(); ps.cards = {}; ps.lab = {}; ps.atlas = {}; ps.cardsTotal = 0; ps._resetAt = Date.now(); savePS(); render(); },
+  legacy: async () => { if (window.GOSVTAuditDialog && await window.GOSVTAuditDialog.confirm({ title: T('العودة للواجهة القديمة', 'Ancienne interface'), message: T('العودة للواجهة القديمة؟ يمكنك العودة للجديدة بتنظيف بيانات الموقع.', 'Revenir à l’ancienne interface ? Vous pourrez revenir en nettoyant les données du site.'), confirmLabel: T('العودة', 'Revenir'), cancelLabel: T('إلغاء', 'Annuler') })) { localStorage.setItem('gosvt_legacy_space', '1'); location.reload(); } }
 };
 function cloudDel(m, id) { const u = cloudUid(); if (u && window.GoSVTCloud && GoSVTCloud[m]) Promise.resolve(GoSVTCloud[m](id, u)).catch(() => {}); }
 function bindRoot(root) {

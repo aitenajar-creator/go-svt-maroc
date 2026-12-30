@@ -36,6 +36,7 @@
     ensureStyles();
     const previousFocus = document.activeElement;
     const confirmOnly = options.confirmOnly === true;
+    const noticeOnly = options.noticeOnly === true;
     const minLength = Number.isFinite(Number(options.minLength)) ? Math.max(0, Number(options.minLength)) : 0;
     const maxLength = Number.isFinite(Number(options.maxLength)) ? Math.max(minLength, Number(options.maxLength)) : 0;
 
@@ -49,7 +50,7 @@
       dialog.className = 'gosvt-audit-dialog';
       dialog.setAttribute('aria-modal', 'true');
       dialog.setAttribute('aria-labelledby', titleId);
-      dialog.setAttribute('aria-describedby', confirmOnly ? messageId : messageId + ' ' + errorId);
+      dialog.setAttribute('aria-describedby', (confirmOnly || noticeOnly) ? messageId : messageId + ' ' + errorId);
 
       const form = document.createElement('form');
       form.className = 'gosvt-audit-dialog-form';
@@ -69,7 +70,7 @@
       let textarea = null;
       let error = null;
 
-      if (!confirmOnly) {
+      if (!confirmOnly && !noticeOnly) {
         const field = document.createElement('div');
         field.className = 'gosvt-audit-dialog-field';
 
@@ -102,6 +103,7 @@
       cancelButton.type = 'button';
       cancelButton.className = 'gosvt-audit-dialog-cancel';
       cancelButton.textContent = options.cancelLabel || 'Cancel';
+      cancelButton.hidden = noticeOnly;
 
       const confirmButton = document.createElement('button');
       confirmButton.type = 'submit';
@@ -116,7 +118,7 @@
 
       let settled = false;
       let errorText = options.errorMessage || '';
-      const cancelValue = () => confirmOnly ? false : null;
+      const cancelValue = () => noticeOnly ? undefined : confirmOnly ? false : null;
 
       function showError(text) {
         errorText = text;
@@ -149,6 +151,10 @@
 
       form.addEventListener('submit', event => {
         event.preventDefault();
+        if (noticeOnly) {
+          finish(undefined);
+          return;
+        }
         if (confirmOnly) {
           finish(true);
           return;
@@ -175,6 +181,7 @@
       if (typeof dialog.showModal === 'function') dialog.showModal();
       else dialog.setAttribute('open', '');
       if (confirmOnly) cancelButton.focus();
+      else if (noticeOnly) confirmButton.focus();
       else textarea.focus();
     });
   }
@@ -183,5 +190,9 @@
     return openAuditDialog(Object.assign({}, options || {}, { confirmOnly: true }));
   }
 
-  window.GOSVTAuditDialog = { open: openAuditDialog, confirm: confirmAuditDialog };
+  function noticeAuditDialog(options) {
+    return openAuditDialog(Object.assign({}, options || {}, { noticeOnly: true }));
+  }
+
+  window.GOSVTAuditDialog = { open: openAuditDialog, confirm: confirmAuditDialog, notice: noticeAuditDialog };
 })();

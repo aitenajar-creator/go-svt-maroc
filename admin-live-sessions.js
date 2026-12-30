@@ -92,7 +92,7 @@
       }
       if(session.status==='scheduled'){
         const cancel=document.createElement('button');cancel.type='button';cancel.className='quiet-btn';cancel.textContent='إلغاء الحصة';
-        cancel.addEventListener('click',async()=>{if(!window.confirm('هل تريد إلغاء هذه الحصة المبرمجة؟'))return;cancel.disabled=true;try{await invoke({action:'cancel',sessionId:session.id});say('تم إلغاء الحصة.');await loadSessions();}catch(e){say(e.message,true);cancel.disabled=false;}});
+        cancel.addEventListener('click',async()=>{if(!window.GOSVTAuditDialog||!await window.GOSVTAuditDialog.confirm({title:'إلغاء الحصة',message:'هل تريد إلغاء هذه الحصة المبرمجة؟',confirmLabel:'إلغاء الحصة',cancelLabel:'تراجع'}))return;cancel.disabled=true;try{await invoke({action:'cancel',sessionId:session.id});say('تم إلغاء الحصة.');await loadSessions();}catch(e){say(e.message,true);cancel.disabled=false;}});
         actions.append(cancel);
       }
       const invited=invitees.filter(x=>x.session_id===session.id).length;

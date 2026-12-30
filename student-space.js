@@ -1466,7 +1466,7 @@
         URL.revokeObjectURL(url);
     }
 
-    function importProfileData(jsonString) {
+    async function importProfileData(jsonString) {
         try {
             if (typeof jsonString !== 'string' || jsonString.length > 5 * 1024 * 1024) {
                 throw new Error('Fichier trop volumineux ou invalide.');
@@ -1506,7 +1506,15 @@
             };
             const profiles = getProfiles();
             const existing = profiles[p.id];
-            if (existing && !confirm('Ce profil existe déjà. Voulez-vous remplacer ses données ?')) return false;
+            if (existing) {
+                const confirmed = window.GOSVTAuditDialog ? await window.GOSVTAuditDialog.confirm({
+                    title: 'Go SVT Maroc',
+                    message: 'Ce profil existe déjà. Voulez-vous remplacer ses données ?',
+                    confirmLabel: document.documentElement.lang === 'fr' ? 'Remplacer' : 'استبدال',
+                    cancelLabel: document.documentElement.lang === 'fr' ? 'Annuler' : 'إلغاء'
+                }) : false;
+                if (!confirmed) return false;
+            }
             const safeProfile = {
                 id: p.id,
                 name: p.name.normalize('NFC').trim(),
@@ -1519,7 +1527,13 @@
             return true;
         } catch (e) {
             console.error('Import error:', e);
-            alert(t('invalidFile'));
+            if (window.GOSVTAuditDialog) {
+                await window.GOSVTAuditDialog.notice({
+                    title: 'Go SVT Maroc',
+                    message: t('invalidFile'),
+                    confirmLabel: document.documentElement.lang === 'fr' ? 'OK' : 'حسناً'
+                });
+            }
             return false;
         }
     }
@@ -2244,13 +2258,28 @@ function openScientificPhotoPreview(card){
     }
 
     // Profile management functions exposed globally
-    window.promptCreateProfile = function() {
-        const name = prompt(t('enterProfileName'));
+    window.promptCreateProfile = async function() {
+        const isFr = document.documentElement.lang === 'fr';
+        const name = window.GOSVTAuditDialog ? await window.GOSVTAuditDialog.open({
+            title: isFr ? 'Nouveau profil' : 'ملف شخصي جديد',
+            message: t('enterProfileName'),
+            label: isFr ? 'Nom du profil' : 'اسم الملف الشخصي',
+            maxLength: 40,
+            confirmLabel: isFr ? 'Créer' : 'إنشاء',
+            cancelLabel: isFr ? 'Annuler' : 'إلغاء',
+            errorMessage: isFr ? 'Veuillez saisir un nom valide (2 caractères minimum).' : 'أدخل اسماً صالحاً من حرفين على الأقل.'
+        }) : null;
         if (name && name.trim()) {
             const newId = createProfile(name.trim());
             switchProfile(newId);
             renderStudentSpace();
-            alert(t('profileCreated'));
+            if (window.GOSVTAuditDialog) {
+                await window.GOSVTAuditDialog.notice({
+                    title: 'Go SVT Maroc',
+                    message: t('profileCreated'),
+                    confirmLabel: isFr ? 'OK' : 'حسناً'
+                });
+            }
         }
     };
 
@@ -2267,9 +2296,15 @@ function openScientificPhotoPreview(card){
         if (!file) return;
 
         const reader = new FileReader();
-        reader.onload = function(e) {
-            if (importProfileData(e.target.result)) {
-                alert(t('Données importées avec succès'));
+        reader.onload = async function(e) {
+            if (await importProfileData(e.target.result)) {
+                if (window.GOSVTAuditDialog) {
+                    await window.GOSVTAuditDialog.notice({
+                        title: 'Go SVT Maroc',
+                        message: t('Données importées avec succès'),
+                        confirmLabel: document.documentElement.lang === 'fr' ? 'OK' : 'حسناً'
+                    });
+                }
                 renderStudentSpace();
             }
         };
@@ -2519,7 +2554,7 @@ function openScientificPhotoPreview(card){
         return html;
     }
 
-    function retryMistakes(quizId) {
+    async function retryMistakes(quizId) {
         const profileId = currentProfileId;
         const profileData = getProfileData(profileId);
         const quizMistakes = (Array.isArray(profileData.mistakes) ? profileData.mistakes : [])
@@ -2533,7 +2568,13 @@ function openScientificPhotoPreview(card){
         // Launch a focused interactive review directly from the saved mistakes.
         // No sessionStorage hand-off is needed, so another account cannot inherit it.
         if (!window.GoSVTQuiz || typeof window.GoSVTQuiz.reviewMistakes !== 'function') {
-            alert(t('تعذر فتح مراجعة الأخطاء الآن.', 'La révision des erreurs est indisponible pour le moment.'));
+            if (window.GOSVTAuditDialog) {
+                await window.GOSVTAuditDialog.notice({
+                    title: 'Go SVT Maroc',
+                    message: t('تعذر فتح مراجعة الأخطاء الآن.', 'La révision des erreurs est indisponible pour le moment.'),
+                    confirmLabel: document.documentElement.lang === 'fr' ? 'OK' : 'حسناً'
+                });
+            }
             return;
         }
         if (currentProfileId !== profileId) return;

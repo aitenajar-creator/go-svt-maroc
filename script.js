@@ -961,7 +961,7 @@ function buildUI() {
                 ? t('لتثبيت Go SVT Maroc على جهازك: اضغط زر المشاركة في Safari، ثم اختر «إضافة إلى الشاشة الرئيسية»، وبعدها اضغط «إضافة».', 'Pour installer Go SVT Maroc : touchez Partager dans Safari, choisissez « Sur l’écran d’accueil », puis touchez « Ajouter ».')
                 : t('لتثبيت التطبيق على iPhone أو iPad: افتح الموقع في Safari، اضغط زر المشاركة، ثم اختر «إضافة إلى الشاشة الرئيسية».', 'Pour installer l’application sur iPhone ou iPad : ouvrez le site dans Safari, touchez Partager, puis « Sur l’écran d’accueil ».'))
             : t('لتثبيت التطبيق: افتح قائمة المتصفح (⋮ أو …) وابحث عن «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». يمكنك أيضاً استخدام رمز التثبيت بجانب شريط العنوان إذا ظهر.', 'Pour installer l’application : ouvrez le menu du navigateur (⋮ ou …) et choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ». Une icône d’installation peut aussi apparaître près de la barre d’adresse.');
-        window.alert(message);
+        if (window.GOSVTAuditDialog) await window.GOSVTAuditDialog.notice({ title: t('تثبيت التطبيق', 'Installer l’application'), message, confirmLabel: t('حسناً', 'OK') });
     });
 
     document.getElementById('gs-search-input').addEventListener('input', function () {
@@ -1228,7 +1228,7 @@ function setupContactForm() {
                 const body = `${data.message}\n\n${data.name} - ${data.email}`;
                 window.location.href = `mailto:${CONFIG.CONTACT_EMAIL}?subject=${encodeURIComponent(data.subject || 'Go SVT Maroc')}&body=${encodeURIComponent(body)}`;
             } else {
-                alert(t('خدمة المراسلة غير مفعّلة حالياً.', "Le formulaire de contact n'est pas encore activé."));
+                if (window.GOSVTAuditDialog) await window.GOSVTAuditDialog.notice({ title: t('نموذج الاتصال', 'Formulaire de contact'), message: t('خدمة المراسلة غير مفعّلة حالياً.', "Le formulaire de contact n'est pas encore activé."), confirmLabel: t('حسناً', 'OK') });
             }
             return;
         }
@@ -1242,10 +1242,10 @@ function setupContactForm() {
                 body: JSON.stringify(data)
             });
             if (!response.ok) throw new Error('Formspree error');
-            alert(t('شكراً لك! تم إرسال رسالتك بنجاح.', 'Merci ! Votre message a été envoyé avec succès.'));
+            if (window.GOSVTAuditDialog) await window.GOSVTAuditDialog.notice({ title: t('نموذج الاتصال', 'Formulaire de contact'), message: t('شكراً لك! تم إرسال رسالتك بنجاح.', 'Merci ! Votre message a été envoyé avec succès.'), confirmLabel: t('حسناً', 'OK') });
             this.reset();
         } catch (error) {
-            alert(t('تعذر إرسال الرسالة، حاول مرة أخرى.', "Impossible d'envoyer le message, veuillez réessayer."));
+            if (window.GOSVTAuditDialog) await window.GOSVTAuditDialog.notice({ title: t('نموذج الاتصال', 'Formulaire de contact'), message: t('تعذر إرسال الرسالة، حاول مرة أخرى.', "Impossible d'envoyer le message, veuillez réessayer."), confirmLabel: t('حسناً', 'OK') });
         } finally {
             if (submitBtn) submitBtn.disabled = false;
         }

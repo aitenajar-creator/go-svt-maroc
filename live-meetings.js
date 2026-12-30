@@ -545,7 +545,7 @@
       await room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify({ type: 'recording_notice', state })), { reliable: true });
     };
     recordStart.addEventListener('click', async () => {
-      if (!room || recordingActive || !window.confirm('سيتم تسجيل الاجتماع وحفظ الصوت والصورة ومشاركة الشاشة المنشورة. سيظهر إشعار لجميع المشاركين. هل تريد البدء؟')) return;
+      if (!room || recordingActive || !(window.GOSVTAuditDialog && await window.GOSVTAuditDialog.confirm({ title: 'بدء تسجيل الاجتماع', message: 'سيتم تسجيل الاجتماع وحفظ الصوت والصورة ومشاركة الشاشة المنشورة. سيظهر إشعار لجميع المشاركين. هل تريد البدء؟', confirmLabel: 'بدء التسجيل', cancelLabel: 'إلغاء' }))) return;
       recordStart.disabled = true;
       try {
         await sendRecordingNotice('starting');
@@ -587,7 +587,7 @@
       } finally { recordCheck.disabled = false; }
     });
     recordStop.addEventListener('click', async () => {
-      if (!room || !recordingActive || !window.confirm('هل تريد إيقاف التسجيل؟ سيبدأ حفظ الملف بعد الإيقاف.')) return;
+      if (!room || !recordingActive || !(window.GOSVTAuditDialog && await window.GOSVTAuditDialog.confirm({ title: 'إيقاف تسجيل الاجتماع', message: 'هل تريد إيقاف التسجيل؟ سيبدأ حفظ الملف بعد الإيقاف.', confirmLabel: 'إيقاف التسجيل', cancelLabel: 'متابعة التسجيل' }))) return;
       recordStop.disabled = true;
       try {
         await sendRecordingNotice('stopping');
@@ -644,7 +644,7 @@
         if (data.role === 'host' && !p.isLocal) {
           const remove = $('button', { type: 'button', className: 'gsl-remove-person', 'aria-label': 'إزالة المشارك' }, 'إزالة');
           remove.addEventListener('click', async () => {
-            if (!window.confirm('هل تريد إخراج هذا المشارك من الاجتماع؟')) return;
+            if (!(window.GOSVTAuditDialog && await window.GOSVTAuditDialog.confirm({ title: 'إزالة مشارك', message: 'هل تريد إخراج هذا المشارك من الاجتماع؟', confirmLabel: 'إخراج المشارك', cancelLabel: 'إلغاء' }))) return;
             remove.disabled = true;
             try {
               await invoke({ action: 'remove-participant', sessionId: currentSession.sessionId, targetIdentity: p.identity });
@@ -994,7 +994,7 @@
     const button = $('button', { type: 'button', className: 'gsl-launcher' }, '● الاجتماعات المباشرة');
     button.addEventListener('click', async () => {
       try { if (!await getSession()) throw new Error('سجّل الدخول أولاً إلى هذا الفضاء.'); showHome(); }
-      catch (err) { window.alert(err.message); }
+      catch (err) { if (window.GOSVTAuditDialog) await window.GOSVTAuditDialog.notice({ title: 'الاجتماعات المباشرة', message: err.message || 'تعذر فتح الاجتماعات المباشرة.', confirmLabel: 'حسناً' }); }
     });
     document.body.append(button); mounted = true;
   }

@@ -89,6 +89,7 @@ body.pexam-auth-pending .pexam-shell{display:none!important}
 </style>
 <link rel="stylesheet" href="../live-meetings.css?v=20261207-fullscreen-stage-v1">
 <link rel="stylesheet" href="../platform-accessibility.css?v=20261226-workspace-a11y-v1">
+<script src="../audit-reason-dialog.js?v=20261230-audit-dialog-v2"></script>
 </head>
 <body class="pexam-auth-pending">
 <a class="a11y-skip-link" href="#pexam-auth-title">تجاوز إلى المحتوى الرئيسي</a>
@@ -261,7 +262,7 @@ body.pexam-auth-pending .pexam-shell{display:none!important}
   const topbar=document.querySelector('.pexam-topbar');
   if(topbar&&!topbar.querySelector('.pexam-logout')){
    const logout=document.createElement('button');logout.type='button';logout.className='pexam-logout';logout.textContent='تسجيل الخروج';
-   logout.addEventListener('click',async()=>{logout.disabled=true;const result=await client.auth.signOut();if(result.error){logout.disabled=false;alert('تعذر تسجيل الخروج. حاول مرة أخرى.');}});
+   logout.addEventListener('click',async()=>{logout.disabled=true;const result=await client.auth.signOut();if(result.error){logout.disabled=false;if(window.GOSVTAuditDialog)await window.GOSVTAuditDialog.notice({title:'تسجيل الخروج',message:'تعذر تسجيل الخروج. حاول مرة أخرى.',confirmLabel:'حسناً'});}});
    topbar.appendChild(logout);
   }
  }
@@ -300,6 +301,6 @@ body.pexam-auth-pending .pexam-shell{display:none!important}
 </script>
 
 
-<script src="../live-meetings.js?v=20261212-chat-packet-filter-recording-guard-v5"></script>
+<script src="../live-meetings.js?v=20261230-dialog-v1"></script>
 <script src="../language-system.js?v=20261230-shared-language-v1"></script>
 </body></html>

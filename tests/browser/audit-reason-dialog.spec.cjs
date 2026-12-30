@@ -86,4 +86,30 @@ test('audited reason dialog validates length, restores focus and resolves cancel
   await page.click('dialog .gosvt-audit-dialog-cancel');
   await expect(dialog).toHaveCount(0);
   expect(await page.evaluate(() => window.__auditConfirmResult)).toBe(false);
+
+  await page.evaluate(() => {
+    const trigger = document.createElement('button');
+    trigger.id = 'audit-notice-trigger';
+    trigger.type = 'button';
+    trigger.textContent = 'Open notice dialog';
+    document.body.append(trigger);
+    window.__auditNoticeResult = 'pending';
+    trigger.addEventListener('click', async () => {
+      await window.GOSVTAuditDialog.notice({
+        title: 'Export unavailable',
+        message: 'The export service is currently offline.',
+        confirmLabel: 'OK'
+      });
+      window.__auditNoticeResult = 'closed';
+    });
+  });
+  await page.click('#audit-notice-trigger');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('textarea')).toHaveCount(0);
+  await expect(dialog.locator('.gosvt-audit-dialog-cancel')).toBeHidden();
+  await expect(dialog.locator('button[type="submit"]')).toBeFocused();
+  await page.click('dialog button[type="submit"]');
+  await expect(dialog).toHaveCount(0);
+  expect(await page.evaluate(() => window.__auditNoticeResult)).toBe('closed');
+  await expect(page.locator('#audit-notice-trigger')).toBeFocused();
 });

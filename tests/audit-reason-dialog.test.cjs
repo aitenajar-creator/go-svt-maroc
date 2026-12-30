@@ -78,3 +78,58 @@ test('remaining workspace and classroom pages replace native confirms with the s
     assert.doesNotMatch(source, /(^|[^A-Za-z0-9_$.])confirm\s*\(/m, file + ' must not call native confirm');
   }
 });
+
+test('shared dialog supports accessible notices alongside confirmations and reasons', () => {
+  const js = read('audit-reason-dialog.js');
+  assert.match(js, /noticeOnly/);
+  assert.match(js, /cancelButton\.hidden = noticeOnly/);
+  assert.match(js, /noticeAuditDialog/);
+  assert.match(js, /notice: noticeAuditDialog/);
+  assert.match(js, /else if \(noticeOnly\) confirmButton\.focus\(\)/);
+  assert.match(js, /if \(noticeOnly\) \{\s*finish\(undefined\)/);
+});
+
+test('labs, classrooms, meetings and admin pages stop using native blocking dialogs', () => {
+  const pageOrder = [
+    ['laboratory.html', 'review-system.js'],
+    ['school-student.html', 'interactive-whiteboard.js'],
+    ['teacher-school.html', 'interactive-whiteboard.js'],
+    ['admin.html', 'admin.js'],
+    ['admin.html', 'admin-private-lessons.js'],
+    ['index.html', 'student-space.js'],
+    ['index.html', 'masahati.js'],
+    ['professional-exam/index.html', 'live-meetings.js']
+  ];
+  for (const [page, controller] of pageOrder) {
+    const html = read(page);
+    const dialogIndex = html.indexOf('audit-reason-dialog.js');
+    const controllerIndex = html.indexOf(controller);
+    assert.ok(dialogIndex > 0, page + ' must load the shared dialog helper');
+    assert.ok(controllerIndex > 0, page + ' must load ' + controller);
+    assert.ok(dialogIndex < controllerIndex, page + ' must load the shared dialog before ' + controller);
+  }
+
+  const modules = [
+    'review-system.js', 'evolution-lab-reviews.js', 'masahati.js',
+    'masahati-manager-live-sessions.js', 'interactive-whiteboard.js',
+    'live-meetings.js', 'admin.js', 'admin-private-lessons.js',
+    'admin-live-sessions.js', 'script.js', 'student-space.js'
+  ];
+  for (const file of modules) {
+    const source = read(file);
+    assert.doesNotMatch(source, /(^|[^A-Za-z0-9_$.])alert\s*\(/m, file + ' must not call native alert');
+    assert.doesNotMatch(source, /(^|[^A-Za-z0-9_$.])prompt\s*\(/m, file + ' must not call native prompt');
+    assert.doesNotMatch(source, /(^|[^A-Za-z0-9_$.])confirm\s*\(/m, file + ' must not call native confirm');
+  }
+  assert.match(read('review-system.js'), /GOSVTAuditDialog\.open\(/);
+  assert.match(read('review-system.js'), /GOSVTAuditDialog\.confirm\(/);
+  assert.match(read('evolution-lab-reviews.js'), /GOSVTAuditDialog\.open\(/);
+  assert.match(read('masahati.js'), /GOSVTAuditDialog\.confirm\(/);
+  assert.match(read('interactive-whiteboard.js'), /GOSVTAuditDialog\.open\(/);
+  assert.match(read('interactive-whiteboard.js'), /GOSVTAuditDialog\.confirm\(/);
+  assert.match(read('admin-private-lessons.js'), /openLessonEditor/);
+  assert.match(read('admin.js'), /GOSVTAuditDialog\.notice\(/);
+  assert.match(read('student-space.js'), /GOSVTAuditDialog\.open\(/);
+  assert.match(read('student-space.js'), /GOSVTAuditDialog\.notice\(/);
+  assert.match(read('professional-exam/index.html'), /\.\.\/audit-reason-dialog\.js/);
+});
