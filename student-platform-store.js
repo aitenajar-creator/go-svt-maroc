@@ -146,14 +146,29 @@
       extra.forEach((x,i)=>{if(x.status==='rejected')state.errors.push(i?'history':'events');});
       state.cloud=state.errors.length?'partial':'ready';state.loading=false;notify();syncEvents();
     }
+    function retainEvents(events){
+      const labs=events.filter(x=>x.event_kind==='lab').slice(-1000);
+      const other=events.filter(x=>x.event_kind!=='lab').slice(-300);
+      return [...labs,...other].sort((a,b)=>Date.parse(a.occurred_at)-Date.parse(b.occurred_at));
+    }
     async function loadEvents(){
       if(!client)return;
-      const since=new Date(Date.now()-30*86400000).toISOString();const all=[];let start=0;
-      for(;;){const response=await result(client.from('student_learning_events').select('id,student_id,event_kind,resource_key,payload,occurred_at').eq('student_id',profile.id).gte('occurred_at',since).order('occurred_at',{ascending:false}).order('id',{ascending:false}).range(start,start+199));const rows=response.data||[];all.push(...rows);if(rows.length<200)break;start+=rows.length;}
+      const since=new Date(Date.now()-30*86400000).toISOString();
+      async function fetchAll(makeQuery){
+        const rows=[];let start=0;
+        for(;;){const response=await result(makeQuery().range(start,start+199));const page=response.data||[];rows.push(...page);if(page.length<200)break;start+=page.length;}
+        return rows;
+      }
+      const select='id,student_id,event_kind,resource_key,payload,occurred_at';
+      const [labs,recentFocus]=await Promise.all([
+        fetchAll(()=>client.from('student_learning_events').select(select).eq('student_id',profile.id).eq('event_kind','lab').order('occurred_at',{ascending:false}).order('id',{ascending:false})),
+        fetchAll(()=>client.from('student_learning_events').select(select).eq('student_id',profile.id).eq('event_kind','focus').gte('occurred_at',since).order('occurred_at',{ascending:false}).order('id',{ascending:false}))
+      ]);
       if(!current())return;
-      const merged=new Map([...local.events,...all,...local.pending].map(x=>[x.id,x]));
-      state.events=[...merged.values()].filter(x=>Date.parse(x.occurred_at)>=Date.parse(since)).sort((a,b)=>Date.parse(a.occurred_at)-Date.parse(b.occurred_at));
-      local.events=state.events.slice(-500);persist();
+      const merged=new Map([...local.events,...labs,...recentFocus,...local.pending].map(x=>[x.id,x]));
+      const cutoff=Date.parse(since);
+      state.events=[...merged.values()].filter(x=>x.event_kind==='lab'||Date.parse(x.occurred_at)>=cutoff).sort((a,b)=>Date.parse(a.occurred_at)-Date.parse(b.occurred_at));
+      local.events=retainEvents(state.events);persist();
     }
     async function loadHistory(reset){
       if(!client)return;
@@ -165,7 +180,7 @@
       if(!current())throw new Error('تغير الحساب.');
       const value={id:uuid(),student_id:profile.id,event_kind:event.event_kind,resource_key:event.resource_key,payload:event.payload,occurred_at:new Date().toISOString()};
       const previousEvents=local.events,previousPending=local.pending;
-      local.events=local.events.concat(value).slice(-500);local.pending=local.pending.concat(value);
+      local.events=retainEvents(local.events.concat(value));local.pending=local.pending.concat(value);
       try{persist();}catch(error){local.events=previousEvents;local.pending=previousPending;throw new Error('تعذر الحفظ في المتصفح. تحقق من مساحة التخزين.');}
       state.events=state.events.concat(value);
       try{window.StudentSpace?.updateStreak?.();}catch(error){console.warn('[Learning platform] Streak update deferred:',error.message);}
@@ -200,7 +215,7 @@
       const value=cleanLabEvent(event,profile.id);
       if(!value)return false;
       if(!local.events.some(x=>x.id===value.id)){
-        local.events=local.events.concat(value).slice(-500);
+        local.events=retainEvents(local.events.concat(value));
         try{persist();}catch(_){}
       }
       if(!state.events.some(x=>x.id===value.id)){state.events=state.events.concat(value).sort((a,b)=>Date.parse(a.occurred_at)-Date.parse(b.occurred_at));}

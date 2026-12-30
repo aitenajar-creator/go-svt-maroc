@@ -393,3 +393,33 @@ test('guided experiment completion is counted after three distinct trials and su
   await expect(reloadedPanel.locator('[data-lab-progress-unit="guided:genetics"]')).toBeVisible();
   await expect(reloadedPanel.locator('[data-lab-progress-unit="guided:genetics"]')).toContainText('3/3 حالات');
 });
+
+test('lab completions older than thirty days remain visible in the student overview', async ({ context }) => {
+  const page = await context.newPage();
+  await prepare(page);
+  await page.goto('/offline.html');
+  await page.evaluate(() => {
+    localStorage.setItem('gosvt-learning-fixture-v1', JSON.stringify({
+      assessments: [], questions: [], attempts: [],
+      events: [{
+        id: '44444444-4444-4444-8444-444444444450',
+        student_id: '20000000-0000-4000-8000-000000000002',
+        event_kind: 'lab',
+        resource_key: 'physiology:digestive',
+        payload: { system: 'digestive', source: 'physiology-lab', kind: 'journey-complete', stagesVisited: 5, language: 'ar' },
+        occurred_at: '2026-01-15T10:00:00.000Z'
+      }]
+    }));
+  });
+  await page.goto('/index.html#student-space');
+  await page.locator('#gs-l-email').fill('student@fixture.invalid');
+  await page.locator('#gs-l-pwd').fill('fixture-password');
+  await page.locator('form[data-form="login"] button[type="submit"]').click();
+  await expect.poll(() => page.evaluate(() => window.StudentAccount?.getSyncStatus().phase)).toBe('ready');
+  const workspace = page.locator('#student-space-content');
+  await expect(workspace.locator('.gs-learning-platform')).toBeVisible();
+  await workspace.locator('.sp-nav [data-sp-route="labs"]').click();
+  const overview = workspace.locator('.sp-digital-labs');
+  await expect(overview).toContainText('1 / 8 وحدات مكتملة');
+  await expect(overview.locator('[data-lab-unit="physiology:digestive"]')).toHaveClass(/is-done/);
+});

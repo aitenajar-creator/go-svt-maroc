@@ -134,7 +134,7 @@
 
 - **الهوية الدراسية**: `profiles` + `student_academic_profiles` تحدد المستوى والمسلك، وهي المصدر الوحيد لتصفية الموارد والتقييمات. لا يُعتمد على metadata القابلة للتعديل من التسجيل.
 - **الفهرس الموحد للموارد**: يجمع `student-platform-catalog.json` (موارد المستودع) + `learning_resources` (موارد منشورة إدارياً) + `private_student_lessons` (دروس تفاعلية) + `site_content_items` (رفوعات مسموحة للتلاميذ). كل مورد له `type/level/tracks/language/path/progress_key`.
-- **التقدم**: `student_progress` يحفظ الإنجاز لكل `(student, content_key, content_type)`، و`student-space.js` يعيد بناء بيانات العرض المحلية منه. `student_learning_events` يسجل أحداث المختبر والتركيز خلال 30 يوماً.
+- **التقدم**: `student_progress` يحفظ الإنجاز لكل `(student, content_key, content_type)`، و`student-space.js` يعيد بناء بيانات العرض المحلية منه. `student_learning_events` يسجل أحداث المختبر والتركيز؛ صارت لوحة المختبرات تستعيد أحداث المختبر كلها (وليس آخر 30 يوماً فقط) لتبقى الإنجازات القديمة ظاهرة عبر الأجهزة، بينما تبقى أحداث التركيز محدودة بنافذة 30 يوماً.
 - **التقييم**: `learning_assessments` و`learning_attempts` للتقييمات الخادمية، وسجل الاختبارات المحلية في مساحة التلميذ، و`quiz_path` يربط الدرس بالتدريب.
 - **الأقسام**: إسناد الأستاذ في المدرسة الافتراضية (`school_teacher_assignments`) يصل إلى واجبات وموارد وتقويمات، وفضاء القسم في مساحة التلميذ يستهلك الجداول الرئيسية للقسم.
 - **المحتوى المهني**: موارد الأساتذة في مشروع المجتمع المستقل، ولا تعبر إلى مكتبة التلميذ إلا بقرار نشر صريح ومراجعة.
@@ -172,6 +172,7 @@
 | 20 | توحيد عرض إنجازات المختبرات الرقمية الخمسة في فضاء التلميذ مع استقبال الأحداث الحية بأمان، ومنع الكتابة القديمة فوق الغلاف الحديث، وإصلاح ترتيب تهيئة مختبر laboratory | وظيفي وتجربة، آمن | منفذ ومختبر |
 | 21 | احتساب إكمال التجارب الموجهة الثلاث في لوحة المختبرات ومساري بعد ثلاث حالات مختلفة صالحة لكل تجربة مع أزرار إعادة الفتح | وظيفي وتجربة، آمن | منفذ ومختبر |
 | 22 | استقرار استعادة الجلسة: معالجة `INITIAL_SESSION`، واستئناف آمن عند عودة الاتصال أو عودة الصفحة للمقدمة، ومهلة لقراءة الجلسة عند إعادة المحاولة | وصول وحسابات، آمن (Auth فقط دون تغيير RLS/Storage/Edge) | منفذ ومختبر |
+| 23 | الاحتفاظ بإنجازات المختبر عبر كل الفترات عند استعادة السجل السحابي مع إبقاء أحداث التركيز في نافذة 30 يوماً | وظيفي، آمن (قراءة فقط من العقد القائم) | منفذ ومختبر |
 
 ## 5. قيود السلامة والموافقات
 
@@ -223,3 +224,5 @@
 - التحقق النهائي للمرحلة 20: `npm test` 578/578 ناجح؛ Playwright لـ`learning-platform.spec.cjs` 8/8 ناجح؛ حراس `check-site.py` و`check-basic-accessibility.py` و`check-student-catalog.py` و`check-teacher-community-security.py` و`check-migration-rls.py` و`migration-plan.py --check` و`check-seo-indexing.py` ناجحة.
 - المرحلة 21 (استقرار استعادة الجلسة): أُضيف في `student-account.js` التعامل مع حدث `INITIAL_SESSION` لاستعادة الجلسة الصالحة، وربط استئناف الاستعادة عند أحداث `online` و`visibilitychange` بعد فشل تهيئة الجلسة الأولي مع حماية من التوازي وعدم اعتبار غياب الجلسة خروجاً، وجعل قراءة الجلسة في `refreshProfile` محدودة بمهلة `withAuthTimeout`. رُفعت نسخة `student-account.js` في `index.html`، وأُضيف اختباران في `tests/student-sync.test.cjs` يغطيان الاستعادة عبر `INITIAL_SESSION` والاستئناف عند عودة الصفحة للمقدمة، دون أي تغيير في قاعدة البيانات أو RLS أو Storage أو Edge Functions.
 - التحقق النهائي للمرحلة 21: `npm test` 580/580 ناجح؛ Playwright لـ`learning-platform.spec.cjs` 8/8 ناجح؛ حراس `check-site.py` و`check-basic-accessibility.py` و`check-student-catalog.py` و`check-teacher-community-security.py` و`check-migration-rls.py` و`migration-plan.py --check` و`check-seo-indexing.py` ناجحة.
+- المرحلة 22 (الاحتفاظ بإنجازات المختبر عبر الزمن): عُدّل `loadEvents` في `student-platform-store.js` ليقرأ أحداث المختبر (`event_kind='lab'`) كاملة للطالب مع إبقاء أحداث التركيز في نافذة 30 يوماً، حتى لا تختفي إنجازات المختبرات والتجارب الموجهة بعد 30 يوماً أو عند الدخول من جهاز آخر. أُضيف `retainEvents` الذي يحفظ حتى 1000 حدث مختبر و300 حدث آخر في النسخة المحلية بدل القطع عند 500 حدث، ورُفعت نسخة السكربت في `index.html`. أُضيف `tests/student-platform-event-retention.test.cjs` واختبار متصفح جديد، دون أي تغيير في قاعدة البيانات أو RLS أو Storage أو Edge Functions.
+- التحقق النهائي للمرحلة 22: `npm test` 581/581 ناجح؛ Playwright لـ`learning-platform.spec.cjs` 9/9 ناجح؛ حراس `check-site.py` و`check-basic-accessibility.py` و`check-student-catalog.py` و`check-teacher-community-security.py` و`check-migration-rls.py` و`migration-plan.py --check` و`check-seo-indexing.py` ناجحة.
