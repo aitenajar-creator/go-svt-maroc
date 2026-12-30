@@ -56,12 +56,17 @@
     publicationRequests.clear();
     favoriteResourceIds.clear();
     adminMembersById.clear();
+    adminSelectedMembers.clear();
     favoriteOffset = 0; favoriteHasMore = false;
     favoriteLoadRequest++; favoriteLoading = false; favoriteRefreshPending = false;
     ['tc-resource-grid','tc-my-resources','tc-favorites-grid','tc-admin-members','tc-admin-resources','tc-admin-activity'].forEach(id => {
       const node = $(id); if (node) node.replaceChildren();
     });
     if ($('tc-admin-members-summary')) $('tc-admin-members-summary').textContent = '';
+    const memberExportButton = $('tc-admin-members-export');
+    if (memberExportButton) { memberExportButton.disabled = false; memberExportButton.textContent = '⬇ تصدير الأعضاء CSV'; }
+    if ($('tc-admin-member-bulk-status')) $('tc-admin-member-bulk-status').textContent = '';
+    syncAdminMemberSelection();
     if ($('tc-member-dialog')?.open) $('tc-member-dialog').close();
     ['tc-admin-panel','tc-admin-tab','tc-dashboard'].forEach(id => { if ($(id)) $(id).hidden = true; });
     document.querySelectorAll('.tc-dashboard-tabs [data-panel]').forEach(tab => {
@@ -87,6 +92,8 @@
   let adminActivitySearchTimer = null;
   let libraryOffset = 0, libraryHasMore = false, libraryRequest = 0, libraryLoading = false, libraryRefreshPending = false, librarySearchTimer = null, mySearchTimer = null, myOffset = 0, myHasMore = false, myLoading = false, myRefreshPending = false, adminMembersLoading = false, adminResourcesLoading = false, adminMembersOffset = 0, adminResourcesOffset = 0, adminMembersMore = false, adminResourcesMore = false, adminMembersRefreshPending = false, adminResourcesRefreshPending = false, adminMemberSearchTimer = null, adminResourceSearchTimer = null, adminActivityOffset = 0, adminActivityMore = false, adminActivityLoading = false, adminActivityRefreshPending = false;
   const adminMembersById = new Map();
+  const adminSelectedMembers = new Set();
+  let adminMembersBulkBusy = false;
 
   function message(id, value, good) {
     const el = $(id); if (!el) return;
@@ -1305,6 +1312,8 @@
       if (loadMembers) {
         adminMembersOffset = 0; adminMembersMore = false;
         adminMembersById.clear();
+        adminSelectedMembers.clear();
+        if ($('tc-admin-member-bulk-status')) $('tc-admin-member-bulk-status').textContent = '';
         $('tc-admin-members').replaceChildren();
         if ($('tc-admin-members-summary')) $('tc-admin-members-summary').textContent = '';
       }
@@ -1368,7 +1377,7 @@
         adminMembersMore = memberPage.length === PAGE_SIZE;
         $('tc-admin-members').insertAdjacentHTML('beforeend', memberPage.map(m => {
           adminMembersById.set(m.user_id, m);
-          return '<div class="tc-admin-row"><span><b>' + escapeHtml(m.display_name) + '</b><br>' + escapeHtml(m.professional_title || m.school_name || memberStatusLabels[m.status] || m.status || '') + '</span><span class="tc-member-status is-' + escapeHtml(m.status || 'unknown') + '">' + escapeHtml(memberStatusLabels[m.status] || m.status || '') + '</span><span>' +
+          return '<div class="tc-admin-row"><label class="tc-admin-member-select"><input type="checkbox" data-select-member="' + escapeHtml(m.user_id) + '" aria-label="تحديد ' + escapeHtml(m.display_name || 'العضو') + '"' + (adminSelectedMembers.has(m.user_id) ? ' checked' : '') + '></label><span><b>' + escapeHtml(m.display_name) + '</b><br>' + escapeHtml(m.professional_title || m.school_name || memberStatusLabels[m.status] || m.status || '') + '</span><span class="tc-member-status is-' + escapeHtml(m.status || 'unknown') + '">' + escapeHtml(memberStatusLabels[m.status] || m.status || '') + '</span><span>' +
           '<button type="button" data-view-member="' + escapeHtml(m.user_id) + '">عرض الملف</button>' +
           (m.status !== 'approved' ? '<button data-approve-member="' + escapeHtml(m.user_id) + '">موافقة</button>' : '') +
           (m.status !== 'suspended' ? '<button class="reject" data-suspend-member="' + escapeHtml(m.user_id) + '">تعليق</button>' : '') + '</span></div>';
@@ -1383,6 +1392,7 @@
         }
       }
       $('tc-admin-members-more').hidden = !adminMembersMore;
+      syncAdminMemberSelection();
     }
     if (loadResources) {
       if (docs.error) {
@@ -2242,6 +2252,168 @@
       notifyAction('تعذر فتح المشاركة أو نسخ الرابط. يمكنك نسخ رابط الصفحة من شريط العنوان.', 'error');
     }
   }
+  function syncAdminMemberSelection() {
+    const memberList = $('tc-admin-members');
+    const boxes = memberList && typeof memberList.querySelectorAll === 'function'
+      ? memberList.querySelectorAll('[data-select-member]') : [];
+    const loadedIds = [...adminMembersById.keys()];
+    for (const id of [...adminSelectedMembers]) {
+      if (!adminMembersById.has(id)) adminSelectedMembers.delete(id);
+    }
+    boxes.forEach(box => {
+      if (box && box.dataset && box.dataset.selectMember) box.checked = adminSelectedMembers.has(box.dataset.selectMember);
+    });
+    const selectedCount = adminSelectedMembers.size;
+    const countLabel = $('tc-admin-member-selected-count');
+    if (countLabel) countLabel.textContent = selectedCount ? 'تم تحديد ' + selectedCount + ' عضواً' : 'لم يتم تحديد أي عضو';
+    const selectAll = $('tc-admin-member-select-all');
+    if (selectAll) {
+      selectAll.checked = loadedIds.length > 0 && loadedIds.every(id => adminSelectedMembers.has(id));
+      selectAll.indeterminate = !selectAll.checked && loadedIds.some(id => adminSelectedMembers.has(id));
+      selectAll.disabled = loadedIds.length === 0;
+    }
+    const approve = $('tc-admin-member-bulk-approve');
+    const suspend = $('tc-admin-member-bulk-suspend');
+    if (approve) approve.disabled = selectedCount === 0;
+    if (suspend) suspend.disabled = selectedCount === 0;
+  }
+  function handleMemberSelectionChange(e) {
+    const target = e && e.target;
+    if (!target) return;
+    if (target.id === 'tc-admin-member-select-all') {
+      if (target.checked) [...adminMembersById.keys()].forEach(id => adminSelectedMembers.add(id));
+      else adminSelectedMembers.clear();
+      syncAdminMemberSelection();
+      return;
+    }
+    const id = target.dataset && target.dataset.selectMember;
+    if (!id || !adminMembersById.has(id)) return;
+    if (target.checked) adminSelectedMembers.add(id);
+    else adminSelectedMembers.delete(id);
+    syncAdminMemberSelection();
+  }
+  async function updateSelectedMemberStatus(status) {
+    if (!isAdmin || !user || !['approved','suspended'].includes(status) || adminMembersBulkBusy) return;
+    const session = captureCommunitySession();
+    if (!communitySessionIsCurrent(session)) return;
+    const selected = [...adminSelectedMembers].filter(id => adminMembersById.has(id));
+    if (!selected.length) {
+      notifyAction('اختر عضواً واحداً على الأقل من القائمة المحمّلة.', 'error');
+      return;
+    }
+    const targets = selected.filter(id => adminMembersById.get(id).status !== status);
+    if (!targets.length) {
+      notifyAction('جميع الأعضاء المحددين في هذه الحالة بالفعل.', 'info');
+      return;
+    }
+    const statusLabel = memberStatusLabels[status] || status;
+    const confirmed = await confirmAction(
+      'سيتم تغيير حالة ' + targets.length + ' عضواً إلى «' + statusLabel + '». هل تريد المتابعة؟',
+      'تحديث جماعي لحالة الأعضاء',
+      tr('تأكيد')
+    );
+    if (!confirmed || !communitySessionIsCurrent(session)) return;
+    adminMembersBulkBusy = true;
+    const approveButton = $('tc-admin-member-bulk-approve');
+    const suspendButton = $('tc-admin-member-bulk-suspend');
+    const statusEl = $('tc-admin-member-bulk-status');
+    if (approveButton) approveButton.disabled = true;
+    if (suspendButton) suspendButton.disabled = true;
+    if (statusEl) statusEl.textContent = 'جارٍ تحديث حالة ' + targets.length + ' عضواً...';
+    try {
+      const updated = await client.from('teacher_community_members')
+        .update({status, updated_at:new Date().toISOString()})
+        .in('user_id', targets).select('user_id');
+      if (!communitySessionIsCurrent(session)) return;
+      if (updated.error) throw updated.error;
+      const changed = Array.isArray(updated.data) ? updated.data.length : 0;
+      if (!changed) throw new Error('لم تتغير حالة أي عضو؛ تحقق من صلاحيات الإدارة أو أعد تحميل القائمة.');
+      adminSelectedMembers.clear();
+      await loadAdmin();
+      if (!communitySessionIsCurrent(session)) return;
+      const partial = changed < targets.length;
+      if (statusEl) statusEl.textContent = partial
+        ? 'تم تحديث حالة ' + changed + ' عضواً فقط من أصل ' + targets.length + '؛ قد تكون صلاحيات بعض السجلات محدودة.'
+        : 'تم تحديث حالة ' + changed + ' عضواً بنجاح.';
+      notifyAction(statusEl ? statusEl.textContent : (partial ? 'تم تحديث جزء من الأعضاء المحددين.' : 'تم تحديث حالة الأعضاء المحددين.'), partial ? 'error' : 'success');
+    } catch (error) {
+      if (communitySessionIsCurrent(session)) {
+        const errorMessage = error && error.message ? error.message : 'تعذر تحديث حالة الأعضاء.';
+        if (statusEl) statusEl.textContent = errorMessage;
+        notifyAction(errorMessage, 'error');
+      }
+    } finally {
+      adminMembersBulkBusy = false;
+      if (communitySessionIsCurrent(session)) syncAdminMemberSelection();
+    }
+  }
+  async function exportAdminMembers() {
+    if (!isAdmin || !user) return;
+    const button = $('tc-admin-members-export');
+    const status = $('tc-admin-member-bulk-status');
+    if (!button || button.disabled) return;
+    const session = captureCommunitySession();
+    button.disabled = true;
+    button.textContent = 'جارٍ تجهيز الملف...';
+    if (status) status.textContent = 'جارٍ جمع الأعضاء المطابقين للفلاتر الحالية...';
+    try {
+      const rawSearch = ($('tc-admin-member-search')?.value || '').trim();
+      const search = rawSearch.replace(/[^\p{L}\p{N}\s_-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+      const rawStatus = $('tc-admin-member-status')?.value || 'all';
+      const statusFilter = ['pending','approved','suspended'].includes(rawStatus) ? rawStatus : 'all';
+      const rows = [];
+      const pageSize = 500;
+      for (let offset = 0; offset < 10000; offset += pageSize) {
+        let query = client.from('teacher_community_members')
+          .select('user_id,display_name,professional_title,school_name,city,region,status,created_at,is_profile_public');
+        if (search) {
+          const pattern = '%' + search + '%';
+          query = query.or('display_name.ilike.' + pattern + ',professional_title.ilike.' + pattern + ',school_name.ilike.' + pattern + ',city.ilike.' + pattern + ',region.ilike.' + pattern);
+        }
+        if (statusFilter !== 'all') query = query.eq('status', statusFilter);
+        const result = await query.order('created_at', {ascending:false})
+          .order('user_id', {ascending:false}).range(offset, offset + pageSize - 1);
+        if (!communitySessionIsCurrent(session)) return;
+        if (result.error) throw result.error;
+        const page = Array.isArray(result.data) ? result.data : [];
+        rows.push(...page);
+        if (page.length < pageSize) break;
+        if (offset + pageSize >= 10000) throw new Error('تجاوزت النتائج 10000 عضو. ضيّق البحث أو اختر حالة محددة ثم أعد التصدير.');
+      }
+      const header = ['الاسم الكامل','الصفة المهنية','المؤسسة','المدينة','الجهة','حالة العضوية','تاريخ الانضمام','الملف المهني عام'];
+      const lines = [header, ...rows.map(row => [
+        row.display_name || '',
+        row.professional_title || '',
+        row.school_name || '',
+        row.city || '',
+        row.region || '',
+        memberStatusLabels[row.status] || row.status || '',
+        row.created_at ? dateLabel(row.created_at) : '',
+        row.is_profile_public ? 'نعم' : 'لا'
+      ])];
+      const csv = '\uFEFF' + lines.map(line => line.map(csvCell).join(',')).join('\r\n');
+      const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'teacher-community-members-' + new Date().toISOString().slice(0,10) + '.csv';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      if (status) status.textContent = 'تم تجهيز ملف CSV ويحتوي على ' + rows.length + ' عضواً مطابقاً.';
+    } catch (error) {
+      if (communitySessionIsCurrent(session)) {
+        console.error('[Teacher community member export]', error);
+        if (status) status.textContent = error && error.message && error.message.startsWith('تجاوزت') ? error.message : 'تعذر تصدير قائمة الأعضاء.';
+      }
+    } finally {
+      if (communitySessionIsCurrent(session)) {
+        button.disabled = false;
+        button.textContent = '⬇ تصدير الأعضاء CSV';
+      }
+    }
+  }
   function wire() {
     function openUploadDialog() {
       if (!user) openAuth('login');
@@ -2346,6 +2518,11 @@
     });
     $('tc-resource-grid').addEventListener('click',resourceAction); $('tc-my-resources').addEventListener('click',resourceAction); $('tc-favorites-grid').addEventListener('click',resourceAction);
     $('tc-admin-members').addEventListener('click',handleAdminAction); $('tc-admin-resources').addEventListener('click',handleAdminAction);
+    $('tc-admin-members')?.addEventListener('change',handleMemberSelectionChange);
+    $('tc-admin-member-select-all')?.addEventListener('change',handleMemberSelectionChange);
+    $('tc-admin-member-bulk-approve')?.addEventListener('click',()=>updateSelectedMemberStatus('approved'));
+    $('tc-admin-member-bulk-suspend')?.addEventListener('click',()=>updateSelectedMemberStatus('suspended'));
+    $('tc-admin-members-export')?.addEventListener('click',exportAdminMembers);
     $('tc-admin-member-search')?.addEventListener('input',()=>{
       clearTimeout(adminMemberSearchTimer);
       adminMemberSearchTimer=setTimeout(()=>loadAdmin(true,'members'),300);

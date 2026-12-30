@@ -145,6 +145,13 @@
             <option value="suspended">معلق</option>
           </select>
           <button id="tc-admin-member-reset" class="tc-filter-reset" type="button">إعادة ضبط</button>
+        </div><div id="tc-admin-member-bulk" class="tc-admin-member-bulk">
+          <label class="tc-check"><input id="tc-admin-member-select-all" type="checkbox" disabled> تحديد المعروضين</label>
+          <span id="tc-admin-member-selected-count" class="tc-admin-member-count" role="status" aria-live="polite">لم يتم تحديد أي عضو</span>
+          <button id="tc-admin-member-bulk-approve" type="button" disabled>موافقة المحددين</button>
+          <button id="tc-admin-member-bulk-suspend" type="button" class="reject" disabled>تعليق المحددين</button>
+          <button id="tc-admin-members-export" type="button">⬇ تصدير الأعضاء CSV</button>
+          <p id="tc-admin-member-bulk-status" class="tc-admin-member-summary" role="status" aria-live="polite"></p>
         </div><p id="tc-admin-members-summary" class="tc-admin-member-summary" role="status" aria-live="polite"></p><div id="tc-admin-members"></div><button id="tc-admin-members-more" class="tc-ghost tc-load-more" type="button" hidden>تحميل المزيد من الأعضاء</button></div><div><h3>إدارة الموارد</h3><div class="tc-admin-resource-tools">
         <label class="tc-sr-only" for="tc-admin-resource-search">البحث في جميع الموارد</label>
         <input id="tc-admin-resource-search" type="search" placeholder="ابحث بالعنوان أو الوصف أو اسم الملف..." autocomplete="off">
@@ -177,7 +184,7 @@
   <script src="teacher-community-config.js?v=20261125-review1"></script>
   <script src="audit-reason-dialog.js?v=20261230-audit-dialog-v2"></script>
   <script src="auth-recovery.js?v=20261230-password-recovery-v1"></script>
-  <script src="teacher-community.js?v=20261230-admin-members-v1"></script>
+  <script src="teacher-community.js?v=20261230-admin-members-bulk-v1"></script>
   
   <style>
     .tc-invite{border:1px solid #cfe3d8;border-radius:12px;padding:10px 15px;background:#edf7f1;color:#17634f;font:700 13px Cairo,Arial,sans-serif;cursor:pointer;white-space:nowrap}

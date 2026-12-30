@@ -93,6 +93,175 @@ test('resource cards show publication state only for active own requests and off
   assert.doesNotMatch(html, /data-publication-withdraw/);
 });
 
+test('community admin bulk member tools are present and bulk writes stay session-guarded', () => {
+  const html = source('teacher-community.html');
+  const js = source('teacher-community.js');
+  for (const id of ['tc-admin-member-bulk','tc-admin-member-select-all','tc-admin-member-selected-count','tc-admin-member-bulk-approve','tc-admin-member-bulk-suspend','tc-admin-members-export','tc-admin-member-bulk-status']) {
+    assert.ok(html.includes('id="' + id + '"'), 'bulk member UI is missing ' + id);
+  }
+  assert.ok(js.includes('data-select-member'));
+  const bulk = between(js, '  async function updateSelectedMemberStatus(status)', '  async function exportAdminMembers()');
+  const request = bulk.indexOf("client.from('teacher_community_members')");
+  assert.ok(request >= 0);
+  assert.ok(bulk.lastIndexOf('communitySessionIsCurrent(session)', request) >= 0, 'session must be checked before bulk write');
+  assert.ok(bulk.indexOf('communitySessionIsCurrent(session)', request) > request, 'session must be rechecked after bulk write');
+  assert.ok(bulk.includes('confirmAction('), 'bulk action requires confirmation');
+  assert.ok(bulk.includes("in('user_id', targets).select('user_id')"), 'bulk action must be scoped to selected ids');
+  assert.ok(js.includes("$('tc-admin-members-export')?.addEventListener('click',exportAdminMembers)"));
+  assert.ok(js.includes("teacher-community-members-' + new Date().toISOString().slice(0,10) + '.csv'"));
+});
+
+test('member selection updates bulk controls and drops stale ids', () => {
+  const js = source('teacher-community.js');
+  const b = browser();
+  const list = node();
+  const boxA = node(); boxA.dataset.selectMember = 'm1';
+  const boxB = node(); boxB.dataset.selectMember = 'm2';
+  list.querySelectorAll = selector => selector === '[data-select-member]' ? [boxA, boxB] : [];
+  const selectAll = node(), count = node(), approve = node(), suspend = node();
+  selectAll.id = 'tc-admin-member-select-all';
+  const nodes = {
+    'tc-admin-members': list,
+    'tc-admin-member-select-all': selectAll,
+    'tc-admin-member-selected-count': count,
+    'tc-admin-member-bulk-approve': approve,
+    'tc-admin-member-bulk-suspend': suspend
+  };
+  b.context.$ = id => nodes[id] || null;
+  b.run("const adminMembersById = new Map([['m1',{user_id:'m1',status:'pending'}],['m2',{user_id:'m2',status:'pending'}]]);");
+  b.run("const adminSelectedMembers = new Set(['missing']);let adminMembersBulkBusy=false;");
+  b.run(between(js, '  function syncAdminMemberSelection()', '  async function updateSelectedMemberStatus(status)'));
+  b.context.syncAdminMemberSelection();
+  assert.equal(b.run("adminSelectedMembers.has('missing')"), false, 'unloaded ids must be pruned');
+  assert.equal(boxA.checked, false);
+  assert.equal(selectAll.disabled, false);
+  assert.equal(approve.disabled, true);
+
+  selectAll.checked = true;
+  b.context.handleMemberSelectionChange({ target: selectAll });
+  assert.equal(b.run('adminSelectedMembers.size'), 2);
+  assert.equal(boxA.checked, true);
+  assert.equal(boxB.checked, true);
+  assert.equal(count.textContent, 'تم تحديد 2 عضواً');
+  assert.equal(approve.disabled, false);
+  assert.equal(suspend.disabled, false);
+
+  boxA.checked = false;
+  b.context.handleMemberSelectionChange({ target: boxA });
+  assert.equal(b.run("adminSelectedMembers.has('m1')"), false);
+  assert.equal(b.run("adminSelectedMembers.has('m2')"), true);
+  assert.equal(selectAll.indeterminate, true);
+  assert.equal(count.textContent, 'تم تحديد 1 عضواً');
+
+  selectAll.checked = false;
+  b.context.handleMemberSelectionChange({ target: selectAll });
+  assert.equal(b.run('adminSelectedMembers.size'), 0);
+  assert.equal(count.textContent, 'لم يتم تحديد أي عضو');
+  assert.equal(approve.disabled, true);
+});
+
+test('bulk member status update confirms, excludes already-matching statuses and reloads admin lists', async () => {
+  const js = source('teacher-community.js');
+  const operations = [], notices = [], loads = [];
+  const b = browser({
+    isAdmin: true,
+    user: { id: 'admin-1' },
+    adminMembersById: new Map([
+      ['m1', { user_id: 'm1', status: 'pending' }],
+      ['m2', { user_id: 'm2', status: 'pending' }],
+      ['m3', { user_id: 'm3', status: 'approved' }]
+    ]),
+    adminSelectedMembers: new Set(['m1', 'm2', 'm3']),
+    adminMembersBulkBusy: false,
+    captureCommunitySession: () => ({ user: { id: 'admin-1' }, generation: 1 }),
+    communitySessionIsCurrent: () => true,
+    confirmAction: async (message, title, confirmLabel) => { notices.push({ confirm: { message, title, confirmLabel } }); return true; },
+    notifyAction: (message, tone) => notices.push({ message, tone }),
+    tr: value => value,
+    memberStatusLabels: { pending: 'قيد المراجعة', approved: 'مقبول', suspended: 'معلق' },
+    loadAdmin: async () => { loads.push('admin'); },
+    client: { from: table => { assert.equal(table, 'teacher_community_members'); return query({ data: [{ user_id: 'm1' }, { user_id: 'm2' }], error: null }, operations); } }
+  });
+  const statusEl = node(), approve = node(), suspend = node();
+  b.context.$ = id => ({ 'tc-admin-member-bulk-status': statusEl, 'tc-admin-member-bulk-approve': approve, 'tc-admin-member-bulk-suspend': suspend })[id] || null;
+  b.run(between(js, '  function syncAdminMemberSelection()', '  async function updateSelectedMemberStatus(status)'));
+  b.run(between(js, '  async function updateSelectedMemberStatus(status)', '  async function exportAdminMembers()'));
+  await b.context.updateSelectedMemberStatus('approved');
+  const update = operations.find(op => op[0] === 'update');
+  assert.ok(update, 'bulk update must be sent');
+  assert.equal(update[1].status, 'approved');
+  const inOp = operations.find(op => op[0] === 'in');
+  assert.equal(inOp[1], 'user_id');
+  assert.deepEqual(JSON.parse(JSON.stringify(inOp[2])), ['m1', 'm2'], 'already-approved members are excluded');
+  assert.ok(operations.some(op => op[0] === 'select' && op[1] === 'user_id'));
+  assert.equal(loads.length, 1);
+  assert.equal(b.run('adminSelectedMembers.size'), 0);
+  assert.equal(approve.disabled, true);
+  assert.match(statusEl.textContent, /تم تحديث حالة 2 عضواً بنجاح/);
+  assert.equal(notices.at(-1).tone, 'success');
+  assert.match(notices[0].confirm.message, /2 عضواً/);
+});
+
+test('admin member CSV export applies sanitized server filters and protects cells', async () => {
+  const js = source('teacher-community.js');
+  const operations = [], anchors = [], revoked = [];
+  let exportedBlob = null;
+  class FakeBlob {
+    constructor(parts, options) { this.parts = parts; this.type = options && options.type; this.text = parts.join(''); exportedBlob = this; }
+  }
+  const rows = [{
+    user_id: 'm1', display_name: '=SUM(A1:A2)', professional_title: 'أستاذة', school_name: 'ثانوية',
+    city: 'الرباط', region: 'الرباط-سلا', status: 'pending', created_at: '2026-12-01T00:00:00Z', is_profile_public: true
+  }];
+  const b = browser({
+    isAdmin: true,
+    user: { id: 'admin-1' },
+    captureCommunitySession: () => ({ user: { id: 'admin-1' }, generation: 1 }),
+    communitySessionIsCurrent: () => true,
+    memberStatusLabels: { pending: 'قيد المراجعة', approved: 'مقبول', suspended: 'معلق' },
+    dateLabel: value => String(value).slice(0, 10),
+    Blob: FakeBlob,
+    URL: { createObjectURL: () => 'blob:fixture', revokeObjectURL: url => revoked.push(url) },
+    setTimeout: fn => { fn(); return 1; },
+    clearTimeout: () => {},
+    client: {
+      from: table => {
+        assert.equal(table, 'teacher_community_members');
+        const q = query({ data: rows, error: null }, operations);
+        q.or = (...args) => { operations.push(['or', ...args]); return q; };
+        return q;
+      }
+    }
+  });
+  const search = node(); search.value = ' أستاذة = ';
+  const status = node(); status.value = 'pending';
+  const exportBtn = node(), bulkStatus = node();
+  b.context.$ = id => ({
+    'tc-admin-member-search': search, 'tc-admin-member-status': status,
+    'tc-admin-members-export': exportBtn, 'tc-admin-member-bulk-status': bulkStatus
+  })[id] || null;
+  b.context.document.createElement = tag => { const el = node(); el.tag = tag; if (tag === 'a') anchors.push(el); return el; };
+  b.run(between(js, '  function csvCell(value)', '  async function exportMyResources()'));
+  b.run(between(js, '  async function exportAdminMembers()', '  function wire()'));
+  await b.context.exportAdminMembers();
+  assert.ok(operations.some(op => op[0] === 'or' && op[1].includes('display_name.ilike.%أستاذة%')), 'search filter must be sanitized and sent server-side');
+  assert.ok(!operations.some(op => op[0] === 'or' && op[1].includes('=')), 'PostgREST filter characters must not pass through');
+  assert.ok(operations.some(op => op[0] === 'eq' && op[1] === 'status' && op[2] === 'pending'));
+  assert.ok(operations.some(op => op[0] === 'range' && op[1] === 0 && op[2] === 499));
+  assert.equal(exportBtn.disabled, false);
+  assert.equal(exportBtn.textContent, '⬇ تصدير الأعضاء CSV');
+  assert.match(bulkStatus.textContent, /1 عضواً/);
+  assert.equal(anchors.length, 1);
+  assert.equal(anchors[0].href, 'blob:fixture');
+  assert.match(anchors[0].download, /^teacher-community-members-\d{4}-\d{2}-\d{2}\.csv$/);
+  assert.equal(revoked.length, 1);
+  assert.ok(exportedBlob && exportedBlob.parts[0].charCodeAt(0) === 0xfeff, 'CSV must include a UTF-8 BOM');
+  assert.ok(exportedBlob.text.includes('الاسم الكامل'));
+  assert.ok(exportedBlob.text.includes('قيد المراجعة'));
+  assert.ok(exportedBlob.text.includes("'=SUM(A1:A2)"), 'formula-like cells must be neutralized');
+  assert.equal(exportedBlob.text.split('\r\n').length, 2);
+});
+
 test('publication requests hydrate per resource and ignore stale sessions', async () => {
   const js = source('teacher-community.js');
   const operations = [];

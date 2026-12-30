@@ -52,3 +52,21 @@ test('category pages keep the shared library focus while exposing workspace shor
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(overflow).toBe(false);
 });
+
+test('community admin bulk member toolbar stays usable on desktop and mobile', async ({ page }) => {
+  await page.route('**/*', route => new URL(route.request().url()).origin === 'http://127.0.0.1:8765' ? route.continue() : route.abort());
+  await page.setViewportSize({ width: 1365, height: 900 });
+  await page.goto('/teacher-community.html', { waitUntil: 'domcontentloaded' });
+  await page.locator('#tc-dashboard').evaluate(element => { element.hidden = false; });
+  await page.locator('#tc-admin-tab').evaluate(element => { element.hidden = false; });
+  await page.locator('#tc-admin-panel').evaluate(element => { element.hidden = false; });
+  await expect(page.locator('#tc-admin-member-bulk')).toBeVisible();
+  await expect(page.locator('#tc-admin-member-select-all')).toBeDisabled();
+  await expect(page.locator('#tc-admin-member-bulk-approve')).toBeDisabled();
+  await expect(page.locator('#tc-admin-members-export')).toBeVisible();
+  await expect(page.locator('#tc-admin-member-selected-count')).toHaveText('لم يتم تحديد أي عضو');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('#tc-admin-member-bulk')).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  expect(overflow).toBe(false);
+});
