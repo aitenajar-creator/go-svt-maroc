@@ -198,3 +198,19 @@ test('platform messaging opens only a thread already returned by the authenticat
  assert.match(page,/threads\.some\(t=>t\.thread_id===requestedThread\)/);
  assert.match(page,/gosvt_platform_contact_list_messages/);
 });
+
+test('platform messaging announces status changes and identifies the active thread accessibly',()=>{
+ const page=fs.readFileSync(path.join(root,'platform-messages.html'),'utf8');
+ for(const id of ['login-status','list-status','campaign-status','reply-status']){
+  assert.match(page,new RegExp(`id="${id}"[^>]*role="status"[^>]*aria-live="polite"`),`${id} must be a polite live status region`);
+ }
+ assert.match(page,/id="messages"[^>]*role="log"[^>]*aria-live="polite"/);
+ assert.match(page,/id="thread-view"[^>]*aria-labelledby="thread-title"/);
+ assert.match(page,/id="thread-title" tabindex="-1"/);
+ assert.match(page,/id="send-campaign"[^>]*type="button"/);
+ assert.match(page,/type="button" class="thread /);
+ assert.match(page,/aria-current="true"/);
+ assert.match(page,/const focused=document\.activeElement\?\.closest\?\.\('\[data-thread\]'\)/);
+ assert.match(page,/find\(b=>b\.dataset\.thread===focused\)/);
+ assert.match(page,/\$\('thread-title'\)\.focus\(\)/);
+});
