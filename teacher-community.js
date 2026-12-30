@@ -65,6 +65,8 @@
     ['tc-edit-form','tc-upload-form','tc-profile-form'].forEach(id => { const form = $(id); if (form) form.reset(); });
     const profileMessage = $('tc-profile-message');
     if (profileMessage) { profileMessage.textContent = ''; profileMessage.classList.remove('success'); }
+    const actionStatus = $('tc-action-status');
+    if (actionStatus) { actionStatus.textContent = ''; actionStatus.classList.remove('is-error','is-success'); }
     if ($('tc-password')) $('tc-password').value = '';
     if ($('tc-member-label')) $('tc-member-label').textContent = '';
   }
@@ -75,6 +77,18 @@
   function message(id, value, good) {
     const el = $(id); if (!el) return;
     el.textContent = value || ''; el.classList.toggle('success', !!good);
+  }
+  let actionStatusTimer = null;
+  function notifyAction(value, tone = 'info') {
+    const el = $('tc-action-status'); if (!el) return;
+    clearTimeout(actionStatusTimer);
+    el.textContent = value || '';
+    el.classList.toggle('is-error', tone === 'error');
+    el.classList.toggle('is-success', tone === 'success');
+    if (!value) return;
+    actionStatusTimer = setTimeout(() => {
+      if (el.textContent === value) { el.textContent = ''; el.classList.remove('is-error','is-success'); }
+    }, 9000);
   }
   function updateSelectedFileHint() {
     const input = $('tc-file');
@@ -1709,20 +1723,21 @@
         }
         throw saved.error;
       }
-      let publicationNotice = '';
+      let publicationNotice = '', publicationFailed = false;
       if ($('tc-file-public-consent') && $('tc-file-public-consent').checked) {
         const publication = await client.functions.invoke('teacher-publication', {
           body: { action: 'submit', resource_id: saved.data.id, consent: true }
         });
         if (publication.error || (publication.data && publication.data.error)) {
-          publicationNotice = ' تم حفظ المورد داخل المجتمع، لكن تعذر إرسال طلب النشر العام. يمكنك إعادة المحاولة لاحقاً.';
+          publicationNotice = 'تم حفظ المورد داخل المجتمع، لكن تعذر إرسال طلب النشر العام. يمكنك إعادة المحاولة لاحقاً.';
+          publicationFailed = true;
           console.warn('[Teacher publication request]', publication.error || publication.data.error);
         } else {
-          publicationNotice = ' تم إرسال طلب النشر العام، وسيبقى المورد خاصاً بالمجتمع إلى أن توافق الإدارة.';
+          publicationNotice = 'تم إرسال طلب النشر العام، وسيبقى المورد خاصاً بالمجتمع إلى أن توافق الإدارة.';
         }
       }
       $('tc-upload-form').reset(); updateSelectedFileHint(); $('tc-upload-dialog').close();
-      if (publicationNotice) window.alert(publicationNotice.trim());
+      if (publicationNotice) notifyAction(publicationNotice, publicationFailed ? 'error' : 'success');
       await Promise.all([loadLibrary(),loadMyResources(),isAdmin ? loadAdminActivity(true) : Promise.resolve()]);
     } catch(err) {
       if (communitySessionIsCurrent(session)) message('tc-upload-message',err.message || 'فشل رفع الملف.');
@@ -2069,7 +2084,7 @@
         await safelyDeleteResource(r);
         await Promise.all([loadAdmin(),loadLibrary(),loadMyResources(),loadAdminActivity(true)]);
       }
-    } catch(err) { alert(err.message || 'تعذر تنفيذ العملية.'); }
+    } catch(err) { notifyAction(err.message || 'تعذر تنفيذ العملية.', 'error'); }
     finally { if (b.isConnected) b.disabled = false; }
   }
   async function inviteFriends() {
@@ -2098,11 +2113,11 @@
         field.remove();
         if (!copied) throw new Error('تعذر نسخ الرابط تلقائياً.');
       }
-      alert('تم نسخ رابط مجتمع الأساتذة. يمكنك إرساله إلى زملائك.');
+      notifyAction('تم نسخ رابط مجتمع الأساتذة. يمكنك إرساله إلى زملائك.', 'success');
     } catch (error) {
       if (error && error.name === 'AbortError') return;
       console.warn('[Teacher community invite]', error);
-      alert('تعذر فتح المشاركة أو نسخ الرابط. يمكنك نسخ رابط الصفحة من شريط العنوان.');
+      notifyAction('تعذر فتح المشاركة أو نسخ الرابط. يمكنك نسخ رابط الصفحة من شريط العنوان.', 'error');
     }
   }
   function wire() {
@@ -2113,7 +2128,7 @@
     $('tc-profile-form').addEventListener('submit',handleProfileSave);
     $('tc-directory-search').addEventListener('input',()=>renderTeacherDirectory(teacherDirectoryRows));
     document.querySelectorAll('[data-auth-view]').forEach(b=>b.addEventListener('click',()=>{authView=b.dataset.authView;openAuth(authView);}));
-    $('tc-upload-open').addEventListener('click',()=>{if(!user)openAuth('login');else if(isAdmin || member?.status==='approved')$('tc-upload-dialog').showModal();else alert('طلب عضويتك قيد المراجعة.');});
+    $('tc-upload-open').addEventListener('click',()=>{if(!user)openAuth('login');else if(isAdmin || member?.status==='approved')$('tc-upload-dialog').showModal();else notifyAction('طلب عضويتك قيد المراجعة.');});
     $('tc-upload-form').addEventListener('submit',handleUpload);
     if ($('tc-admin-html-import-button')) $('tc-admin-html-import-button').addEventListener('click',handleAdminHtmlBatchUpload);
     if ($('tc-admin-html-reclassify-button')) $('tc-admin-html-reclassify-button').addEventListener('click',handleAdminHtmlReclassify);
@@ -2312,10 +2327,10 @@
           body: { action: 'withdraw', request_id: request.data.id }
         });
         if (result.error || (result.data && result.data.error)) throw result.error || new Error(result.data.error);
-        alert('تم سحب الموافقة وإيقاف إتاحة المورد في المكتبة العامة.');
+        notifyAction('تم سحب الموافقة وإيقاف إتاحة المورد في المكتبة العامة.', 'success');
       }
       if(isAdmin && (b.dataset.editResource || b.dataset.delete || b.dataset.toggleShare)) await loadAdminActivity(true);
-    } catch(err) { alert(err.message || 'تعذر تنفيذ العملية.'); }
+    } catch(err) { notifyAction(err.message || 'تعذر تنفيذ العملية.', 'error'); }
     finally { if (b.isConnected) b.disabled = false; }
   }
   async function init() {
