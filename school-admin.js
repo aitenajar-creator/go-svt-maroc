@@ -372,8 +372,16 @@ $('directory-list').addEventListener('click',async e=>{
  const next=button.dataset.memberAction;
  const name=button.dataset.memberName||'';
  const promptText=next==='suspended'?tr('هل تريد تعليق عضوية ','Voulez-vous suspendre le compte de ','Suspend membership for '):tr('هل تريد إعادة تفعيل عضوية ','Voulez-vous réactiver le compte de ','Reactivate membership for ');
- if(!window.confirm(promptText+name+'؟'))return;
- const reason=window.prompt(tr('اكتب سبب تغيير حالة العضوية (5 أحرف على الأقل):','Indiquez le motif du changement (5 caractères minimum) :','Enter the reason for this change (at least 5 characters):'));
+ const reason=await window.GOSVTAuditDialog.open({
+  title:next==='suspended'?tr('تعليق العضوية','Suspendre l’adhésion','Suspend membership'):tr('إعادة تفعيل العضوية','Réactiver l’adhésion','Reactivate membership'),
+  message:promptText+name,
+  label:tr('اكتب سبب تغيير حالة العضوية (5 أحرف على الأقل):','Indiquez le motif du changement (5 caractères minimum) :','Enter the reason for this change (at least 5 characters):'),
+  confirmLabel:next==='suspended'?tr('تعليق','Suspendre','Suspend'):tr('إعادة تفعيل','Réactiver','Reactivate'),
+  cancelLabel:tr('إلغاء','Annuler','Cancel'),
+  minLength:5,
+  maxLength:500,
+  errorMessage:tr('يجب أن يتراوح السبب بين 5 و500 حرف.','Le motif doit contenir entre 5 et 500 caractères.','The reason must be between 5 and 500 characters.')
+ });
  if(reason===null)return;
  const cleanReason=reason.trim();
  if(cleanReason.length<5||cleanReason.length>500){say(tr('يجب أن يتراوح السبب بين 5 و500 حرف.','Le motif doit contenir entre 5 et 500 caractères.','The reason must be between 5 and 500 characters.'));return;}

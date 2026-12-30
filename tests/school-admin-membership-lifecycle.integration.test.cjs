@@ -116,5 +116,6 @@ test('membership lifecycle UI and migration preserve the existing school registr
  assert.match(sql,/as \$audit_guard\$/);
  assert.match(sql,/before update or delete on public\.school_membership_audit_events/i);
  assert.match(ui,/gosvt_school_admin_set_member_status/);
- assert.match(ui,/window\.prompt/);
+ assert.match(ui,/window\.GOSVTAuditDialog\.open/);
+ assert.doesNotMatch(ui,/window\.prompt/);
 });

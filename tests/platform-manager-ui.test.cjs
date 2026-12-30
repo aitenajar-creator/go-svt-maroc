@@ -108,8 +108,11 @@ test('school lifecycle controls are delegated separately and require confirmatio
   assert.match(html, /data-lang-fr=.*suspendre les établissements avec motif documenté/is);
   assert.match(html, /data-lang-en=.*Activate or suspend institutions with a documented reason/is);
   assert.match(js, /permissions\.includes\('schools\.manage'\)/);
-  assert.match(js, /window\.confirm\(confirmation\)/);
-  assert.match(js, /window\.prompt\(t\('schoolStatusReason'\)\)/);
+  assert.match(js, /window\.GOSVTAuditDialog\.open\(/);
+  assert.match(js, /schoolStatusReason/);
+  assert.match(js, /minLength: 20/);
+  assert.match(html, /audit-reason-dialog\.js/);
+  assert.doesNotMatch(js, /window\.prompt/);
   assert.match(js, /reason\.trim\(\)\.length < 20/);
   assert.match(js, /gosvt_platform_set_school_status/);
   assert.match(js, /canReadSchools\(\)/);
