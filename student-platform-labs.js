@@ -26,6 +26,17 @@
       if(id==='soil') return D.soil(values.sand);
       return {rate:D.photosynthesis(values.light,values.co2,values.temperature)};
     }
+    function boundedInt(value,min,max){const number=Number(value);return Number.isFinite(number)?Math.min(max,Math.max(min,Math.round(number))):null;}
+    function signatureOf(parameters) {
+      if(!parameters||typeof parameters!=='object'||Array.isArray(parameters))return null;
+      if(id==='genetics'){const mother=String(parameters.mother||''),father=String(parameters.father||'');return ['AA','Aa','aa'].includes(mother)&&['AA','Aa','aa'].includes(father)?mother+'|'+father:null;}
+      if(id==='soil'){const sand=boundedInt(parameters.sand,0,100);return sand===null?null:String(sand);}
+      const light=boundedInt(parameters.light,0,100),co2=boundedInt(parameters.co2,0,1200),temperature=boundedInt(parameters.temperature,0,50);
+      return light===null||co2===null||temperature===null?null:[light,co2,temperature].join('|');
+    }
+    function distinctSignatures() {
+      return new Set(records.map(event=>signatureOf(event.payload&&event.payload.parameters)).filter(Boolean));
+    }
     function draw() {
       trial=calculate();
       root.querySelectorAll('[data-lab-value]').forEach(el=>{const key=el.dataset.labValue;el.textContent=values[key]+(key==='temperature'?' °C':key==='co2'?' ppm':key==='sand'?' %':'');});
@@ -36,7 +47,13 @@
         const points=Array.from({length:21},(_,i)=>[25+i*11,145-D.photosynthesis(i*5,values.co2,values.temperature)]);
         display.innerHTML='<svg viewBox="0 0 275 175" role="img" aria-label="استجابة نموذج التركيب الضوئي لشدة الإضاءة"><path d="M25 20v125h235" fill="none" stroke="#dce5cf"/><path d="'+points.map((p,i)=>(i?'L':'M')+p.join(' ')).join(' ')+'" fill="none" stroke="#7b9d57" stroke-width="3"/><circle cx="'+(25+Number(values.light)*2.2)+'" cy="'+(145-trial.rate)+'" r="5" fill="#497237" stroke="#fff" stroke-width="2"/><text x="140" y="170" text-anchor="middle" font-size="10" fill="#8a9978">شدة الإضاءة النسبية</text></svg><div class="sp-lab-value">'+trial.rate+'</div><small class="sp-lab-unit">مؤشر الاستجابة النسبية</small>';
       }
-      root.querySelector('[data-lab-record]').disabled=JSON.stringify(values)===lastSignature;
+      const button=root.querySelector('[data-lab-record]');
+      const signature=JSON.stringify(values);
+      const duplicate=distinctSignatures().has(signatureOf(values));
+      button.disabled=signature===lastSignature||duplicate;
+      const status=root.querySelector('[data-lab-status]');
+      if(duplicate&&signature!==lastSignature)status.textContent='هذه الحالة موجودة في الدفتر؛ غيّر أحد العوامل لتسجيل حالة مختلفة.';
+      else if(!button.disabled)status.textContent='';
     }
     function row(event) {
       const p=event.payload&&event.payload.parameters||{};
@@ -50,20 +67,22 @@
     const headers=id==='genetics'?['التزاوج','الصفة السائدة','الصفة المتنحية']:id==='soil'?['الرمل','مؤشر النفاذية','مؤشر الاحتفاظ']:['الإضاءة','CO₂ المفترض','الحرارة','الاستجابة'];
     function renderTable() {
       const rows=records.map(row).filter(Boolean);
+      const distinctCount=distinctSignatures().size;
       root.querySelector('[data-lab-table]').innerHTML=rows.length?'<table class="sp-table"><thead><tr><th>الحالة</th>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.slice(-10).map((x,i)=>'<tr><td>'+ (i+1)+'</td>'+x.map(v=>'<td>'+D.esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'<div class="sp-empty"><p>غيّر أحد المتغيرات وسجّل أول حالة. لن نملأ الجدول بقياسات وهمية.</p></div>';
-      root.querySelector('[data-lab-conclusion]').innerHTML='<strong>03 · ابنِ استنتاجك</strong>'+(rows.length>=3?(id==='genetics'?'قارن نسب AA وAa وaa. هل تميّز بين النمط الوراثي والصفة الظاهرة؟ تحقّق من التزاوج Aa × Aa لتفسير النسبة 3:1.':id==='soil'?'أي الخليطين يعطي مؤشر نفاذية أكبر؟ لا تعمم أرقام النموذج على تربة حقيقية؛ فكّر أيضًا في البنية والمادة العضوية.':'قارن حالات تغيّر فيها عامل واحد فقط. لاحظ أن رفع الإضاءة لا يضمن ارتفاعًا مماثلًا عندما يصبح عامل آخر محدِّدًا.'):'تحتاج إلى '+Math.max(0,3-rows.length)+' حالات إضافية للمقارنة. اكتب تفسيرًا يميز بين النتيجة وافتراضات النموذج.');
+      root.querySelector('[data-lab-conclusion]').innerHTML='<strong>03 · ابنِ استنتاجك</strong>'+(distinctCount>=3?(id==='genetics'?'قارن نسب AA وAa وaa. هل تميّز بين النمط الوراثي والصفة الظاهرة؟ تحقّق من التزاوج Aa × Aa لتفسير النسبة 3:1.':id==='soil'?'أي الخليطين يعطي مؤشر نفاذية أكبر؟ لا تعمم أرقام النموذج على تربة حقيقية؛ فكّر أيضًا في البنية والمادة العضوية.':'قارن حالات تغيّر فيها عامل واحد فقط. لاحظ أن رفع الإضاءة لا يضمن ارتفاعًا مماثلًا عندما يصبح عامل آخر محدِّدًا.'):'لديك '+distinctCount+' من 3 حالات مختلفة؛ تحتاج إلى '+(3-distinctCount)+' حالة إضافية للمقارنة. اكتب تفسيرًا يميز بين النتيجة وافتراضات النموذج.');
     }
     async function record() {
       const button=root.querySelector('[data-lab-record]');button.disabled=true;
       try{
         const signature=JSON.stringify(values);
         if(signature===lastSignature)return;
+        if(distinctSignatures().has(signatureOf(values))){if(active)root.querySelector('[data-lab-status]').textContent='هذه الحالة موجودة في الدفتر؛ غيّر أحد العوامل لتسجيل حالة مختلفة.';return;}
         const event=await onRecord({event_kind:'lab',resource_key:'lab:'+id,payload:{parameters:{...values},result:calculate(),model:'illustrative-v1'}});
         if(!active)return;
         records.push(event);lastSignature=signature;renderTable();
-        root.querySelector('[data-lab-status]').textContent='حُفظت الحالة في دفتر التجربة على هذا الجهاز.';
+        root.querySelector('[data-lab-status]').textContent='حُفظت الحالة في دفتر التجربة على هذا الجهاز. ('+distinctSignatures().size+' / 3 حالات مختلفة)';
       }catch(error){if(active)root.querySelector('[data-lab-status]').textContent=error.message||'تعذر حفظ الحالة.';}
-      finally{if(active)button.disabled=JSON.stringify(values)===lastSignature;}
+      finally{if(active)button.disabled=JSON.stringify(values)===lastSignature||distinctSignatures().has(signatureOf(values));}
     }
     function input(event){const key=event.target.dataset.labControl;if(!key)return;values[key]=id==='genetics'?event.target.value:Number(event.target.value);draw();}
     function click(event){if(event.target.closest('[data-lab-record]'))record();if(event.target.closest('[data-lab-export]')){

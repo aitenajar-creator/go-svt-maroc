@@ -366,6 +366,11 @@ test('guided experiment completion is counted after three distinct trials and su
   await expect(record).toBeEnabled();
   await record.click();
   await expect(rows).toHaveCount(2);
+  await dialog.locator('#sp-lab-father').selectOption('Aa');
+  await expect(record).toBeDisabled();
+  await expect(rows).toHaveCount(2);
+  await expect(overview).toContainText('0 / 8 وحدات مكتملة');
+  await dialog.locator('#sp-lab-father').selectOption('AA');
   await dialog.locator('#sp-lab-mother').selectOption('aa');
   await expect(record).toBeEnabled();
   await record.click();
