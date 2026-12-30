@@ -134,6 +134,10 @@
     LABS.forEach(lab => lab.items.forEach(item => {
       summary[item.key] = { completed: false, bestScore: null, bestTotal: null, trials: 0, checkAttempted: false, checkPassed: false };
     }));
+    const catalog = window.GoSVTLaboratoryCatalog;
+    if (catalog && Array.isArray(catalog.stations)) catalog.stations.forEach(station => {
+      summary['laboratory:' + station.id] = { completed: false };
+    });
     return summary;
   }
   function stationIdFrom(event) {
@@ -235,6 +239,10 @@
     });
     const stationCount = stationTotal();
     const visited = Math.min(stationCount, stationIds.size);
+    const catalog = window.GoSVTLaboratoryCatalog;
+    if (catalog && Array.isArray(catalog.stations)) catalog.stations.forEach(station => {
+      summary['laboratory:' + station.id].completed = stationIds.has(station.id);
+    });
     summary['laboratory:stations'] = { completed: visited >= stationCount, visited, total: stationCount };
     return summary;
   }
@@ -304,6 +312,15 @@
     });
     return matches.sort((a, b) => Number(b.kind === 'guided') - Number(a.kind === 'guided'));
   }
+  function stationsForResource(resource) {
+    if (!resource || !['cours', 'private', 'resumes', 'exercices'].includes(resource.type)) return [];
+    const catalog = window.GoSVTLaboratoryCatalog;
+    if (!catalog || !Array.isArray(catalog.stations)) return [];
+    const level = resource.level || resource.study_level;
+    return catalog.stations
+      .filter(station => station.query && (!level || station.level === level) && matchesResource(resource, station.query))
+      .map(station => ({ key: 'laboratory:' + station.id, id: station.id, title: station.title }));
+  }
   function renderLabLinks(resource, options) {
     const labs = labsForResource(resource);
     if (!labs.length) return '';
@@ -348,5 +365,5 @@
         : '<button type="button" class="sp-button" data-sp-action="lab" data-id="' + lab.items[0].actionId + '">' + escapeHtml(lab.shortTitle) + '</button>').join('') + '</div>' +
       '</section>';
   }
-  window.GoSVTPlatformLabOverview = Object.freeze({ labs: LABS, summarize, buildRelated, labsForResource, renderLabLinks, renderOverview, renderProgress });
+  window.GoSVTPlatformLabOverview = Object.freeze({ labs: LABS, summarize, buildRelated, labsForResource, stationsForResource, renderLabLinks, renderOverview, renderProgress });
 })();

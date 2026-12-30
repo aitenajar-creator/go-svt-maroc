@@ -22,9 +22,9 @@ test('student space loads the lab overview covering digital labs and guided expe
   assert.match(html, /student-platform-domain\.js\?v=20261230-enzyme-lab-v1/);
   assert.match(html, /student-platform-store\.js\?v=20261230-enzyme-lab-v1/);
   assert.match(html, /student-platform-labs\.js\?v=20261230-enzyme-lab-v1/);
-  assert.match(html, /student-platform-lab-overview\.js\?v=20261230-enzyme-lab-v1/);
+  assert.match(html, /student-platform-lab-overview\.js\?v=20261230-mastery-coverage-v1/);
   assert.match(html, /student-platform\.css\?v=20261230-insights-v1/);
-  assert.match(html, /student-platform\.js\?v=20261230-focused-review-v1/);
+  assert.match(html, /student-platform\.js\?v=20261230-mastery-coverage-v1/);
   const css = fs.readFileSync(path.join(root, 'student-platform.css'), 'utf8');
   assert.ok(css.includes('.sp-digital-lab-grid'));
   assert.ok(css.includes('.sp-digital-progress-list'));
@@ -208,6 +208,8 @@ test('laboratory station completions are summarized and shown with the digital l
   assert.equal(summary['laboratory:stations'].visited, 1);
   assert.equal(summary['laboratory:stations'].total, 21);
   assert.equal(summary['laboratory:stations'].completed, false);
+  assert.equal(summary['laboratory:enzyme-factors-lab'].completed, true);
+  assert.equal(summary['laboratory:microscope-lab'].completed, false);
   const html = overview.renderOverview(events);
   assert.ok(html.includes('data-lab-stations-summary'));
   assert.ok(html.includes('href="/laboratory.html"'));
@@ -215,6 +217,21 @@ test('laboratory station completions are summarized and shown with the digital l
   const progress = overview.renderProgress(events);
   assert.ok(progress.includes('data-lab-stations-progress'));
   assert.ok(progress.includes('1 / 21 محطة منجزة'));
+});
+
+test('stationsForResource matches station queries within the resource level', () => {
+  const overview = loadOverview({ catalog: true });
+  const enzyme = overview.stationsForResource({ id: 'e1', type: 'cours', level: '2BAC', title: 'التفاعلات المسؤولة عن تحرير الطاقة' });
+  assert.equal(enzyme.map(item => item.key).join(','), 'laboratory:enzyme-lab,laboratory:enzyme-factors-lab');
+  assert.ok(enzyme[0].title.includes('الإنزيمات'));
+  const genetics = overview.stationsForResource({ id: 'g1', type: 'resumes', level: '2BAC', title: 'طبيعة الخبر الوراثي وآلية تعبيره' });
+  assert.equal(genetics.map(item => item.id).join(','), 'dna-pairing-lab,transcription-lab,genetics-lab');
+  const photo = overview.stationsForResource({ id: 'p1', type: 'cours', level: '1BAC', title: 'تحويل الطاقة الضوئية وتركيب المادة العضوية' });
+  assert.equal(photo.map(item => item.id).join(','), 'photosynthesis-lab');
+  assert.equal(overview.stationsForResource({ id: 'p2', type: 'cours', level: '2BAC', title: 'تحويل الطاقة الضوئية وتركيب المادة العضوية' }).length, 0);
+  assert.equal(overview.stationsForResource({ id: 'q1', type: 'quiz', level: '2BAC', title: 'التفاعلات' }).length, 0);
+  assert.equal(overview.stationsForResource({ id: 'm1', type: 'cours', level: '2BAC', title: 'دور العضلة الهيكلية في تحويل الطاقة' }).length, 0);
+  assert.equal(overview.stationsForResource(null).length, 0);
 });
 
 test('resources link back to matching digital lab units', () => {

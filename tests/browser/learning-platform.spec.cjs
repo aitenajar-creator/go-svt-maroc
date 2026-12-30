@@ -198,6 +198,51 @@ test('progress view shows an evidence-based mastery map for lessons, practice an
   await expect(energy).toContainText('اختبر فهمك بتدريب قصير مرتبط بالدرس');
 });
 
+test('mastery map includes interactive private lessons and completed lab station evidence', async ({ page }) => {
+  await prepare(page);
+  await page.goto('/offline.html');
+  await page.evaluate(() => {
+    localStorage.setItem('gosvt-learning-fixture-v1', JSON.stringify({
+      assessments: [], questions: [], attempts: [],
+      events: [{
+        id: '44444444-4444-4444-8444-444444444470',
+        student_id: '20000000-0000-4000-8000-000000000002',
+        event_kind: 'lab',
+        resource_key: 'laboratory:enzyme-factors-lab',
+        payload: { station: 'enzyme-factors-lab', source: 'laboratory', kind: 'station-completion' },
+        occurred_at: new Date().toISOString()
+      }],
+      privateLessons: [{
+        id: '30000000-0000-4000-8000-000000000001',
+        title: 'التفاعلات المسؤولة عن تحرير الطاقة: نسخة تفاعلية',
+        description: 'درس تفاعلي تجريبي داخل مسار التلميذ.',
+        study_level: '2BAC',
+        study_track: '2BACSVT',
+        language: 'ar',
+        is_published: true
+      }]
+    }));
+  });
+  await page.goto('/index.html#student-space');
+  await page.locator('#gs-l-email').fill('student@fixture.invalid');
+  await page.locator('#gs-l-pwd').fill('fixture-password');
+  await page.locator('form[data-form="login"] button[type="submit"]').click();
+  await expect.poll(() => page.evaluate(() => window.StudentAccount?.getSyncStatus().phase)).toBe('ready');
+  const workspace = page.locator('#student-space-content');
+  await expect(workspace.locator('.gs-learning-platform')).toBeVisible();
+  await workspace.locator('.sp-nav [data-sp-route="progress"]').click();
+
+  const panel = workspace.locator('.sp-mastery-panel');
+  await expect(panel.locator('[data-mastery-course]')).toHaveCount(3);
+  const energy = panel.locator('[data-mastery-course]:not([data-mastery-course^="private-lesson:"])').filter({ hasText: 'التفاعلات المسؤولة عن تحرير الطاقة' });
+  await expect(energy).toHaveAttribute('data-mastery-state', 'in-progress');
+  await expect(energy).toContainText('المختبر: 1 من 3 وحدة مكتملة');
+  const privateLesson = panel.locator('[data-mastery-course="private-lesson:30000000-0000-4000-8000-000000000001"]');
+  await expect(privateLesson).toBeVisible();
+  await expect(privateLesson).toContainText('التفاعلات المسؤولة عن تحرير الطاقة: نسخة تفاعلية');
+  await expect(privateLesson).toContainText('المختبر: 1 من 3 وحدة مكتملة');
+});
+
 test('finishing practice with unanswered questions uses the shared confirmation dialog', async ({ page }) => {
   await prepare(page);
   await page.goto('/index.html#student-space');

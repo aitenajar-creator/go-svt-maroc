@@ -7,7 +7,7 @@ module.exports = function installLearningFixture() {
   const ADMIN = { id: '10000000-0000-4000-8000-000000000001', email: 'admin@fixture.invalid', user_metadata: { display_name: 'Fixture Admin' } };
   const STUDENT = { id: '20000000-0000-4000-8000-000000000002', email: 'student@fixture.invalid', user_metadata: { display_name: 'Fixture Student' } };
   const TRACKS = { TC: ['TCS', 'TCL'], '1BAC': ['1BACSE', '1BACSM', '1BACL'], '2BAC': ['2BACSVT', '2BACSP', '2BACSM'] };
-  const fresh = () => ({ assessments: [], questions: [], attempts: [], events: [] });
+  const fresh = () => ({ assessments: [], questions: [], attempts: [], events: [], privateLessons: [] });
   function read() {
     try { return JSON.parse(localStorage.getItem(KEY)) || fresh(); }
     catch (_) { return fresh(); }
@@ -43,6 +43,7 @@ module.exports = function installLearningFixture() {
     if (table === 'learning_questions') return user?.id === ADMIN.id ? db.questions : [];
     if (table === 'learning_attempts') return db.attempts.filter(row => user?.id === ADMIN.id || row.student_id === user?.id);
     if (table === 'student_learning_events') return user ? (db.events || []).filter(row => row.student_id === user.id) : [];
+    if (table === 'private_student_lessons') return user?.id === STUDENT.id ? (db.privateLessons || []) : [];
     return [];
   }
   function cleanAnswers(attempt, answers) {
