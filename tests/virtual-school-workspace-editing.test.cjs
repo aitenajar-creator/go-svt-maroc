@@ -76,6 +76,35 @@ test('partial attendance save keeps going, reports saved and failed rows, and ma
   assert.match(messages[messages.length-1],/تعذر حفظ 1 حالة/);
 });
 
+test('partial score save keeps going, reports saved and failed rows, and restores failed input after reload',async()=>{
+  const log=[],messages=[];
+  const rowFor=(student,value,feedback)=>{const row=node();row.dataset.student=student;const scoreInput={value:String(value)},feedbackInput={value:feedback};row.inputs={scoreInput,feedbackInput};row.querySelector=sel=>sel==='.ts-score-value'?scoreInput:sel==='.ts-score-feedback'?feedbackInput:sel==='strong'?{textContent:student}:null;return row;};
+  let loadCalls=0,openCalls=0;
+  const rows=[rowFor('stu-a','15','جيد'),rowFor('stu-b','12','يحتاج دعماً'),rowFor('stu-c','','')];
+  const b=browser({
+    assignmentLoadRequest:1,
+    isCurrentAssignment:()=>true,
+    msg:(text)=>messages.push(text),
+    loadAssessments:async()=>{loadCalls++;},
+    openScores:async()=>{openCalls++;rows.forEach(row=>{row.inputs.scoreInput.value='';row.inputs.feedbackInput.value='';});},
+    state:{assignment:{id:'assign-1',school_id:'s1',class_id:'c1'},activeAssessment:{id:'assess-1',teacher_assignment_id:'assign-1',school_id:'s1',class_id:'c1',max_score:20},user:{id:'teacher-1'}},
+    client:{from:()=>query(operations=>{const upsert=operations.find(op=>op[0]==='upsert');if(upsert){log.push(upsert[1].student_id);if(upsert[1].student_id==='stu-b')return {data:null,error:new Error('Fixture failure')};}return {data:null,error:null};})}
+  });
+  const $=bindDollar(b);$('ts-score-rows').querySelectorAll=()=>rows;
+  b.run(between(source('teacher-school.js'),'async function saveScores(','async function publish('));
+  await b.context.saveScores();
+  assert.deepEqual(log,['stu-a','stu-b'],'filled learners are attempted even after one row fails');
+  assert.equal(loadCalls,1);
+  assert.equal(openCalls,1);
+  assert.equal(rows[0].classList.contains('has-error'),false);
+  assert.equal(rows[1].classList.contains('has-error'),true);
+  assert.ok(rows[1].children.some(child=>child.className==='ts-score-error'));
+  assert.equal(rows[1].inputs.scoreInput.value,'12','failed score input is restored after reload');
+  assert.equal(rows[1].inputs.feedbackInput.value,'يحتاج دعماً');
+  assert.match(messages[messages.length-1],/تم حفظ 1 نقطة/);
+  assert.match(messages[messages.length-1],/تعذر حفظ 1 نقطة/);
+});
+
 test('lesson plans can be edited in place with assignment scope and still insert new plans intact',async()=>{
   const ops=[],messages=[];
   const plan={id:'plan-1',teacher_assignment_id:'assign-1',title:'خطة',lesson_topic:'محور',learning_objectives:'أهداف',prerequisites:'مكتسبات',learning_situation:'وضعية',lesson_steps:'مراحل',didactic_materials:'وسائل',assessment_method:'تقويم',updated_at:'2026-12-01T00:00:00Z'};

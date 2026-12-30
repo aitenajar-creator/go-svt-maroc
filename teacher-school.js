@@ -198,7 +198,48 @@ function editAssessment(id){const item=state.assessments.find(x=>x.id===id);if(!
 async function deleteAssessment(id){const item=state.assessments.find(x=>x.id===id),a=state.assignment;if(!item||!a||item.teacher_assignment_id!==a.id)return;if(!await confirmDialog('هل تريد حذف هذا التقويم؟ سيتم حذف جميع النقط والتغذية الراجعة المرتبطة به نهائياً.','تأكيد الحذف','حذف'))return;const {error}=await client.from('school_assessments').delete().eq('id',id).eq('school_id',a.school_id).eq('class_id',a.class_id).eq('teacher_assignment_id',a.id);if(error)throw error;if(editingAssessmentId===id)cancelAssessmentEdit();if(state.activeAssessment?.id===id){state.activeAssessment=null;state.scores=[];$('ts-score-editor').hidden=true;}await loadAssessments();msg('تم حذف التقويم ونقطه.');}
 function resetEditingForms(){cancelLessonPlanEdit();cancelHomeworkEdit();cancelAssessmentEdit();cancelResourceEdit();}
 async function openScores(id){const assessment=state.assessments.find(x=>x.id===id),a=state.assignment,requestId=assignmentLoadRequest,detailId=++scoreDetailRequest;if(!assessment||!a||assessment.teacher_assignment_id!==a.id)return;const {data,error}=await client.from('school_assessment_scores').select('student_id,score,feedback').eq('assessment_id',id).eq('school_id',assessment.school_id).eq('class_id',assessment.class_id);if(!isCurrentAssignment(a,requestId)||detailId!==scoreDetailRequest||!state.assessments.some(x=>x.id===id))return;if(error)throw error;state.activeAssessment=assessment;state.scores=data||[];$('ts-score-editor').hidden=false;$('ts-score-title').textContent='النقط: '+assessment.title;$('ts-score-subtitle').textContent='السقف الأعلى: '+assessment.max_score+' · اترك الخانة فارغة إذا لم يصحح العمل بعد.';$('ts-score-rows').innerHTML=state.students.map(s=>{const score=state.scores.find(x=>x.student_id===s.student_id);return '<div class="ts-score-row" data-student="'+s.student_id+'"><div><strong>'+esc(s.profile?.display_name||'تلميذ')+'</strong><small>'+esc(s.student_id)+'</small></div><input class="ts-score-value" type="number" min="0" max="'+assessment.max_score+'" step=".01" placeholder="—" value="'+(score?esc(score.score):'')+'"><input class="ts-score-feedback" maxlength="1500" placeholder="تغذية راجعة (اختياري)" value="'+esc(score?.feedback||'')+'"></div>';}).join('');$('ts-score-editor').scrollIntoView({behavior:'smooth',block:'start'});}
-async function saveScores(){const a=state.assignment,assessment=state.activeAssessment,requestId=assignmentLoadRequest;if(!assessment)throw new Error('اختر تقويماً أولاً.');if(!a||assessment.teacher_assignment_id!==a.id)throw new Error('التقويم لا ينتمي إلى الإسناد النشط. أعد اختياره قبل حفظ النقط.');const rows=[...$('ts-score-rows').querySelectorAll('[data-student]')];for(const el of rows){const raw=el.querySelector('.ts-score-value').value;if(raw==='')continue;const score=Number(raw);if(!Number.isFinite(score)||score<0||score>assessment.max_score)throw new Error('تأكد من أن كل نقطة بين صفر وسقف التقويم ('+assessment.max_score+').');const row={school_id:a.school_id,class_id:a.class_id,assessment_id:assessment.id,student_id:el.dataset.student,score,feedback:el.querySelector('.ts-score-feedback').value.trim(),entered_by:state.user.id,updated_at:new Date().toISOString()};const {error}=await client.from('school_assessment_scores').upsert(row,{onConflict:'assessment_id,student_id'});if(error)throw error;if(!isCurrentAssignment(a,requestId)||state.activeAssessment?.id!==assessment.id)return;}if(!isCurrentAssignment(a,requestId)||state.activeAssessment?.id!==assessment.id)return;await loadAssessments(requestId);if(!isCurrentAssignment(a,requestId))return;await openScores(assessment.id);if(!isCurrentAssignment(a,requestId))return;msg('تم حفظ النقط المدخلة بنجاح.');}
+async function saveScores(){
+  const a=state.assignment,assessment=state.activeAssessment,requestId=assignmentLoadRequest;
+  if(!assessment)throw new Error('اختر تقويماً أولاً.');
+  if(!a||assessment.teacher_assignment_id!==a.id)throw new Error('التقويم لا ينتمي إلى الإسناد النشط. أعد اختياره قبل حفظ النقط.');
+  const rows=[...$('ts-score-rows').querySelectorAll('[data-student]')];
+  const entries=[];
+  for(const el of rows){
+    const raw=el.querySelector('.ts-score-value').value;
+    if(raw==='')continue;
+    const score=Number(raw);
+    if(!Number.isFinite(score)||score<0||score>assessment.max_score)throw new Error('تأكد من أن كل نقطة بين صفر وسقف التقويم ('+assessment.max_score+').');
+    entries.push({studentId:el.dataset.student,label:(el.querySelector('strong')?.textContent||el.dataset.student),score,feedback:el.querySelector('.ts-score-feedback').value.trim()});
+  }
+  let saved=0;const failures=[];
+  for(const entry of entries){
+    const row={school_id:a.school_id,class_id:a.class_id,assessment_id:assessment.id,student_id:entry.studentId,score:entry.score,feedback:entry.feedback,entered_by:state.user.id,updated_at:new Date().toISOString()};
+    try{const {error}=await client.from('school_assessment_scores').upsert(row,{onConflict:'assessment_id,student_id'});if(error)throw error;saved++;}
+    catch(err){failures.push({...entry,message:err?.message||'تعذر الحفظ'});}
+    if(!isCurrentAssignment(a,requestId)||state.activeAssessment?.id!==assessment.id)return;
+  }
+  if(!isCurrentAssignment(a,requestId)||state.activeAssessment?.id!==assessment.id)return;
+  if(saved){
+    await loadAssessments(requestId);
+    if(!isCurrentAssignment(a,requestId))return;
+    await openScores(assessment.id);
+    if(!isCurrentAssignment(a,requestId))return;
+  }
+  if(failures.length){
+    const editorRows=$('ts-score-rows')?[...$('ts-score-rows').querySelectorAll('[data-student]')]:[];
+    failures.forEach(failure=>{
+      const rowEl=editorRows.find(x=>x.dataset.student===failure.studentId);if(!rowEl)return;
+      const scoreInput=rowEl.querySelector('.ts-score-value'),feedbackInput=rowEl.querySelector('.ts-score-feedback');
+      if(scoreInput)scoreInput.value=String(failure.score);
+      if(feedbackInput)feedbackInput.value=failure.feedback;
+      rowEl.classList.add('has-error');rowEl.setAttribute('data-score-error',failure.message);
+      const note=document.createElement('small');note.className='ts-score-error';note.textContent='تعذر حفظ نقطة '+failure.label+': '+failure.message;
+      rowEl.appendChild(note);
+    });
+    msg('تم حفظ '+saved+' نقطة، وتعذر حفظ '+failures.length+' نقطة. الصفوف التي لم تُحفظ معلَّمة أدناه؛ أعد المحاولة بعد معالجة الخطأ.',true);return;
+  }
+  msg('تم حفظ النقط المدخلة بنجاح.');
+}
 async function publish(id){const item=state.assessments.find(x=>x.id===id);if(!item)return;const {error}=await client.from('school_assessments').update({is_published:!item.is_published,updated_at:new Date().toISOString()}).eq('id',id).eq('school_id',item.school_id).eq('class_id',item.class_id);if(error)throw error;await loadAssessments();msg(item.is_published?'تم إيقاف نشر النتائج.':'أصبحت النتائج منشورة ومتاحة للتلاميذ المعنيين.');}
 function renderRoster(){$('ts-roster-list').innerHTML=state.students.length?state.students.map((s,i)=>'<div class="ts-row"><div><strong>'+esc(s.profile?.display_name||'تلميذ')+'</strong><small>رقم '+(i+1)+'</small></div><span class="ts-status">'+esc(s.student_id)+'</span><span class="ts-status">مسجل بالقسم</span></div>').join(''):'<div class="ts-empty">لا يوجد تلاميذ مسجلون في القسم.</div>';}
 async function action(btn,fn){btn.disabled=true;try{await fn();}catch(e){msg(e.message||'تعذر تنفيذ العملية.',true);}finally{btn.disabled=false;}}
