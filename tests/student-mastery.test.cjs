@@ -55,10 +55,50 @@ test('mastery summary and rendered map expose evidence and actions safely', () =
   assert.equal(M.render([]), '');
 });
 
+test('mastery map offers a direct action for the next incomplete lab unit', () => {
+  const guided = M.render([{
+    id: 'guided-course', title: 'درس إنزيمات', completed: true, hasQuiz: true, quizId: 'q', quizAttempts: 2, quizBest: 90, quizLast: 90,
+    labsTotal: 1, labsCompleted: 0,
+    labUnits: [{ key: 'guided:enzyme', label: 'مختبر الإنزيمات', kind: 'guided', actionId: 'enzyme', done: false }]
+  }]);
+  assert.match(guided, /الخطوة التالية: جرّب الوحدة المرتبطة في المختبر/);
+  assert.match(guided, /data-sp-action="lab" data-id="enzyme" data-mastery-lab="guided:enzyme"/);
+
+  const pageLab = M.render([{
+    id: 'page-course', title: 'درس نبات', completed: true, hasQuiz: false, labsTotal: 2, labsCompleted: 1,
+    labUnits: [
+      { key: 'molecular:plant', label: 'الخلية النباتية', kind: 'page', page: '/student-molecular-lab.html?model=plant', done: true },
+      { key: 'guided:photosynthesis', label: 'ورقة خضراء', kind: 'guided', actionId: 'photosynthesis', done: false }
+    ]
+  }]);
+  assert.match(pageLab, /data-sp-action="lab" data-id="photosynthesis" data-mastery-lab="guided:photosynthesis"/);
+  assert.doesNotMatch(pageLab, /data-mastery-lab="molecular:plant"/);
+
+  const pageOnly = M.render([{
+    id: 'page-only', title: 'درس خلية', completed: false, hasQuiz: false, labsTotal: 1, labsCompleted: 0,
+    labUnits: [{ key: 'molecular:animal', label: 'الخلية الحيوانية', kind: 'page', page: '/student-molecular-lab.html?model=animal', done: false }]
+  }]);
+  assert.match(pageOnly, /href="\/student-molecular-lab.html\?model=animal" target="_blank" rel="noopener" data-mastery-lab="molecular:animal"/);
+
+  const station = M.render([{
+    id: 'station-course', title: 'درس محطة', completed: true, hasQuiz: false, labsTotal: 1, labsCompleted: 0,
+    labUnits: [{ key: 'laboratory:enzyme-lab', label: 'مختبر <الإنزيمات>', kind: 'station', stationId: 'enzyme-lab', done: false }]
+  }]);
+  assert.match(station, /href="\/laboratory.html#enzyme-lab" target="_blank" rel="noopener" data-mastery-lab="laboratory:enzyme-lab"/);
+  assert.match(station, /مختبر &lt;الإنزيمات&gt;/);
+  assert.doesNotMatch(station, /<الإنزيمات>/);
+
+  const done = M.render([{
+    id: 'done-course', title: 'درس مكتمل', completed: true, hasQuiz: false, labsTotal: 1, labsCompleted: 1,
+    labUnits: [{ key: 'guided:enzyme', label: 'مختبر الإنزيمات', kind: 'guided', actionId: 'enzyme', done: true }]
+  }]);
+  assert.doesNotMatch(done, /data-mastery-lab/);
+});
+
 test('student platform loads the mastery map before its progress view and exposes responsive styles', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  const mastery = html.indexOf('student-platform-mastery.js?v=20261230-mastery-v1');
-  const platform = html.indexOf('student-platform.js?v=20261230-mastery-coverage-v1');
+  const mastery = html.indexOf('student-platform-mastery.js?v=20261230-mastery-actions-v1');
+  const platform = html.indexOf('student-platform.js?v=20261230-mastery-actions-v1');
   assert.ok(mastery > 0 && platform > mastery, 'mastery module loads before platform controller');
   assert.match(html, /student-platform\.css\?v=20261230-insights-v1/);
   const script = fs.readFileSync(path.join(root, 'student-platform.js'), 'utf8');

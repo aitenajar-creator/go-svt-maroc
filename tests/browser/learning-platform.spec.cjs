@@ -187,6 +187,7 @@ test('progress view shows an evidence-based mastery map for lessons, practice an
   await expect(energy).toContainText('الدرس: لم يكتمل');
   await expect(energy).toContainText('التدريب: لم يبدأ');
   await expect(energy.locator('[data-sp-action="practice"]')).toBeVisible();
+  await expect(energy.locator('[data-mastery-lab="guided:enzyme"]')).toHaveAttribute('data-id', 'enzyme');
 
   await energy.locator('[data-sp-action="open"]').click();
   const dialog = page.locator('#sp-dialog');
@@ -241,6 +242,7 @@ test('mastery map includes interactive private lessons and completed lab station
   await expect(privateLesson).toBeVisible();
   await expect(privateLesson).toContainText('التفاعلات المسؤولة عن تحرير الطاقة: نسخة تفاعلية');
   await expect(privateLesson).toContainText('المختبر: 1 من 3 وحدة مكتملة');
+  await expect(energy.locator('[data-mastery-lab="guided:enzyme"]')).toHaveAttribute('data-id', 'enzyme');
 });
 
 test('finishing practice with unanswered questions uses the shared confirmation dialog', async ({ page }) => {

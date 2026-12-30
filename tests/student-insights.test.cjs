@@ -107,10 +107,10 @@ test('index loads the insights module after mastery and before exams and platfor
   const root = path.join(__dirname, '..');
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const css = fs.readFileSync(path.join(root, 'student-platform.css'), 'utf8');
-  const mastery = html.indexOf('student-platform-mastery.js?v=20261230-mastery-v1');
+  const mastery = html.indexOf('student-platform-mastery.js?v=20261230-mastery-actions-v1');
   const insights = html.indexOf('student-platform-insights.js?v=20261230-focused-review-v1');
   const exams = html.indexOf('student-platform-exams.js?v=20261230-focused-review-v1');
-  const platform = html.indexOf('student-platform.js?v=20261230-mastery-coverage-v1');
+  const platform = html.indexOf('student-platform.js?v=20261230-mastery-actions-v1');
   assert.ok(mastery > 0 && insights > mastery && exams > insights && platform > exams);
   assert.match(html, /student-platform\.css\?v=20261230-insights-v1/);
   assert.match(css, /\.sp-insights-panel\{/);

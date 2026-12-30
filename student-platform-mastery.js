@@ -67,6 +67,16 @@
     };
   }
 
+  function labAction(unit) {
+    const key = esc(unit.key || '');
+    const label = esc(unit.label || unit.title || 'وحدة المختبر');
+    if (!key) return '';
+    if (unit.kind === 'guided' && unit.actionId) return '<button type="button" class="sp-text-link" data-sp-action="lab" data-id="' + esc(unit.actionId) + '" data-mastery-lab="' + key + '">جرّب في المختبر: ' + label + '</button>';
+    if (unit.kind === 'page' && unit.page) return '<a class="sp-text-link" href="' + esc(unit.page) + '" target="_blank" rel="noopener" data-mastery-lab="' + key + '">افتح المختبر: ' + label + '</a>';
+    if (unit.stationId) return '<a class="sp-text-link" href="/laboratory.html#' + encodeURIComponent(unit.stationId) + '" target="_blank" rel="noopener" data-mastery-lab="' + key + '">افتح المحطة: ' + label + '</a>';
+    return '';
+  }
+
   function render(items) {
     const summary = summarize(items);
     if (!summary.items.length) return '';
@@ -82,8 +92,11 @@
           (info.labsTotal
             ? '<li class="' + (info.labsCompleted >= info.labsTotal ? 'is-done' : '') + '">المختبر: ' + (info.labsCompleted ? esc(info.labsCompleted) + ' من ' + esc(info.labsTotal) + ' وحدة مكتملة' : 'لم يبدأ') + '</li>'
             : '');
+        const labUnits = Array.isArray(item.labUnits) ? item.labUnits : [];
+        const pendingUnit = info.labsTotal > info.labsCompleted ? labUnits.find(unit => unit && unit.done !== true) : null;
         const actions = '<div class="sp-mastery-actions"><button type="button" class="sp-text-link" data-sp-action="open" data-id="' + id + '">فتح الدرس</button>' +
           (info.hasQuiz && item.quizId ? '<button type="button" class="sp-text-link" data-sp-action="practice" data-id="' + esc(item.quizId) + '">' + (info.attempts ? 'أعد التدريب' : 'اختبر فهمك') + '</button>' : '') +
+          (pendingUnit ? labAction(pendingUnit) : '') +
           '</div>';
         return '<article class="sp-mastery-item" data-mastery-course="' + id + '" data-mastery-state="' + info.state + '">' +
           '<div class="sp-mastery-head"><h3 dir="auto">' + esc(item.title) + '</h3><span class="sp-mastery-badge">' + esc(info.label) + '</span></div>' +
