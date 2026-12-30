@@ -161,8 +161,26 @@
       local.practiceHistory=local.practiceHistory.slice(0,30);persist();notify();
     }
     async function rpc(name,params){await ensureIdentity();return (await result(client.rpc(name,params))).data;}
+    function ingestLabEvent(event){
+      if(!current()||!event||typeof event.id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(event.id))return false;
+      if(event.student_id!==profile.id||event.event_kind!=='lab'||typeof event.resource_key!=='string'||!/^laboratory:[a-z0-9-]+$/.test(event.resource_key))return false;
+      if(!Number.isFinite(Date.parse(event.occurred_at)))return false;
+      const stationId=event.resource_key.slice('laboratory:'.length);
+      const value={id:event.id,student_id:profile.id,event_kind:'lab',resource_key:event.resource_key,payload:{station:stationId,source:'laboratory',kind:'station-completion'},occurred_at:event.occurred_at};
+      if(!local.events.some(x=>x.id===value.id)){
+        local.events=local.events.concat(value).slice(-500);
+        try{persist();}catch(_){}
+      }
+      if(!state.events.some(x=>x.id===value.id)){state.events=state.events.concat(value).sort((a,b)=>Date.parse(a.occurred_at)-Date.parse(b.occurred_at));}
+      notify();return true;
+    }
+    async function refreshEvents(){
+      if(!client||!current())return;
+      try{await loadEvents();notify();}
+      catch(error){if(current()){state.cloud='partial';if(!state.errors.includes('events'))state.errors.push('events');}throw error;}
+    }
     return {
-      state,local,client,load,loadHistory,record,syncEvents,preference,activeExam,activeFocus,savePractice,current,
+      state,local,client,load,loadHistory,record,syncEvents,preference,activeExam,activeFocus,savePractice,current,ingestLabEvent,refreshEvents,
       async togglePrivateFavorite(contentKey){
         if(!/^private-lesson:[a-f0-9-]{36}$/i.test(contentKey))throw new Error('معرّف درس غير صالح.');
         await ensureIdentity();

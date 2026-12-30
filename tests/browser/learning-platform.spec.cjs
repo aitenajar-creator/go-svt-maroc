@@ -195,3 +195,60 @@ test('finishing practice with unanswered questions uses the shared confirmation 
   await expect(exam.locator('[data-result-close]')).toBeVisible();
   await expect(exam).toContainText('نتيجة تدريب ذاتي');
 });
+
+test('laboratory station progress persists locally and in the learner account and links back to the learning path', async ({ page }) => {
+  await prepare(page);
+  await page.goto('/index.html#student-space');
+  await page.locator('#gs-l-email').fill('student@fixture.invalid');
+  await page.locator('#gs-l-pwd').fill('fixture-password');
+  await page.locator('form[data-form="login"] button[type="submit"]').click();
+  await expect.poll(() => page.evaluate(() => window.StudentAccount?.getSyncStatus().phase)).toBe('ready');
+  const workspace = page.locator('#student-space-content');
+  await expect(workspace.locator('.gs-learning-platform')).toBeVisible();
+
+  await workspace.locator('.sp-nav [data-sp-route="labs"]').click();
+  await expect(workspace.locator('.sp-lab-stations .sp-lab-station')).toHaveCount(21);
+  await expect(workspace.locator('.sp-lab-station[href="/laboratory.html#enzyme-factors-lab"]')).toBeVisible();
+
+  await page.goto('/laboratory.html#enzyme-factors-lab');
+  await expect(page.locator('[data-lab-progress]')).toBeVisible();
+  await expect(page.locator('[data-lab-progress-count]')).toHaveText('0 / 21');
+  const station = page.locator('#enzyme-factors-lab');
+  const completeButton = station.locator('[data-lab-complete]');
+  await expect(completeButton).toBeEnabled();
+  const relatedLink = station.locator('.gs-lab-lesson-link');
+  await expect(relatedLink).toHaveAttribute('href', '/index.html?view=library&q=' + encodeURIComponent('التفاعلات') + '#student-space');
+
+  await station.locator('.gs-lab-section-heading h2').click();
+  await expect(station.locator('[data-lab-state]')).toContainText('تمت الاستكشاف');
+  await completeButton.click();
+  await expect(completeButton).toHaveAttribute('aria-pressed', 'true');
+  await expect(completeButton).toBeDisabled();
+  await expect(page.locator('[data-lab-progress-count]')).toHaveText('1 / 21');
+  await expect(page.locator('[data-lab-progress-status]')).toContainText('تم حفظ إنجاز المحطة');
+
+  const studentId = '20000000-0000-4000-8000-000000000002';
+  let state = await page.evaluate(() => window.__learningFixture.snapshot());
+  expect(state.events).toHaveLength(1);
+  expect(state.events[0]).toMatchObject({ student_id: studentId, event_kind: 'lab', resource_key: 'laboratory:enzyme-factors-lab' });
+  const local = await page.evaluate(id => JSON.parse(localStorage.getItem('gosvt-laboratory-v1:' + id)), studentId);
+  expect(local.stations['enzyme-factors-lab'].synced).toBe(true);
+  expect(local.pending).toHaveLength(0);
+
+  await page.reload();
+  await expect(page.locator('#enzyme-factors-lab [data-lab-complete]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-lab-progress-count]')).toHaveText('1 / 21');
+  state = await page.evaluate(() => window.__learningFixture.snapshot());
+  expect(state.events).toHaveLength(1);
+
+  await page.locator('#enzyme-factors-lab .gs-lab-lesson-link').click();
+  await expect(page.locator('#student-space-content .gs-learning-platform')).toBeVisible();
+  await expect(page.locator('#student-space-content .sp-breadcrumb b')).toHaveText('مكتبتي الدراسية');
+  await expect(page.locator('#sp-global-search')).toHaveValue('التفاعلات');
+  await expect(page.locator('#sp-main')).toContainText('التفاعلات المسؤولة عن تحرير الطاقة');
+
+  await page.locator('#student-space-content .sp-nav [data-sp-route="progress"]').click();
+  const labPanel = page.locator('#student-space-content .sp-lab-progress-panel');
+  await expect(labPanel.locator('.sp-lab-station.is-done')).toHaveCount(1);
+  await expect(labPanel).toContainText('محاكاة تأثير الحرارة ودرجة الحموضة على نشاط الإنزيم');
+});

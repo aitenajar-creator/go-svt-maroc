@@ -7,14 +7,20 @@ module.exports = function installLearningFixture() {
   const ADMIN = { id: '10000000-0000-4000-8000-000000000001', email: 'admin@fixture.invalid', user_metadata: { display_name: 'Fixture Admin' } };
   const STUDENT = { id: '20000000-0000-4000-8000-000000000002', email: 'student@fixture.invalid', user_metadata: { display_name: 'Fixture Student' } };
   const TRACKS = { TC: ['TCS', 'TCL'], '1BAC': ['1BACSE', '1BACSM', '1BACL'], '2BAC': ['2BACSVT', '2BACSP', '2BACSM'] };
-  const fresh = () => ({ assessments: [], questions: [], attempts: [] });
+  const fresh = () => ({ assessments: [], questions: [], attempts: [], events: [] });
   function read() {
     try { return JSON.parse(localStorage.getItem(KEY)) || fresh(); }
     catch (_) { return fresh(); }
   }
+  const SESSION_KEY = 'gosvt-learning-fixture-session-v1';
   window.__learningFixtureTrackMismatch = new URLSearchParams(window.location.search).has('trackMismatch');
   let db = read();
   let user = null;
+  try { user = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'); } catch (_) { user = null; }
+  const setUser = next => {
+    user = next;
+    try { if (next) sessionStorage.setItem(SESSION_KEY, JSON.stringify(next)); else sessionStorage.removeItem(SESSION_KEY); } catch (_) {}
+  };
   const listeners = [];
   const persist = () => localStorage.setItem(KEY, JSON.stringify(db));
   const clone = value => value == null ? value : JSON.parse(JSON.stringify(value));
@@ -36,6 +42,7 @@ module.exports = function installLearningFixture() {
     if (table === 'learning_assessments') return db.assessments;
     if (table === 'learning_questions') return user?.id === ADMIN.id ? db.questions : [];
     if (table === 'learning_attempts') return db.attempts.filter(row => user?.id === ADMIN.id || row.student_id === user?.id);
+    if (table === 'student_learning_events') return user ? (db.events || []).filter(row => row.student_id === user.id) : [];
     return [];
   }
   function cleanAnswers(attempt, answers) {
@@ -127,7 +134,19 @@ module.exports = function installLearningFixture() {
     result(single) {
       let rows = rowsFor(this.table).filter(row => this.filters.every(fn => fn(row)));
       if (this.mutation) {
-        if (this.table === 'student_learning_events') return { data: [], error: null };
+        if (this.table === 'student_learning_events') {
+          db = read();
+          if (!user) return { data: null, error: error('not_authenticated') };
+          const incoming = Array.isArray(this.payload) ? this.payload : [this.payload];
+          const valid = incoming.filter(row => row && row.student_id === user.id && row.event_kind === 'lab' && typeof row.resource_key === 'string' && row.resource_key.length <= 200);
+          if (this.mutation === 'upsert' || this.mutation === 'insert') {
+            const merged = new Map((db.events || []).map(row => [row.id, row]));
+            for (const row of valid) if (!merged.has(row.id)) merged.set(row.id, { created_at: new Date().toISOString(), ...clone(row) });
+            db.events = [...merged.values()];
+            persist();
+          }
+          return { data: clone(valid), error: null };
+        }
         if (this.table === 'learning_attempts') return { data: null, error: error('attempts_are_rpc_managed') };
       }
       if (this.bounds) rows = rows.slice(this.bounds[0], this.bounds[1] + 1);
@@ -144,8 +163,8 @@ module.exports = function installLearningFixture() {
       onAuthStateChange(fn) { listeners.push(fn); return { data: { subscription: { unsubscribe() {} } } }; },
       getSession: async () => ({ data: { session: user ? { user } : null }, error: null }),
       getUser: async () => ({ data: { user }, error: null }),
-      async signInWithPassword({ email }) { user = email === ADMIN.email ? ADMIN : email === STUDENT.email ? STUDENT : null; listeners.forEach(fn => fn('SIGNED_IN', user ? { user } : null)); return user ? { data: { user, session: { user } }, error: null } : { data: { user: null, session: null }, error: error('invalid_credentials') }; },
-      async signOut() { user = null; listeners.forEach(fn => fn('SIGNED_OUT', null)); return { error: null }; }
+      async signInWithPassword({ email }) { setUser(email === ADMIN.email ? ADMIN : email === STUDENT.email ? STUDENT : null); listeners.forEach(fn => fn('SIGNED_IN', user ? { user } : null)); return user ? { data: { user, session: { user } }, error: null } : { data: { user: null, session: null }, error: error('invalid_credentials') }; },
+      async signOut() { setUser(null); listeners.forEach(fn => fn('SIGNED_OUT', null)); return { error: null }; }
     },
     from(table) { return new Query(table); },
     rpc: async (name, args) => rpc(name, args),

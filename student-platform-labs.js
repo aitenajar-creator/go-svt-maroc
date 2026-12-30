@@ -3,8 +3,8 @@
   'use strict';
   const D = window.GoSVTPlatformDomain;
   const labs = [
-    { id:'genetics', title:'مختبر الوراثة', subtitle:'ابنِ تزاوجًا، وتوقّع نسب الأنماط الوراثية.', topic:'genetics', color:'lilac', levels:['2BAC'], skill:'الاحتمال وتفسير النتائج', icon:'spark' },
-    { id:'photosynthesis', title:'ورقة خضراء، تجربة حيّة', subtitle:'غيّر الإضاءة وCO₂ والحرارة، ثم قارن استجابة النموذج.', topic:'plant', color:'sage', levels:['1BAC'], skill:'عزل المتغيرات وقراءة المنحنى', icon:'leaf' },
+    { id:'genetics', title:'مختبر الوراثة', subtitle:'ابنِ تزاوجًا، وتوقّع نسب الأنماط الوراثية.', topic:'genetics', color:'lilac', levels:['2BAC'], skill:'الاحتمال وتفسير النتائج', icon:'spark', stationId:'genetics-lab' },
+    { id:'photosynthesis', title:'ورقة خضراء، تجربة حيّة', subtitle:'غيّر الإضاءة وCO₂ والحرارة، ثم قارن استجابة النموذج.', topic:'plant', color:'sage', levels:['1BAC'], skill:'عزل المتغيرات وقراءة المنحنى', icon:'leaf', stationId:'photosynthesis-lab' },
     { id:'soil', title:'ماذا تخفي التربة؟', subtitle:'قارن النفاذية والاحتفاظ بالماء في نموذج مبسّط.', topic:'earth', color:'sand', levels:['TC'], skill:'المقارنة وبناء الاستنتاج', icon:'flask' }
   ];
   function mount(root, id, existing, onRecord) {
