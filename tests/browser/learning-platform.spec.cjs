@@ -397,7 +397,7 @@ test('student space surfaces molecular and physiology completions from live lab 
   const overview = workspace.locator('.sp-digital-labs');
   await expect(overview).toBeVisible();
   await expect(overview.locator('.sp-digital-lab')).toHaveCount(3);
-  await expect(overview).toContainText('0 / 8 وحدات مكتملة');
+  await expect(overview).toContainText('0 / 9 وحدات مكتملة');
   await expect(overview.locator('[data-lab-open="physiology"]')).toHaveAttribute('href', '/student-physiology-lab.html');
   await expect(overview.locator('[data-lab-open="molecular"]')).toHaveAttribute('href', '/student-molecular-lab.html');
   await expect(workspace.locator('.sp-lab-stations .sp-lab-station')).toHaveCount(21);
@@ -421,7 +421,7 @@ test('student space surfaces molecular and physiology completions from live lab 
   });
   const plantUnit = overview.locator('[data-lab-unit="molecular:plant"]');
   await expect(plantUnit).toHaveClass(/is-done/);
-  await expect(overview).toContainText('1 / 8 وحدات مكتملة');
+  await expect(overview).toContainText('1 / 9 وحدات مكتملة');
 
   await publishNotice({
     id: '44444444-4444-4444-8444-444444444442',
@@ -431,7 +431,7 @@ test('student space surfaces molecular and physiology completions from live lab 
     payload: { source: 'untrusted-source', kind: 'journey-complete', stagesVisited: 4 },
     occurred_at: new Date().toISOString()
   });
-  await expect(overview).toContainText('1 / 8 وحدات مكتملة');
+  await expect(overview).toContainText('1 / 9 وحدات مكتملة');
   await expect(overview.locator('[data-lab-unit="physiology:respiratory"]')).not.toHaveClass(/is-done/);
 
   await publishNotice({
@@ -445,7 +445,7 @@ test('student space surfaces molecular and physiology completions from live lab 
   const digestiveUnit = overview.locator('[data-lab-unit="physiology:digestive"]');
   await expect(digestiveUnit).toHaveClass(/is-done/);
   await expect(digestiveUnit).toContainText('أفضل نتيجة 3/3');
-  await expect(overview).toContainText('2 / 8 وحدات مكتملة');
+  await expect(overview).toContainText('2 / 9 وحدات مكتملة');
 
   await workspace.locator('.sp-nav [data-sp-route="progress"]').click();
   const progressPanel = workspace.locator('.sp-digital-progress-panel');
@@ -479,7 +479,7 @@ test('guided experiment completion is counted after three distinct trials and su
   await workspace.locator('.sp-nav [data-sp-route="labs"]').click();
 
   const overview = workspace.locator('.sp-digital-labs');
-  await expect(overview).toContainText('0 / 8 وحدات مكتملة');
+  await expect(overview).toContainText('0 / 9 وحدات مكتملة');
   const geneticsUnit = overview.locator('[data-lab-unit="guided:genetics"]');
   await expect(geneticsUnit).not.toHaveClass(/is-done/);
   await expect(geneticsUnit.locator('[data-lab-related]')).toContainText('الخبر الوراثي');
@@ -500,7 +500,7 @@ test('guided experiment completion is counted after three distinct trials and su
   await dialog.locator('#sp-lab-father').selectOption('Aa');
   await expect(record).toBeDisabled();
   await expect(rows).toHaveCount(2);
-  await expect(overview).toContainText('0 / 8 وحدات مكتملة');
+  await expect(overview).toContainText('0 / 9 وحدات مكتملة');
   await expect(dialog.locator('[data-lab-check]')).toHaveCount(0);
   await dialog.locator('#sp-lab-father').selectOption('AA');
   await dialog.locator('#sp-lab-mother').selectOption('aa');
@@ -516,7 +516,7 @@ test('guided experiment completion is counted after three distinct trials and su
 
   await expect(geneticsUnit).toHaveClass(/is-done/);
   await expect(geneticsUnit).toContainText('3/3 حالات');
-  await expect(overview).toContainText('1 / 8 وحدات مكتملة');
+  await expect(overview).toContainText('1 / 9 وحدات مكتملة');
   await dialog.locator('[data-sp-close]').click();
 
   await workspace.locator('.sp-nav [data-sp-route="progress"]').click();
@@ -547,6 +547,63 @@ test('guided experiment completion is counted after three distinct trials and su
   await expect(workspace.locator('.sp-lab-card').filter({ hasText: 'مختبر الوراثة' })).toContainText('3 حالة مسجّلة');
 });
 
+test('enzyme experiment records distinct states, checks understanding and appears in the unified overview', async ({ context }) => {
+  const page = await context.newPage();
+  await prepare(page);
+  await page.goto('/index.html#student-space');
+  await page.locator('#gs-l-email').fill('student@fixture.invalid');
+  await page.locator('#gs-l-pwd').fill('fixture-password');
+  await page.locator('form[data-form="login"] button[type="submit"]').click();
+  await expect.poll(() => page.evaluate(() => window.StudentAccount?.getSyncStatus().phase)).toBe('ready');
+  const workspace = page.locator('#student-space-content');
+  await expect(workspace.locator('.gs-learning-platform')).toBeVisible();
+  await workspace.locator('.sp-nav [data-sp-route="labs"]').click();
+
+  const overview = workspace.locator('.sp-digital-labs');
+  await expect(overview).toContainText('0 / 9 وحدات مكتملة');
+  const enzymeUnit = overview.locator('[data-lab-unit="guided:enzyme"]');
+  await expect(enzymeUnit).toBeVisible();
+  await expect(enzymeUnit).not.toHaveClass(/is-done/);
+  await expect(enzymeUnit.locator('[data-lab-related]')).toContainText('محاكاة تأثير الحرارة');
+
+  await overview.locator('[data-lab-open="guided:enzyme"]').click();
+  const dialog = page.locator('#sp-dialog');
+  await expect(dialog).toContainText('مختبر الإنزيمات');
+  await expect(dialog.locator('#sp-lab-temperature')).toHaveValue('37');
+  await expect(dialog.locator('#sp-lab-ph')).toHaveValue('7');
+  await expect(dialog.locator('#sp-lab-substrate')).toHaveValue('60');
+  const record = dialog.locator('[data-lab-record]');
+  const rows = dialog.locator('[data-lab-table] tbody tr');
+  await record.click();
+  await expect(rows).toHaveCount(1);
+
+  const setRange = async (selector, value) => {
+    await dialog.locator(selector).evaluate((el, next) => {
+      el.value = String(next);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }, value);
+  };
+  await setRange('#sp-lab-temperature', 60);
+  await expect(record).toBeEnabled();
+  await record.click();
+  await expect(rows).toHaveCount(2);
+  await setRange('#sp-lab-ph', 2);
+  await expect(record).toBeEnabled();
+  await record.click();
+  await expect(rows).toHaveCount(3);
+  await expect(dialog.locator('[data-lab-table] thead')).toContainText('pH');
+
+  const labCheck = dialog.locator('[data-lab-check]');
+  await expect(labCheck).toBeVisible();
+  await labCheck.locator('[data-lab-check-option="1"]').click();
+  await expect(labCheck).toContainText('إجابة صحيحة');
+  await expect.poll(() => page.evaluate(() => window.__learningFixture.snapshot().events.some(event => event.resource_key === 'lab:enzyme' && event.payload?.source === 'guided-check' && event.payload?.correct === true))).toBe(true);
+  await expect(enzymeUnit).toHaveClass(/is-done/);
+  await expect(enzymeUnit).toContainText('3/3 حالات');
+  await expect(enzymeUnit).toContainText('فهم متحقق');
+  await expect(overview).toContainText('1 / 9 وحدات مكتملة');
+});
+
 test('lab completions older than thirty days remain visible in the student overview', async ({ context }) => {
   const page = await context.newPage();
   await prepare(page);
@@ -573,7 +630,7 @@ test('lab completions older than thirty days remain visible in the student overv
   await expect(workspace.locator('.gs-learning-platform')).toBeVisible();
   await workspace.locator('.sp-nav [data-sp-route="labs"]').click();
   const overview = workspace.locator('.sp-digital-labs');
-  await expect(overview).toContainText('1 / 8 وحدات مكتملة');
+  await expect(overview).toContainText('1 / 9 وحدات مكتملة');
   await expect(overview.locator('[data-lab-unit="physiology:digestive"]')).toHaveClass(/is-done/);
 });
 

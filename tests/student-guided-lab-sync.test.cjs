@@ -59,3 +59,28 @@ test('live guided lab notices are accepted only with sanitized values', () => {
   })), false, 'a check event cannot claim another experiment');
   store.dispose();
 });
+
+test('enzyme lab events are validated and clamped to the model ranges', () => {
+  const { profile, store } = loadStore();
+  const trialId = '50000000-0000-4000-8000-000000000010';
+
+  assert.equal(store.ingestLabEvent(event(profile, trialId, 'lab:enzyme', {
+    parameters: { temperature: 37, ph: 7, substrate: 60 }, result: { activity: 87 }, model: 'illustrative-v1'
+  })), true);
+  const saved = store.state.events.find(item => item.id === trialId);
+  assert.deepEqual(JSON.parse(JSON.stringify(saved.payload)), { parameters: { temperature: 37, ph: 7, substrate: 60 }, model: 'illustrative-v1' });
+
+  assert.equal(store.ingestLabEvent(event(profile, '50000000-0000-4000-8000-000000000011', 'lab:enzyme', {
+    parameters: { temperature: 99, ph: 20, substrate: 500 }, model: 'illustrative-v1'
+  })), true);
+  const clamped = store.state.events.find(item => item.id === '50000000-0000-4000-8000-000000000011');
+  assert.deepEqual(JSON.parse(JSON.stringify(clamped.payload.parameters)), { temperature: 60, ph: 14, substrate: 100 });
+
+  assert.equal(store.ingestLabEvent(event(profile, '50000000-0000-4000-8000-000000000012', 'lab:enzyme', {
+    parameters: { temperature: 'bad', ph: 7, substrate: 60 }, model: 'illustrative-v1'
+  })), false, 'non-numeric enzyme parameters are rejected');
+  assert.equal(store.ingestLabEvent(event(profile, '50000000-0000-4000-8000-000000000013', 'lab:enzyme', {
+    parameters: { temperature: 37, ph: 7 }, model: 'illustrative-v1'
+  })), false, 'missing enzyme parameters are rejected');
+  store.dispose();
+});

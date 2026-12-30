@@ -34,13 +34,14 @@
       kind: 'guided',
       title: 'التجارب الموجهة',
       shortTitle: 'تجربة موجهة',
-      description: 'ثلاث تجارب افتراضية موجهة؛ سجّل ثلاث حالات مختلفة في كل تجربة لتُحتسب منجزة.',
+      description: 'أربع تجارب افتراضية موجهة؛ سجّل ثلاث حالات مختلفة في كل تجربة لتُحتسب منجزة.',
       page: null,
       color: 'sage',
       items: Object.freeze([
         Object.freeze({ key: 'guided:genetics', resourceKey: 'lab:genetics', actionId: 'genetics', label: 'مختبر الوراثة', total: 3, unit: 'حالات' }),
         Object.freeze({ key: 'guided:photosynthesis', resourceKey: 'lab:photosynthesis', actionId: 'photosynthesis', label: 'ورقة خضراء، تجربة حيّة', total: 3, unit: 'حالات' }),
-        Object.freeze({ key: 'guided:soil', resourceKey: 'lab:soil', actionId: 'soil', label: 'ماذا تخفي التربة؟', total: 3, unit: 'حالات' })
+        Object.freeze({ key: 'guided:soil', resourceKey: 'lab:soil', actionId: 'soil', label: 'ماذا تخفي التربة؟', total: 3, unit: 'حالات' }),
+        Object.freeze({ key: 'guided:enzyme', resourceKey: 'lab:enzyme', actionId: 'enzyme', label: 'مختبر الإنزيمات', total: 3, unit: 'حالات' })
       ])
     })
   ]);
@@ -58,7 +59,8 @@
     'molecular:dna': Object.freeze({ queries: Object.freeze(['وراث']), stations: Object.freeze(['dna-pairing-lab', 'transcription-lab']) }),
     'guided:genetics': Object.freeze({ queries: Object.freeze(['وراث']), stations: Object.freeze(['genetics-lab', 'dna-pairing-lab']) }),
     'guided:photosynthesis': Object.freeze({ queries: Object.freeze(['الضوئي', 'النبات']), stations: Object.freeze(['photosynthesis-lab']) }),
-    'guided:soil': Object.freeze({ queries: Object.freeze(['التراب']), stations: Object.freeze([]) })
+    'guided:soil': Object.freeze({ queries: Object.freeze(['التراب']), stations: Object.freeze([]) }),
+    'guided:enzyme': Object.freeze({ queries: Object.freeze(['الإنزيم', 'التفاعلات']), stations: Object.freeze(['enzyme-lab', 'enzyme-factors-lab']) })
   });
   const LESSON_LABEL = Object.freeze({ cours: 'درس', private: 'درس تفاعلي', resumes: 'ملخص', exercices: 'تمرين' });
 
@@ -164,6 +166,13 @@
       const sand = Number(parameters.sand);
       if (!Number.isFinite(sand)) return null;
       return String(integer(sand, 0, 100, 0));
+    }
+    if (item.actionId === 'enzyme') {
+      const temperature = Number(parameters.temperature);
+      const ph = Number(parameters.ph);
+      const substrate = Number(parameters.substrate);
+      if (![temperature, ph, substrate].every(Number.isFinite)) return null;
+      return [integer(temperature, 0, 60, 0), integer(ph, 0, 14, 0), integer(substrate, 0, 100, 0)].join('|');
     }
     if (item.actionId === 'photosynthesis') {
       const light = Number(parameters.light);

@@ -25,3 +25,13 @@ test('empty quiz answers are safely treated as unanswered', () => {
   assert.equal(result.percentage, 0);
   assert.equal(result.feedback[0].selected, null);
 });
+
+test('enzyme model peaks near 37 C and pH 7 and loses activity in extreme conditions', () => {
+  const optimum = Domain.enzyme(37, 7, 100);
+  assert.equal(optimum, 100);
+  assert.ok(Domain.enzyme(37, 7, 60) > Domain.enzyme(37, 7, 10));
+  assert.ok(Domain.enzyme(20, 7, 100) < optimum);
+  assert.ok(Domain.enzyme(60, 7, 100) < optimum);
+  assert.ok(Domain.enzyme(37, 2, 100) < optimum);
+  assert.equal(Domain.enzyme(-10, 99, 999), 0);
+});

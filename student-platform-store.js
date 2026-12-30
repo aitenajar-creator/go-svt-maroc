@@ -37,7 +37,7 @@
     const station=/^laboratory:([a-z0-9-]+)$/.exec(key);
     if(station)return {...base,payload:{station:station[1],source:'laboratory',kind:'station-completion'}};
     if(!payload||typeof payload!=='object'||Array.isArray(payload))return null;
-    const guided=/^lab:(genetics|photosynthesis|soil)$/.exec(key);
+    const guided=/^lab:(genetics|photosynthesis|soil|enzyme)$/.exec(key);
     if(guided){
       const lab=guided[1];
       if(payload.source==='guided-check'&&payload.kind==='understanding-check'&&payload.lab===lab){
@@ -53,6 +53,10 @@
       if(lab==='soil'){
         if(!Number.isFinite(Number(parameters.sand)))return null;
         return {...base,payload:{parameters:{sand:clampLabInt(parameters.sand,0,100,50)},model:'illustrative-v1'}};
+      }
+      if(lab==='enzyme'){
+        if(![parameters.temperature,parameters.ph,parameters.substrate].every(value=>Number.isFinite(Number(value))))return null;
+        return {...base,payload:{parameters:{temperature:clampLabInt(parameters.temperature,0,60,37),ph:clampLabInt(parameters.ph,0,14,7),substrate:clampLabInt(parameters.substrate,0,100,60)},model:'illustrative-v1'}};
       }
       if(![parameters.light,parameters.co2,parameters.temperature].every(value=>Number.isFinite(Number(value))))return null;
       return {...base,payload:{parameters:{light:clampLabInt(parameters.light,0,100,55),co2:clampLabInt(parameters.co2,0,1200,600),temperature:clampLabInt(parameters.temperature,0,50,25)},model:'illustrative-v1'}};
