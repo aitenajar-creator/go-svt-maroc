@@ -89,6 +89,7 @@
       const cached=force?null:cachedCatalog();
       let renderedFromCache=false;
       if(cached){if(!current()||version!==generation)return;state.resources=cached.filter(r=>D.allowed(r,profile));state.ready=true;renderedFromCache=true;notify();}
+      const identityCheck=client?ensureIdentity().then(()=>({ok:true}),error=>({ok:false,error})):null;
       try{const resources=await catalog(force);if(!current()||version!==generation)return;state.resources=resources.filter(r=>D.allowed(r,profile));state.ready=true;notify();}
       catch(error){
         if(current()&&version===generation){
@@ -99,7 +100,9 @@
         }return;
       }
       if(!client){state.loading=false;notify();return;}
-      try{await ensureIdentity();}catch(_){if(!current()||version!==generation)return;state.cloud='partial';state.errors.push('session');state.loading=false;notify();return;}
+      const identity=await identityCheck;
+      if(!current()||version!==generation)return;
+      if(!identity.ok){state.cloud='partial';state.errors.push('session');state.loading=false;notify();return;}
       const jobs=[
         ['resources',()=>client.from('learning_resources').select('id,title,description,source_url,resource_kind,study_level,study_tracks,language,is_published,position').eq('is_published',true).eq('study_level',profile.level).order('position',{ascending:true}).order('id',{ascending:true})],
         ['assessments',()=>client.from('learning_assessments').select('id,title,description,study_level,study_tracks,duration_minutes,question_count,revision').eq('is_published',true).eq('study_level',profile.level).order('updated_at',{ascending:false}).order('id',{ascending:false})],
@@ -107,20 +110,28 @@
         ['uploads',()=>client.from('site_content_items').select('id,title,category,audience,language,study_level,study_track,file_name,mime_type,storage_path,size_bytes').eq('study_level',profile.level).order('created_at',{ascending:false}).order('id',{ascending:false})],
         ['privateFavorites',()=>client.from('student_favorites').select('content_key').eq('student_id',profile.id).eq('content_type','lesson').order('content_key') ]
       ];
-      const responses=await Promise.allSettled(jobs.map(async([name,make])=>{
-        const all=[];let start=0;
-        for(;;){const response=await result(make().range(start,start+199));const rows=response.data||[];all.push(...rows);if(rows.length<200)break;start+=rows.length;}
-        return [name,all];
-      }));
+      const extraJobs=['events','history'];
+      const tasks=[
+        ...jobs.map(([name,make])=>async()=>{
+          const all=[];let start=0;
+          for(;;){const response=await result(make().range(start,start+199));const rows=response.data||[];all.push(...rows);if(rows.length<200)break;start+=rows.length;}
+          return [name,all];
+        }),
+        async()=>{await loadEvents(version);return [extraJobs[0],null];},
+        async()=>{await loadHistory(true,version);return [extraJobs[1],null];}
+      ];
+      const responses=await Promise.allSettled(tasks.map(task=>task()));
       if(!current()||version!==generation)return;
       responses.forEach((response,index)=>{
-        if(response.status==='rejected'){state.errors.push(jobs[index][0]);return;}
-        const [name,rows]=response.value;
-        if(name==='assessments')state.assessments=rows.filter(r=>D.allowed(r,profile));
-        if(name==='privateFavorites')state.privateFavorites=new Set(rows.map(r=>r.content_key));
-        if(name==='resources')state.resources.push(...rows.filter(r=>D.allowed(r,profile)).map(r=>({id:'managed:'+r.id,path:r.source_url,title:r.title,description:r.description,type:r.resource_kind,level:r.study_level,tracks:r.study_tracks,language:r.language,sequence:r.position,source:'managed'})));
-        if(name==='private')state.resources.push(...rows.filter(r=>r.study_level===profile.level&&r.study_track===profile.track).map(r=>({id:'private-lesson:'+r.id,path:'/lesson-reader.html?reader=20261125-platform&id='+encodeURIComponent(r.id),title:r.title,description:r.description,type:'private',level:r.study_level,tracks:[r.study_track],language:r.language==='ar'?'arabe':'francais',source:'private'})));
-        if(name==='uploads')state.resources.push(...rows.filter(r=>
+        const name=index<jobs.length?jobs[index][0]:extraJobs[index-jobs.length];
+        if(response.status==='rejected'){state.errors.push(name);return;}
+        if(index>=jobs.length)return;
+        const [rowName,rows]=response.value;
+        if(rowName==='assessments')state.assessments=rows.filter(r=>D.allowed(r,profile));
+        if(rowName==='privateFavorites')state.privateFavorites=new Set(rows.map(r=>r.content_key));
+        if(rowName==='resources')state.resources.push(...rows.filter(r=>D.allowed(r,profile)).map(r=>({id:'managed:'+r.id,path:r.source_url,title:r.title,description:r.description,type:r.resource_kind,level:r.study_level,tracks:r.study_tracks,language:r.language,sequence:r.position,source:'managed'})));
+        if(rowName==='private')state.resources.push(...rows.filter(r=>r.study_level===profile.level&&r.study_track===profile.track).map(r=>({id:'private-lesson:'+r.id,path:'/lesson-reader.html?reader=20261125-platform&id='+encodeURIComponent(r.id),title:r.title,description:r.description,type:'private',level:r.study_level,tracks:[r.study_track],language:r.language==='ar'?'arabe':'francais',source:'private'})));
+        if(rowName==='uploads')state.resources.push(...rows.filter(r=>
           r.study_level===profile.level&&(!r.study_track||r.study_track===profile.track)&&
           ['student','shared'].includes(r.audience)&&
           D.allowed({type:r.category,audience:r.audience,level:r.study_level,tracks:r.study_track?[r.study_track]:D.TRACKS[r.study_level],is_published:true},profile)
@@ -141,9 +152,6 @@
         else if(item.source==='managed')unique.set(url.href,{...old,...item,id:old.id});
       });
       state.resources=[...unique.values()];
-      const extra=await Promise.allSettled([loadEvents(),loadHistory(true)]);
-      if(!current()||version!==generation)return;
-      extra.forEach((x,i)=>{if(x.status==='rejected')state.errors.push(i?'history':'events');});
       state.cloud=state.errors.length?'partial':'ready';state.loading=false;notify();syncEvents();
     }
     function retainEvents(events){
@@ -151,7 +159,7 @@
       const other=events.filter(x=>x.event_kind!=='lab').slice(-300);
       return [...labs,...other].sort((a,b)=>Date.parse(a.occurred_at)-Date.parse(b.occurred_at));
     }
-    async function loadEvents(){
+    async function loadEvents(version){
       if(!client)return;
       const since=new Date(Date.now()-30*86400000).toISOString();
       async function fetchAll(makeQuery){
@@ -164,16 +172,17 @@
         fetchAll(()=>client.from('student_learning_events').select(select).eq('student_id',profile.id).eq('event_kind','lab').order('occurred_at',{ascending:false}).order('id',{ascending:false})),
         fetchAll(()=>client.from('student_learning_events').select(select).eq('student_id',profile.id).eq('event_kind','focus').gte('occurred_at',since).order('occurred_at',{ascending:false}).order('id',{ascending:false}))
       ]);
-      if(!current())return;
+      if(!current()||(version!==undefined&&version!==generation))return;
       const merged=new Map([...local.events,...labs,...recentFocus,...local.pending].map(x=>[x.id,x]));
       const cutoff=Date.parse(since);
       state.events=[...merged.values()].filter(x=>x.event_kind==='lab'||Date.parse(x.occurred_at)>=cutoff).sort((a,b)=>Date.parse(a.occurred_at)-Date.parse(b.occurred_at));
       local.events=retainEvents(state.events);persist();
     }
-    async function loadHistory(reset){
+    async function loadHistory(reset,version){
       if(!client)return;
       const start=reset?0:state.history.length;
       const {data,count}=await result(client.from('learning_attempts').select('id,assessment_id,title_snapshot,started_at,submitted_at,score,max_score',{count:'exact'}).eq('student_id',profile.id).not('submitted_at','is',null).order('started_at',{ascending:false}).order('id',{ascending:false}).range(start,start+19));
+      if(!current()||(version!==undefined&&version!==generation))return;
       state.history=reset?(data||[]):state.history.concat(data||[]);state.historyMore=count==null?(data||[]).length===20:state.history.length<count;notify();
     }
     function record(event){
