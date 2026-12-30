@@ -21,6 +21,10 @@
   function route(text,target){return '<button type="button" class="sp-text-link" data-sp-route="'+target+'">'+text+' '+I('arrow')+'</button>';}
   function empty(title,text,action){return '<div class="sp-empty">'+I('book')+'<h3>'+title+'</h3><p>'+text+'</p>'+(action||'')+'</div>';}
   function toast(text,bad){document.getElementById('sp-toast')?.remove();const el=document.createElement('div');el.id='sp-toast';el.className='sp-toast'+(bad?' bad':'');el.setAttribute('role',bad?'alert':'status');el.textContent=text;document.body.append(el);setTimeout(()=>el.remove(),5000);}
+  function confirmDialog(message,title='تأكيد الإجراء',confirmLabel='تأكيد'){
+    if(!window.GOSVTAuditDialog||typeof window.GOSVTAuditDialog.confirm!=='function')return Promise.resolve(false);
+    return window.GOSVTAuditDialog.confirm({title,message,cancelLabel:'إلغاء',confirmLabel});
+  }
   function closeDialog(){
     if(!dialog)return;
     if(dialog.open)uiRevision++;
@@ -180,7 +184,7 @@
     const value=list.find(x=>x.id===id)||{};
     const body=openDialog(kind==='note'?(id?'تعديل الملاحظة':'ملاحظة جديدة'):(id?'تعديل المهمة':'مهمة دراسية جديدة'),'<form id="sp-record-form"><label for="sp-record-title">العنوان</label><input id="sp-record-title" name="title" maxlength="120" required value="'+E(value.title||title||'')+'">'+(kind==='note'?'<label for="sp-record-body">الفكرة أو السؤال</label><textarea id="sp-record-body" name="body" maxlength="5000" required>'+E(value.body||'')+'</textarea>':'<label for="sp-record-date">الموعد</label><input id="sp-record-date" type="date" name="date" value="'+E(value.date||D.dateKey())+'" required>')+'<p role="status" data-record-status style="font-size:11px;color:#a17b58"></p><div class="sp-dialog-actions"><button type="submit" class="sp-button primary">حفظ '+I('check')+'</button>'+(id?'<button type="button" class="sp-button danger" data-record-delete>حذف '+I('trash')+'</button>':'')+'</div></form>',{subtitle:'تُحفظ البيانات محليًا أولًا وتُزامن مع الحساب عندما تكون الخدمة متاحة.'});
     body.querySelector('form').onsubmit=e=>{e.preventDefault();if(!store?.current()||key!==contextKey||store.state.profile.id!==owner)return;try{const form=new FormData(e.currentTarget);window.StudentSpace.saveWorkspaceRecord(kind,{...value,title:form.get('title'),...(kind==='note'?{body:form.get('body')}:{date:form.get('date')})},store.state.profile.id);closeDialog();toast('حُفظ التغيير على هذا الجهاز.');schedule();}catch(error){body.querySelector('[data-record-status]').textContent=error.message;}};
-    body.querySelector('[data-record-delete]')?.addEventListener('click',async()=>{if(!window.confirm('هل تريد حذف هذا العنصر؟'))return;try{await window.StudentSpace.deleteWorkspaceRecord(kind,value.id,owner);if(!store?.current()||key!==contextKey||store.state.profile.id!==owner||!body.isConnected)return;closeDialog();toast('حُذف العنصر محليًا، وتُعاد محاولة المزامنة عند الحاجة.');schedule();}catch(error){body.querySelector('[data-record-status]').textContent=error.message;}});
+    body.querySelector('[data-record-delete]')?.addEventListener('click',async()=>{if(!await confirmDialog('هل تريد حذف هذا العنصر؟','تأكيد الحذف','حذف'))return;if(!store?.current()||key!==contextKey||store.state.profile.id!==owner||!body.isConnected)return;try{await window.StudentSpace.deleteWorkspaceRecord(kind,value.id,owner);if(!store?.current()||key!==contextKey||store.state.profile.id!==owner||!body.isConnected)return;closeDialog();toast('حُذف العنصر محليًا، وتُعاد محاولة المزامنة عند الحاجة.');schedule();}catch(error){body.querySelector('[data-record-status]').textContent=error.message;}});
     body.querySelector('input').focus();
   }
   function exportLearningData(){

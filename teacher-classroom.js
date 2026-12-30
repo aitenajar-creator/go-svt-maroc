@@ -20,6 +20,15 @@
   const questionStatusLabel = status => status === 'answered'
     ? tr('تمت الإجابة — يمكنك إرسال متابعة','Réponse reçue — vous pouvez envoyer un suivi')
     : tr('ينتظر جواب الأستاذ','En attente de réponse de l’enseignant');
+  function confirmAction(message,title,confirmLabel){
+    if(!window.GOSVTAuditDialog||typeof window.GOSVTAuditDialog.confirm!=='function')return Promise.resolve(false);
+    return window.GOSVTAuditDialog.confirm({
+      title:title||tr('تأكيد الإجراء','Confirmation'),
+      message,
+      cancelLabel:tr('إلغاء','Annuler'),
+      confirmLabel:confirmLabel||tr('تأكيد','Confirmer')
+    });
+  }
   const noteTypeLabel = type => ({
     understanding:tr('صعوبات الفهم','Difficultés de compréhension'),
     results:tr('ضعف النتائج','Résultats insuffisants'),
@@ -677,7 +686,8 @@
         });
         const remove=document.createElement('button');remove.type='button';remove.textContent=tr('حذف','Supprimer');
         remove.addEventListener('click',async()=>{
-          if(!window.confirm(tr('هل تريد حذف هذا المورد نهائياً؟','Supprimer définitivement cette ressource ?')))return;
+          if(!await confirmAction(tr('هل تريد حذف هذا المورد نهائياً؟','Supprimer définitivement cette ressource ?'),tr('تأكيد الحذف','Confirmation de suppression'),tr('حذف','Supprimer')))return;
+          if(!sessionIsCurrent(user,panel)||!remove.isConnected)return;
           remove.disabled=true;
           try{
             if(resource.resource_type==='file'&&resource.file_path){
@@ -1227,7 +1237,7 @@
         if(text)text.textContent=note;
         if(card){const typeBadge=card.querySelector('.gs-cl-pill');if(typeBadge)typeBadge.textContent=noteTypeLabel(note_type);if(card)card.dataset.noteType=note_type;card.querySelectorAll('label,textarea[data-edit-note],select[data-edit-note-type],button[data-action="update-student-note"]').forEach(el=>el.remove());}
       } else if(action==='delete-student-note'){
-        if(!window.confirm(tr('هل تريد حذف هذه الملاحظة نهائياً؟','Supprimer définitivement cette note ?')))return;
+        if(!await confirmAction(tr('هل تريد حذف هذه الملاحظة نهائياً؟','Supprimer définitivement cette note ?'),tr('تأكيد الحذف','Confirmation de suppression'),tr('حذف','Supprimer')))return;
         if(!actionSessionIsCurrent(user))return;
         const {error}=await client.from('teacher_student_notes').delete().eq('id',id);
         if(error)throw error;

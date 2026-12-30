@@ -6,7 +6,7 @@ test('teacher community actions use the shared accessible status region instead 
  const html=source('teacher-community.html'),js=source('teacher-community.js');
  assert.match(html,/id="tc-action-status" class="tc-action-status" role="status" aria-live="polite" aria-atomic="true"/);
  assert.doesNotMatch(js,/\b(?:window\.)?alert\s*\(/);
- assert.match(html,/teacher-community\.js\?v=20261230-accessible-actions-v1/);
+ assert.match(html,/teacher-community\.js\?v=20261230-dialog-replacement-v1/);
 });
 
 test('community action notices announce tones and clear themselves without touching page content',()=>{

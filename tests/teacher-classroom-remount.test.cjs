@@ -48,5 +48,5 @@ test('classroom panel is rebuilt when the signed-in account changes or signs out
 test('auth changes detach the previous classroom panel and refresh cache key is current',()=>{
  const js=source('teacher-classroom.js'),html=source('index.html');
  assert.match(js,/gosvt:auth-changed',\(\)=>\{mountedFor=null;const panel=document\.querySelector\('#gs-classroom'\);if\(panel\)panel\.remove\(\);setTimeout\(mount,0\);\}\)/);
- assert.match(html,/teacher-classroom\.js\?v=20261230-account-remount-v1/);
+ assert.match(html,/teacher-classroom\.js\?v=20261230-dialog-replacement-v1/);
 });

@@ -102,3 +102,38 @@ test('a published assessment for another track is not shown to the learner', asy
   const state = await learner.evaluate(() => window.__learningFixture.snapshot());
   expect(state.attempts).toHaveLength(0);
 });
+
+test('deleting a learner note uses the non-blocking confirmation dialog and preserves the record until confirmed', async ({ page }) => {
+  await prepare(page);
+  await page.goto('/index.html#student-space');
+  await page.locator('#gs-l-email').fill('student@fixture.invalid');
+  await page.locator('#gs-l-pwd').fill('fixture-password');
+  await page.locator('form[data-form="login"] button[type="submit"]').click();
+  await expect.poll(() => page.evaluate(() => window.StudentAccount?.getSyncStatus().phase)).toBe('ready');
+  await expect(page.locator('#student-space-content .gs-learning-platform')).toBeVisible();
+
+  await page.locator('#student-space-content .sp-nav [data-sp-route="notes"]').click();
+  await page.locator('#student-space-content [data-sp-action="note"]').first().click();
+  await page.locator('#sp-record-title').fill('ملاحظة للحذف التجريبي');
+  await page.locator('#sp-record-body').fill('نص الملاحظة قبل الحذف');
+  await page.locator('#sp-record-form button[type="submit"]').click();
+  await expect.poll(() => page.evaluate(() => (window.StudentSpace.getProfileData(window.StudentAccount.activeProfileId()).notes || []).length)).toBe(1);
+
+  await page.locator('#student-space-content [data-sp-action="note"][data-id]').first().click();
+  await page.locator('#sp-dialog [data-record-delete]').click();
+  const confirmDialog = page.locator('dialog.gosvt-audit-dialog');
+  await expect(confirmDialog).toBeVisible();
+  await expect(confirmDialog).toContainText('تأكيد الحذف');
+  expect(await page.evaluate(() => (window.StudentSpace.getProfileData(window.StudentAccount.activeProfileId()).notes || []).length)).toBe(1);
+
+  await confirmDialog.locator('.gosvt-audit-dialog-cancel').click();
+  await expect(confirmDialog).toHaveCount(0);
+  expect(await page.evaluate(() => (window.StudentSpace.getProfileData(window.StudentAccount.activeProfileId()).notes || []).length)).toBe(1);
+
+  await page.locator('#sp-dialog [data-record-delete]').click();
+  await expect(confirmDialog).toBeVisible();
+  await confirmDialog.locator('.gosvt-audit-dialog-confirm').click();
+  await expect(confirmDialog).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => (window.StudentSpace.getProfileData(window.StudentAccount.activeProfileId()).notes || []).length)).toBe(0);
+  await expect(page.locator('#sp-dialog')).not.toBeVisible();
+});

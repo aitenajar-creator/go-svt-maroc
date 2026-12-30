@@ -1,6 +1,10 @@
 (function () {
   'use strict';
   function tr(value) { return window.GOSVTLanguage ? window.GOSVTLanguage.t(value) : value; }
+  function confirmAction(message,title,confirmLabel){
+    if (!window.GOSVTAuditDialog || typeof window.GOSVTAuditDialog.confirm !== 'function') return Promise.resolve(false);
+    return window.GOSVTAuditDialog.confirm({title:title||tr('تأكيد الإجراء'),message,cancelLabel:tr('إلغاء'),confirmLabel:confirmLabel||tr('تأكيد')});
+  }
   const config = window.GoSVTTeacherSupabaseConfig;
   const $ = id => document.getElementById(id);
   const text = (id, value) => { const el = $(id); if (el) el.textContent = value; };
@@ -1203,7 +1207,8 @@
     const r = await findResource(id);
     if (!communitySessionIsCurrent(session) || !r) return;
     if (r.owner_id !== user.id && !isAdmin) throw new Error('لا يمكنك حذف ملف أستاذ آخر.');
-    if (!window.confirm('هل تريد حذف هذه الوثيقة نهائياً؟')) return;
+    if (!await confirmAction('هل تريد حذف هذه الوثيقة نهائياً؟',tr('تأكيد الحذف'),tr('حذف'))) return;
+    if (!communitySessionIsCurrent(session) || !user) return;
 
     if (!isAdmin && member && member.status === 'suspended') {
       // Suspended owners cannot UPDATE metadata. Delete the private object first:
@@ -1977,8 +1982,9 @@
     const status = $('tc-admin-site-import-status');
     const button = $('tc-admin-site-import-button');
     if (!isAdmin || !user) { if (status) status.textContent = 'هذه العملية متاحة لمدير المجتمع فقط.'; return; }
-    if (!window.confirm('سيتم نسخ موارد الموقع المنشورة إلى المكتبة الخاصة لمجتمع الأساتذة، مع الاحتفاظ بنسخ الموقع الأصلية. هل تريد المتابعة؟')) return;
     const session = captureCommunitySession();
+    if (!await confirmAction('سيتم نسخ موارد الموقع المنشورة إلى المكتبة الخاصة لمجتمع الأساتذة، مع الاحتفاظ بنسخ الموقع الأصلية. هل تريد المتابعة؟','استيراد موارد الموقع',tr('متابعة'))) return;
+    if (!isAdmin || !user || !communitySessionIsCurrent(session)) return;
     button.disabled = true;
     let uploaded = 0, skipped = 0, failed = [];
     try {
@@ -2080,7 +2086,8 @@
       } else if (b.dataset.adminDelete) {
         const id=b.dataset.adminDelete, r=await findResource(id);
         if (!communitySessionIsCurrent(session) || !r) return;
-        if (!window.confirm('هل تريد حذف هذه الوثيقة من المجتمع نهائياً؟')) return;
+        if (!await confirmAction('هل تريد حذف هذه الوثيقة من المجتمع نهائياً؟',tr('تأكيد الحذف'),tr('حذف'))) return;
+        if (!communitySessionIsCurrent(session)) return;
         await safelyDeleteResource(r);
         await Promise.all([loadAdmin(),loadLibrary(),loadMyResources(),loadAdminActivity(true)]);
       }

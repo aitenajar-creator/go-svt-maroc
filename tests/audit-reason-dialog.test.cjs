@@ -52,3 +52,29 @@ test('administration pages load the shared dialog before their controller script
   assert.match(school, /maxLength:500/);
   assert.doesNotMatch(school, /window\.prompt/);
 });
+
+test('remaining workspace and classroom pages replace native confirms with the shared dialog', () => {
+  const pages = [
+    ['index.html', ['student-platform.js', 'teacher-classroom.js']],
+    ['teacher-school.html', ['teacher-school.js']],
+    ['teacher-community.html', ['teacher-community.js']]
+  ];
+  for (const [page, controllers] of pages) {
+    const html = read(page);
+    const dialogIndex = html.indexOf('audit-reason-dialog.js');
+    assert.ok(dialogIndex > 0, page + ' must load the shared dialog helper');
+    for (const controller of controllers) {
+      const controllerIndex = html.indexOf(controller);
+      assert.ok(controllerIndex > 0, page + ' must load ' + controller);
+      assert.ok(dialogIndex < controllerIndex, page + ' must load the dialog helper before ' + controller);
+    }
+  }
+
+  const modules = ['student-platform.js', 'teacher-classroom.js', 'teacher-school.js', 'teacher-community.js'];
+  for (const file of modules) {
+    const source = read(file);
+    assert.match(source, /GOSVTAuditDialog\.confirm\(/, file + ' must use the shared confirm dialog');
+    assert.doesNotMatch(source, /window\.confirm\s*\(/, file + ' must not call window.confirm');
+    assert.doesNotMatch(source, /(^|[^A-Za-z0-9_$.])confirm\s*\(/m, file + ' must not call native confirm');
+  }
+});
