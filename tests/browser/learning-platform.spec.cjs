@@ -167,6 +167,37 @@ test('quizzes link back to their lesson and the dashboard recommends a practice'
   await expect(page.locator('#sp-dialog')).toContainText('أنهيت هذا الدرس');
 });
 
+test('progress view shows an evidence-based mastery map for lessons, practice and labs', async ({ page }) => {
+  await prepare(page);
+  await page.goto('/index.html#student-space');
+  await page.locator('#gs-l-email').fill('student@fixture.invalid');
+  await page.locator('#gs-l-pwd').fill('fixture-password');
+  await page.locator('form[data-form="login"] button[type="submit"]').click();
+  await expect.poll(() => page.evaluate(() => window.StudentAccount?.getSyncStatus().phase)).toBe('ready');
+  const workspace = page.locator('#student-space-content');
+  await expect(workspace.locator('.gs-learning-platform')).toBeVisible();
+  await workspace.locator('.sp-nav [data-sp-route="progress"]').click();
+
+  const panel = workspace.locator('.sp-mastery-panel');
+  await expect(panel).toBeVisible();
+  await expect(panel.locator('[data-mastery-course]')).toHaveCount(2);
+  await expect(panel).toContainText('0 / 2 متقن');
+  const energy = panel.locator('[data-mastery-course]').filter({ hasText: 'التفاعلات المسؤولة عن تحرير الطاقة' });
+  await expect(energy).toHaveAttribute('data-mastery-state', 'not-started');
+  await expect(energy).toContainText('الدرس: لم يكتمل');
+  await expect(energy).toContainText('التدريب: لم يبدأ');
+  await expect(energy.locator('[data-sp-action="practice"]')).toBeVisible();
+
+  await energy.locator('[data-sp-action="open"]').click();
+  const dialog = page.locator('#sp-dialog');
+  await expect(dialog).toContainText('التفاعلات المسؤولة عن تحرير الطاقة');
+  await dialog.locator('[data-sp-action="complete"]').click();
+  await dialog.locator('[data-sp-close]').click();
+  await expect(energy).toHaveAttribute('data-mastery-state', 'in-progress');
+  await expect(energy).toContainText('الدرس: مكتمل');
+  await expect(energy).toContainText('اختبر فهمك بتدريب قصير مرتبط بالدرس');
+});
+
 test('finishing practice with unanswered questions uses the shared confirmation dialog', async ({ page }) => {
   await prepare(page);
   await page.goto('/index.html#student-space');
