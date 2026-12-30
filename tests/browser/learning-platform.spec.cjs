@@ -102,3 +102,81 @@ test('a published assessment for another track is not shown to the learner', asy
   const state = await learner.evaluate(() => window.__learningFixture.snapshot());
   expect(state.attempts).toHaveLength(0);
 });
+
+
+test('server assessment starts and syncs answers when platform localStorage writes fail', async ({ context }) => {
+  const admin = await context.newPage();
+  const learner = await context.newPage();
+  await prepare(admin);
+  await prepare(learner);
+  await learner.addInitScript(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (String(key).startsWith('gosvt-platform-v1:')) throw new DOMException('Quota exceeded', 'QuotaExceededError');
+      return original.call(this, key, value);
+    };
+  });
+  await createPublishedAssessment(admin);
+  await signInStudent(learner);
+  const quizzes = learner.locator('#student-space-content');
+  await quizzes.locator('[data-sp-action="assessment"]').click();
+  const exam = learner.locator('#sp-dialog');
+  await expect(exam).toContainText('Quel organite réalise la respiration cellulaire');
+  await exam.locator('input[name="sp-answer"][value="0"]').check();
+  await expect.poll(async () => {
+    const state = await learner.evaluate(() => window.__learningFixture.snapshot());
+    return state.attempts[0]?.answers?.[state.questions[0]?.id];
+  }).toBe(0);
+  await expect(exam.locator('[data-exam-save]')).toContainText('تمت مزامنة الإجابات مع الخادم');
+
+  // The browser copy is unavailable, but the server still owns the active attempt.
+  // Reopening the same published assessment must recover that attempt and its saved answer.
+  await learner.reload();
+  await signInStudent(learner);
+  await learner.locator('#student-space-content [data-sp-action="assessment"]').click();
+  const resumed = learner.locator('#sp-dialog');
+  await expect(resumed).toContainText('Quel organite réalise la respiration cellulaire');
+  await expect(resumed.locator('input[name="sp-answer"][value="0"]')).toBeChecked();
+});
+
+test('fixture enforces expected student, sequence conflicts and server deadline semantics', async ({ context }) => {
+  const admin = await context.newPage();
+  const learner = await context.newPage();
+  await prepare(admin);
+  await prepare(learner);
+  await createPublishedAssessment(admin);
+  await signInStudent(learner);
+  await learner.locator('#student-space-content [data-sp-action="assessment"]').click();
+  const state = await learner.evaluate(async () => {
+    const attempt = window.__learningFixture.snapshot().attempts[0];
+    const qid = attempt.question_snapshot[0].id;
+    const denied = await window.supabaseClient.rpc('gosvt_platform_save_answers', {
+      p_attempt_id: attempt.id, p_answers: { [qid]: 0 }, p_sequence: 1,
+      p_expected_student: '00000000-0000-4000-8000-000000000000'
+    });
+    await window.supabaseClient.rpc('gosvt_platform_save_answers', {
+      p_attempt_id: attempt.id, p_answers: { [qid]: 0 }, p_sequence: 1,
+      p_expected_student: '20000000-0000-4000-8000-000000000002'
+    });
+    const conflict = await window.supabaseClient.rpc('gosvt_platform_save_answers', {
+      p_attempt_id: attempt.id, p_answers: { [qid]: 1 }, p_sequence: 1,
+      p_expected_student: '20000000-0000-4000-8000-000000000002'
+    });
+    window.__learningFixture.expireActiveAttempt();
+    const lateSave = await window.supabaseClient.rpc('gosvt_platform_save_answers', {
+      p_attempt_id: attempt.id, p_answers: { [qid]: 1 }, p_sequence: 2,
+      p_expected_student: '20000000-0000-4000-8000-000000000002'
+    });
+    const submitted = await window.supabaseClient.rpc('gosvt_platform_submit_assessment', {
+      p_attempt_id: attempt.id, p_answers: { [qid]: 1 }, p_sequence: 2,
+      p_expected_student: '20000000-0000-4000-8000-000000000002'
+    });
+    const finalAttempt = window.__learningFixture.snapshot().attempts[0];
+    return { denied: denied.error?.message, conflictAccepted: conflict.data?.accepted, lateSaveError: lateSave.error?.message, submitted: !!submitted.data?.submitted_at, savedAnswer: finalAttempt.answers[qid] };
+  });
+  expect(state.denied).toBe('not_authorized');
+  expect(state.conflictAccepted).toBe(false);
+  expect(state.lateSaveError).toBe('attempt_deadline_passed');
+  expect(state.submitted).toBe(true);
+  expect(state.savedAnswer).toBe(0);
+});
