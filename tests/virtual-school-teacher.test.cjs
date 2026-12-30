@@ -82,7 +82,8 @@ test('teacher portal applies the shared responsive workspace system and real mic
  const html=read('teacher-school.html');
  const css=read('school-workspace-design.css');
  assert.ok(html.includes('school-workspace-design.css?v=20261224-v1'));
- assert.ok(html.includes('sw-skip-link'));
+ assert.ok(html.includes('a11y-skip-link'));
+ assert.equal(html.includes('sw-skip-link'),false,'teacher workspace must expose a single skip link');
  assert.ok(html.includes('assets/brand/microscope-generated.jpg'));
  assert.ok(css.includes('overflow-x:auto'));
  assert.ok(css.includes('grid-template-columns:258px minmax(0,1fr)'));
