@@ -16,6 +16,10 @@ KINDS = {"cours", "exercices", "examens", "resumes", "quiz"}
 def fail(message):
     raise SystemExit("Student catalog validation failed: " + message)
 
+def canonical_bytes(path):
+    data = path.read_bytes()
+    return data.replace(b"\r\n", b"\n") if path.suffix.lower() == ".json" else data
+
 def resolve(root, public_path, label):
     if not isinstance(public_path, str) or not public_path.startswith("/"):
         fail(f"{label}: expected an absolute site path")
@@ -66,7 +70,7 @@ def main():
         counts[kind] += 1
         if not isinstance(item.get("title"), str) or not item["title"].strip():
             fail(f"{label}: missing display title")
-        if item.get("bytes") is not None and item["bytes"] != target.stat().st_size:
+        if item.get("bytes") is not None and item["bytes"] != len(canonical_bytes(target)):
             fail(f"{label}: file size metadata mismatch for {public_path}")
         if kind == "quiz":
             try:
@@ -93,7 +97,7 @@ def main():
             if item.get("language") not in {"arabe", "francais"}:
                 fail(f"{label}: invalid language")
         if item.get("sha256"):
-            actual = hashlib.sha256(target.read_bytes()).hexdigest()
+            actual = hashlib.sha256(canonical_bytes(target)).hexdigest()
             if actual != item["sha256"]:
                 fail(f"{label}: content hash mismatch for {public_path}")
         if item.get("quiz_path"):

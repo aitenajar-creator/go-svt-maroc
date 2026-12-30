@@ -21,7 +21,7 @@ class ShellParser(HTMLParser):
 def build(root):
     root = Path(root)
     parser = ShellParser()
-    parser.feed((root / "index.html").read_text())
+    parser.feed((root / "index.html").read_text(encoding="utf-8"))
     # Include generated learning catalog and local platform media in the offline shell.
     media_root = root / "assets" / "student-platform"
     if media_root.is_dir():
@@ -32,7 +32,7 @@ def build(root):
     if catalog.is_file():
         parser.paths.add("/student-platform-catalog.json")
     worker = root / "sw.js"
-    text = worker.read_text()
+    text = worker.read_text(encoding="utf-8")
     canonical = re.sub(r"const RELEASE = '[^']+';", "const RELEASE = '<release>';", text)
     canonical = re.sub(r"const APP_SHELL = \[[\s\S]*?\];", "const APP_SHELL = [];", canonical, count=1)
     digest = hashlib.sha256(canonical.encode())
@@ -46,7 +46,7 @@ def build(root):
     text, count = re.subn(r"const APP_SHELL = \[[\s\S]*?\];", "const APP_SHELL = " + json.dumps(sorted(parser.paths), indent=2) + ";", text, count=1)
     if count != 1:
         raise SystemExit("Service-worker shell marker missing")
-    worker.write_text(text)
+    worker.write_text(text, encoding="utf-8")
     print("Service-worker release:", digest.hexdigest()[:20], "assets:", len(parser.paths))
 
 if __name__ == "__main__":

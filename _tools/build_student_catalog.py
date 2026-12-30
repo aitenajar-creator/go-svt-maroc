@@ -35,7 +35,9 @@ def main():
         if len(parts)<4 or parts[2] not in TRACKS: continue
         kind, language, level = parts[:3]
         if language not in ('arabe','francais'): continue
-        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        data = path.read_bytes()
+        if path.suffix.lower() == '.json': data = data.replace(b'\r\n', b'\n')
+        digest = hashlib.sha256(data).hexdigest()
         # Identical copies of one course should not inflate learner progress.
         track = next((x.replace(' ','').upper() for x in parts[3:-1] if x.replace(' ','').upper() in TRACKS[level]),None)
         dedupe = (digest, kind, level, language, track)
@@ -51,7 +53,7 @@ def main():
         year = re.search(r'(?:19|20)\d{2}',path.stem)
         correction = bool(re.search(r'corrig|correction|تصحيح',relative,re.I))
         item = {'id':relative,'path':'/'+relative,'type':kind,'language':language,'level':level,'tracks':[track] if track else TRACKS[level],
-                'title':title(path,level,original),'original_title':original,'bytes':path.stat().st_size,'source':'repository','sha256':digest}
+                'title':title(path,level,original),'original_title':original,'bytes':len(data),'source':'repository','sha256':digest}
         if bank and isinstance(bank.get('tracks'),list) and all(x in TRACKS[level] for x in bank['tracks']): item['tracks']=bank['tracks']
         if bank: item.update(questions=len(bank.get('questions',[])),duration_minutes=bank.get('duration_minutes',max(5,len(bank.get('questions',[]))*2)))
         order = re.search(r'u(\d+)c(\d+)',path.stem,re.I) or re.search(r'unit[eé]\s*(\d+).*?chap(?:itre)?\s*(\d+)',path.stem,re.I)
@@ -68,7 +70,8 @@ def main():
         items.append({'id':'platform-scientific-skills','path':'/assets/student-platform/scientific-skills.json','type':'quiz','language':'arabe','scope':'shared-skill','title':bank['titre'],'original_title':bank['titre'],'source':'repository','questions':len(bank['questions']),'duration_minutes':10,'tracks':[]})
     items.sort(key=lambda x:(x.get('level',''),x['type'],x['path']))
     output=ROOT/'student-platform-catalog.json'
-    output.write_text(json.dumps({'version':1,'source':'repository files; no synthetic progress or exam results','resources':items},ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    with output.open('w',encoding='utf-8',newline='\n') as handle:
+        handle.write(json.dumps({'version':1,'source':'repository files; no synthetic progress or exam results','resources':items},ensure_ascii=False,indent=2)+'\n')
     print(f'Catalog: {len(items)} real resources; duplicates removed; shared skills explicitly labeled.')
 
 if __name__=='__main__': main()

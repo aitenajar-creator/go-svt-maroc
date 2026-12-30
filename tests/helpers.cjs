@@ -3,7 +3,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { randomUUID } = require('node:crypto');
 const root = path.resolve(__dirname, '..');
-const source = name => fs.readFileSync(path.join(root, name), 'utf8');
+const source = name => fs.readFileSync(path.join(root, name), 'utf8').replace(/\r\n/g, '\n');
 function between(text, start, end) {
   const first = text.indexOf(start), last = text.indexOf(end, first + start.length);
   if (first < 0 || last < 0) throw new Error('Source boundary not found: ' + start);

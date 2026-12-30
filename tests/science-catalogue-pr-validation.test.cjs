@@ -8,7 +8,7 @@ const path = require('node:path');
 const workflow = fs.readFileSync(
   path.resolve(__dirname, '..', '.github', 'workflows', 'validate-site.yml'),
   'utf8'
-);
+).replace(/\r\n/g, '\n');
 
 test('pull request validation skips the remote Commons catalogue but still creates a safe fallback', () => {
   const build = workflow.match(/- name: Build science media catalogue\n([\s\S]*?)(?=\n      - name:)/);
