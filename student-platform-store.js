@@ -2,10 +2,24 @@
 (function () {
   'use strict';
   const D=window.GoSVTPlatformDomain;
+  const CATALOG_CACHE_KEY='gosvt-platform-catalog-v1';
+  const CATALOG_CACHE_MAX_AGE=7*86400000;
+  function cachedCatalog(){
+    try{
+      const cached=JSON.parse(localStorage.getItem(CATALOG_CACHE_KEY)||'null');
+      if(!cached||!Array.isArray(cached.resources)||!Number.isFinite(cached.savedAt))return null;
+      const age=Date.now()-cached.savedAt;
+      if(age<0||age>CATALOG_CACHE_MAX_AGE)return null;
+      return cached.resources;
+    }catch(_){return null;}
+  }
+  function saveCatalog(resources){
+    try{localStorage.setItem(CATALOG_CACHE_KEY,JSON.stringify({savedAt:Date.now(),resources}));}catch(_){}
+  }
   let catalogPromise=null;
   function catalog(force){
     if(force)catalogPromise=null;
-    if(!catalogPromise)catalogPromise=fetch('student-platform-catalog.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('تعذر تحميل فهرس الموارد.');return r.json();}).then(data=>{if(!data||!Array.isArray(data.resources))throw new Error('فهرس الموارد غير صالح.');return data.resources;}).catch(e=>{catalogPromise=null;throw e;});
+    if(!catalogPromise)catalogPromise=fetch('student-platform-catalog.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('تعذر تحميل فهرس الموارد.');return r.json();}).then(data=>{if(!data||!Array.isArray(data.resources))throw new Error('فهرس الموارد غير صالح.');saveCatalog(data.resources);return data.resources;}).catch(e=>{catalogPromise=null;throw e;});
     return catalogPromise;
   }
   const uuid=()=>crypto.randomUUID();
@@ -39,8 +53,18 @@
     }
     async function load(force=false){
       const version=++generation;state.loading=true;state.errors=[];
+      const cached=force?null:cachedCatalog();
+      let renderedFromCache=false;
+      if(cached){if(!current()||version!==generation)return;state.resources=cached.filter(r=>D.allowed(r,profile));state.ready=true;renderedFromCache=true;notify();}
       try{const resources=await catalog(force);if(!current()||version!==generation)return;state.resources=resources.filter(r=>D.allowed(r,profile));state.ready=true;notify();}
-      catch(error){if(current()&&version===generation){state.errors.push('catalog');state.cloud='partial';state.ready=true;state.loading=false;notify();}return;}
+      catch(error){
+        if(current()&&version===generation){
+          const fallback=renderedFromCache?null:cachedCatalog();
+          if(fallback){state.resources=fallback.filter(r=>D.allowed(r,profile));state.ready=true;}
+          state.errors.push(fallback||renderedFromCache?'catalog-refresh':'catalog');
+          state.cloud='partial';state.loading=false;notify();
+        }return;
+      }
       if(!client){state.loading=false;notify();return;}
       try{await ensureIdentity();}catch(_){if(!current()||version!==generation)return;state.cloud='partial';state.errors.push('session');state.loading=false;notify();return;}
       const jobs=[

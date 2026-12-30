@@ -286,20 +286,44 @@
                     return;
                 }
 
+                const before = hasLocal ? JSON.stringify(progress[bucket][key]) : null;
                 const local = hasLocal ? progress[bucket][key] : { id: key };
-                let recordChanged = false;
                 if (remote.completed === true && local.completed !== true) {
                     local.completed = true;
-                    recordChanged = true;
                 }
                 if ((typeof remote.cloudUpdatedAt === 'string' && remote.cloudUpdatedAt) ||
                     (typeof remote.cloudUpdatedAt === 'number' && Number.isFinite(remote.cloudUpdatedAt))) {
                     if (local.cloudUpdatedAt !== remote.cloudUpdatedAt) {
                         local.cloudUpdatedAt = remote.cloudUpdatedAt;
-                        recordChanged = true;
                     }
                 }
-                if (!hasLocal || recordChanged) {
+                // A cloud row stores only the key/completion. Rebuild the viewing
+                // metadata that local dashboards need after a fresh login or a new device.
+                const pathKey = String(key).replace(/^\/+/, '');
+                if (pathKey.indexOf('/') !== -1) {
+                    if (!local.path) local.path = pathKey;
+                    if (!local.title) {
+                        const name = pathKey.split('/').pop() || pathKey;
+                        local.title = name.replace(/\.[^/.]+$/, '').replace(/[_-]/g, ' ');
+                    }
+                    const where = parseContentPath(pathKey);
+                    if (!local.category && where.category) local.category = where.category;
+                    if (!local.lang && where.lang) local.lang = where.lang;
+                    if (!local.level && where.level) local.level = where.level;
+                    if (!local.track && where.track) local.track = where.track;
+                }
+                const updatedAt = typeof remote.cloudUpdatedAt === 'number'
+                    ? remote.cloudUpdatedAt
+                    : Date.parse(remote.cloudUpdatedAt);
+                if (Number.isFinite(updatedAt) && updatedAt > 0) {
+                    if (!local.firstViewed) local.firstViewed = updatedAt;
+                    if (!local.lastViewed) local.lastViewed = updatedAt;
+                }
+                if ((remote.completed === true || local.completed === true || local.lastViewed) && local.viewed !== true) {
+                    local.viewed = true;
+                }
+                const recordChanged = before === null || before !== JSON.stringify(local);
+                if (recordChanged) {
                     progress[bucket][key] = local;
                     changed = true;
                 }
