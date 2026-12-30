@@ -1,9 +1,10 @@
-/* Unified progress view for the standalone physiology and molecular labs inside the student space. */
+/* Unified progress view for the standalone labs and guided experiments inside the student space. */
 (function () {
   'use strict';
   const LABS = Object.freeze([
     Object.freeze({
       id: 'physiology',
+      kind: 'page',
       title: 'مختبر وظائف الأعضاء',
       shortTitle: 'مختبر الوظائف',
       description: 'رحلة تفاعلية في الجهاز الهضمي والتنفسي مع اختبار قصير بعد كل مسار.',
@@ -16,6 +17,7 @@
     }),
     Object.freeze({
       id: 'molecular',
+      kind: 'page',
       title: 'مختبر الخلية والوراثة',
       shortTitle: 'مختبر الخلية والوراثة',
       description: 'استكشف مكوّنات الخلايا وجزيء DNA في نماذج ثلاثية الأبعاد مع بديل تفاعلي.',
@@ -26,10 +28,24 @@
         Object.freeze({ key: 'molecular:animal', label: 'الخلية الحيوانية', total: 5, unit: 'عناصر' }),
         Object.freeze({ key: 'molecular:dna', label: 'جزيء DNA', total: 3, unit: 'أجزاء' })
       ])
+    }),
+    Object.freeze({
+      id: 'guided',
+      kind: 'guided',
+      title: 'التجارب الموجهة',
+      shortTitle: 'تجربة موجهة',
+      description: 'ثلاث تجارب افتراضية موجهة؛ سجّل ثلاث حالات مختلفة في كل تجربة لتُحتسب منجزة.',
+      page: null,
+      color: 'sage',
+      items: Object.freeze([
+        Object.freeze({ key: 'guided:genetics', resourceKey: 'lab:genetics', actionId: 'genetics', label: 'مختبر الوراثة', total: 3, unit: 'حالات' }),
+        Object.freeze({ key: 'guided:photosynthesis', resourceKey: 'lab:photosynthesis', actionId: 'photosynthesis', label: 'ورقة خضراء، تجربة حيّة', total: 3, unit: 'حالات' }),
+        Object.freeze({ key: 'guided:soil', resourceKey: 'lab:soil', actionId: 'soil', label: 'ماذا تخفي التربة؟', total: 3, unit: 'حالات' })
+      ])
     })
   ]);
   const ITEMS = {};
-  LABS.forEach(lab => lab.items.forEach(item => { ITEMS[item.key] = { lab, item }; }));
+  LABS.forEach(lab => lab.items.forEach(item => { ITEMS[item.resourceKey || item.key] = { lab, item }; }));
 
   function integer(value, min, max, fallback) {
     const n = Number(value);
@@ -42,13 +58,37 @@
   function blankSummary() {
     const summary = {};
     LABS.forEach(lab => lab.items.forEach(item => {
-      summary[item.key] = { completed: false, bestScore: null, bestTotal: null };
+      summary[item.key] = { completed: false, bestScore: null, bestTotal: null, trials: 0 };
     }));
     return summary;
+  }
+  function guidedSignature(item, payload) {
+    const parameters = payload.parameters;
+    if (!parameters || typeof parameters !== 'object' || Array.isArray(parameters)) return null;
+    if (item.actionId === 'genetics') {
+      const mother = String(parameters.mother || '');
+      const father = String(parameters.father || '');
+      if (!['AA', 'Aa', 'aa'].includes(mother) || !['AA', 'Aa', 'aa'].includes(father)) return null;
+      return mother + '|' + father;
+    }
+    if (item.actionId === 'soil') {
+      const sand = Number(parameters.sand);
+      if (!Number.isFinite(sand)) return null;
+      return String(integer(sand, 0, 100, 0));
+    }
+    if (item.actionId === 'photosynthesis') {
+      const light = Number(parameters.light);
+      const co2 = Number(parameters.co2);
+      const temperature = Number(parameters.temperature);
+      if (![light, co2, temperature].every(Number.isFinite)) return null;
+      return [integer(light, 0, 100, 0), integer(co2, 0, 1200, 0), integer(temperature, 0, 50, 0)].join('|');
+    }
+    return null;
   }
   function summarize(events) {
     const summary = blankSummary();
     if (!Array.isArray(events)) return summary;
+    const guidedSets = {};
     events.forEach(event => {
       if (!event || event.event_kind !== 'lab' || typeof event.resource_key !== 'string') return;
       const found = ITEMS[event.resource_key];
@@ -73,47 +113,75 @@
       } else if (item.key.startsWith('molecular:')) {
         if (payload.source !== 'molecular-lab' || payload.kind !== 'model-complete') return;
         if (integer(payload.partsExplored, 0, item.total, 0) >= item.total) status.completed = true;
+      } else if (item.key.startsWith('guided:')) {
+        const signature = guidedSignature(item, payload);
+        if (signature === null) return;
+        const set = guidedSets[item.key] || (guidedSets[item.key] = new Set());
+        set.add(signature);
+        status.trials = Math.min(30, set.size);
+        if (status.trials >= item.total) status.completed = true;
       }
     });
     return summary;
   }
-  function statusLabel(status) {
+  function statusLabel(status, item) {
+    if (item.key.startsWith('guided:')) {
+      if (status.completed) return 'مكتمل · ' + item.total + '/' + item.total + ' ' + item.unit;
+      if (status.trials > 0) return status.trials + ' / ' + item.total + ' ' + item.unit;
+      return 'لم تُسجّل ' + item.unit;
+    }
     if (status.completed && status.bestScore !== null) return 'مكتمل · أفضل نتيجة ' + status.bestScore + '/' + status.bestTotal;
     if (status.completed) return 'مكتمل';
     if (status.bestScore !== null) return 'أفضل نتيجة ' + status.bestScore + '/' + status.bestTotal;
     return 'لم يُسجَّل بعد';
   }
+  function totalUnits() {
+    return LABS.reduce((sum, lab) => sum + lab.items.length, 0);
+  }
   function renderOverview(events) {
     const summary = summarize(events);
-    const total = LABS.reduce((sum, lab) => sum + lab.items.length, 0);
+    const total = totalUnits();
     const completed = LABS.reduce((sum, lab) => sum + lab.items.filter(item => summary[item.key].completed).length, 0);
     return '<section class="sp-panel sp-digital-labs" data-digital-labs>' +
-      '<div class="sp-section-heading"><div><h2>المختبرات العلمية الرقمية</h2><p>الهضم والتنفس والخلايا والوراثة ضمن نفس مسار تعلّمك.</p></div><span class="sp-mini-pill">' + completed + ' / ' + total + ' وحدات مكتملة</span></div>' +
+      '<div class="sp-section-heading"><div><h2>المختبرات والتجارب العلمية الرقمية</h2><p>الهضم والتنفس والخلايا والوراثة والتجارب الموجهة ضمن نفس مسار تعلّمك.</p></div><span class="sp-mini-pill">' + completed + ' / ' + total + ' وحدات مكتملة</span></div>' +
       '<div class="sp-digital-lab-grid">' +
-      LABS.map(lab => '<article class="sp-digital-lab" data-digital-lab="' + lab.id + '">' +
-        '<div class="sp-digital-lab-head"><span class="sp-digital-lab-mark ' + lab.color + '" aria-hidden="true">' + (lab.id === 'physiology' ? 'و' : 'خ') + '</span><div><h3>' + escapeHtml(lab.title) + '</h3><p>' + escapeHtml(lab.description) + '</p></div></div>' +
-        '<ul class="sp-digital-lab-items">' + lab.items.map(item => {
-          const status = summary[item.key];
-          return '<li class="sp-digital-lab-item' + (status.completed ? ' is-done' : '') + '" data-lab-unit="' + item.key + '"><span><b>' + escapeHtml(item.label) + '</b><small>' + item.total + ' ' + escapeHtml(item.unit) + '</small></span><strong>' + escapeHtml(statusLabel(status)) + '</strong></li>';
-        }).join('') + '</ul>' +
-        '<div class="sp-dialog-actions"><a class="sp-button primary" href="' + escapeHtml(lab.page) + '" target="_blank" rel="noopener" data-lab-open="' + lab.id + '">افتح المختبر</a></div>' +
-        '</article>').join('') +
+      LABS.map(lab => {
+        const mark = lab.id === 'physiology' ? 'و' : lab.id === 'molecular' ? 'خ' : 'ت';
+        return '<article class="sp-digital-lab" data-digital-lab="' + lab.id + '">' +
+          '<div class="sp-digital-lab-head"><span class="sp-digital-lab-mark ' + lab.color + '" aria-hidden="true">' + mark + '</span><div><h3>' + escapeHtml(lab.title) + '</h3><p>' + escapeHtml(lab.description) + '</p></div></div>' +
+          '<ul class="sp-digital-lab-items">' + lab.items.map(item => {
+            const status = summary[item.key];
+            const action = lab.kind === 'guided'
+              ? '<button type="button" class="sp-digital-lab-item-open" data-sp-action="lab" data-id="' + item.actionId + '" data-lab-open="' + item.key + '" aria-label="فتح ' + escapeHtml(item.label) + '">افتح</button>'
+              : '';
+            return '<li class="sp-digital-lab-item' + (status.completed ? ' is-done' : '') + '" data-lab-unit="' + item.key + '"><span><b>' + escapeHtml(item.label) + '</b><small>' + item.total + ' ' + escapeHtml(item.unit) + '</small></span><div class="sp-digital-lab-item-meta"><strong>' + escapeHtml(statusLabel(status, item)) + '</strong>' + action + '</div></li>';
+          }).join('') + '</ul>' +
+          (lab.page ? '<div class="sp-dialog-actions"><a class="sp-button primary" href="' + escapeHtml(lab.page) + '" target="_blank" rel="noopener" data-lab-open="' + lab.id + '">افتح المختبر</a></div>' : '') +
+          '</article>';
+      }).join('') +
       '</div>' +
-      '<p class="sp-lab-expanded-note">تظهر الإنجازات بعد اكتمال المسار أو النموذج أو الاختبار، وتُزامن مع حسابك عند توفره. المحاكاة تعليمية وليست قياسات مخبرية.</p>' +
+      '<p class="sp-lab-expanded-note">تظهر الإنجازات بعد اكتمال المسار أو النموذج أو الاختبار، أو بعد تسجيل ثلاث حالات مختلفة في تجربة موجهة، وتُزامن مع حسابك عند توفره. المحاكاة تعليمية وليست قياسات مخبرية.</p>' +
       '</section>';
   }
   function renderProgress(events) {
     const summary = summarize(events);
+    const total = totalUnits();
     const done = [];
     LABS.forEach(lab => lab.items.forEach(item => {
       if (summary[item.key].completed) done.push({ lab, item, status: summary[item.key] });
     }));
     return '<section class="sp-panel sp-digital-progress-panel" data-digital-progress>' +
-      '<div class="sp-section-heading"><div><h2>وحدات المختبرات الرقمية المنجزة</h2><p>الهضم والتنفس والخلايا والوراثة، بنفس مفهوم تأكيد الإنجاز المستعمل في محطات المختبر.</p></div><span class="sp-mini-pill">' + done.length + ' / 5</span></div>' +
+      '<div class="sp-section-heading"><div><h2>إنجازات المختبرات الرقمية</h2><p>المختبران الرقميان والتجارب الموجهة، بنفس مفهوم تأكيد الإنجاز المستعمل في محطات المختبر.</p></div><span class="sp-mini-pill">' + done.length + ' / ' + total + '</span></div>' +
       (done.length
-        ? '<div class="sp-digital-progress-list">' + done.map(entry => '<a class="sp-digital-progress-item" href="' + escapeHtml(entry.lab.page) + '" target="_blank" rel="noopener" data-lab-progress-unit="' + entry.item.key + '"><span><b>' + escapeHtml(entry.item.label) + '</b><small>' + escapeHtml(entry.lab.title) + '</small></span><strong>' + escapeHtml(statusLabel(entry.status)) + '</strong></a>').join('') + '</div>'
-        : '<div class="sp-suggestion"><strong>ابدأ بوحدة واحدة.</strong>أكمل مسارًا في مختبر وظائف الأعضاء أو نموذجًا في مختبر الخلية والوراثة ليظهر إنجازك هنا.</div>') +
-      '<div class="sp-dialog-actions" style="margin-top:15px">' + LABS.map(lab => '<a class="sp-button" href="' + escapeHtml(lab.page) + '" target="_blank" rel="noopener">' + escapeHtml(lab.shortTitle) + '</a>').join('') + '</div>' +
+        ? '<div class="sp-digital-progress-list">' + done.map(entry => {
+          const content = '<span><b>' + escapeHtml(entry.item.label) + '</b><small>' + escapeHtml(entry.lab.title) + '</small></span><strong>' + escapeHtml(statusLabel(entry.status, entry.item)) + '</strong>';
+          if (entry.lab.page) return '<a class="sp-digital-progress-item" href="' + escapeHtml(entry.lab.page) + '" target="_blank" rel="noopener" data-lab-progress-unit="' + entry.item.key + '">' + content + '</a>';
+          return '<button type="button" class="sp-digital-progress-item" data-sp-action="lab" data-id="' + entry.item.actionId + '" data-lab-progress-unit="' + entry.item.key + '">' + content + '</button>';
+        }).join('') + '</div>'
+        : '<div class="sp-suggestion"><strong>ابدأ بوحدة واحدة.</strong>أكمل مسارًا في مختبر وظائف الأعضاء، أو نموذجًا في مختبر الخلية والوراثة، أو سجّل ثلاث حالات في تجربة موجهة ليظهر إنجازك هنا.</div>') +
+      '<div class="sp-dialog-actions" style="margin-top:15px">' + LABS.map(lab => lab.page
+        ? '<a class="sp-button" href="' + escapeHtml(lab.page) + '" target="_blank" rel="noopener">' + escapeHtml(lab.shortTitle) + '</a>'
+        : '<button type="button" class="sp-button" data-sp-action="lab" data-id="' + lab.items[0].actionId + '">' + escapeHtml(lab.shortTitle) + '</button>').join('') + '</div>' +
       '</section>';
   }
   window.GoSVTPlatformLabOverview = Object.freeze({ labs: LABS, summarize, renderOverview, renderProgress });

@@ -13,20 +13,24 @@ function loadOverview() {
   return context.window.GoSVTPlatformLabOverview;
 }
 
-test('student space loads the digital lab overview between guided labs and the platform controller', () => {
+test('student space loads the lab overview covering digital labs and guided experiments', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const overview = html.indexOf('student-platform-lab-overview.js');
   assert.ok(overview > html.indexOf('student-platform-labs.js'));
   assert.ok(overview < html.indexOf('student-platform.js'));
-  assert.match(html, /student-platform-lab-overview\.js\?v=20261230-digital-labs-v1/);
-  assert.match(html, /student-platform\.css\?v=20261230-digital-labs-v1/);
+  assert.match(html, /student-platform-lab-overview\.js\?v=20261230-guided-labs-v1/);
+  assert.match(html, /student-platform\.css\?v=20261230-guided-labs-v1/);
   const css = fs.readFileSync(path.join(root, 'student-platform.css'), 'utf8');
   assert.ok(css.includes('.sp-digital-lab-grid'));
   assert.ok(css.includes('.sp-digital-progress-list'));
+  assert.ok(css.includes('.sp-digital-lab-item-open'));
   const platform = fs.readFileSync(path.join(root, 'student-platform.js'), 'utf8');
   assert.ok(platform.includes('GoSVTPlatformLabOverview'));
   assert.ok(platform.includes('digitalLabOverview()'));
   assert.ok(platform.includes('digitalLabProgress()'));
+  const moduleCode = fs.readFileSync(path.join(root, 'student-platform-lab-overview.js'), 'utf8');
+  assert.ok(moduleCode.includes("resourceKey: 'lab:genetics'"));
+  assert.ok(moduleCode.includes('data-sp-action="lab"'));
   const store = fs.readFileSync(path.join(root, 'student-platform-store.js'), 'utf8');
   assert.ok(store.includes('function cleanLabEvent(event,studentId)'));
   assert.ok(store.includes('physiology:'));
@@ -39,15 +43,32 @@ test('student space loads the digital lab overview between guided labs and the p
   }
 });
 
-test('digital lab summary accepts completed units, best quiz scores and ignores invalid payloads', () => {
+test('lab summary accepts digital completions and counts three distinct guided trials', () => {
   const overview = loadOverview();
-  assert.equal(overview.labs.length, 2);
+  assert.equal(overview.labs.length, 3);
   const empty = overview.summarize([]);
   assert.equal(empty['physiology:digestive'].completed, false);
   assert.equal(empty['molecular:plant'].completed, false);
-  assert.equal(empty['molecular:plant'].bestScore, null);
+  assert.equal(empty['guided:genetics'].completed, false);
+  assert.equal(empty['guided:genetics'].trials, 0);
+
+  const guidedEvents = [
+    { event_kind: 'lab', resource_key: 'lab:genetics', payload: { parameters: { mother: 'Aa', father: 'Aa' } } },
+    { event_kind: 'lab', resource_key: 'lab:genetics', payload: { parameters: { mother: 'Aa', father: 'Aa' } } },
+    { event_kind: 'lab', resource_key: 'lab:genetics', payload: { parameters: { mother: 'AA', father: 'aa' } } },
+    { event_kind: 'lab', resource_key: 'lab:genetics', payload: { parameters: { mother: 'XX', father: 'Aa' } } }
+  ];
+  const partial = overview.summarize(guidedEvents);
+  assert.equal(partial['guided:genetics'].trials, 2);
+  assert.equal(partial['guided:genetics'].completed, false);
 
   const summary = overview.summarize([
+    ...guidedEvents,
+    { event_kind: 'lab', resource_key: 'lab:genetics', payload: { parameters: { mother: 'aa', father: 'aa' } } },
+    { event_kind: 'lab', resource_key: 'lab:soil', payload: { parameters: { sand: 0 } } },
+    { event_kind: 'lab', resource_key: 'lab:soil', payload: { parameters: { sand: 50 } } },
+    { event_kind: 'lab', resource_key: 'lab:soil', payload: { parameters: { sand: 100 } } },
+    { event_kind: 'lab', resource_key: 'lab:photosynthesis', payload: { parameters: { light: 50, co2: 600 } } },
     { event_kind: 'lab', resource_key: 'physiology:digestive', payload: { source: 'physiology-lab', kind: 'journey-complete', stagesVisited: 5 } },
     { event_kind: 'lab', resource_key: 'physiology:respiratory', payload: { source: 'physiology-lab', kind: 'quiz-complete', score: 2, total: 3, stagesVisited: 4 } },
     { event_kind: 'lab', resource_key: 'molecular:plant', payload: { source: 'molecular-lab', kind: 'model-complete', partsExplored: 6, totalParts: 6 } },
@@ -62,37 +83,55 @@ test('digital lab summary accepts completed units, best quiz scores and ignores 
   assert.equal(summary['molecular:plant'].completed, true);
   assert.equal(summary['molecular:animal'].completed, false);
   assert.equal(summary['molecular:dna'].completed, false);
+  assert.equal(summary['guided:genetics'].completed, true);
+  assert.equal(summary['guided:genetics'].trials, 3);
+  assert.equal(summary['guided:soil'].completed, true);
+  assert.equal(summary['guided:photosynthesis'].completed, false);
+  assert.equal(summary['guided:photosynthesis'].trials, 0);
 
   const clamped = overview.summarize([
-    { event_kind: 'lab', resource_key: 'physiology:respiratory', payload: { source: 'physiology-lab', kind: 'quiz-complete', score: 999, total: 3, stagesVisited: 999 } }
+    { event_kind: 'lab', resource_key: 'physiology:respiratory', payload: { source: 'physiology-lab', kind: 'quiz-complete', score: 999, total: 3, stagesVisited: 999 } },
+    { event_kind: 'lab', resource_key: 'lab:soil', payload: { parameters: { sand: 999 } } },
+    { event_kind: 'lab', resource_key: 'lab:soil', payload: { parameters: { sand: 100 } } },
+    { event_kind: 'lab', resource_key: 'lab:soil', payload: { parameters: { sand: 'bad' } } }
   ]);
   assert.equal(clamped['physiology:respiratory'].bestScore, 3);
   assert.equal(clamped['physiology:respiratory'].bestTotal, 3);
   assert.equal(clamped['physiology:respiratory'].completed, true);
+  assert.equal(clamped['guided:soil'].trials, 1);
 });
 
-test('digital lab overview renders both lab links, unit states and completed progress panel', () => {
+test('lab overview renders all units, guided actions and completed progress entries', () => {
   const overview = loadOverview();
   const events = [
     { event_kind: 'lab', resource_key: 'physiology:digestive', payload: { source: 'physiology-lab', kind: 'quiz-complete', score: 3, total: 3, stagesVisited: 5 } },
-    { event_kind: 'lab', resource_key: 'molecular:plant', payload: { source: 'molecular-lab', kind: 'model-complete', partsExplored: 6, totalParts: 6 } }
+    { event_kind: 'lab', resource_key: 'molecular:plant', payload: { source: 'molecular-lab', kind: 'model-complete', partsExplored: 6, totalParts: 6 } },
+    { event_kind: 'lab', resource_key: 'lab:genetics', payload: { parameters: { mother: 'Aa', father: 'Aa' } } },
+    { event_kind: 'lab', resource_key: 'lab:genetics', payload: { parameters: { mother: 'AA', father: 'aa' } } },
+    { event_kind: 'lab', resource_key: 'lab:genetics', payload: { parameters: { mother: 'aa', father: 'aa' } } }
   ];
   const html = overview.renderOverview(events);
   assert.ok(html.includes('data-digital-labs'));
   assert.ok(html.includes('data-digital-lab="physiology"'));
   assert.ok(html.includes('data-digital-lab="molecular"'));
+  assert.ok(html.includes('data-digital-lab="guided"'));
   assert.ok(html.includes('href="/student-physiology-lab.html"'));
   assert.ok(html.includes('href="/student-molecular-lab.html"'));
-  assert.ok(html.includes('2 / 5 وحدات مكتملة'));
+  assert.ok(html.includes('3 / 8 وحدات مكتملة'));
   assert.match(html, /class="sp-digital-lab-item is-done" data-lab-unit="physiology:digestive"/);
   assert.match(html, /class="sp-digital-lab-item" data-lab-unit="molecular:dna"/);
+  assert.match(html, /class="sp-digital-lab-item is-done" data-lab-unit="guided:genetics"/);
+  assert.ok(html.includes('مكتمل · 3/3 حالات'));
+  assert.ok(html.includes('data-sp-action="lab" data-id="genetics" data-lab-open="guided:genetics"'));
   assert.ok(html.includes('أفضل نتيجة 3/3'));
   const progress = overview.renderProgress(events);
   assert.ok(progress.includes('class="sp-panel sp-digital-progress-panel"'));
-  assert.equal((progress.match(/sp-digital-progress-item/g) || []).length, 2);
+  assert.equal((progress.match(/sp-digital-progress-item/g) || []).length, 3);
+  assert.ok(progress.includes('3 / 8'));
   assert.ok(progress.includes('الخلية النباتية'));
   assert.ok(progress.includes('الجهاز الهضمي'));
+  assert.match(progress, /<button type="button" class="sp-digital-progress-item" data-sp-action="lab" data-id="genetics" data-lab-progress-unit="guided:genetics">/);
   const emptyProgress = overview.renderProgress([]);
   assert.ok(emptyProgress.includes('ابدأ بوحدة واحدة'));
-  assert.ok(emptyProgress.includes('0 / 5'));
+  assert.ok(emptyProgress.includes('0 / 8'));
 });

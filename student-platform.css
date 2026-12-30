@@ -250,11 +250,12 @@ body.sp-platform-active #student-space{background:#f5f7f3;min-height:100vh}
 
 /* Digital lab overview: physiology and molecular labs surfaced in the learning workspace. */
 .sp-digital-labs{margin-top:20px}
-.sp-digital-lab-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.sp-digital-lab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:14px}
 .sp-digital-lab{border:1px solid #e1eade;border-radius:14px;padding:16px;background:#fbfdf9;display:flex;flex-direction:column;gap:13px;min-width:0}
 .sp-digital-lab-head{display:flex;gap:12px;align-items:flex-start}
 .sp-digital-lab-mark{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:14px;flex-shrink:0;background:#f5ebe7;color:#9b6d5a}
 .sp-digital-lab-mark.lilac{background:#eeebf5;color:#7f6a9d}
+.sp-digital-lab-mark.sage{background:#eaf3e5;color:#4e7a55}
 .sp-digital-lab h3{margin:0 0 4px;font-size:13px;color:#2d4f3a}
 .sp-digital-lab-head p{margin:0;font-size:10px;line-height:1.9;color:#65735d}
 .sp-digital-lab-items{list-style:none;padding:0;margin:0;display:grid;gap:8px}
@@ -263,11 +264,13 @@ body.sp-platform-active #student-space{background:#f5f7f3;min-height:100vh}
 .sp-digital-lab-item b{font-size:11px;color:#34553f}
 .sp-digital-lab-item small{font-size:9px;color:#758273}
 .sp-digital-lab-item strong{font-size:9px;font-weight:800;color:#778572;text-align:left;white-space:nowrap}
+.sp-digital-lab-item-meta{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.sp-digital-lab-item-open{border:0;background:none;padding:0;color:#2d6b47;font:inherit;font-size:10px;font-weight:800;cursor:pointer;text-decoration:underline;white-space:nowrap}
 .sp-digital-lab-item.is-done{border-color:#b8d7bd;background:#eef7ee}
 .sp-digital-lab-item.is-done strong{color:#25623d}
 .sp-digital-lab .sp-dialog-actions{margin-top:auto;padding-top:2px}
 .sp-digital-progress-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.sp-digital-progress-item{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #b8d7bd;border-radius:11px;background:#eef7ee;padding:11px 13px;text-decoration:none;color:#284d39;transition:border-color .18s,background .18s}
+.sp-digital-progress-item{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #b8d7bd;border-radius:11px;background:#eef7ee;padding:11px 13px;text-decoration:none;color:#284d39;transition:border-color .18s,background .18s;font:inherit;text-align:start;cursor:pointer;width:100%}
 .sp-digital-progress-item:hover{border-color:#93c09b;background:#e6f3e8}
 .sp-digital-progress-item>span{display:grid;gap:2px;min-width:0}
 .sp-digital-progress-item b{font-size:11px;color:#284d39}
