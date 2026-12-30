@@ -58,9 +58,9 @@ test('mastery summary and rendered map expose evidence and actions safely', () =
 test('student platform loads the mastery map before its progress view and exposes responsive styles', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const mastery = html.indexOf('student-platform-mastery.js?v=20261230-mastery-v1');
-  const platform = html.indexOf('student-platform.js?v=20261230-mastery-v1');
+  const platform = html.indexOf('student-platform.js?v=20261230-insights-v1');
   assert.ok(mastery > 0 && platform > mastery, 'mastery module loads before platform controller');
-  assert.match(html, /student-platform\.css\?v=20261230-mastery-v1/);
+  assert.match(html, /student-platform\.css\?v=20261230-insights-v1/);
   const script = fs.readFileSync(path.join(root, 'student-platform.js'), 'utf8');
   assert.match(script, /function masteryPanel\(\)/);
   assert.match(script, /masteryPanel\(\)/);

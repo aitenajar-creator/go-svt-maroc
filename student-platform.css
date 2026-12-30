@@ -319,3 +319,30 @@ body.sp-platform-active #student-space{background:#f5f7f3;min-height:100vh}
 .sp-mastery-next{margin:0;font-size:10px;line-height:1.8;color:#4f6352}
 .sp-mastery-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:2px}
 @media(max-width:720px){.sp-mastery-list{grid-template-columns:1fr}}
+
+.sp-insights-panel{margin-top:20px}
+.sp-insights-summary{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}
+.sp-insight-chip{border:1px solid #dbe6d6;border-radius:999px;padding:4px 10px;font-size:9px;line-height:1.5;font-weight:700;color:#5f7058;background:#f7faf4}
+.sp-insight-chip.is-review{color:#9a5d3d;border-color:#e7c9b8;background:#fff6f0}
+.sp-insight-chip.is-secure{color:#25623d;border-color:#b8d7bd;background:#e9f5ea}
+.sp-insights-list{display:grid;gap:11px}
+.sp-insight-card{display:flex;flex-direction:column;gap:8px;border:1px solid #e1e9dc;border-radius:13px;padding:13px 14px;background:#fbfdf9;min-width:0}
+.sp-insight-card[data-insight-state="review"]{border-color:#e7c9b8;background:#fffaf6}
+.sp-insight-card[data-insight-state="secure"]{border-color:#b8d7bd;background:#eef7ee}
+.sp-insight-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.sp-insight-quiz{display:block;margin:0 0 3px;font-size:9px;font-weight:700;color:#8a9978}
+.sp-insight-head h4{margin:0;font-size:12px;line-height:1.75;color:#2c4434;min-width:0}
+.sp-insight-badge{flex-shrink:0;border:1px solid #dbe6d6;border-radius:999px;padding:3px 9px;font-size:9px;font-weight:800;line-height:1.4;white-space:nowrap;color:#66775f;background:#f7faf4}
+.sp-insight-badge.is-review{color:#9a5d3d;border-color:#e7c9b8;background:#fdf0e7}
+.sp-insight-badge.is-secure{color:#25623d;border-color:#b8d7bd;background:#e3f2e5}
+.sp-insight-evidence{margin:0;font-size:10px;line-height:1.7;color:#6b7a65}
+.sp-insight-answers{display:grid;gap:5px;border-top:1px dashed #e1e9dc;padding-top:8px}
+.sp-insight-answers p{margin:0;font-size:10px;line-height:1.75;color:#4f6352}
+.sp-insight-answers span{font-weight:700;color:#77866e}
+.sp-insight-card[data-insight-state="review"] .sp-insight-answers p:last-child span{color:#3f7a4e}
+.sp-insight-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:2px}
+.sp-insights-more{margin:12px 0 0;font-size:10px;line-height:1.8;color:#77866e}
+@media(max-width:720px){
+  .sp-insight-head{flex-direction:column}
+  .sp-insight-badge{align-self:flex-start}
+}

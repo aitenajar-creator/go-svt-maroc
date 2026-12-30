@@ -231,6 +231,46 @@ test('finishing practice with unanswered questions uses the shared confirmation 
   await expect(exam).toContainText('نتيجة تدريب ذاتي');
 });
 
+test('saved practice attempts produce per-question review insights in the progress view', async ({ page }) => {
+  await prepare(page);
+  await page.goto('/index.html#student-space');
+  await page.locator('#gs-l-email').fill('student@fixture.invalid');
+  await page.locator('#gs-l-pwd').fill('fixture-password');
+  await page.locator('form[data-form="login"] button[type="submit"]').click();
+  await expect.poll(() => page.evaluate(() => window.StudentAccount?.getSyncStatus().phase)).toBe('ready');
+  const workspace = page.locator('#student-space-content');
+  await workspace.locator('.sp-nav [data-sp-route="quizzes"]').click();
+  const practiceCard = workspace.locator('.sp-assessment-card').filter({ has: page.locator('[data-sp-action="practice"]') }).first();
+  await expect(practiceCard).toBeVisible();
+  await practiceCard.locator('[data-sp-action="practice"]').click();
+
+  const exam = page.locator('#sp-dialog');
+  await expect(exam.locator('input[name="sp-answer"][value="0"]')).toBeVisible();
+  await exam.locator('input[name="sp-answer"][value="0"]').check();
+  await exam.locator('[data-exam-finish]').click();
+  const confirmDialog = page.locator('dialog.gosvt-audit-dialog');
+  await expect(confirmDialog).toBeVisible();
+  await confirmDialog.locator('.gosvt-audit-dialog-confirm').click();
+  await expect(confirmDialog).toHaveCount(0);
+  await expect(exam.locator('[data-result-close]')).toBeVisible();
+  await exam.locator('[data-result-close]').click();
+
+  await workspace.locator('.sp-nav [data-sp-route="progress"]').click();
+  const panel = workspace.locator('.sp-insights-panel');
+  await expect(panel).toBeVisible();
+  await expect(panel).toContainText('قراءة أسئلتك بعد التدريب');
+  await expect(panel).toContainText('تحتاج مراجعة');
+  const unansweredReview = panel.locator('[data-insight-question][data-insight-state="review"]').filter({ hasText: 'لم تتم الإجابة' });
+  await expect(unansweredReview.first()).toBeVisible();
+  await expect(unansweredReview.first()).toContainText('آخر اختيار خاطئ');
+  await expect(unansweredReview.first().locator('[data-sp-action="practice"]')).toBeVisible();
+
+  await page.reload();
+  await expect(page.locator('#student-space-content .gs-learning-platform')).toBeVisible();
+  await page.locator('#student-space-content .sp-nav [data-sp-route="progress"]').click();
+  await expect(page.locator('#student-space-content .sp-insights-panel [data-insight-state="review"]').first()).toBeVisible();
+});
+
 test('laboratory station progress persists locally and in the learner account and links back to the learning path', async ({ page }) => {
   await prepare(page);
   await page.goto('/index.html#student-space');
