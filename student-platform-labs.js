@@ -7,6 +7,11 @@
     { id:'photosynthesis', title:'ورقة خضراء، تجربة حيّة', subtitle:'غيّر الإضاءة وCO₂ والحرارة، ثم قارن استجابة النموذج.', topic:'plant', color:'sage', levels:['1BAC'], skill:'عزل المتغيرات وقراءة المنحنى', icon:'leaf', stationId:'photosynthesis-lab' },
     { id:'soil', title:'ماذا تخفي التربة؟', subtitle:'قارن النفاذية والاحتفاظ بالماء في نموذج مبسّط.', topic:'earth', color:'sand', levels:['TC'], skill:'المقارنة وبناء الاستنتاج', icon:'flask' }
   ];
+  const checks = {
+    genetics: { prompt: 'في تزاوج Aa × Aa ضمن هذا النموذج، ما احتمال ظهور الصفة المتنحية؟', options: ['25%', '50%', '75%'], answer: 0, explanation: 'فرد aa واحد من أربعة أفراد = 25%.' },
+    photosynthesis: { prompt: 'عند تثبيت الإضاءة وCO₂، أي درجة حرارة تقارب أفضل استجابة في النموذج؟', options: ['0 °C', '25 °C', '50 °C'], answer: 1, explanation: 'منحنى النموذج يبلغ ذروته قرب 25 °C ثم ينخفض فوقها.' },
+    soil: { prompt: 'عند رفع نسبة الرمل من 0% إلى 100%، ماذا يحدث في النموذج؟', options: ['ترتفع النفاذية وينخفض الاحتفاظ', 'تنخفض النفاذية ويرتفع الاحتفاظ', 'يبقى المؤشران ثابتين'], answer: 0, explanation: 'في النموذج تزداد النفاذية مع الرمل وتنخفض قدرة الاحتفاظ بالماء.' }
+  };
   function mount(root, id, existing, onRecord) {
     const lab = labs.find(x => x.id === id);
     if (!lab) throw new Error('التجربة غير موجودة.');
@@ -71,6 +76,15 @@
       root.querySelector('[data-lab-table]').innerHTML=rows.length?'<table class="sp-table"><thead><tr><th>الحالة</th>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.slice(-10).map((x,i)=>'<tr><td>'+ (i+1)+'</td>'+x.map(v=>'<td>'+D.esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'<div class="sp-empty"><p>غيّر أحد المتغيرات وسجّل أول حالة. لن نملأ الجدول بقياسات وهمية.</p></div>';
       root.querySelector('[data-lab-conclusion]').innerHTML='<strong>03 · ابنِ استنتاجك</strong>'+(distinctCount>=3?(id==='genetics'?'قارن نسب AA وAa وaa. هل تميّز بين النمط الوراثي والصفة الظاهرة؟ تحقّق من التزاوج Aa × Aa لتفسير النسبة 3:1.':id==='soil'?'أي الخليطين يعطي مؤشر نفاذية أكبر؟ لا تعمم أرقام النموذج على تربة حقيقية؛ فكّر أيضًا في البنية والمادة العضوية.':'قارن حالات تغيّر فيها عامل واحد فقط. لاحظ أن رفع الإضاءة لا يضمن ارتفاعًا مماثلًا عندما يصبح عامل آخر محدِّدًا.'):'لديك '+distinctCount+' من 3 حالات مختلفة؛ تحتاج إلى '+(3-distinctCount)+' حالة إضافية للمقارنة. اكتب تفسيرًا يميز بين النتيجة وافتراضات النموذج.');
     }
+    function renderCheck(){
+      const conclusion=root.querySelector('[data-lab-conclusion]');
+      if(!conclusion)return;
+      const existing=conclusion.querySelector('[data-lab-check]');
+      if(existing)existing.remove();
+      if(distinctSignatures().size<3)return;
+      const check=checks[id];
+      conclusion.insertAdjacentHTML('beforeend','<div class="sp-lab-check" data-lab-check style="margin-top:12px"><p><strong>04 · تحقّق من فهمك:</strong> '+check.prompt+'</p><div class="sp-toolbar">'+check.options.map((label,index)=>'<button type="button" class="sp-filter" data-lab-check-option="'+index+'" aria-pressed="false">'+label+'</button>').join('')+'</div><p data-lab-check-feedback role="status" style="font-size:10px;color:#8a9b70"></p></div>');
+    }
     async function record() {
       const button=root.querySelector('[data-lab-record]');button.disabled=true;
       try{
@@ -79,7 +93,7 @@
         if(distinctSignatures().has(signatureOf(values))){if(active)root.querySelector('[data-lab-status]').textContent='هذه الحالة موجودة في الدفتر؛ غيّر أحد العوامل لتسجيل حالة مختلفة.';return;}
         const event=await onRecord({event_kind:'lab',resource_key:'lab:'+id,payload:{parameters:{...values},result:calculate(),model:'illustrative-v1'}});
         if(!active)return;
-        records.push(event);lastSignature=signature;renderTable();
+        records.push(event);lastSignature=signature;renderTable();renderCheck();
         root.querySelector('[data-lab-status]').textContent='حُفظت الحالة في دفتر التجربة على هذا الجهاز. ('+distinctSignatures().size+' / 3 حالات مختلفة)';
       }catch(error){if(active)root.querySelector('[data-lab-status]').textContent=error.message||'تعذر حفظ الحالة.';}
       finally{if(active)button.disabled=JSON.stringify(values)===lastSignature||distinctSignatures().has(signatureOf(values));}
@@ -89,8 +103,13 @@
       const rows=records.map(row).filter(Boolean);if(!rows.length){root.querySelector('[data-lab-status]').textContent='سجّل حالة أولًا.';return;}
       const csv=String.fromCodePoint(0xfeff)+[headers,...rows].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
       const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='gosvt-'+id+'-trials.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }const option=event.target.closest('[data-lab-check-option]');if(option){
+      const check=checks[id],choice=Number(option.dataset.labCheckOption),feedback=root.querySelector('[data-lab-check-feedback]');
+      root.querySelectorAll('[data-lab-check-option]').forEach(button=>{button.classList.remove('active');button.setAttribute('aria-pressed','false');});
+      option.classList.add('active');option.setAttribute('aria-pressed','true');
+      if(feedback)feedback.textContent=(choice===check.answer?'إجابة صحيحة. ':'ليست الإجابة المتوقعة. ')+check.explanation;
     }}
-    root.addEventListener('input',input);root.addEventListener('change',input);root.addEventListener('click',click);draw();renderTable();
+    root.addEventListener('input',input);root.addEventListener('change',input);root.addEventListener('click',click);draw();renderTable();renderCheck();
     return {dispose(){active=false;root.removeEventListener('input',input);root.removeEventListener('change',input);root.removeEventListener('click',click);}};
   }
   window.GoSVTPlatformLabs=Object.freeze({labs,mount});
