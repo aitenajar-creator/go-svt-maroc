@@ -101,6 +101,11 @@ body.sp-platform-active #student-space{background:#f5f7f3;min-height:100vh}
 .sp-bookmark .sp-icon{width:15px;height:15px}
 .sp-course-body{padding:13px 14px 14px}
 .sp-tags{display:flex;align-items:center;gap:7px;font-size:9px;color:#859b6b;margin-bottom:5px;flex-wrap:wrap}
+.sp-course-lab{margin:0 0 7px}
+.sp-course-lab-link{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid #d6e4d4;background:#f3f8f1;color:#2f5a3c;border-radius:999px;padding:4px 9px;font:inherit;font-size:9px;font-weight:800;line-height:1.4;cursor:pointer;text-align:start;vertical-align:middle}
+.sp-course-lab-link:hover{border-color:#9cc5a1;background:#eaf4e9}
+.sp-resource-labs{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:14px 0 0;padding:10px 12px;border:1px solid #dbe6d6;border-radius:11px;background:#f7faf4}
+.sp-resource-labs>span{font-size:10px;font-weight:800;color:#3e5a43}
 .sp-tags span+span::before{content:'·';padding-left:7px;color:#b9c0ad}
 .sp-course-body h3{font-size:12px;line-height:1.9;margin:0 0 10px;min-height:44px;font-weight:800;color:#3a5238}
 .sp-course-body>p{font-size:10px;color:#9aa28f;margin:4px 0 11px;overflow-wrap:anywhere}

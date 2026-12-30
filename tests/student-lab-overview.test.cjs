@@ -19,9 +19,9 @@ test('student space loads the lab overview covering digital labs and guided expe
   const overview = html.indexOf('student-platform-lab-overview.js');
   assert.ok(overview > html.indexOf('student-platform-labs.js'));
   assert.ok(overview < html.indexOf('student-platform.js'));
-  assert.match(html, /student-platform-lab-overview\.js\?v=20261230-lab-links-v1/);
-  assert.match(html, /student-platform\.css\?v=20261230-lab-links-v1/);
-  assert.match(html, /student-platform\.js\?v=20261230-lab-links-v1/);
+  assert.match(html, /student-platform-lab-overview\.js\?v=20261230-resource-labs-v1/);
+  assert.match(html, /student-platform\.css\?v=20261230-resource-labs-v1/);
+  assert.match(html, /student-platform\.js\?v=20261230-resource-labs-v1/);
   const css = fs.readFileSync(path.join(root, 'student-platform.css'), 'utf8');
   assert.ok(css.includes('.sp-digital-lab-grid'));
   assert.ok(css.includes('.sp-digital-progress-list'));
@@ -190,6 +190,36 @@ test('laboratory station completions are summarized and shown with the digital l
   const progress = overview.renderProgress(events);
   assert.ok(progress.includes('data-lab-stations-progress'));
   assert.ok(progress.includes('1 / 21 محطة منجزة'));
+});
+
+test('resources link back to matching digital lab units', () => {
+  const overview = loadOverview({ catalog: true });
+  const photo = overview.labsForResource({ id: 'c1', type: 'cours', title: 'تحويل الطاقة الضوئية وتركيب المادة العضوية' });
+  assert.equal(photo.map(item => item.key).join(','), 'guided:photosynthesis,molecular:plant');
+  const genetics = overview.labsForResource({ id: 'g1', type: 'resumes', title: 'طبيعة الخبر الوراثي وآلية تعبيره' });
+  assert.equal(genetics.map(item => item.key).join(','), 'guided:genetics,molecular:dna');
+  const soil = overview.labsForResource({ id: 's1', type: 'cours', title: 'العوامل الترابية وعلاقتها بالكائنات الحية' });
+  assert.equal(soil.map(item => item.key).join(','), 'guided:soil');
+  assert.equal(overview.labsForResource({ id: 'u1', type: 'cours', title: 'إنجاز خريطة الجغرافيا القديمة' }).length, 0);
+  assert.equal(overview.labsForResource({ id: 'q1', type: 'quiz', title: 'اختبر فهمك: وظائف النبات والتركيب الضوئي' }).length, 0);
+
+  const html = overview.renderLabLinks({ id: 'c1', type: 'cours', title: 'تحويل الطاقة الضوئية وتركيب المادة العضوية' });
+  assert.ok(html.includes('data-resource-labs="c1"'));
+  assert.ok(html.includes('data-sp-action="lab" data-id="photosynthesis"'));
+  assert.ok(html.includes('href="/student-molecular-lab.html"'));
+  assert.ok(html.includes('جرّب الفكرة في المختبر'));
+  const compact = overview.renderLabLinks({ id: 'g1', type: 'resumes', title: 'طبيعة الخبر الوراثي وآلية تعبيره' }, { compact: true });
+  assert.ok(compact.includes('sp-course-lab-link'));
+  assert.ok(compact.includes('data-sp-action="lab" data-id="genetics"'));
+  assert.ok(compact.includes('تجربة مرتبطة'));
+  assert.equal(overview.renderLabLinks({ id: 'u1', type: 'cours', title: 'إنجاز خريطة الجغرافيا القديمة' }), '');
+
+  const platform = fs.readFileSync(path.join(root, 'student-platform.js'), 'utf8');
+  assert.ok(platform.includes('renderLabLinks?.(r,{compact:true})'));
+  assert.ok(platform.includes('renderLabLinks?.(r)'));
+  const css = fs.readFileSync(path.join(root, 'student-platform.css'), 'utf8');
+  assert.ok(css.includes('.sp-course-lab-link'));
+  assert.ok(css.includes('.sp-resource-labs'));
 });
 
 test('lab overview links each unit to related lessons, practice and stations', () => {

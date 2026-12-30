@@ -273,6 +273,32 @@ test('2BAC laboratory stations link to related summaries and open them in the st
   await expect(page.locator('#ecosystem-balance .gs-lab-lesson-link')).toHaveAttribute('href', '/index.html?view=library&q=' + encodeURIComponent('التوازنات') + '#student-space');
 });
 
+test('library resources open their matching digital lab from the card and the resource dialog', async ({ page }) => {
+  await prepare(page);
+  await signInStudent(page);
+
+  await page.locator('#sp-global-search').fill('طبيعة الخبر الوراثي');
+  const card = page.locator('#sp-main .sp-course-card').filter({ hasText: 'طبيعة الخبر الوراثي وآلية تعبيره' }).first();
+  await expect(card).toBeVisible();
+  const labLink = card.locator('.sp-course-lab-link');
+  await expect(labLink).toContainText('تجربة مرتبطة');
+  await expect(labLink).toHaveAttribute('data-sp-action', 'lab');
+  await expect(labLink).toHaveAttribute('data-id', 'genetics');
+  await labLink.click();
+  const dialog = page.locator('#sp-dialog');
+  await expect(dialog.locator('#sp-lab-mother')).toBeVisible();
+  await expect(dialog).toContainText('مختبر الوراثة');
+  await dialog.locator('[data-sp-close]').click();
+
+  await card.locator('[data-sp-action="open"]').click();
+  const labPanel = dialog.locator('[data-resource-labs]');
+  await expect(labPanel).toBeVisible();
+  await expect(labPanel).toContainText('جرّب الفكرة في المختبر');
+  await expect(labPanel).toContainText('مختبر الوراثة');
+  await expect(labPanel.locator('[data-lab-resource="guided:genetics"]')).toHaveAttribute('data-sp-action', 'lab');
+  await expect(labPanel.locator('[data-lab-resource="molecular:dna"]')).toHaveAttribute('href', '/student-molecular-lab.html');
+});
+
 test('student space surfaces molecular and physiology completions from live lab notices and keeps them after reload', async ({ context }) => {
   const page = await context.newPage();
   await prepare(page);

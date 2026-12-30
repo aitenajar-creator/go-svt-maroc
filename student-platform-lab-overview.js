@@ -45,7 +45,11 @@
     })
   ]);
   const ITEMS = {};
-  LABS.forEach(lab => lab.items.forEach(item => { ITEMS[item.resourceKey || item.key] = { lab, item }; }));
+  const UNITS = {};
+  LABS.forEach(lab => lab.items.forEach(item => {
+    ITEMS[item.resourceKey || item.key] = { lab, item };
+    UNITS[item.key] = { lab, item };
+  }));
   const RELATED = Object.freeze({
     'physiology:digestive': Object.freeze({ queries: Object.freeze([]), stations: Object.freeze(['digestive-journey']) }),
     'physiology:respiratory': Object.freeze({ queries: Object.freeze([]), stations: Object.freeze([]) }),
@@ -272,6 +276,44 @@
       '<p class="sp-lab-expanded-note">تظهر الإنجازات بعد اكتمال المسار أو النموذج أو الاختبار، أو بعد تسجيل ثلاث حالات مختلفة في تجربة موجهة، وتُزامن مع حسابك عند توفره. المحاكاة تعليمية وليست قياسات مخبرية.</p>' +
       '</section>';
   }
+  function labsForResource(resource) {
+    if (!resource || !['cours', 'private', 'resumes', 'exercices'].includes(resource.type)) return [];
+    const matches = [];
+    Object.keys(RELATED).forEach(key => {
+      if (!RELATED[key].queries.some(query => matchesResource(resource, query))) return;
+      const found = UNITS[key];
+      if (!found) return;
+      matches.push({
+        key,
+        kind: found.lab.kind,
+        labId: found.lab.id,
+        labTitle: found.lab.title,
+        actionId: found.item.actionId || null,
+        page: found.lab.page || null,
+        label: found.item.label
+      });
+    });
+    return matches.sort((a, b) => Number(b.kind === 'guided') - Number(a.kind === 'guided'));
+  }
+  function renderLabLinks(resource, options) {
+    const labs = labsForResource(resource);
+    if (!labs.length) return '';
+    const compact = !!(options && options.compact);
+    const list = compact ? labs.slice(0, 1) : labs;
+    const parts = list.map(entry => {
+      const attr = entry.kind === 'guided'
+        ? 'data-sp-action="lab" data-id="' + escapeHtml(entry.actionId) + '"'
+        : 'href="' + escapeHtml(entry.page) + '" target="_blank" rel="noopener"';
+      const className = compact ? 'sp-course-lab-link' : 'sp-lab-related-link';
+      const text = compact ? 'تجربة مرتبطة: ' + clip(entry.label, 30) : entry.label;
+      if (entry.kind === 'guided') return '<button type="button" class="' + className + '" ' + attr + ' data-lab-resource="' + escapeHtml(entry.key) + '" title="' + escapeHtml(entry.labTitle) + '">' + escapeHtml(text) + '</button>';
+      return '<a class="' + className + '" ' + attr + ' data-lab-resource="' + escapeHtml(entry.key) + '" title="' + escapeHtml(entry.labTitle) + '">' + escapeHtml(text) + '</a>';
+    });
+    const id = escapeHtml(resource.id || resource.path || '');
+    return compact
+      ? '<div class="sp-course-lab" data-resource-labs="' + id + '">' + parts.join('') + '</div>'
+      : '<div class="sp-resource-labs" data-resource-labs="' + id + '"><span>جرّب الفكرة في المختبر</span>' + parts.join('') + '</div>';
+  }
   function renderProgress(events) {
     const summary = summarize(events);
     const total = totalUnits();
@@ -296,5 +338,5 @@
         : '<button type="button" class="sp-button" data-sp-action="lab" data-id="' + lab.items[0].actionId + '">' + escapeHtml(lab.shortTitle) + '</button>').join('') + '</div>' +
       '</section>';
   }
-  window.GoSVTPlatformLabOverview = Object.freeze({ labs: LABS, summarize, buildRelated, renderOverview, renderProgress });
+  window.GoSVTPlatformLabOverview = Object.freeze({ labs: LABS, summarize, buildRelated, labsForResource, renderLabLinks, renderOverview, renderProgress });
 })();
