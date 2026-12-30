@@ -111,3 +111,68 @@ test('platform startup overlaps identity verification, catalog fetch and account
   assert.equal(store.state.history.length, 1);
   store.dispose();
 });
+
+test('cached catalog fallback still restores account events and history when refresh fails', async () => {
+  const profile = D.profile({ id: 'fallback-student', role: 'student', study_level: '2BAC', study_track: '2BACSVT' });
+  const cached = [{ id: 'cached-course', path: '/cours/cached.pdf', type: 'cours', language: 'arabe', level: '2BAC', tracks: ['2BACSVT'], title: 'درس مخزن', scope: 'track' }];
+  const data = new Map([['gosvt-platform-catalog-v1', JSON.stringify({ savedAt: Date.now(), resources: cached })]]);
+  const rows = {
+    learning_resources: [],
+    learning_assessments: [],
+    private_student_lessons: [],
+    site_content_items: [],
+    student_favorites: [],
+    learning_attempts: [{ id: 'attempt-2', student_id: profile.id, assessment_id: 'assessment-2', title_snapshot: 'اختبار', started_at: '2026-12-20T10:00:00.000Z', submitted_at: '2026-12-20T10:10:00.000Z', score: 4, max_score: 4 }],
+    student_learning_events: [{ id: '60000000-0000-4000-8000-000000000001', student_id: profile.id, event_kind: 'lab', resource_key: 'lab:genetics', payload: { parameters: { mother: 'Aa', father: 'Aa' }, model: 'illustrative-v1' }, occurred_at: '2026-12-20T10:00:00.000Z' }]
+  };
+  function tableQuery(table) {
+    const filters = [];
+    const builder = {
+      select: () => builder,
+      order: () => builder,
+      limit: () => builder,
+      in: () => builder,
+      is: () => builder,
+      not: () => builder,
+      eq: (key, value) => { filters.push(row => row[key] === value); return builder; },
+      gte: (key, value) => { filters.push(row => String(row[key]) >= String(value)); return builder; },
+      range: () => builder,
+      then: (resolve, reject) => Promise.resolve({ data: (rows[table] || []).filter(row => filters.every(fn => fn(row))), count: (rows[table] || []).length, error: null }).then(resolve, reject)
+    };
+    return builder;
+  }
+  const client = {
+    auth: {
+      getUser: () => Promise.resolve({ data: { user: { id: profile.id } }, error: null }),
+      onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
+    },
+    from: table => tableQuery(table)
+  };
+  const context = {
+    GoSVTPlatformDomain: D,
+    supabaseClient: client,
+    StudentAccount: { getUser: () => ({ id: profile.id }) },
+    GoSVTPlatformPreview: false,
+    location: { origin: 'https://gosvtmaroc.test' },
+    URL, URLSearchParams, Promise, Date, Map, Set, setTimeout, clearTimeout,
+    CustomEvent: class { constructor(type, options) { this.type = type; this.detail = options?.detail; } },
+    document: { dispatchEvent() {} },
+    localStorage: { getItem: key => data.get(key) || null, setItem: (key, value) => data.set(key, String(value)) },
+    fetch: () => Promise.reject(new Error('offline catalog refresh')),
+    console
+  };
+  context.window = context;
+  vm.createContext(context);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'student-platform-store.js'), 'utf8'), context);
+  const store = context.GoSVTPlatformStore.create(profile);
+  await store.load();
+
+  assert.equal(store.state.loading, false);
+  assert.equal(store.state.cloud, 'partial');
+  assert.equal(store.state.ready, true);
+  assert.ok(store.state.resources.some(item => item.id === 'cached-course'));
+  assert.ok(store.state.errors.includes('catalog-refresh'));
+  assert.ok(store.state.events.some(event => event.resource_key === 'lab:genetics'), 'cloud lab events still load from cached fallback');
+  assert.equal(store.state.history.length, 1, 'attempt history still restores from cached fallback');
+  store.dispose();
+});

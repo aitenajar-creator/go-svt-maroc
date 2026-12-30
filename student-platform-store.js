@@ -112,12 +112,12 @@
       const identityCheck=client?ensureIdentity().then(()=>({ok:true}),error=>({ok:false,error})):null;
       try{const resources=await catalog(force);if(!current()||version!==generation)return;state.resources=resources.filter(r=>D.allowed(r,profile));state.ready=true;notify();}
       catch(error){
-        if(current()&&version===generation){
-          const fallback=renderedFromCache?null:cachedCatalog();
-          if(fallback){state.resources=fallback.filter(r=>D.allowed(r,profile));state.ready=true;}
-          state.errors.push(fallback||renderedFromCache?'catalog-refresh':'catalog');
-          state.cloud='partial';state.loading=false;notify();
-        }return;
+        if(!current()||version!==generation)return;
+        const fallback=renderedFromCache?null:cachedCatalog();
+        if(fallback){state.resources=fallback.filter(r=>D.allowed(r,profile));state.ready=true;}
+        state.errors.push(fallback||renderedFromCache?'catalog-refresh':'catalog');
+        state.cloud='partial';
+        if(!client){state.loading=false;notify();return;}
       }
       if(!client){state.loading=false;notify();return;}
       const identity=await identityCheck;
