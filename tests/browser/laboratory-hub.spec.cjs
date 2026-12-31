@@ -50,3 +50,19 @@ test('catalogue re-renders its labels after the shared document language changes
   await expect(page.locator('#lab-hub-search')).toHaveAttribute('placeholder','Search an experiment or concept...');
   await expect(page.locator('.gs-lab-card-link').first()).toContainText('Open activity');
 });
+
+test('microscope control is explicitly digital zoom and scales down as well as up',async({page})=>{
+  const slider=page.locator('#lab-zoom');
+  const specimen=page.locator('#micro-specimen');
+  await expect(slider).toHaveAttribute('aria-label','تكبير العرض الرقمي');
+  await slider.fill('40');
+  await expect(page.locator('#lab-zoom-label')).toHaveText('×0.4');
+  await expect(slider).toHaveAttribute('aria-valuetext','×0.4');
+  await expect.poll(()=>specimen.evaluate(el=>el.style.transform)).toBe('scale(0.4)');
+  await slider.fill('100');
+  await expect(page.locator('#lab-zoom-label')).toHaveText('×1.0');
+  await expect.poll(()=>specimen.evaluate(el=>el.style.transform)).toBe('scale(1)');
+  await slider.fill('400');
+  await expect(page.locator('#lab-zoom-label')).toHaveText('×4.0');
+  await expect.poll(()=>specimen.evaluate(el=>el.style.transform)).toBe('scale(4)');
+});
