@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="visual-refresh.css?v=20261226-header-scope-v1">
-<link rel="stylesheet" href="laboratory.css?v=20261226-header-scope-v2">
+<link rel="stylesheet" href="laboratory.css?v=20270101-scientific-hub-v1">
 <link rel="stylesheet" href="review-system.css?v=20261123-1">
 </head>
 <body class="gs-lab-page">
@@ -35,6 +35,40 @@
    <a class="gs-lab-cta" href="#cell-lab" data-ar="ابدأ الاستكشاف ←" data-fr="Commencer l'exploration →">ابدأ الاستكشاف ←</a>
   </div>
   <a class="lab-real-photo gs-lab-hero-photo" data-commons-query="microscope laboratory science lab close up photograph" href="https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search=microscope%20laboratory%20science%20lab%20close%20up%20photograph" target="_blank" rel="noopener noreferrer" aria-label="Photographie réelle d’un microscope"><span class="lab-photo-frame"><span>🔬</span><small data-ar="صورة حقيقية لمجهر علمي" data-fr="Photographie réelle d’un microscope">صورة حقيقية لمجهر علمي</small></span><small class="lab-photo-credit">ويكيميديا كومنز · <span data-ar="المصدر والترخيص قيد التحميل" data-fr="Source et licence en cours de chargement">المصدر والترخيص قيد التحميل</span></small></a>
+ </section>
+ <section class="gs-lab-hub" id="laboratory-hub" aria-labelledby="lab-hub-title">
+  <div class="gs-lab-hub-heading">
+   <div><span class="gs-lab-kicker" data-ar="مركز الاستكشاف العلمي" data-fr="CENTRE D’EXPLORATION SCIENTIFIQUE">مركز الاستكشاف العلمي</span>
+    <h2 id="lab-hub-title" data-ar="ماذا تريد أن تستكشف اليوم؟" data-fr="Que souhaitez-vous explorer aujourd’hui ?">ماذا تريد أن تستكشف اليوم؟</h2>
+    <p data-ar="مكتبة موحدة تربط المحاكاة والأنشطة والتحديات العلمية الموجودة في المختبر، وتساعدك على اختيار مسار واضح بدل التنقل العشوائي." data-fr="Une bibliothèque unifiée relie les simulations, activités et défis déjà présents dans le laboratoire et vous aide à suivre un parcours cohérent.">مكتبة موحدة تربط المحاكاة والأنشطة والتحديات العلمية الموجودة في المختبر، وتساعدك على اختيار مسار واضح بدل التنقل العشوائي.</p>
+   </div>
+   <div class="gs-lab-hub-stat" aria-live="polite"><strong id="lab-hub-total">—</strong><span data-ar="نشاط علمي متاح" data-fr="activités scientifiques">نشاط علمي متاح</span></div>
+  </div>
+  <div class="gs-lab-hub-paths" aria-label="مسارات الاستكشاف">
+   <a class="gs-lab-path" href="#cell-lab"><span class="gs-lab-path-icon" aria-hidden="true">🧫</span><span><strong data-ar="عالم الخلية" data-fr="Monde cellulaire">عالم الخلية</strong><small data-ar="المجهر والبنيات والانقسام" data-fr="Microscope, structures et division">المجهر والبنيات والانقسام</small></span><b aria-hidden="true">↗</b></a>
+   <a class="gs-lab-path" href="#dna-pairing-lab"><span class="gs-lab-path-icon" aria-hidden="true">🧬</span><span><strong data-ar="المعلومة الوراثية" data-fr="Information génétique">المعلومة الوراثية</strong><small data-ar="ADN والاستنساخ والوراثة" data-fr="ADN, transcription et génétique">ADN والاستنساخ والوراثة</small></span><b aria-hidden="true">↗</b></a>
+   <a class="gs-lab-path" href="#geology-lab"><span class="gs-lab-path-icon" aria-hidden="true">🌋</span><span><strong data-ar="دينامية الأرض" data-fr="Dynamique de la Terre">دينامية الأرض</strong><small data-ar="الصخور والتأريخ والصفائح" data-fr="Roches, datation et tectonique">الصخور والتأريخ والصفائح</small></span><b aria-hidden="true">↗</b></a>
+   <a class="gs-lab-path" href="#ecosystem-lab"><span class="gs-lab-path-icon" aria-hidden="true">🌱</span><span><strong data-ar="النظم البيئية" data-fr="Écosystèmes">النظم البيئية</strong><small data-ar="العلاقات والتنوع والموارد" data-fr="Relations, biodiversité et ressources">العلاقات والتنوع والموارد</small></span><b aria-hidden="true">↗</b></a>
+  </div>
+  <div class="gs-lab-catalog">
+   <div class="gs-lab-catalog-head"><div><span class="gs-lab-kicker" data-ar="الفهرس العلمي" data-fr="CATALOGUE SCIENTIFIQUE">الفهرس العلمي</span><h3 data-ar="استكشف جميع الأنشطة" data-fr="Explorer toutes les activités">استكشف جميع الأنشطة</h3></div><span id="lab-hub-results" class="gs-lab-results-count" aria-live="polite"></span></div>
+   <div class="gs-lab-catalog-controls">
+    <label class="gs-lab-search"><span aria-hidden="true">⌕</span><input id="lab-hub-search" type="search" autocomplete="off" data-ar-placeholder="ابحث باسم التجربة أو المفهوم..." data-fr-placeholder="Rechercher une expérience ou une notion..." placeholder="ابحث باسم التجربة أو المفهوم..." aria-label="البحث في أنشطة المختبر"></label>
+    <label class="gs-lab-select-label"><span data-ar="المجال العلمي" data-fr="Domaine scientifique">المجال العلمي</span><select id="lab-hub-topic"><option value="all" data-ar="كل المجالات" data-fr="Tous les domaines">كل المجالات</option><option value="cell" data-ar="الخلية" data-fr="Cellule">الخلية</option><option value="molecular" data-ar="الوراثة والجزيئات" data-fr="Génétique et molécules">الوراثة والجزيئات</option><option value="physiology" data-ar="وظائف الأعضاء" data-fr="Physiologie">وظائف الأعضاء</option><option value="geology" data-ar="علوم الأرض" data-fr="Sciences de la Terre">علوم الأرض</option><option value="ecology" data-ar="البيئة" data-fr="Environnement">البيئة</option></select></label>
+    <label class="gs-lab-select-label"><span data-ar="طبيعة النشاط" data-fr="Type d’activité">طبيعة النشاط</span><select id="lab-hub-kind"><option value="all" data-ar="كل الأنشطة" data-fr="Toutes les activités">كل الأنشطة</option><option value="simulation" data-ar="محاكاة ونموذج" data-fr="Simulation et modèle">محاكاة ونموذج</option><option value="investigation" data-ar="استكشاف علمي" data-fr="Exploration scientifique">استكشاف علمي</option><option value="assessment" data-ar="تقويم وتحدٍّ" data-fr="Évaluation et défi">تقويم وتحدٍّ</option></select></label>
+   </div>
+   <div class="gs-lab-filter-chips" role="group" aria-label="تصفية الأنشطة حسب المجال">
+    <button type="button" class="is-active" data-hub-topic="all" aria-pressed="true" data-ar="الكل" data-fr="Tout">الكل</button>
+    <button type="button" data-hub-topic="cell" aria-pressed="false" data-ar="الخلية" data-fr="Cellule">الخلية</button>
+    <button type="button" data-hub-topic="molecular" aria-pressed="false" data-ar="الجزيئات والوراثة" data-fr="Molécules et génétique">الجزيئات والوراثة</button>
+    <button type="button" data-hub-topic="physiology" aria-pressed="false" data-ar="وظائف الأعضاء" data-fr="Physiologie">وظائف الأعضاء</button>
+    <button type="button" data-hub-topic="geology" aria-pressed="false" data-ar="علوم الأرض" data-fr="Sciences de la Terre">علوم الأرض</button>
+    <button type="button" data-hub-topic="ecology" aria-pressed="false" data-ar="البيئة" data-fr="Environnement">البيئة</button>
+   </div>
+   <div class="gs-lab-catalog-grid" id="lab-hub-grid" aria-live="polite"></div>
+   <div class="gs-lab-empty" id="lab-hub-empty" hidden><strong data-ar="لم نعثر على نشاط مطابق" data-fr="Aucune activité correspondante">لم نعثر على نشاط مطابق</strong><p data-ar="غيّر عبارة البحث أو أعد ضبط المرشحات لعرض الأنشطة المتاحة." data-fr="Modifiez la recherche ou réinitialisez les filtres pour afficher les activités disponibles.">غيّر عبارة البحث أو أعد ضبط المرشحات لعرض الأنشطة المتاحة.</p><button type="button" id="lab-hub-clear" data-ar="إعادة ضبط البحث" data-fr="Réinitialiser">إعادة ضبط البحث</button></div>
+   <p class="gs-lab-catalog-note" data-ar="ملاحظة منهجية: الفهرس يعرض الوحدات الموجودة فعلياً في هذه الصفحة. لا تعني بطاقة «محاكاة» أنها تجربة مخبرية حقيقية أو بيانات رصد؛ تُعرض طبيعة كل نشاط كما هي دون ادعاء نتائج تجريبية." data-fr="Note méthodologique : le catalogue référence les modules réellement présents sur cette page. Une simulation n’est pas une expérience réelle ni une donnée d’observation ; la nature de chaque activité est explicitée sans inventer de résultats.">ملاحظة منهجية: الفهرس يعرض الوحدات الموجودة فعلياً في هذه الصفحة. لا تعني بطاقة «محاكاة» أنها تجربة مخبرية حقيقية أو بيانات رصد؛ تُعرض طبيعة كل نشاط كما هي دون ادعاء نتائج تجريبية.</p>
+  </div>
  </section>
  <section class="gs-lab-section" id="microscope-lab">
   <div class="gs-lab-section-heading"><div><span class="gs-lab-kicker" data-ar="التجربة 01" data-fr="EXPÉRIENCE 01">التجربة 01</span><h2 data-ar="محطة المجهر الافتراضي" data-fr="Station de microscope virtuel">محطة المجهر الافتراضي</h2><p data-ar="غيّر درجة التكبير ولاحظ كيف تتضح تفاصيل العينة في مجال الرؤية." data-fr="Réglez le grossissement et observez les détails de l'échantillon dans le champ visuel.">غيّر درجة التكبير ولاحظ كيف تتضح تفاصيل العينة في مجال الرؤية.</p></div><span class="gs-lab-number">01</span></div>
@@ -687,6 +721,6 @@
    });
  });
 </script>
-
+<script src="laboratory-hub.js?v=20270101-scientific-hub-v1" defer></script>
 <script src="/language-system.js?v=20261210-english-dictionary-v14" defer></script>
 </body></html>
