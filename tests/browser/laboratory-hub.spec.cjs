@@ -54,16 +54,18 @@ test('catalogue re-renders its labels after the shared document language changes
 test('microscope control is explicitly digital zoom and scales down as well as up',async({page})=>{
   const slider=page.locator('#lab-zoom');
   const specimen=page.locator('#micro-specimen');
-  const setZoom=value=>slider.evaluate((el,next)=>{el.value=String(next);el.dispatchEvent(new Event('input',{bubbles:true}));},value);
   await expect(slider).toHaveAttribute('aria-label','تكبير العرض الرقمي');
-  await setZoom(40);
+  await slider.focus();
+  await slider.press('Home');
   await expect(page.locator('#lab-zoom-label')).toHaveText('×0.4');
   await expect(slider).toHaveAttribute('aria-valuetext','×0.4');
   await expect.poll(()=>specimen.evaluate(el=>el.style.transform)).toBe('scale(0.4)');
-  await setZoom(100);
+  await slider.press('ArrowRight');
+  await slider.press('ArrowRight');
+  await slider.press('ArrowRight');
   await expect(page.locator('#lab-zoom-label')).toHaveText('×1.0');
   await expect.poll(()=>specimen.evaluate(el=>el.style.transform)).toBe('scale(1)');
-  await setZoom(400);
+  await slider.press('End');
   await expect(page.locator('#lab-zoom-label')).toHaveText('×4.0');
   await expect.poll(()=>specimen.evaluate(el=>el.style.transform)).toBe('scale(4)');
 });
