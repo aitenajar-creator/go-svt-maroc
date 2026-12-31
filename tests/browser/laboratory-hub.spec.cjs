@@ -66,3 +66,8 @@ test('microscope control is explicitly digital zoom and scales down as well as u
   await expect(page.locator('#lab-zoom-label')).toHaveText('×4.0');
   await expect.poll(()=>specimen.evaluate(el=>el.style.transform)).toBe('scale(4)');
 });
+
+test('microscope explanation distinguishes digital display zoom from optical magnification',async({page})=>{
+  await expect(page.locator('.gs-micro-info p')).toContainText('لا يغيّر ذلك التكبير البصري للمجهر');
+  await expect(page.locator('.gs-micro-fact')).toContainText('التكبير الكلي للمجهر يساوي تكبير العدسة العينية');
+});
