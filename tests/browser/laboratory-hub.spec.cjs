@@ -74,3 +74,12 @@ test('microscope explanation distinguishes digital display zoom from optical mag
   await expect(page.locator('.gs-micro-info p')).toContainText('لا يغيّر ذلك التكبير البصري للمجهر');
   await expect(page.locator('.gs-micro-fact')).toContainText('التكبير الكلي للمجهر يساوي تكبير العدسة العينية');
 });
+
+test('microscope and photosynthesis explainers use explicit English translations',async({page})=>{
+  await page.evaluate(()=>{document.documentElement.lang='en';});
+  await expect(page.locator('#microscope-lab .gs-lab-section-heading p')).toContainText('digital zoom');
+  await expect(page.locator('#photosynthesis-lab .gs-lab-section-heading p')).toContainText('limiting factors');
+  await expect(page.locator('#photosynthesis-lab .gs-photo-note')).toContainText('not an experimental measurement');
+  await page.evaluate(()=>{document.documentElement.lang='fr';});
+  await expect(page.locator('#photosynthesis-lab .gs-photo-note')).toContainText('Modèle pédagogique qualitatif simplifié');
+});
