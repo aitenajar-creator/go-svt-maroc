@@ -53,3 +53,11 @@ test('catalogue remains responsive and respects reduced-motion and dark theme pr
  assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
  assert.match(css,/\.gs-dark \.gs-lab-hub/);
 });
+
+test('microscope identifies digital display zoom and applies the full 0.4x to 4x range',()=>{
+ const html=source('laboratory.html'),js=source('laboratory.js');
+ assert.ok(html.includes('تكبير العرض الرقمي'));
+ assert.ok(html.includes('لا يغيّر ذلك التكبير البصري للمجهر'));
+ assert.match(js,/Math\.max\(\.4,Math\.min\(4,n\/100\)\)/);
+ assert.match(js,/setAttribute\('aria-valuetext',label\)/);
+});
