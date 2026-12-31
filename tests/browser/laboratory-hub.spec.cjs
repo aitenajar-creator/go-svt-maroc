@@ -1,0 +1,52 @@
+const {test,expect}=require('@playwright/test');
+
+test.beforeEach(async({page})=>{
+  await page.route('**/*',route=>{
+    const url=new URL(route.request().url());
+    return url.origin==='http://127.0.0.1:8765'?route.continue():route.abort();
+  });
+  await page.goto('/laboratory.html');
+  await expect(page.locator('#lab-hub-total')).toHaveText('21');
+});
+
+test('scientific catalogue renders all existing modules and navigates to the real activity',async({page})=>{
+  const cards=page.locator('.gs-lab-catalog-card');
+  await expect(cards).toHaveCount(21);
+  const cell=page.locator('.gs-lab-catalog-card').filter({has:page.getByRole('heading',{name:'استكشاف الخلية'})});
+  await expect(cell).toHaveCount(1);
+  await cell.getByRole('link',{name:/فتح النشاط/}).click();
+  await expect(page).toHaveURL(/#cell-lab$/);
+  await expect(page.locator('#cell-lab')).toBeInViewport();
+  await expect(cell.locator('.gs-lab-card-status')).toContainText('تم فتحه في هذه الجلسة');
+});
+
+test('search, scientific-domain filters and activity-type filters compose correctly',async({page})=>{
+  const cards=page.locator('.gs-lab-catalog-card');
+  await page.locator('#lab-hub-search').fill('ADN');
+  await expect(cards).toHaveCount(2);
+  await page.locator('#lab-hub-search').fill('');
+  await page.locator('#lab-hub-topic').selectOption('geology');
+  await expect(cards).toHaveCount(4);
+  await page.locator('#lab-hub-kind').selectOption('assessment');
+  await expect(cards).toHaveCount(1);
+  await expect(cards.first()).toContainText('تحدي التأريخ النسبي');
+});
+
+test('empty results can be reset without losing the catalogue',async({page})=>{
+  const search=page.locator('#lab-hub-search');
+  await search.fill('مصطلح غير موجود إطلاقاً');
+  await expect(page.locator('#lab-hub-empty')).toBeVisible();
+  await expect(page.locator('.gs-lab-catalog-card')).toHaveCount(0);
+  await page.getByRole('button',{name:'إعادة ضبط البحث'}).click();
+  await expect(page.locator('.gs-lab-catalog-card')).toHaveCount(21);
+  await expect(search).toBeFocused();
+});
+
+test('catalogue re-renders its labels after the shared document language changes',async({page})=>{
+  await page.evaluate(()=>{document.documentElement.lang='fr';});
+  await expect(page.locator('#lab-hub-search')).toHaveAttribute('placeholder','Rechercher une expérience ou une notion...');
+  await expect(page.locator('.gs-lab-card-link').first()).toContainText('Ouvrir l’activité');
+  await page.evaluate(()=>{document.documentElement.lang='en';});
+  await expect(page.locator('#lab-hub-search')).toHaveAttribute('placeholder','Search an experiment or concept...');
+  await expect(page.locator('.gs-lab-card-link').first()).toContainText('Open activity');
+});
