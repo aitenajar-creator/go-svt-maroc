@@ -1,0 +1,54 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {source}=require('./helpers.cjs');
+
+test('laboratory discovery hub is integrated without replacing existing science modules',()=>{
+ const html=source('laboratory.html');
+ for(const id of ['laboratory-hub','microscope-lab','cell-lab','dna-pairing-lab','genetics-lab','geology-lab','ecosystem-lab','tectonic-model','digestive-journey']) assert.ok(html.includes('id="'+id+'"'),'missing section '+id);
+ assert.match(html,/<script src="laboratory-hub\.js\?v=20270101-scientific-hub-v1" defer><\/script>/);
+ assert.match(html,/<link rel="stylesheet" href="laboratory-hub\.css\?v=20270101-scientific-hub-v1">/);
+});
+
+test('laboratory catalogue maps every declared activity to an existing section and scientific domain',()=>{
+ const html=source('laboratory.html'),js=source('laboratory-hub.js');
+ const ids=[...js.matchAll(/^ '([^']+)':\['(cell|molecular|physiology|geology|ecology)','(simulation|investigation|assessment)'/gm)].map(m=>m[1]);
+ assert.equal(ids.length,21,'catalogue should explicitly classify all 21 existing modules');
+ for(const id of ids) assert.match(html,new RegExp('id="'+id+'"'),'catalogue target must exist: '+id);
+ assert.match(js,/const catalog=Object\.keys\(meta\)\.map/);
+ assert.match(js,/if\(!heading\)return null/);
+});
+
+test('scientific catalogue filters are wired to search, domain and activity type controls',()=>{
+ const html=source('laboratory.html'),js=source('laboratory-hub.js');
+ for(const id of ['lab-hub-search','lab-hub-topic','lab-hub-kind','lab-hub-grid','lab-hub-empty','lab-hub-clear']) assert.ok(html.includes('id="'+id+'"'),'missing control '+id);
+ assert.match(js,/search\.addEventListener\('input',render\)/);
+ assert.match(js,/topic\.addEventListener\('change'/);
+ assert.match(js,/kind\.addEventListener\('change',render\)/);
+ assert.match(js,/normalize\(item\.title\+' '\+item\.description/);
+ assert.match(js,/setAttribute\('aria-pressed',String\(selected\)\)/);
+});
+
+test('catalogue uses safe DOM text insertion and does not invent experiment results or persist fake progress',()=>{
+ const js=source('laboratory-hub.js');
+ assert.match(js,/make\('h4','',item\.title\)/);
+ assert.match(js,/make\('p','gs-lab-card-description',item\.description\)/);
+ assert.doesNotMatch(js,/innerHTML|localStorage|sessionStorage/);
+ assert.match(js,/visited\.add\(id\)/);
+ assert.match(js,/Opened during this session|تم فتحه في هذه الجلسة/);
+});
+
+test('catalogue labels update when the shared site language changes',()=>{
+ const js=source('laboratory-hub.js');
+ assert.match(js,/const observer=new MutationObserver/);
+ assert.match(js,/attributeFilter:\['lang'\]/);
+ assert.match(js,/const locale=\(\)=>words\[/);
+ assert.match(js,/ar:\{/);assert.match(js,/fr:\{/);assert.match(js,/en:\{/);
+});
+
+test('catalogue remains responsive and respects reduced-motion and dark theme preferences',()=>{
+ const css=source('laboratory-hub.css');
+ assert.match(css,/@media\(max-width:900px\)/);
+ assert.match(css,/@media\(max-width:620px\)/);
+ assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
+ assert.match(css,/\.gs-dark \.gs-lab-hub/);
+});
