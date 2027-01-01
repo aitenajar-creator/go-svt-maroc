@@ -1,4 +1,5 @@
-const {test,expect}=require('@playwright/test');\nconst fs=require('node:fs/promises');
+const {test,expect}=require('@playwright/test');
+const fs=require('node:fs/promises');
 
 test.beforeEach(async({page})=>{
  await page.route('**/*',route=>{
