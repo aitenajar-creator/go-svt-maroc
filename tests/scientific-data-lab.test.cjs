@@ -5,7 +5,7 @@ const {source}=require('./helpers.cjs');
 test('scientific data analysis workspace is integrated into the laboratory without external services',()=>{
  const html=source('laboratory.html'),js=source('scientific-data-lab.js'),css=source('scientific-data-lab.css'),hub=source('laboratory-hub.js');
  for(const id of ['scientific-data-lab','science-data-input','science-data-calculate','science-data-sample','science-data-export','science-data-table','science-data-stats','science-data-chart','science-data-summary','science-data-status']) assert.ok(html.includes('id="'+id+'"'),'missing data analysis control '+id);
- assert.match(html,/scientific-data-lab\.js\?v=20270102-data-v2/);
+ assert.match(html,/scientific-data-lab\.js\?v=20270102-scatter-v3/);
  assert.match(html,/scientific-data-lab\.css\?v=20270101-data-v1/);
  assert.ok(hub.includes("'scientific-data-lab':['data','investigation','assessment']"));
  assert.ok(html.includes('data-hub-topic="data"'));
@@ -31,7 +31,7 @@ test('data workspace supports editable input, table preview, accessible chart an
  assert.match(html,/aria-live="polite"/);
  assert.match(js,/renderTable\(rows\)/);
  assert.match(js,/renderChart\(rows,s\)/);
- assert.match(js,/createElementNS/);
+ assert.match(js,/createElementNS/);\n assert.match(js,/class:'gs-data-point',tabindex:0/);\n assert.match(js,/add\('title'/);\n assert.doesNotMatch(js,/polyline/);\n assert.match(js,/Correlation does not establish causation/);
  assert.match(js,/new Blob\(\[content\],\{type:'text\/csv;charset=utf-8'\}\)/);
  assert.match(js,/science-data-input/);
 });
