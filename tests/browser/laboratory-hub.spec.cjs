@@ -101,7 +101,7 @@ test('mitosis and meiosis activities render and explain correctly in English',as
  await expect(page.locator('#mitosis-lab')).toHaveAttribute('data-mitosis-step','1');
  await expect(page.locator('#mitosis-sequence')).toContainText('Prophase: Chromosomes condense and become visible');
  await expect(page.locator('#mitosis-feedback')).toHaveText('Correct! The next phase is Metaphase.');
- await expect(page.locator('#meiosis-question-list .gs-meiosis-question').first()).toContainText('Usually produces two daughter cells');
+ await expect(page.locator('#meiosis-question-list .gs-meiosis-question').first()).toContainText('It usually produces two daughter cells');
  await page.locator('#meiosis-question-list [data-meiosis-index="0"][data-meiosis-type="mitosis"]').click();
  await expect(page.locator('#meiosis-question-list .gs-meiosis-question').first()).toContainText('This is a typical outcome of mitosis');
  await expect(page.locator('#meiosis-progress')).toHaveText('Correctly classified: 1 / 6');
