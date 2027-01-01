@@ -37,6 +37,11 @@
 <label><span data-ar="تركيز المذاب في الحجرة A" data-fr="Concentration du soluté — compartiment A" data-en="Solute concentration — compartment A">تركيز المذاب في الحجرة A</span><output id="left-concentration-label">100 mOsm/L</output><input id="left-concentration" type="range" min="50" max="400" step="25" value="100"></label>
 <label><span data-ar="تركيز المذاب في الحجرة B" data-fr="Concentration du soluté — compartiment B" data-en="Solute concentration — compartment B">تركيز المذاب في الحجرة B</span><output id="right-concentration-label">250 mOsm/L</output><input id="right-concentration" type="range" min="50" max="400" step="25" value="250"></label>
 </div>
+<div class="model-equation">
+<strong data-ar="قاعدة الحساب في هذه المحاكاة" data-fr="Règle de calcul de cette simulation" data-en="Calculation rule in this simulation">قاعدة الحساب في هذه المحاكاة</strong>
+<code dir="ltr">ΔV<sub>A</sub> = clamp(0.02 × (C<sub>A</sub> − C<sub>B</sub>), −2.5, +2.5) mL/step</code>
+<p data-ar="المعامل 0.02 وحد أقصى 2.5 mL لكل خطوة قيمتان حسابيتان تعليميتان وليستا ثابتين فيزيائيين. تُطبّق أيضاً حدود تمنع نزول حجم أي حجرة عن 5 mL." data-fr="Le coefficient 0,02 et la limite de 2,5 mL par étape sont des paramètres pédagogiques, pas des constantes physiques. Une limite supplémentaire maintient chaque compartiment au-dessus de 5 mL." data-en="The 0.02 coefficient and 2.5 mL per-step cap are teaching parameters, not physical constants. An additional bound keeps each compartment at or above 5 mL.">المعامل 0.02 وحد أقصى 2.5 mL لكل خطوة قيمتان حسابيتان تعليميتان وليستا ثابتين فيزيائيين. تُطبّق أيضاً حدود تمنع نزول حجم أي حجرة عن 5 mL.</p>
+</div>
 <div class="actions">
 <button type="button" class="primary" id="step-water" data-ar="خطوة واحدة" data-fr="Un pas" data-en="Advance one step">خطوة واحدة</button>
 <button type="button" id="run-water" data-ar="تشغيل تلقائي" data-fr="Démarrer" data-en="Run">تشغيل تلقائي</button>
