@@ -188,7 +188,7 @@ if(zoomControl&&zoomSpecimen&&zoomLabel){
  zoomControl.addEventListener('input',event=>applyDigitalZoom(event.target.value));
  applyDigitalZoom(zoomControl.value);
 }
-setLang(['ar','fr','en'].includes(lang)?lang:'ar',false);
+// Initial language rendering is deferred until all lab activity state and data have initialized.
 document.querySelectorAll('.gs-organelle-hit').forEach(btn=>btn.addEventListener('click',()=>showOrganelle(btn.dataset.organelle)));
 document.querySelectorAll('.gs-cell-type').forEach(btn=>btn.addEventListener('click',()=>{
  cell=btn.dataset.cell;
@@ -1286,5 +1286,7 @@ $('digestive-next').addEventListener('click',()=>{
 $('digestive-reset').addEventListener('click',()=>{digestiveIndex=0;digestiveScore=0;digestiveAnswered=false;renderDigestiveLab();});
 renderDigestiveLab();
 
+// Render the saved language only after every activity state and dataset has initialized.
+setLang(['ar','fr','en'].includes(lang)?lang:'ar',false);
 loadCommonsPhotos();
 })();
