@@ -5,7 +5,7 @@ const {source}=require('./helpers.cjs');
 test('scientific data analysis workspace is integrated into the laboratory without external services',()=>{
  const html=source('laboratory.html'),js=source('scientific-data-lab.js'),css=source('scientific-data-lab.css'),hub=source('laboratory-hub.js');
  for(const id of ['scientific-data-lab','science-data-input','science-data-calculate','science-data-sample','science-data-export','science-data-table','science-data-stats','science-data-chart','science-data-summary','science-data-status']) assert.ok(html.includes('id="'+id+'"'),'missing data analysis control '+id);
- assert.match(html,/scientific-data-lab\.js\?v=20270101-data-v1/);
+ assert.match(html,/scientific-data-lab\.js\?v=20270102-data-v2/);
  assert.match(html,/scientific-data-lab\.css\?v=20270101-data-v1/);
  assert.ok(hub.includes("'scientific-data-lab':['data','investigation','assessment']"));
  assert.ok(html.includes('data-hub-topic="data"'));
@@ -50,4 +50,17 @@ test('scientific data workspace does not persist user data or make network reque
  for(const forbidden of ['fetch(','localStorage','sessionStorage','innerHTML','XMLHttpRequest','indexedDB']) assert.ok(!js.includes(forbidden),'unexpected side effect '+forbidden);
  assert.match(js,/new MutationObserver/);
  assert.match(js,/attributeFilter:\['lang'\]/);
+});
+
+
+test('scientific data parser validates every row and supports decimal-comma tables',()=>{
+ const js=source('scientific-data-lab.js');
+ assert.match(js,/function splitRow\(line,delimiter\)/);
+ assert.match(js,/function numericCell\(raw,decimalComma\)/);
+ assert.match(js,/rowError:/);
+ assert.match(js,/columnError:/);
+ assert.match(js,/headerError:/);
+ assert.match(js,/columnLabels/);
+ assert.match(js,/# provenance:/);
+ assert.match(js,/user-provided data; source and collection method not verified/);
 });
