@@ -4,7 +4,7 @@ const {source}=require('./helpers.cjs');
 
 test('laboratory discovery hub is integrated without replacing existing science modules',()=>{
  const html=source('laboratory.html');
- assert.ok(html.includes('<script src="laboratory.js?v=20270101-microscope-digital-zoom-v1" defer></script>'));
+ assert.ok(html.includes('<script src="laboratory.js?v=20270101-cell-division-en-v1" defer></script>'));
  for(const id of ['laboratory-hub','microscope-lab','cell-lab','dna-pairing-lab','genetics-lab','geology-lab','ecosystem-lab','tectonic-model','digestive-journey']) assert.ok(html.includes('id="'+id+'"'),'missing section '+id);
  assert.match(html,/<script src="laboratory-hub\.js\?v=20270101-scientific-hub-v1" defer><\/script>/);
  assert.match(html,/<link rel="stylesheet" href="laboratory-hub\.css\?v=20270101-scientific-hub-v1">/);
