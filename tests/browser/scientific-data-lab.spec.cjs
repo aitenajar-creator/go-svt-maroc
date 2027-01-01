@@ -16,7 +16,7 @@ test('built-in synthetic dataset produces seven observations and descriptive sta
  await expect(page.locator('#science-data-table tbody tr')).toHaveCount(7);
  await expect(page.locator('#science-data-stats .gs-data-stat').first()).toContainText('7');
  await expect(page.locator('#science-data-chart svg circle')).toHaveCount(7);
- await expect(page.locator('#science-data-status')).toContainText('بيانات توضيحية افتراضية');
+ await expect(page.locator('#science-data-status')).toContainText('مثال توضيحي افتراضي');
  await expect(page.locator('#science-data-summary')).toContainText('قوي');
 });
 
