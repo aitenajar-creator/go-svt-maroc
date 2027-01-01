@@ -21,7 +21,7 @@ test('scientific data analysis computes descriptive statistics and linear associ
  assert.match(js,/positive:'Positive linear association'/);
  assert.match(js,/negative:'Negative linear association'/);
  assert.match(js,/Weak linear correlation/);
- assert.match(js,/division by n|population standard deviation/i);
+ assert.match(js,/Standard deviation \\(population\\)/);\n assert.match(html,/division by n/);
 });
 
 test('data workspace supports editable input, table preview, accessible chart and CSV export',()=>{
@@ -41,7 +41,7 @@ test('sample measurements are explicitly synthetic and scientific interpretation
  assert.match(html,/لا يثبت السببية/);
  assert.match(html,/لا تصف وحده كل العلاقات|does not capture every relationship/);
  assert.match(js,/Illustrative synthetic seedling-growth dataset/);
- assert.match(js,/does not establish causation/);
+ assert.match(html,/does not establish causation/);
 });
 
 test('scientific data workspace does not persist user data or make network requests',()=>{
