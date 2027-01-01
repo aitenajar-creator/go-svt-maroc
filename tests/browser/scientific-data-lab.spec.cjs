@@ -38,7 +38,7 @@ test('invalid or insufficient data is not presented as a successful analysis',as
  await page.locator('#science-data-input').fill('x\ty\n1\t2');
  await page.locator('#science-data-calculate').click();
  await expect(page.locator('#science-data-status')).toContainText('ثلاث نقاط على الأقل');
- await expect(page.locator('#science-data-status')).toHaveAttribute('data-state','warning');
+ await expect(page.locator('#science-data-status')).toHaveAttribute('data-state','warning');\n await expect(page.locator('#science-data-table tbody tr')).toHaveCount(0);
 });
 
 test('CSV export contains the analysed user-provided values',async({page})=>{
