@@ -88,6 +88,11 @@ test('microscope and photosynthesis explainers use explicit English translations
 });
 
 test('mitosis and meiosis activities render and explain correctly in English',async({page})=>{
+ await page.addInitScript(()=>{window.__labErrors=[];window.addEventListener('error',event=>window.__labErrors.push(event.message));});
+ await page.reload();
+ const initial=await page.evaluate(()=>({step:document.getElementById('mitosis-lab')?.dataset.mitosisStep,errors:window.__labErrors,loaded:performance.getEntriesByType('resource').some(entry=>entry.name.includes('laboratory.js'))}));
+ console.log('MITOSIS_DIAGNOSTIC',JSON.stringify(initial));
+ await expect(page.locator('#mitosis-lab')).toHaveAttribute('data-mitosis-step','0');
  await page.evaluate(()=>window.GOSVTLanguage.set('en'));
  await expect(page.locator('html')).toHaveAttribute('lang','en');
  await expect(page.locator('#mitosis-sequence')).toContainText('Start by choosing prophase.');
