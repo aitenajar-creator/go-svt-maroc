@@ -55,8 +55,8 @@ test('scientific data workspace does not persist user data or make network reque
 
 test('scientific data parser validates every row and supports decimal-comma tables',()=>{
  const js=source('scientific-data-lab.js');
- assert.match(js,/function splitRow\\(line,delimiter\\)/);
- assert.match(js,/function numericCell\\(raw,decimalComma\\)/);
+ assert.match(js,/function splitRow\(line,delimiter\)/);
+ assert.match(js,/function numericCell\(raw,decimalComma\)/);
  assert.match(js,/rowError:/);
  assert.match(js,/columnError:/);
  assert.match(js,/headerError:/);
