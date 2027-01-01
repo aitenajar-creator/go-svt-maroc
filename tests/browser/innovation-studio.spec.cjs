@@ -37,7 +37,7 @@ test('project report includes research design, observations, conclusion and stag
 });
 
 test('project export produces a structured JSON file with an explicit safety scope',async({page})=>{
- await page.getByRole('button',{name:/النفايات/}).click();
+ await page.locator('[data-innovation-template="waste"]').click();
  await page.locator('#innovation-build').click();
  const downloadPromise=page.waitForEvent('download');
  await page.locator('#innovation-export').click();
