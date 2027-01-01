@@ -65,6 +65,10 @@ test('microscope identifies digital display zoom and applies the full 0.4x to 4x
  const html=source('laboratory.html'),js=source('laboratory.js');
  assert.ok(html.includes('تكبير العرض الرقمي'));
  assert.ok(html.includes('لا يغيّر ذلك التكبير البصري للمجهر'));
+ assert.ok(html.includes('aria-hidden=\"true\">×0.4</span>'));
+ assert.ok(html.includes('aria-hidden=\"true\">×4.0</span>'));
+ assert.ok(!html.includes('<span>×40</span>'));
+ assert.ok(!html.includes('<span>×400</span>'));
  assert.match(js,/Math\.max\(\.4,Math\.min\(4,n\/100\)\)/);
  assert.match(js,/setAttribute\('aria-valuetext',label\)/);
 });
