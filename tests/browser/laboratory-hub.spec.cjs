@@ -42,7 +42,7 @@ test('empty results can be reset without losing the catalogue',async({page})=>{
   await expect(page.locator('#lab-hub-empty')).toBeVisible();
   await expect(page.locator('.gs-lab-catalog-card')).toHaveCount(0);
   await page.getByRole('button',{name:'إعادة ضبط البحث'}).click();
-  await expect(page.locator('.gs-lab-catalog-card')).toHaveCount(23);
+  await expect(page.locator('.gs-lab-catalog-card')).toHaveCount(24);
   await expect(search).toBeFocused();
 });
 
