@@ -22,7 +22,7 @@ function parse(){
  lines.forEach((line,index)=>{
   const cells=line.split(delimiter).map(s=>s.trim().replace(/^["']|["']$/g,''));
   if(cells.length<2)return;
-  const parseNumber=value=>{const normalized=delimiter===';'?value.replace(',','.'):value;return Number(normalized);};
+  const parseNumber=value=>{const normalized=delimiter!==','?value.replace(',','.'):value;return Number(normalized);};
   const x=parseNumber(cells[0]),y=parseNumber(cells[1]);
   if(index===0&&(!Number.isFinite(x)||!Number.isFinite(y)))return;
   if(Number.isFinite(x)&&Number.isFinite(y))parsed.push({x,y});
@@ -58,7 +58,7 @@ function renderChart(data,s){
  add('text',{x:18,y:top+h/2,transform:'rotate(-90 18 '+(top+h/2)+')','text-anchor':'middle',class:'gs-data-label'},locale().axisY);
  chart.append(svg);
 }
-function interpretation(r){const t=locale();if(!Number.isFinite(r))return t.none;const a=Math.abs(r);if(a<.3)return t.weak;if(a<.7)return t.moderate;return r>0?t.positive:t.negative;}
+function interpretation(r){const t=locale();if(!Number.isFinite(r))return t.none;const a=Math.abs(r),direction=r>0?t.positive:t.negative;if(a<.3)return t.weak;if(a<.7)return t.moderate+' · '+direction;return t.strong+' · '+direction;}
 function renderStats(s){
  const t=locale(),items=[['n',s.n],['mean',s.mean],['median',s.median],['min',s.min],['max',s.max],['range',s.range],['sd',s.sd],['cv',s.cv],['slope',s.slope],['r',s.r]];
  stats.replaceChildren();items.forEach(([key,value])=>{const card=node('div','gs-data-stat');card.append(node('span','',t[key]),node('strong','',typeof value==='number'&&Number.isFinite(value)?(key==='n'?String(value):fmt(value)+(key==='cv'?'%':'')):t.na));stats.append(card);});
