@@ -68,3 +68,15 @@ test('microscope identifies digital display zoom and applies the full 0.4x to 4x
  assert.match(js,/Math\.max\(\.4,Math\.min\(4,n\/100\)\)/);
  assert.match(js,/setAttribute\('aria-valuetext',label\)/);
 });
+
+test('mitosis and meiosis dynamic content contains complete English translations',()=>{
+ const js=source('laboratory.js'),html=source('laboratory.html');
+ for(const stage of ['prophase','metaphase','anaphase','telophase']){
+  assert.match(js,new RegExp(stage+':\\{ar:[^}]*fr:[^}]*en:'));
+ }
+ assert.equal((js.match(/whyEn:/g)||[]).length,6);
+ assert.match(js,/Correctly classified:/);
+ assert.match(js,/Ordered phases:/);
+ assert.match(html,/data-en="Order the stages of mitosis"/);
+ assert.match(html,/data-en="Distinguish mitosis from meiosis"/);
+});
