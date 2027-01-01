@@ -10,12 +10,12 @@ test.beforeEach(async({page})=>{
   await page.waitForFunction(()=>window.GOSVTLanguage&&typeof window.GOSVTLanguage.set==='function');
   await page.evaluate(()=>window.GOSVTLanguage.set('ar'));
   await expect(page.locator('html')).toHaveAttribute('lang','ar');
-  await expect(page.locator('#lab-hub-total')).toHaveText('25');
+  await expect(page.locator('#lab-hub-total')).toHaveText('26');
 });
 
 test('scientific catalogue renders all existing modules and navigates to the real activity',async({page})=>{
   const cards=page.locator('.gs-lab-catalog-card');
-  await expect(cards).toHaveCount(25);
+  await expect(cards).toHaveCount(26);
   const cell=page.locator('.gs-lab-catalog-card').filter({has:page.getByRole('heading',{name:'استكشاف الخلية'})});
   await expect(cell).toHaveCount(1);
   await cell.getByRole('link',{name:/فتح النشاط/}).click();
@@ -42,7 +42,7 @@ test('empty results can be reset without losing the catalogue',async({page})=>{
   await expect(page.locator('#lab-hub-empty')).toBeVisible();
   await expect(page.locator('.gs-lab-catalog-card')).toHaveCount(0);
   await page.getByRole('button',{name:'إعادة ضبط البحث'}).click();
-  await expect(page.locator('.gs-lab-catalog-card')).toHaveCount(25);
+  await expect(page.locator('.gs-lab-catalog-card')).toHaveCount(26);
   await expect(search).toBeFocused();
 });
 
