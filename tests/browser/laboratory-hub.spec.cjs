@@ -10,12 +10,12 @@ test.beforeEach(async({page})=>{
   await page.waitForFunction(()=>window.GOSVTLanguage&&typeof window.GOSVTLanguage.set==='function');
   await page.evaluate(()=>window.GOSVTLanguage.set('ar'));
   await expect(page.locator('html')).toHaveAttribute('lang','ar');
-  await expect(page.locator('#lab-hub-total')).toHaveText('24');
+  await expect(page.locator('#lab-hub-total')).toHaveText('25');
 });
 
 test('scientific catalogue renders all existing modules and navigates to the real activity',async({page})=>{
   const cards=page.locator('.gs-lab-catalog-card');
-  await expect(cards).toHaveCount(24);
+  await expect(cards).toHaveCount(25);
   const cell=page.locator('.gs-lab-catalog-card').filter({has:page.getByRole('heading',{name:'استكشاف الخلية'})});
   await expect(cell).toHaveCount(1);
   await cell.getByRole('link',{name:/فتح النشاط/}).click();
