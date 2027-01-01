@@ -88,7 +88,7 @@ test('osmosis simulation is integrated as a distinct, safe, three-language labor
  assert.match(html,/membrane-transport-lab\.js\\?v=20270101-osmosis-v1/);
  assert.match(html,/membrane-transport-lab\.css\\?v=20270101-osmosis-v1/);
  assert.match(hub,/'membrane-transport-lab':\\['cell','simulation','cell'\\]/);
- assert.match(js,/addEventListener\\('input'/);assert.match(js,/aria-live/);
+ assert.match(js,/addEventListener\\('input'/);assert.match(html,/aria-live=\"polite\"/);
  assert.match(html,/data-en="Water movement across a semipermeable membrane"/);
  assert.match(html,/not a quantitative simulation/);
  assert.doesNotMatch(js,/fetch\\(|localStorage|sessionStorage|innerHTML/);
