@@ -31,7 +31,11 @@ test('data workspace supports editable input, table preview, accessible chart an
  assert.match(html,/aria-live="polite"/);
  assert.match(js,/renderTable\(rows\)/);
  assert.match(js,/renderChart\(rows,s\)/);
- assert.match(js,/createElementNS/);\n assert.match(js,/class:'gs-data-point',tabindex:0/);\n assert.match(js,/add\('title'/);\n assert.doesNotMatch(js,/polyline/);\n assert.match(js,/Correlation does not establish causation/);
+ assert.match(js,/createElementNS/);
+ assert.match(js,/class:'gs-data-point',tabindex:0/);
+ assert.match(js,/add\('title'/);
+ assert.doesNotMatch(js,/polyline/);
+ assert.match(js,/Correlation does not establish causation/);
  assert.match(js,/new Blob\(\[content\],\{type:'text\/csv;charset=utf-8'\}\)/);
  assert.match(js,/science-data-input/);
 });
