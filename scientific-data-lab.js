@@ -39,7 +39,7 @@ function statsFor(data){
  return {n:ys.length,mean,median,min:Math.min(...ys),max:Math.max(...ys),range:Math.max(...ys)-Math.min(...ys),sd,cv:mean!==0?sd/Math.abs(mean)*100:NaN,slope,r};
 }
 function renderTable(data){
- table.replaceChildren();const head=node('tr');[locale().x,locale().y].forEach(v=>head.append(node('th','',v)));const thead=node('thead');thead.append(head);table.append(thead);
+ table.replaceChildren();const head=node('tr');['#',locale().x,locale().y].forEach(v=>head.append(node('th','',v)));const thead=node('thead');thead.append(head);table.append(thead);
  const body=node('tbody');data.forEach((d,i)=>{const tr=node('tr');tr.append(node('th','',String(i+1)),node('td','',fmt(d.x)),node('td','',fmt(d.y)));body.append(tr);});table.append(body);
 }
 function renderChart(data,s){
