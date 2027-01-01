@@ -13,7 +13,8 @@
 <link rel="stylesheet" href="visual-refresh.css?v=20261226-header-scope-v1">
 <link rel="stylesheet" href="laboratory.css?v=20270101-scientific-hub-v1">
 <link rel="stylesheet" href="laboratory-hub.css?v=20270101-scientific-hub-v1">
-<link rel="stylesheet" href="scientific-data-lab.css?v=20270101-data-v1">\n<link rel="stylesheet" href="innovation-studio.css?v=20270101-innovation-v1">
+<link rel="stylesheet" href="scientific-data-lab.css?v=20270101-data-v1">
+<link rel="stylesheet" href="innovation-studio.css?v=20270101-innovation-v1">
 <link rel="stylesheet" href="membrane-transport-lab.css?v=20270101-osmosis-v1">
 <link rel="stylesheet" href="specimen-library.css?v=20270101-specimen-atlas-v1">
 <link rel="stylesheet" href="immune-response-lab.css?v=20270101-immune-v1">
@@ -59,7 +60,7 @@
    <div class="gs-lab-catalog-head"><div><span class="gs-lab-kicker" data-ar="الفهرس العلمي" data-fr="CATALOGUE SCIENTIFIQUE">الفهرس العلمي</span><h3 data-ar="استكشف جميع الأنشطة" data-fr="Explorer toutes les activités">استكشف جميع الأنشطة</h3></div><span id="lab-hub-results" class="gs-lab-results-count" aria-live="polite"></span></div>
    <div class="gs-lab-catalog-controls">
     <label class="gs-lab-search"><span aria-hidden="true">⌕</span><input id="lab-hub-search" type="search" autocomplete="off" data-ar-placeholder="ابحث باسم التجربة أو المفهوم..." data-fr-placeholder="Rechercher une expérience ou une notion..." placeholder="ابحث باسم التجربة أو المفهوم..." aria-label="البحث في أنشطة المختبر"></label>
-    <label class="gs-lab-select-label"><span data-ar="المجال العلمي" data-fr="Domaine scientifique">المجال العلمي</span><select id="lab-hub-topic"><option value="all" data-ar="كل المجالات" data-fr="Tous les domaines">كل المجالات</option><option value="cell" data-ar="الخلية" data-fr="Cellule">الخلية</option><option value="molecular" data-ar="الوراثة والجزيئات" data-fr="Génétique et molécules">الوراثة والجزيئات</option><option value="physiology" data-ar="وظائف الأعضاء" data-fr="Physiologie">وظائف الأعضاء</option><option value="geology" data-ar="علوم الأرض" data-fr="Sciences de la Terre">علوم الأرض</option><option value="ecology" data-ar="البيئة" data-fr="Environnement">البيئة</option><option value="data" data-ar="تحليل البيانات" data-fr="Analyse des données" data-en="Data analysis">تحليل البيانات</option></select></label>
+    <label class="gs-lab-select-label"><span data-ar="المجال العلمي" data-fr="Domaine scientifique">المجال العلمي</span><select id="lab-hub-topic"><option value="all" data-ar="كل المجالات" data-fr="Tous les domaines">كل المجالات</option><option value="cell" data-ar="الخلية" data-fr="Cellule">الخلية</option><option value="molecular" data-ar="الوراثة والجزيئات" data-fr="Génétique et molécules">الوراثة والجزيئات</option><option value="physiology" data-ar="وظائف الأعضاء" data-fr="Physiologie">وظائف الأعضاء</option><option value="geology" data-ar="علوم الأرض" data-fr="Sciences de la Terre">علوم الأرض</option><option value="ecology" data-ar="البيئة" data-fr="Environnement">البيئة</option><option value="data" data-ar="تحليل البيانات" data-fr="Analyse des données" data-en="Data analysis">تحليل البيانات</option><option value="innovation" data-ar="الابتكار العلمي" data-fr="Innovation scientifique" data-en="Scientific innovation">الابتكار العلمي</option></select></label>
     <label class="gs-lab-select-label"><span data-ar="طبيعة النشاط" data-fr="Type d’activité">طبيعة النشاط</span><select id="lab-hub-kind"><option value="all" data-ar="كل الأنشطة" data-fr="Toutes les activités">كل الأنشطة</option><option value="simulation" data-ar="محاكاة ونموذج" data-fr="Simulation et modèle">محاكاة ونموذج</option><option value="investigation" data-ar="استكشاف علمي" data-fr="Exploration scientifique">استكشاف علمي</option><option value="assessment" data-ar="تقويم وتحدٍّ" data-fr="Évaluation et défi">تقويم وتحدٍّ</option></select></label>
    </div>
    <div class="gs-lab-filter-chips" role="group" aria-label="تصفية الأنشطة حسب المجال">
@@ -69,7 +70,7 @@
     <button type="button" data-hub-topic="physiology" aria-pressed="false" data-ar="وظائف الأعضاء" data-fr="Physiologie">وظائف الأعضاء</button>
     <button type="button" data-hub-topic="geology" aria-pressed="false" data-ar="علوم الأرض" data-fr="Sciences de la Terre">علوم الأرض</button>
     <button type="button" data-hub-topic="ecology" aria-pressed="false" data-ar="البيئة" data-fr="Environnement">البيئة</button>
-    <button type="button" data-hub-topic="data" aria-pressed="false" data-ar="تحليل البيانات" data-fr="Analyse des données" data-en="Data analysis">تحليل البيانات</button>
+    <button type="button" data-hub-topic="data" aria-pressed="false" data-ar="تحليل البيانات" data-fr="Analyse des données" data-en="Data analysis">تحليل البيانات</button>\n    <button type="button" data-hub-topic="innovation" aria-pressed="false" data-ar="الابتكار العلمي" data-fr="Innovation scientifique" data-en="Scientific innovation">الابتكار العلمي</button>
    </div>
    <div class="gs-lab-catalog-grid" id="lab-hub-grid" aria-live="polite"></div>
    <div class="gs-lab-empty" id="lab-hub-empty" hidden><strong data-ar="لم نعثر على نشاط مطابق" data-fr="Aucune activité correspondante">لم نعثر على نشاط مطابق</strong><p data-ar="غيّر عبارة البحث أو أعد ضبط المرشحات لعرض الأنشطة المتاحة." data-fr="Modifiez la recherche ou réinitialisez les filtres pour afficher les activités disponibles.">غيّر عبارة البحث أو أعد ضبط المرشحات لعرض الأنشطة المتاحة.</p><button type="button" id="lab-hub-clear" data-ar="إعادة ضبط البحث" data-fr="Réinitialiser">إعادة ضبط البحث</button></div>
@@ -840,7 +841,8 @@
  });
 </script>
 <script src="laboratory-hub.js?v=20270101-scientific-hub-v1" defer></script>
-<script src="scientific-data-lab.js?v=20270101-data-v1" defer></script>\n<script src="innovation-studio.js?v=20270101-innovation-v1" defer></script>
+<script src="scientific-data-lab.js?v=20270101-data-v1" defer></script>
+<script src="innovation-studio.js?v=20270101-innovation-v1" defer></script>
 <script src="membrane-transport-lab.js?v=20270101-osmosis-v1" defer></script>
 <script src="specimen-library.js?v=20270101-specimen-atlas-v1" defer></script>
 <script src="immune-response-lab.js?v=20270101-immune-v2" defer></script>
