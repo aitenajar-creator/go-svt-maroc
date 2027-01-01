@@ -121,8 +121,8 @@ test('osmosis model updates direction, supports equilibrium, reset and English l
  const left=page.locator('#membrane-left-concentration'),right=page.locator('#membrane-right-concentration');
  await expect(page.locator('#membrane-transport-simulation')).toHaveAttribute('data-direction','left');
  await expect(page.locator('#membrane-direction')).toContainText('الجانب الأيسر');
- await left.fill('2');
- await right.fill('7');
+ await left.focus();await left.press('Home');await left.press('ArrowRight');await left.press('ArrowRight');
+ await right.focus();await right.press('End');for(let i=0;i<3;i++)await right.press('ArrowLeft');
  await expect(page.locator('#membrane-transport-simulation')).toHaveAttribute('data-direction','right');
  await expect(page.locator('#membrane-direction')).toContainText('الجانب الأيمن');
  await page.locator('#membrane-equalize').click();
