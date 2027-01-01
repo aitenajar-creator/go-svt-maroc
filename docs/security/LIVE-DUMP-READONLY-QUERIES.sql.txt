@@ -1,0 +1,25 @@
+-- GO SVT MAROC - LIVE READ-ONLY DUMP QUERIES (SELECT only)
+-- Run in Supabase SQL Editor separately on EACH project (main, then teacher-community).
+-- Paste back ONLY Q1-Q7 outputs (bucket/policy/function definitions: no secrets).
+-- NEVER paste: API keys, tokens, file contents, or student-identifying row data.
+-- Q8-Q10: paste back COUNTS ONLY.
+-- Q1 buckets
+SELECT id, name, public, file_size_limit, allowed_mime_types, created_at, updated_at FROM storage.buckets ORDER BY id;
+-- Q2 all storage.objects policies
+SELECT policyname, cmd, roles, qual, with_check FROM pg_policies WHERE schemaname='storage' AND tablename='objects' ORDER BY policyname;
+-- Q3 all storage.buckets policies
+SELECT policyname, cmd, roles, qual, with_check FROM pg_policies WHERE schemaname='storage' AND tablename='buckets' ORDER BY policyname;
+-- Q4 authorization helper definitions
+SELECT n.nspname || '.' || p.proname AS function_name, pg_get_functiondef(p.oid) AS definition FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE p.proname IN ('gosvt_is_teacher_or_admin','gosvt_is_site_admin','gosvt_tutoring_is_admin','gosvt_teacher_community_is_admin','gosvt_teacher_community_is_approved_member','gosvt_is_school_member','gosvt_is_chat_group_member','prevent_profile_role_change') ORDER BY 1;
+-- Q5 profiles role-change trigger
+SELECT trigger_name, event_manipulation, action_timing, action_statement, event_object_table FROM information_schema.triggers WHERE event_object_table='profiles' ORDER BY trigger_name;
+-- Q6 RLS enabled flags on storage tables
+SELECT relname, relrowsecurity FROM pg_class WHERE relnamespace='storage'::regnamespace AND relkind='r' ORDER BY relname;
+-- Q7 grants on storage tables
+SELECT table_name, grantee, privilege_type FROM information_schema.role_table_grants WHERE table_schema='storage' ORDER BY table_name, grantee, privilege_type;
+-- Q8 object COUNTS per bucket (metadata only)
+SELECT bucket_id, count(*) AS object_count, min(created_at) AS oldest, max(created_at) AS newest FROM storage.objects GROUP BY bucket_id ORDER BY bucket_id;
+-- Q9 site-content exposure counts (counts only)
+SELECT (SELECT count(*) FROM storage.objects o JOIN public.site_content_items i ON i.storage_path=o.name WHERE o.bucket_id='site-content' AND i.audience='teacher') AS teacher_audience_objects_in_public_bucket, (SELECT count(*) FROM storage.objects o WHERE o.bucket_id='site-content' AND NOT EXISTS (SELECT 1 FROM public.site_content_items i WHERE i.storage_path=o.name)) AS orphan_objects_in_site_content;
+-- Q10 recordings count only
+SELECT count(*) AS recording_objects FROM storage.objects WHERE bucket_id='live-session-recordings';
