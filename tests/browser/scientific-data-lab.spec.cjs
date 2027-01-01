@@ -21,6 +21,7 @@ test('built-in synthetic dataset produces seven observations and descriptive sta
 });
 
 test('custom two-column data recalculates mean, median, slope and correlation',async({page})=>{
+ await page.evaluate(()=>window.GOSVTLanguage.set('en'));
  await page.locator('#science-data-input').fill('Day\tRate\n1\t2\n2\t4\n3\t6');
  await page.locator('#science-data-calculate').click();
  await expect(page.locator('#science-data-table tbody tr')).toHaveCount(3);
