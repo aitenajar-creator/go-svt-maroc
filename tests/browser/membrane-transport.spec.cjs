@@ -18,7 +18,7 @@ test('osmosis model moves water toward the higher concentration and conserves to
  const a=Number((await page.locator('#volume-a').textContent()).replace(' mL',''));
  const b=Number((await page.locator('#volume-b').textContent()).replace(' mL',''));
  expect(a+b).toBeCloseTo(100,5);
- await expect(page.locator('#interpretation')).toContainText('الحجرة B');
+ await expect(page.locator('#interpretation')).toContainText('أعلى في B');
 });
 
 test('changing initial concentrations takes effect after reset',async({page})=>{
