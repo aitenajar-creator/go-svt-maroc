@@ -22,10 +22,7 @@ test('built-in synthetic dataset produces seven observations and descriptive sta
 
 test('custom two-column data recalculates mean, median, slope and correlation',async({page})=>{
  await page.evaluate(()=>window.GOSVTLanguage.set('en'));
- await page.locator('#science-data-input').fill('Day\tRate
-1\t2
-2\t4
-3\t6');
+ await page.locator('#science-data-input').fill(['Day\tRate','1\t2','2\t4','3\t6'].join('\n'));
  await page.locator('#science-data-calculate').click();
  await expect(page.locator('#science-data-table tbody tr')).toHaveCount(3);
  const cards=page.locator('#science-data-stats .gs-data-stat');
@@ -38,8 +35,7 @@ test('custom two-column data recalculates mean, median, slope and correlation',a
 });
 
 test('invalid or insufficient data is not presented as a successful analysis',async({page})=>{
- await page.locator('#science-data-input').fill('x\ty
-1\t2');
+ await page.locator('#science-data-input').fill(['x\ty','1\t2'].join('\n'));
  await page.locator('#science-data-calculate').click();
  await expect(page.locator('#science-data-status')).toContainText('ثلاث نقاط على الأقل');
  await expect(page.locator('#science-data-status')).toHaveAttribute('data-state','warning');
@@ -47,10 +43,7 @@ test('invalid or insufficient data is not presented as a successful analysis',as
 });
 
 test('CSV export contains the analysed user-provided values',async({page})=>{
- await page.locator('#science-data-input').fill('x,y
-1,10
-2,20
-3,30');
+ await page.locator('#science-data-input').fill(['x,y','1,10','2,20','3,30'].join('\n'));
  await page.locator('#science-data-calculate').click();
  const downloadPromise=page.waitForEvent('download');
  await page.locator('#science-data-export').click();
