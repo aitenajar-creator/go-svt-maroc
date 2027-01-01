@@ -10,12 +10,12 @@ test.beforeEach(async({page})=>{
   await page.waitForFunction(()=>window.GOSVTLanguage&&typeof window.GOSVTLanguage.set==='function');
   await page.evaluate(()=>window.GOSVTLanguage.set('ar'));
   await expect(page.locator('html')).toHaveAttribute('lang','ar');
-  await expect(page.locator('#lab-hub-total')).toHaveText('22');
+  await expect(page.locator('#lab-hub-total')).toHaveText('23');
 });
 
 test('scientific catalogue renders all existing modules and navigates to the real activity',async({page})=>{
   const cards=page.locator('.gs-lab-catalog-card');
-  await expect(cards).toHaveCount(22);
+  await expect(cards).toHaveCount(23);
   const cell=page.locator('.gs-lab-catalog-card').filter({has:page.getByRole('heading',{name:'استكشاف الخلية'})});
   await expect(cell).toHaveCount(1);
   await cell.getByRole('link',{name:/فتح النشاط/}).click();
@@ -135,4 +135,56 @@ test('osmosis model updates direction, supports equilibrium, reset and English l
  await page.evaluate(()=>window.GOSVTLanguage.set('en'));
  await expect(page.locator('#membrane-direction')).toHaveText('Water tends to move toward the left side');
  await expect(page.locator('#membrane-explanation')).toContainText('higher solute concentration');
+});
+
+test('specimen atlas switches between plant, animal and fungal reference cards',async({page})=>{
+ await expect(page.locator('#specimen-title')).toHaveText('بشرة البصل');
+ await expect(page.locator('[data-specimen-photo="onion"]')).toBeVisible();
+ await page.locator('[data-specimen="stomata"]').click();
+ await expect(page.locator('#specimen-title')).toHaveText('ثغور ورقة نبات');
+ await expect(page.locator('[data-specimen="stomata"]')).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('[data-specimen-photo="stomata"]')).toBeVisible();
+ await expect(page.locator('[data-specimen-photo="onion"]')).toBeHidden();
+ await page.locator('[data-specimen="cheek"]').click();
+ await expect(page.locator('#specimen-description')).toContainText('خلايا حيوانية');
+ await page.locator('[data-specimen="yeast"]').click();
+ await expect(page.locator('#specimen-title')).toHaveText('خلايا الخميرة');
+ await page.evaluate(()=>window.GOSVTLanguage.set('en'));
+ await expect(page.locator('#specimen-title')).toHaveText('Yeast cells');
+ await expect(page.locator('#specimen-question')).toContainText('budding');
+});
+
+test('immune response model navigates four stages and localizes dynamic explanations',async({page})=>{
+ await expect(page.locator('#immune-response-model')).toHaveAttribute('data-stage','0');
+ await expect(page.locator('#immune-stage-title')).toContainText('التعرّف على بنية مستضدية');
+ await page.locator('#immune-next').click();
+ await expect(page.locator('#immune-response-model')).toHaveAttribute('data-stage','1');
+ await expect(page.locator('#immune-stage-title')).toContainText('المناعة الفطرية');
+ await page.locator('[data-immune-stage="2"]').click();
+ await expect(page.locator('#immune-stage-title')).toContainText('المناعة التكيفية');
+ await page.locator('#immune-next').click();
+ await expect(page.locator('#immune-response-model')).toHaveAttribute('data-stage','3');
+ await expect(page.locator('#immune-stage-title')).toContainText('الذاكرة المناعية');
+ await page.evaluate(()=>window.GOSVTLanguage.set('en'));
+ await expect(page.locator('#immune-stage-title')).toHaveText('Development of immune memory');
+ await expect(page.locator('#immune-stage-keypoint')).toContainText('secondary response');
+ await page.locator('#immune-next').click();
+ await expect(page.locator('#immune-response-model')).toHaveAttribute('data-stage','0');
+});
+
+test('immune knowledge check scores answers, explains feedback and can be reset',async({page})=>{
+ const questions=page.locator('.gs-immune-question');
+ await expect(questions).toHaveCount(3);
+ await questions.nth(0).getByRole('button',{name:'استجابة عامة وسريعة نسبياً'}).click();
+ await expect(page.locator('#immune-quiz-score')).toHaveText('1 / 3');
+ await expect(questions.nth(0).locator('small')).toContainText('إجابة صحيحة');
+ await questions.nth(1).getByRole('button',{name:'إنتاج الصفائح الدموية'}).click();
+ await expect(page.locator('#immune-quiz-score')).toHaveText('1 / 3');
+ await expect(questions.nth(1).locator('small')).toContainText('ليست هذه الإجابة الصحيحة');
+ await questions.nth(2).getByRole('button',{name:'بفضل خلايا الذاكرة المتكونة سابقاً'}).click();
+ await expect(page.locator('#immune-quiz-score')).toHaveText('2 / 3');
+ await expect(page.locator('#immune-quiz-feedback')).toContainText('أكملت الأسئلة الثلاثة');
+ await page.locator('#immune-quiz-reset').click();
+ await expect(page.locator('#immune-quiz-score')).toHaveText('0 / 3');
+ await expect(questions.nth(1).locator('button').first()).toBeEnabled();
 });
