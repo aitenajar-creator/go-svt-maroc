@@ -31,12 +31,13 @@ const meta={
  'digestive-journey':['physiology','investigation','physiology'],
  'immune-response-lab':['physiology','simulation','physiology'],
  'scientific-data-lab':['data','investigation','assessment'],
- 'innovation-studio':['innovation','investigation','assessment']
+ 'innovation-studio':['innovation','investigation','assessment'],
+ 'science-challenges':['challenges','assessment','assessment']
 };
 const words={
- ar:{topics:{cell:'الخلية',molecular:'الوراثة والجزيئات',physiology:'وظائف الأعضاء',geology:'علوم الأرض',ecology:'البيئة',data:'تحليل البيانات',innovation:'الابتكار العلمي'},kinds:{simulation:'محاكاة ونموذج',investigation:'استكشاف علمي',assessment:'تقويم وتحدٍّ'},open:'فتح النشاط',visited:'تم فتحه في هذه الجلسة',items:'نشاطاً',none:'لا توجد أنشطة مطابقة',placeholder:'ابحث باسم التجربة أو المفهوم...',results:n=>'عرض '+n+' نشاطاً من أصل ',tag:'مختبر رقمي'},
- fr:{topics:{cell:'Cellule',molecular:'Génétique et molécules',physiology:'Physiologie',geology:'Sciences de la Terre',ecology:'Environnement',data:'Analyse des données',innovation:'Innovation scientifique'},kinds:{simulation:'Simulation et modèle',investigation:'Exploration scientifique',assessment:'Évaluation et défi'},open:'Ouvrir l’activité',visited:'Ouvert pendant cette session',items:'activités',none:'Aucune activité correspondante',placeholder:'Rechercher une expérience ou une notion...',results:n=>'Affichage de '+n+' activités sur ',tag:'Laboratoire numérique'},
- en:{topics:{cell:'Cell biology',molecular:'Genetics and molecules',physiology:'Physiology',geology:'Earth sciences',ecology:'Environment',data:'Data analysis',innovation:'Scientific innovation'},kinds:{simulation:'Simulation and model',investigation:'Scientific exploration',assessment:'Assessment and challenge'},open:'Open activity',visited:'Opened in this session',items:'activities',none:'No matching activities',placeholder:'Search an experiment or concept...',results:n=>'Showing '+n+' of ',tag:'Digital laboratory'}
+ ar:{topics:{cell:'الخلية',molecular:'الوراثة والجزيئات',physiology:'وظائف الأعضاء',geology:'علوم الأرض',ecology:'البيئة',data:'تحليل البيانات',innovation:'الابتكار العلمي',challenges:'التحديات العلمية'},kinds:{simulation:'محاكاة ونموذج',investigation:'استكشاف علمي',assessment:'تقويم وتحدٍّ'},open:'فتح النشاط',visited:'تم فتحه في هذه الجلسة',items:'نشاطاً',none:'لا توجد أنشطة مطابقة',placeholder:'ابحث باسم التجربة أو المفهوم...',results:n=>'عرض '+n+' نشاطاً من أصل ',tag:'مختبر رقمي'},
+ fr:{topics:{cell:'Cellule',molecular:'Génétique et molécules',physiology:'Physiologie',geology:'Sciences de la Terre',ecology:'Environnement',data:'Analyse des données',innovation:'Innovation scientifique',challenges:'Défis scientifiques'},kinds:{simulation:'Simulation et modèle',investigation:'Exploration scientifique',assessment:'Évaluation et défi'},open:'Ouvrir l’activité',visited:'Ouvert pendant cette session',items:'activités',none:'Aucune activité correspondante',placeholder:'Rechercher une expérience ou une notion...',results:n=>'Affichage de '+n+' activités sur ',tag:'Laboratoire numérique'},
+ en:{topics:{cell:'Cell biology',molecular:'Genetics and molecules',physiology:'Physiology',geology:'Earth sciences',ecology:'Environment',data:'Data analysis',innovation:'Scientific innovation',challenges:'Science challenges'},kinds:{simulation:'Simulation and model',investigation:'Scientific exploration',assessment:'Assessment and challenge'},open:'Open activity',visited:'Opened in this session',items:'activities',none:'No matching activities',placeholder:'Search an experiment or concept...',results:n=>'Showing '+n+' of ',tag:'Digital laboratory'}
 };
 const locale=()=>words[(document.documentElement.lang||'ar').toLowerCase().slice(0,2)]||words.ar;
 const normalize=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase();
@@ -49,7 +50,7 @@ const catalog=Object.keys(meta).map(id=>{
  const [domain,type,icon]=meta[id];
  return {id,section,title:heading.textContent.trim(),description:description?description.textContent.trim():'',domain,type,icon};
 }).filter(Boolean);
-const symbols={cell:'◉',molecular:'⌬',physiology:'♧',geology:'◈',ecology:'♧',data:'∑',innovation:'✦',assessment:'✓',microscope:'⌕',dna:'⌁',enzyme:'◇',photosynthesis:'☼'};
+const symbols={cell:'◉',molecular:'⌬',physiology:'♧',geology:'◈',ecology:'♧',data:'∑',innovation:'✦',challenges:'◇',assessment:'✓',microscope:'⌕',dna:'⌁',enzyme:'◇',photosynthesis:'☼'};
 function make(tag,className,textValue){const el=document.createElement(tag);if(className)el.className=className;if(textValue!==undefined)el.textContent=textValue;return el;}
 function render(){
  const t=locale(),term=normalize(search.value);
