@@ -66,7 +66,7 @@ function renderStats(s){
 }
 function analyse(){
  const t=locale();rows=parse();
- if(rows.length<3){status.textContent=rows.length?t.few:t.empty;status.dataset.state='warning';return;}
+ if(rows.length<3){table.replaceChildren();stats.replaceChildren();chart.replaceChildren();summary.replaceChildren();status.textContent=rows.length?t.few:t.empty;status.dataset.state='warning';return;}
  const s=statsFor(rows);renderTable(rows);renderStats(s);renderChart(rows,s);status.textContent=t.ok;status.dataset.state='success';
 }
 function setLanguage(){
