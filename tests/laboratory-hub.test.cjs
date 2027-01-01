@@ -85,11 +85,12 @@ test('mitosis and meiosis dynamic content contains complete English translations
 test('osmosis simulation is integrated as a distinct, safe, three-language laboratory activity',()=>{
  const html=source('laboratory.html'),js=source('membrane-transport-lab.js'),hub=source('laboratory-hub.js');
  for(const id of ['membrane-transport-lab','membrane-left-concentration','membrane-right-concentration','membrane-direction','membrane-explanation','membrane-reset','membrane-equalize']) assert.ok(html.includes('id="'+id+'"'),'missing osmosis element '+id);
- assert.match(html,/membrane-transport-lab\.js\\?v=20270101-osmosis-v1/);
- assert.match(html,/membrane-transport-lab\.css\\?v=20270101-osmosis-v1/);
- assert.match(hub,/'membrane-transport-lab':\\['cell','simulation','cell'\\]/);
- assert.match(js,/addEventListener\\('input'/);assert.match(html,/aria-live=\"polite\"/);
- assert.match(html,/data-en="Water movement across a semipermeable membrane"/);
- assert.match(html,/not a quantitative simulation/);
- assert.doesNotMatch(js,/fetch\\(|localStorage|sessionStorage|innerHTML/);
+ assert.ok(html.includes('membrane-transport-lab.js?v=20270101-osmosis-v1'));
+ assert.ok(html.includes('membrane-transport-lab.css?v=20270101-osmosis-v1'));
+ assert.ok(hub.includes("'membrane-transport-lab':['cell','simulation','cell']"));
+ assert.ok(js.includes("addEventListener('input',update)"));
+ assert.ok(html.includes('aria-live="polite"'));
+ assert.ok(html.includes('data-en="Water movement across a semipermeable membrane"'));
+ assert.ok(html.includes('not a quantitative simulation'));
+ for(const forbidden of ['fetch(','localStorage','sessionStorage','innerHTML']) assert.ok(!js.includes(forbidden),'unexpected side effect: '+forbidden);
 });
