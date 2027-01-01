@@ -48,7 +48,12 @@ test('CSV export contains the analysed user-provided values',async({page})=>{
  const downloadPromise=page.waitForEvent('download');
  await page.locator('#science-data-export').click();
  const download=await downloadPromise;
- expect(download.suggestedFilename()).toBe('go-svt-scientific-data.csv');\n const file=await download.path();\n const csv=await fs.readFile(file,'utf8');\n expect(csv).toContain('# provenance: user-provided data; source and collection method not verified');\n expect(csv).toContain('\\"x\\",\\"y\\"');\n expect(csv).toContain('3,30');
+ expect(download.suggestedFilename()).toBe('go-svt-scientific-data.csv');
+ const file=await download.path();
+ const csv=await fs.readFile(file,'utf8');
+ expect(csv).toContain('# provenance: user-provided data; source and collection method not verified');
+ expect(csv).toContain('\\"x\\",\\"y\\"');
+ expect(csv).toContain('3,30');
 });
 
 test('analysis controls and indicator labels follow the shared English language state',async({page})=>{
