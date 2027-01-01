@@ -180,7 +180,7 @@ $('lab-co2').addEventListener('input',updatePhotosynthesis);
 $('lab-water').addEventListener('input',updatePhotosynthesis);
 $('lab-temperature').addEventListener('input',updatePhotosynthesis);
 
-if($('lab-language'))$('lab-language').addEventListener('click',()=>{const next=lang==='ar'?'fr':lang==='fr'?'en':'ar';if(window.GOSVTLanguage&&typeof window.GOSVTLanguage.set==='function')window.GOSVTLanguage.set(next);else setLang(next,false);});
+// The shared language system owns the existing .lang-switcher button; avoid a second click handler.
 document.addEventListener('gosvt:languagechange',event=>{const next=event.detail&&event.detail.language;if(['ar','fr','en'].includes(next)&&next!==lang)setLang(next,false);});
 const zoomControl=$('lab-zoom'),zoomSpecimen=$('micro-specimen'),zoomLabel=$('lab-zoom-label');
 if(zoomControl&&zoomSpecimen&&zoomLabel){
