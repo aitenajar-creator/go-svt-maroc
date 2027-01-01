@@ -19,7 +19,7 @@ test('innovation templates guide safe school observation projects without hazard
  assert.match(html,/لا تجمع عينات مجهولة/);
  assert.match(html,/لا تستخدم مواد كيميائية أو لهباً أو أدوات حادة أو مزارع أحياء دقيقة/);
  assert.match(js,/do not collect unknown samples/);
- assert.match(js,/No chemicals, flames, sharp tools or microbial cultures/);
+ assert.match(js,/Do not use chemicals, flames, sharp tools or microbial cultures/);
 });
 
 test('innovation studio builds a structured project report and exports JSON',()=>{
