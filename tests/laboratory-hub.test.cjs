@@ -114,7 +114,7 @@ test('immune response module teaches innate, adaptive and memory concepts with s
  for(const id of ['immune-response-lab','immune-response-model','immune-stage-title','immune-stage-description','immune-stage-keypoint','immune-previous','immune-next','immune-quiz-score','immune-quiz-feedback','immune-quiz-reset']) assert.ok(html.includes('id="'+id+'"'),'missing immune element '+id);
  assert.ok(hub.includes("'immune-response-lab':['physiology','simulation','physiology']"));
  assert.match(html,/immune-response-lab\.js\?v=20270101-immune-v1/);assert.match(html,/immune-response-lab\.css\?v=20270101-immune-v1/);
- assert.match(js,/antigenic determinants/);assert.match(js,/memory cells/);assert.match(js,/new MutationObserver/);
+ assert.match(js,/antigenic determinants/);assert.match(js,/memory cells/);assert.match(js,/rationales\[l\]\[index\]/);assert.match(js,/antigen-presenting cells display antigen fragments/);assert.match(js,/new MutationObserver/);
  assert.doesNotMatch(js,/innerHTML|localStorage|sessionStorage|fetch\(/);
  assert.match(html,/لا يحاكي عدوى أو علاجاً ولا يقدم تشخيصاً طبياً/);
  assert.match(css,/@media\(max-width:760px\)/);assert.match(css,/\.gs-dark \.gs-immune-card/);
