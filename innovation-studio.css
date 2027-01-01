@@ -1,0 +1,54 @@
+.gs-innovation-studio{width:min(1240px,calc(100% - 36px));margin:30px auto;padding:clamp(18px,3vw,34px);border:1px solid #d8e6dd;border-radius:24px;background:linear-gradient(145deg,#f5faf6,#fff 58%,#f4f8fb);color:#203d2a;box-shadow:0 16px 42px #173b2610}
+.gs-innovation-studio .gs-lab-section-heading h2{margin:8px 0;color:#194b30;font-size:clamp(1.45rem,3vw,2.2rem)}
+.gs-innovation-studio .gs-lab-section-heading p{max-width:850px;color:#627568;line-height:1.85}
+.gs-innovation-template-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0}
+.gs-innovation-template{display:grid;gap:7px;min-height:112px;padding:14px;border:1px solid #d5e5d9;border-radius:14px;background:#fff;color:#285b3b;text-align:start;font:inherit;cursor:pointer}
+.gs-innovation-template strong{font-size:.9rem}.gs-innovation-template span{font-size:.76rem;line-height:1.55;color:#6b7d70}
+.gs-innovation-template:hover,.gs-innovation-template:focus-visible{border-color:#6ea77b;box-shadow:0 0 0 3px #6ea77b20;outline:none}
+.gs-innovation-template:focus-visible{outline:3px solid #d6aa51;outline-offset:2px}
+.gs-innovation-safety{margin:16px 0;padding:14px 16px;border:1px solid #e7d9b8;border-radius:12px;background:#fff9ec;color:#755b2d;font-size:.8rem;line-height:1.85}
+.gs-innovation-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:18px}
+.gs-innovation-field{display:grid;gap:7px;min-width:0;color:#345b40;font-size:.83rem;font-weight:800}
+.gs-innovation-field input,.gs-innovation-field select,.gs-innovation-field textarea{width:100%;min-width:0;border:1px solid #d3e1d6;border-radius:11px;padding:11px 12px;background:#fff;color:#253e2d;font:500 .88rem/1.7 inherit;outline:none}
+.gs-innovation-field textarea{min-height:100px;resize:vertical}
+.gs-innovation-field input:focus,.gs-innovation-field select:focus,.gs-innovation-field textarea:focus{border-color:#4c9462;box-shadow:0 0 0 3px #4c94621c}
+.gs-innovation-field.is-wide{grid-column:1/-1}
+.gs-innovation-stages{margin:20px 0;padding:17px;border:1px solid #dce8de;border-radius:15px;background:#fff}
+.gs-innovation-stages h3{margin:0 0 12px;color:#285b3b;font-size:1rem}
+.gs-innovation-stage-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.gs-innovation-stage-list label{display:flex;align-items:flex-start;gap:8px;padding:10px;border-radius:10px;background:#f2f7f3;color:#46634c;font-size:.76rem;line-height:1.5}
+.gs-innovation-stage-list input{margin-top:3px;accent-color:#286b43}
+.gs-innovation-progress-row{display:flex;align-items:center;gap:12px;margin-top:13px;color:#5c7461;font-size:.78rem;font-weight:800}
+.gs-innovation-progress-row progress{flex:1;height:10px;accent-color:#2d8050}
+.gs-innovation-actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.gs-innovation-actions button{min-height:43px;padding:10px 16px;border:1px solid #cddfd1;border-radius:11px;background:#fff;color:#285b3b;font:inherit;font-size:.83rem;font-weight:850;cursor:pointer}
+.gs-innovation-actions button:first-child{background:#286b43;border-color:#286b43;color:#fff}
+.gs-innovation-actions button:disabled{opacity:.45;cursor:not-allowed}
+.gs-innovation-actions button:focus-visible{outline:3px solid #d6aa51;outline-offset:3px}
+.gs-innovation-status{min-height:34px;margin:10px 0;padding:9px 12px;border-radius:9px;background:#edf4ee;color:#45634b;font-size:.82rem;line-height:1.6}
+.gs-innovation-status[data-state=warning]{background:#fff5e7;color:#80551e}
+.gs-innovation-status[data-state=success]{background:#e8f5eb;color:#285d39}
+.gs-innovation-preview{display:grid;gap:10px;padding:18px;border:1px solid #dce8de;border-radius:16px;background:#fff}
+.gs-innovation-preview:empty{display:none}
+.gs-innovation-preview>h3{margin:0;color:#214f34;font-size:1.15rem}
+.gs-innovation-report-part{padding:11px 13px;border-radius:10px;background:#f5f8f5}
+.gs-innovation-report-part h4{margin:0 0 5px;color:#315e3c;font-size:.84rem}
+.gs-innovation-report-part p{margin:0;color:#526b58;font-size:.81rem;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
+.gs-innovation-report-progress{margin:0;color:#617867;font-size:.8rem;font-weight:800}
+.gs-innovation-session-note{margin:15px 0 0;color:#718075;font-size:.75rem;line-height:1.7}
+.gs-dark .gs-innovation-studio{background:#17291d;border-color:#3a5943;color:#dcebdd}
+.gs-dark .gs-innovation-studio .gs-lab-section-heading h2,.gs-dark .gs-innovation-stages h3{color:#d9ecdd}
+.gs-dark .gs-innovation-studio .gs-lab-section-heading p,.gs-dark .gs-innovation-session-note{color:#b2c8b7}
+.gs-dark .gs-innovation-template,.gs-dark .gs-innovation-stages,.gs-dark .gs-innovation-preview{background:#203a29;border-color:#405d47;color:#d9ecdd}
+.gs-dark .gs-innovation-template span,.gs-dark .gs-innovation-report-part p{color:#b8cdbd}
+.gs-dark .gs-innovation-field{color:#c6d9c9}
+.gs-dark .gs-innovation-field input,.gs-dark .gs-innovation-field select,.gs-dark .gs-innovation-field textarea{background:#203a29;border-color:#405d47;color:#e1eee3}
+.gs-dark .gs-innovation-stage-list label,.gs-dark .gs-innovation-report-part{background:#294331;color:#c7d9ca}
+.gs-dark .gs-innovation-report-part h4,.gs-dark .gs-innovation-preview>h3{color:#d9ecdd}
+.gs-dark .gs-innovation-safety{background:#3b3425;border-color:#665637;color:#ead8ad}
+.gs-dark .gs-innovation-actions button{background:#203a29;border-color:#47664e;color:#d9ecdd}
+.gs-dark .gs-innovation-actions button:first-child{background:#34764a;border-color:#34764a}
+.gs-dark .gs-innovation-status{background:#294331;color:#c7d9ca}
+@media(max-width:900px){.gs-innovation-template-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gs-innovation-stage-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){.gs-innovation-studio{width:calc(100% - 22px);padding:16px 12px;border-radius:18px}.gs-innovation-form{grid-template-columns:1fr}.gs-innovation-field.is-wide{grid-column:auto}.gs-innovation-stage-list{grid-template-columns:1fr 1fr}.gs-innovation-actions{display:grid;grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.gs-innovation-studio *{transition:none!important;animation:none!important}}
