@@ -48,3 +48,17 @@ test('physiology workspace exposes the dedicated membrane transport lab',async({
  await expect(page).toHaveURL(/student-membrane-transport-lab\.html$/);
  await expect(page.locator('h1')).toHaveText('النقل عبر الغشاء: الأسموزية');
 });
+
+test('calculation assumptions are visible and the saved dark theme is respected',async({page})=>{
+ await expect(page.locator('.model-equation code')).toContainText('0.02');
+ await expect(page.locator('.model-equation')).toContainText('ليستا ثابتين فيزيائيين');
+ await page.addInitScript(()=>localStorage.setItem('gosvt-theme','dark'));
+ await page.reload();
+ await expect(page.locator('html')).toHaveClass(/dark/);
+});
+
+test('reset feedback follows the selected English interface',async({page})=>{
+ await page.locator('[data-language="en"]').click();
+ await page.locator('#reset-water').click();
+ await expect(page.locator('#model-status')).toHaveText('The model has been reset to its initial conditions.');
+});
