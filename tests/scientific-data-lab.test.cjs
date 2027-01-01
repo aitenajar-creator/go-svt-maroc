@@ -21,7 +21,7 @@ test('scientific data analysis computes descriptive statistics and linear associ
  assert.match(js,/positive:'Positive linear association'/);
  assert.match(js,/negative:'Negative linear association'/);
  assert.match(js,/Weak linear correlation/);
- assert.match(js,/Standard deviation \\(population\\)/);
+ assert.match(js,/Standard deviation \(population\)/);
  assert.match(html,/division by n/);
 });
 
