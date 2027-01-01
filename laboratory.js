@@ -182,7 +182,7 @@ $('lab-temperature').addEventListener('input',updatePhotosynthesis);
 
 if($('lab-language'))$('lab-language').addEventListener('click',()=>{const next=lang==='ar'?'fr':lang==='fr'?'en':'ar';if(window.GOSVTLanguage&&typeof window.GOSVTLanguage.set==='function')window.GOSVTLanguage.set(next);else setLang(next,false);});
 document.addEventListener('gosvt:languagechange',event=>{const next=event.detail&&event.detail.language;if(['ar','fr','en'].includes(next)&&next!==lang)setLang(next,false);});
-setLang(['ar','fr','en'].includes(lang)?lang:'ar',false);
+// Language initialization is deferred until every interactive module and state store is ready.
 $('lab-zoom').addEventListener('input',e=>{const n=Number(e.target.value);$('lab-zoom-label').textContent='×'+n;$('micro-specimen').style.transform='scale('+Math.max(1,n/100)+')';});
 document.querySelectorAll('.gs-organelle-hit').forEach(btn=>btn.addEventListener('click',()=>showOrganelle(btn.dataset.organelle)));
 document.querySelectorAll('.gs-cell-type').forEach(btn=>btn.addEventListener('click',()=>{
@@ -1278,5 +1278,6 @@ $('digestive-next').addEventListener('click',()=>{
 $('digestive-reset').addEventListener('click',()=>{digestiveIndex=0;digestiveScore=0;digestiveAnswered=false;renderDigestiveLab();});
 renderDigestiveLab();
 
+setLang(['ar','fr','en'].includes(lang)?lang:'ar',false);
 loadCommonsPhotos();
 })();
