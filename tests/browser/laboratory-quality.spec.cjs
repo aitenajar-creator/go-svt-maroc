@@ -3,7 +3,7 @@ const {test,expect}=require('@playwright/test');
 async function openLaboratory(page){
   await page.route('**/*',route=>{
     const url=new URL(route.request().url());
-    return url.origin==='http://127.0.0.1:8765'?route.continue():route.abort();
+    return ['127.0.0.1','localhost'].includes(url.hostname)?route.continue():route.abort();
   });
   const response=await page.goto('/laboratory.html');
   expect(response,'laboratory document should load').not.toBeNull();
@@ -24,7 +24,7 @@ test('laboratory exposes its complete set of uniquely addressable learning modul
 test('microscope zoom control updates the displayed magnification and specimen scale',async({page})=>{
   await openLaboratory(page);
   const zoom=page.locator('#lab-zoom');
-  await zoom.evaluate(el=>{el.value='240';el.dispatchEvent(new Event('input',{bubbles:true}));});
+  await zoom.evaluate(el=>{el.value='240';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));});
   await expect(page.locator('#lab-zoom-label')).toHaveText('×240');
   const scale=await page.locator('#micro-specimen').evaluate(el=>getComputedStyle(el).transform);
   expect(scale).not.toBe('none');
@@ -34,7 +34,7 @@ test('mitosis activity rejects an incorrect first stage and accepts the correct 
   await openLaboratory(page);
   await page.locator('[data-mitosis-stage="telophase"]').click();
   await expect(page.locator('#mitosis-progress-label')).toContainText('0 / 4');
-  await expect(page.locator('#mitosis-feedback')).toContainText('ليس هذا الترتيب الصحيح');
+  await expect(page.locator('#mitosis-feedback')).toContainText('ليس هذا الترتيب الصحيح بعد');
   for(const stage of ['prophase','metaphase','anaphase','telophase']){
     await page.locator('[data-mitosis-stage="'+stage+'"]').click();
   }
@@ -47,7 +47,7 @@ test('mitosis activity rejects an incorrect first stage and accepts the correct 
 
 test('water-quality scenario recalculates indicators and explains its limitations',async({page})=>{
   await openLaboratory(page);
-  await page.locator('#water-quality-ph').evaluate(el=>{el.value='5.5';el.dispatchEvent(new Event('input',{bubbles:true}));});
+  await page.locator('#water-quality-ph').evaluate(el=>{el.value='5.5';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));});
   await expect(page.locator('#water-quality-ph-value')).toHaveText('5.5');
   await expect(page.locator('#water-quality-focus')).toContainText('درجة الحموضة');
   await expect(page.locator('#water-quality-status')).toContainText('مؤشر');
@@ -56,8 +56,8 @@ test('water-quality scenario recalculates indicators and explains its limitation
 
 test('pollution scenario recomputes residual pressure from both user-controlled inputs',async({page})=>{
   await openLaboratory(page);
-  await page.locator('#pollution-load').evaluate(el=>{el.value='80';el.dispatchEvent(new Event('input',{bubbles:true}));});
-  await page.locator('#pollution-response').evaluate(el=>{el.value='50';el.dispatchEvent(new Event('input',{bubbles:true}));});
+  await page.locator('#pollution-load').evaluate(el=>{el.value='80';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));});
+  await page.locator('#pollution-response').evaluate(el=>{el.value='50';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));});
   await expect(page.locator('#pollution-residual')).toHaveText('40%');
   await expect(page.locator('#pollution-improvement')).toHaveText('60%');
   await page.locator('#pollution-sim-reset').click();
