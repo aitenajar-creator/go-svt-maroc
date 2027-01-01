@@ -17,8 +17,8 @@ test('safe project templates prefill research questions and structured planning 
  await expect(page.locator('[data-innovation-template]')).toHaveCount(4);
  await page.getByRole('button',{name:/التنوع البيولوجي/}).click();
  await expect(page.locator('#innovation-title')).toHaveValue('رصد التنوع البيولوجي في محيط المؤسسة');
- await expect(page.locator('#innovation-question')).toContainText('كيف يتغير عدد الأنواع');
- await expect(page.locator('#innovation-method')).toContainText('دون جمع أو لمس');
+ await expect(page.locator('#innovation-question')).toHaveValue(/كيف يتغير عدد الأنواع/);
+ await expect(page.locator('#innovation-method')).toHaveValue(/دون جمع أو لمس/);
  await expect(page.locator('#innovation-theme')).toHaveValue('biodiversity');
 });
 
