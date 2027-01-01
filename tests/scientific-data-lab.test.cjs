@@ -15,13 +15,14 @@ test('scientific data analysis workspace is integrated into the laboratory witho
 });
 
 test('scientific data analysis computes descriptive statistics and linear association transparently',()=>{
- const js=source('scientific-data-lab.js');
+ const js=source('scientific-data-lab.js'),html=source('laboratory.html');
  for(const expression of ['function statsFor(data)','const median=','const variance=','const slope=','const r=','coefficient','population']) assert.ok(js.toLowerCase().includes(expression.toLowerCase()),'missing analysis component '+expression);
  assert.match(js,/function interpretation\(r\)/);
  assert.match(js,/positive:'Positive linear association'/);
  assert.match(js,/negative:'Negative linear association'/);
  assert.match(js,/Weak linear correlation/);
- assert.match(js,/Standard deviation \\(population\\)/);\n assert.match(html,/division by n/);
+ assert.match(js,/Standard deviation \\(population\\)/);
+ assert.match(html,/division by n/);
 });
 
 test('data workspace supports editable input, table preview, accessible chart and CSV export',()=>{
