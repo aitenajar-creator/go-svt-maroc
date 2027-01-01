@@ -23,9 +23,9 @@ if(typeof window!=='undefined')window.GOSVTMembraneTransportModel=api;
 if(typeof document==='undefined')return;
 const $=id=>document.getElementById(id);
 const labels={
- ar:{run:'إيقاف مؤقت',start:'تشغيل تلقائي',step:'الخطوة: ',equilibrium:'اقترب النموذج من التوازن في هذا التمثيل.',towardA:'ينتقل الماء إجمالاً من B نحو A لأن تركيز المذاب أعلى في A.',towardB:'ينتقل الماء إجمالاً من A نحو B لأن تركيز المذاب أعلى في B.',balanced:'لا يظهر انتقال صافٍ مهم للماء في هذه الخطوة.',movementA:'من B إلى A',movementB:'من A إلى B',none:'لا انتقال صافٍ',notBalanced:'غير متوازن',balancedLabel:'قريب من التوازن',finished:'أصبح فرق التركيز صغيراً؛ أوقف التشغيل أو أعد ضبط النموذج.'},
- fr:{run:'Pause',start:'Démarrer',step:'Étape : ',equilibrium:'Le modèle se rapproche de l’équilibre dans cette représentation.',towardA:'L’eau se déplace globalement de B vers A, où la concentration en soluté est plus élevée.',towardB:'L’eau se déplace globalement de A vers B, où la concentration en soluté est plus élevée.',balanced:'Aucun déplacement net important n’apparaît à cette étape.',movementA:'De B vers A',movementB:'De A vers B',none:'Aucun déplacement net',notBalanced:'Hors équilibre',balancedLabel:'Proche de l’équilibre',finished:'L’écart de concentration est faible ; arrêtez ou réinitialisez le modèle.'},
- en:{run:'Pause',start:'Run',step:'Step: ',equilibrium:'The model is approaching equilibrium in this representation.',towardA:'Water moves overall from B to A because A has the higher solute concentration.',towardB:'Water moves overall from A to B because B has the higher solute concentration.',balanced:'No substantial net water movement is shown in this step.',movementA:'B to A',movementB:'A to B',none:'No net movement',notBalanced:'Not at equilibrium',balancedLabel:'Near equilibrium',finished:'The concentration difference is small; stop or reset the model.'}
+ ar:{run:'إيقاف مؤقت',start:'تشغيل تلقائي',step:'الخطوة: ',equilibrium:'اقترب النموذج من التوازن في هذا التمثيل.',towardA:'ينتقل الماء إجمالاً من B نحو A لأن تركيز المذاب أعلى في A.',towardB:'ينتقل الماء إجمالاً من A نحو B لأن تركيز المذاب أعلى في B.',balanced:'لا يظهر انتقال صافٍ مهم للماء في هذه الخطوة.',movementA:'من B إلى A',movementB:'من A إلى B',none:'لا انتقال صافٍ',notBalanced:'غير متوازن',balancedLabel:'قريب من التوازن',finished:'أصبح فرق التركيز صغيراً؛ أوقف التشغيل أو أعد ضبط النموذج.',reset:'أُعيد النموذج إلى شروط البداية.',updated:'تم تحديث النموذج. قارن الحجم والتركيز قبل الخطوة وبعدها.'},
+ fr:{run:'Pause',start:'Démarrer',step:'Étape : ',equilibrium:'Le modèle se rapproche de l’équilibre dans cette représentation.',towardA:'L’eau se déplace globalement de B vers A, où la concentration en soluté est plus élevée.',towardB:'L’eau se déplace globalement de A vers B, où la concentration en soluté est plus élevée.',balanced:'Aucun déplacement net important n’apparaît à cette étape.',movementA:'De B vers A',movementB:'De A vers B',none:'Aucun déplacement net',notBalanced:'Hors équilibre',balancedLabel:'Proche de l’équilibre',finished:'L’écart de concentration est faible ; arrêtez ou réinitialisez le modèle.',reset:'Le modèle a été réinitialisé aux conditions initiales.',updated:'Modèle actualisé. Comparez le volume et la concentration avant et après cette étape.'},
+ en:{run:'Pause',start:'Run',step:'Step: ',equilibrium:'The model is approaching equilibrium in this representation.',towardA:'Water moves overall from B to A because A has the higher solute concentration.',towardB:'Water moves overall from A to B because B has the higher solute concentration.',balanced:'No substantial net water movement is shown in this step.',movementA:'B to A',movementB:'A to B',none:'No net movement',notBalanced:'Not at equilibrium',balancedLabel:'Near equilibrium',finished:'The concentration difference is small; stop or reset the model.',reset:'The model has been reset to its initial conditions.',updated:'Model updated. Compare volume and concentration before and after this step.'}
 };
 let lang='ar',state=createState(),timer=null,initialLeft=100,initialRight=250;
 function tr(key){return labels[lang][key];}
@@ -61,14 +61,14 @@ function step(){
  const result=calculateStep(state);
  state=result.state;render();
  if(result.equilibrium){stop();$('model-status').textContent=tr('finished');}
- else $('model-status').textContent=lang==='ar'?'تم تحديث النموذج. قارن الحجم والتركيز قبل الخطوة وبعدها.':lang==='fr'?'Modèle actualisé. Comparez le volume et la concentration avant et après cette étape.':'Model updated. Compare volume and concentration before and after this step.';
+ else $('model-status').textContent=tr('updated');
 }
 function stop(){if(timer){clearInterval(timer);timer=null;}$('run-water').textContent=tr('start');}
 function start(){if(timer){stop();return;}if(Math.abs(concentrations(state).left-concentrations(state).right)<.05)reset();$('run-water').textContent=tr('run');timer=setInterval(step,800);}
 function reset(){
  stop();initialLeft=Number($('left-concentration').value);initialRight=Number($('right-concentration').value);
  state=createState(initialLeft,initialRight);
- $('model-status').textContent=lang==='ar'?'أُعيد النموذج إلى شروط البداية.':'Modèle réinitialisé aux conditions initiales.';
+ $('model-status').textContent=tr('reset');
  render();
 }
 $('left-concentration').addEventListener('input',e=>{initialLeft=Number(e.target.value);$('left-concentration-label').textContent=initialLeft+' mOsm/L';});
@@ -77,5 +77,6 @@ $('step-water').addEventListener('click',()=>{stop();step();});
 $('run-water').addEventListener('click',start);
 $('reset-water').addEventListener('click',reset);
 document.querySelectorAll('[data-language]').forEach(b=>b.addEventListener('click',()=>setLanguage(b.dataset.language)));
+try{if(localStorage.getItem('gosvt-theme')==='dark')document.documentElement.classList.add('dark');}catch(_){}
 setLanguage('ar');
 })();
