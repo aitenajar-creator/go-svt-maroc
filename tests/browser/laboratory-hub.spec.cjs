@@ -10,7 +10,7 @@ test.beforeEach(async({page})=>{
   await page.waitForFunction(()=>window.GOSVTLanguage&&typeof window.GOSVTLanguage.set==='function');
   await page.evaluate(()=>window.GOSVTLanguage.set('ar'));
   await expect(page.locator('html')).toHaveAttribute('lang','ar');
-  await expect(page.locator('#lab-hub-total')).toHaveText('21');
+  await expect(page.locator('#lab-hub-total')).toHaveText('22');
 });
 
 test('scientific catalogue renders all existing modules and navigates to the real activity',async({page})=>{
