@@ -21,15 +21,15 @@ function splitRow(line,delimiter){
 }
 function numericCell(raw,decimalComma){
  const value=String(raw).trim();if(!value)return NaN;
- if(decimalComma&&/^[+-]?\\d+(,\\d+)?$/.test(value))return Number(value.replace(',','.'));
- if(!/^[+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:e[+-]?\\d+)?$/i.test(value))return NaN;
+ if(decimalComma&&/^[+-]?\d+(,\d+)?$/.test(value))return Number(value.replace(',','.'));
+ if(!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(value))return NaN;
  return Number(value);
 }
 let columnLabels={x:'X',y:'Y'},parseError='';
 function parse(){
  const raw=input.value.trim();parseError='';columnLabels={x:locale().x,y:locale().y};if(!raw)return [];
- const lines=raw.split(/\\r?\\n/).filter(line=>line.trim()),first=lines[0];
- const delimiter=first.includes('\\t')?'\\t':(first.includes(';')?';':',');const decimalComma=delimiter==='\\t'||delimiter===';';
+ const lines=raw.split(/\r?\n/).filter(line=>line.trim()),first=lines[0];
+ const delimiter=first.includes('\t')?'\t':(first.includes(';')?';':',');const decimalComma=delimiter==='\t'||delimiter===';';
  const parsed=[],firstRow=splitRow(first,delimiter);if(firstRow.error){parseError=locale().quoteError;return [];}
  if(firstRow.cells.length!==2){parseError=locale().columnError;return [];}
  const firstX=numericCell(firstRow.cells[0],decimalComma),firstY=numericCell(firstRow.cells[1],decimalComma);let start=0;
@@ -94,7 +94,7 @@ $('science-data-export').addEventListener('click',()=>{
  if(rows.length<3){analyse();return;}
  const csvCell=value=>'"'+String(value).replace(/"/g,'""')+'"';
  const provenance=lastSource==='sample'?'synthetic illustrative dataset':'user-provided data; source and collection method not verified';
- const content='\\ufeff# provenance: '+provenance+'\\r\\n'+csvCell(columnLabels.x)+','+csvCell(columnLabels.y)+'\\r\\n'+rows.map(d=>[d.x,d.y].join(',')).join('\\r\\n');
+ const content='\ufeff# provenance: '+provenance+'\r\n'+csvCell(columnLabels.x)+','+csvCell(columnLabels.y)+'\r\n'+rows.map(d=>[d.x,d.y].join(',')).join('\r\n');
  const blob=new Blob([content],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=node('a');a.href=url;a.download='go-svt-scientific-data.csv';document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
 });
 input.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){lastSource='custom';analyse();}});
