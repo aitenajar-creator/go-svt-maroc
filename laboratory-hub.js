@@ -28,7 +28,8 @@ const meta={
  'water-management-lab':['ecology','assessment','ecology'],
  'lab-quiz':['ecology','assessment','assessment'],
  'tectonic-model':['geology','simulation','geology'],
- 'digestive-journey':['physiology','investigation','physiology']
+ 'digestive-journey':['physiology','investigation','physiology'],
+ 'immune-response-lab':['physiology','simulation','physiology']
 };
 const words={
  ar:{topics:{cell:'الخلية',molecular:'الوراثة والجزيئات',physiology:'وظائف الأعضاء',geology:'علوم الأرض',ecology:'البيئة'},kinds:{simulation:'محاكاة ونموذج',investigation:'استكشاف علمي',assessment:'تقويم وتحدٍّ'},open:'فتح النشاط',visited:'تم فتحه في هذه الجلسة',items:'نشاطاً',none:'لا توجد أنشطة مطابقة',placeholder:'ابحث باسم التجربة أو المفهوم...',results:n=>'عرض '+n+' نشاطاً من أصل ',tag:'مختبر رقمي'},
