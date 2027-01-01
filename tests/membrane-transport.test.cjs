@@ -23,8 +23,8 @@ test('solute amount remains fixed while concentration changes with water volume'
  const after=model.calculateStep(start).state;
  assert.equal(after.leftSolute,start.leftSolute);
  assert.equal(after.rightSolute,start.rightSolute);
- assert.ok(model.concentrations(after).left<before.left);
- assert.ok(model.concentrations(after).right>before.right);
+ assert.ok(model.concentrations(after).left>before.left);
+ assert.ok(model.concentrations(after).right<before.right);
 });
 
 test('equal starting concentrations produce no net water transfer',()=>{
