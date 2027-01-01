@@ -12,9 +12,9 @@ test('osmosis model conserves total water volume and keeps both compartments val
 
 test('water moves toward the compartment with higher non-permeating solute concentration',()=>{
  const a=model.calculateStep(model.createState(100,250));
- assert.ok(a.transfer>0,'water should move from B to A');
+ assert.ok(a.transfer<0,'water should move from A to B toward the higher solute concentration');
  const b=model.calculateStep(model.createState(300,75));
- assert.ok(b.transfer<0,'water should move from A to B');
+ assert.ok(b.transfer>0,'water should move from B to A toward the higher solute concentration');
 });
 
 test('solute amount remains fixed while concentration changes with water volume',()=>{
