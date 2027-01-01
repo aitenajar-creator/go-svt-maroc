@@ -92,6 +92,7 @@ test('mitosis and meiosis activities render and explain correctly in English',as
  await expect(page.locator('html')).toHaveAttribute('lang','en');
  await expect(page.locator('#mitosis-sequence')).toContainText('Start by choosing prophase.');
  await page.locator('[data-mitosis-stage="prophase"]').click();
+ await expect(page.locator('#mitosis-lab')).toHaveAttribute('data-mitosis-step','1');
  await expect(page.locator('#mitosis-sequence')).toContainText('Prophase: Chromosomes condense and become visible');
  await expect(page.locator('#mitosis-feedback')).toHaveText('Correct! The next phase is Metaphase.');
  await expect(page.locator('#meiosis-question-list .gs-meiosis-question').first()).toContainText('Usually produces two daughter cells');
