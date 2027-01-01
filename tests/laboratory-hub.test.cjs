@@ -80,3 +80,16 @@ test('mitosis and meiosis dynamic content contains complete English translations
  assert.match(html,/data-en="Order the stages of mitosis"/);
  assert.match(html,/data-en="Distinguish mitosis from meiosis"/);
 });
+
+
+test('osmosis simulation is integrated as a distinct, safe, three-language laboratory activity',()=>{
+ const html=source('laboratory.html'),js=source('membrane-transport-lab.js'),hub=source('laboratory-hub.js');
+ for(const id of ['membrane-transport-lab','membrane-left-concentration','membrane-right-concentration','membrane-direction','membrane-explanation','membrane-reset','membrane-equalize']) assert.ok(html.includes('id="'+id+'"'),'missing osmosis element '+id);
+ assert.match(html,/membrane-transport-lab\.js\\?v=20270101-osmosis-v1/);
+ assert.match(html,/membrane-transport-lab\.css\\?v=20270101-osmosis-v1/);
+ assert.match(hub,/'membrane-transport-lab':\\['cell','simulation','cell'\\]/);
+ assert.match(js,/addEventListener\\('input'/);assert.match(js,/aria-live/);
+ assert.match(html,/data-en="Water movement across a semipermeable membrane"/);
+ assert.match(html,/not a quantitative simulation/);
+ assert.doesNotMatch(js,/fetch\\(|localStorage|sessionStorage|innerHTML/);
+});
