@@ -8,7 +8,7 @@ const visited=new Set();
 let activeTopic='all';
 const meta={
  'microscope-lab':['cell','investigation','microscope'],
- 'cell-lab':['cell','investigation','cell'],
+ 'cell-lab':['cell','investigation','cell'],\n 'membrane-transport-lab':['cell','simulation','cell'],
  'dna-pairing-lab':['molecular','simulation','dna'],
  'transcription-lab':['molecular','simulation','dna'],
  'enzyme-lab':['molecular','investigation','enzyme'],
