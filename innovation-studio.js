@@ -61,7 +61,7 @@ $('innovation-export').addEventListener('click',()=>{
  if(!currentReport)return;
  const blob=new Blob([JSON.stringify(currentReport,null,2)],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='go-svt-innovation-project.json';root.append(a);a.click();a.remove();URL.revokeObjectURL(url);
 });
-fields.forEach(id=>$(id).addEventListener('input',()=>{if(currentReport)currentReport=null;$('innovation-export').disabled=true;}));
+fields.forEach(id=>$(id).addEventListener('input',()=>{if(currentReport)currentReport=null;$('innovation-export').disabled=true;$('innovation-preview').replaceChildren();}));
 $('innovation-theme').addEventListener('change',()=>{if(currentReport)currentReport=null;$('innovation-export').disabled=true;});
 setLanguage();
 new MutationObserver(records=>{if(records.some(r=>r.attributeName==='lang'))setLanguage();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
