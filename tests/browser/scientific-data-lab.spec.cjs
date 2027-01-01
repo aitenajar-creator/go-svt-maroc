@@ -1,4 +1,5 @@
 const {test,expect}=require('@playwright/test');
+const fs=require('node:fs/promises');
 
 test.beforeEach(async({page})=>{
  await page.route('**/*',route=>{
@@ -49,6 +50,11 @@ test('CSV export contains the analysed user-provided values',async({page})=>{
  await page.locator('#science-data-export').click();
  const download=await downloadPromise;
  expect(download.suggestedFilename()).toBe('go-svt-scientific-data.csv');
+ const file=await download.path();
+ const csv=await fs.readFile(file,'utf8');
+ expect(csv).toContain('"x","y"');
+ expect(csv).toContain('"x","y"');
+ expect(csv).toContain('"x","y"');
 });
 
 test('analysis controls and indicator labels follow the shared English language state',async({page})=>{
@@ -56,4 +62,25 @@ test('analysis controls and indicator labels follow the shared English language 
  await expect(page.locator('#science-data-calculate')).toHaveText('Analyse data');
  await expect(page.locator('#science-data-stats .gs-data-stat').first()).toContainText('Observations');
  await expect(page.locator('#science-data-chart-title')).toHaveText('Plot of values and the relationship between variables');
+});
+
+
+test('semicolon tables accept decimal commas and retain variable labels',async({page})=>{
+ await page.evaluate(()=>window.GOSVTLanguage.set('en'));
+ await page.locator('#science-data-input').fill(['Day;Length (mm)','1;3,2','2;4,5','3;5,1'].join('\n'));
+ await page.locator('#science-data-calculate').click();
+ await expect(page.locator('#science-data-status')).toHaveAttribute('data-state','success');
+ await expect(page.locator('#science-data-table thead')).toContainText('Day');
+ await expect(page.locator('#science-data-table thead')).toContainText('Length (mm)');
+ await expect(page.locator('#science-data-table tbody tr')).toHaveCount(3);
+ await expect(page.locator('#science-data-table tbody tr').first()).toContainText('3.2');
+});
+
+test('malformed rows are rejected instead of silently omitted from the analysis',async({page})=>{
+ await page.evaluate(()=>window.GOSVTLanguage.set('en'));
+ await page.locator('#science-data-input').fill(['Day;Value','1;2,5','2;not-a-number','3;4,0'].join('\n'));
+ await page.locator('#science-data-calculate').click();
+ await expect(page.locator('#science-data-status')).toHaveAttribute('data-state','warning');
+ await expect(page.locator('#science-data-status')).toContainText('missing or non-numeric');
+ await expect(page.locator('#science-data-table tbody tr')).toHaveCount(0);
 });
