@@ -13,7 +13,7 @@ async function openLaboratory(page){
 test('laboratory exposes its complete set of uniquely addressable learning modules',async({page})=>{
   await openLaboratory(page);
   const modules=page.locator('main.gs-lab-main section.gs-lab-section[id]');
-  await expect(modules).toHaveCount(21);
+  await expect(modules).toHaveCount(26);
   const ids=await modules.evaluateAll(items=>items.map(item=>item.id));
   expect(new Set(ids).size,'module anchor IDs must be unique').toBe(ids.length);
   for(const id of ['microscope-lab','cell-lab','dna-pairing-lab','transcription-lab','enzyme-lab','photosynthesis-lab','genetics-lab','geology-lab','ecosystem-lab','biodiversity-observer','water-cycle-lab','tectonic-model','digestive-journey']){
@@ -26,6 +26,8 @@ test('microscope zoom control updates the displayed magnification and specimen s
   const zoom=page.locator('#lab-zoom');
   await zoom.evaluate(el=>{el.value='240';el.dispatchEvent(new Event('input',{bubbles:true}));});
   await expect(page.locator('#lab-zoom-label')).toHaveText('×240');
+  // The legacy microscope scale is a visual zoom factor, not a physical magnification claim.
+  await expect(page.locator('#micro-specimen')).toHaveCSS('transform',/matrix\(2\.4,\s*0,\s*0,\s*2\.4,\s*0,\s*0\)/);
   const scale=await page.locator('#micro-specimen').evaluate(el=>getComputedStyle(el).transform);
   expect(scale).not.toBe('none');
 });
