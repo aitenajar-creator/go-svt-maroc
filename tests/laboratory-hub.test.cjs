@@ -54,7 +54,14 @@ test('catalogue remains responsive and respects reduced-motion and dark theme pr
  assert.match(css,/\.gs-dark \.gs-lab-hub/);
 });
 
-test('water quality scientific note is separated with real HTML whitespace, not literal escape sequences',()=>{\n const html=source('laboratory.html');\n assert.doesNotMatch(html,/\\\\n\\s*<p class=\\\"gs-water-quality-note\\\"/);\n assert.doesNotMatch(html,/unit\\.\\">\\\\n/);\n assert.match(html,/<div class=\\\"gs-water-quality-results\\\"[\\s\\S]*?<\\/div>\\s*<p class=\\\"gs-water-quality-note\\\"/);\n});\n\ntest('microscope identifies digital display zoom and applies the full 0.4x to 4x range',()=>{
+test('water quality scientific note is separated with real HTML whitespace, not literal escape sequences',()=>{
+ const html=source('laboratory.html');
+ assert.doesNotMatch(html,/\\n\s*<p class="gs-water-quality-note"/);
+ assert.doesNotMatch(html,/unit\.">\\n/);
+ assert.match(html,/<div class="gs-water-quality-results"[\s\S]*?<\/div>\s*<p class="gs-water-quality-note"/);
+});
+
+test('microscope identifies digital display zoom and applies the full 0.4x to 4x range',()=>{
  const html=source('laboratory.html'),js=source('laboratory.js');
  assert.ok(html.includes('تكبير العرض الرقمي'));
  assert.ok(html.includes('لا يغيّر ذلك التكبير البصري للمجهر'));
