@@ -5,7 +5,7 @@ test.beforeEach(async({page})=>{
     const url=new URL(route.request().url());
     return url.origin==='http://127.0.0.1:8765'?route.continue():route.abort();
   });
-  await page.addInitScript(()=>{localStorage.removeItem('gosvt-language');localStorage.removeItem('gosvt-lang');});
+  await page.addInitScript(()=>{localStorage.removeItem('gosvt-language');localStorage.removeItem('gosvt-lang');localStorage.removeItem('gosvt-app-language');});
   await page.goto('/laboratory.html');
   await expect(page.locator('#lab-hub-total')).toHaveText('21');
 });
