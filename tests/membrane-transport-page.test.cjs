@@ -18,4 +18,7 @@ test('osmosis lab has Arabic French and English controls and visible scientific 
  for(const lang of ['ar','fr','en'])assert.ok(lab.includes('data-language="'+lang+'"'));
  for(const id of ['left-concentration','right-concentration','step-water','run-water','reset-water','volume-a','volume-b','concentration-a','concentration-b','gradient-value','movement-value'])assert.ok(lab.includes('id="'+id+'"'),'missing '+id);
  assert.match(lab,/لا يجوز تعميم فرضية مرور الماء وحده/);
+ assert.match(lab,/ΔV/);
+ assert.match(lab,/0.02 ×/);
+ assert.match(lab,/ليستا ثابتين فيزيائيين/);
 });
