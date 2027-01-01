@@ -51,7 +51,7 @@ test('water-quality scenario recalculates indicators and explains its limitation
   await expect(page.locator('#water-quality-ph-value')).toHaveText('5.5');
   await expect(page.locator('#water-quality-focus')).toContainText('درجة الحموضة');
   await expect(page.locator('#water-quality-status')).toContainText('مؤشر');
-  await expect(page.locator('#water-quality-lab')).toContainText('النموذج');
+  await expect(page.locator('#water-quality-feedback')).toContainText('الماء أكثر حمضية');
 });
 
 test('pollution scenario recomputes residual pressure from both user-controlled inputs',async({page})=>{
