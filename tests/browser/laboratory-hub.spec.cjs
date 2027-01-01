@@ -178,6 +178,7 @@ test('immune knowledge check scores answers, explains feedback and can be reset'
  await questions.nth(0).getByRole('button',{name:'استجابة عامة وسريعة نسبياً'}).click();
  await expect(page.locator('#immune-quiz-score')).toHaveText('1 / 3');
  await expect(questions.nth(0).locator('small')).toContainText('إجابة صحيحة');
+ await expect(questions.nth(0).locator('small')).toContainText('الحواجز والخلايا البلعمية والالتهاب');
  await questions.nth(1).getByRole('button',{name:'إنتاج الصفائح الدموية'}).click();
  await expect(page.locator('#immune-quiz-score')).toHaveText('1 / 3');
  await expect(questions.nth(1).locator('small')).toContainText('ليست هذه الإجابة الصحيحة');
