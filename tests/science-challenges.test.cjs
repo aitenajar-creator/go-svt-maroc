@@ -24,7 +24,7 @@ test('challenge feedback explains reasoning and updates session score and progre
  assert.match(js,/function updateSummary\(\)/);
  assert.match(js,/state\[index\]\.checked=true/);
  assert.match(js,/good\?t\.correct:t\.incorrect/);
- assert.match(js,/data-state=good\?'correct':'incorrect'/);
+ assert.match(js,/dataset\.state=good\?'correct':'incorrect'/);
  assert.match(js,/challenge-progress/);
  assert.match(html,/aria-live="polite"/);
  assert.match(js,/function render\(\)/);
