@@ -940,6 +940,7 @@ let mitosisStep=0;
 function renderMitosis(){
  const sequence=$('mitosis-sequence'),feedback=$('mitosis-feedback');
  if(!sequence||!feedback)return;
+ $('mitosis-lab').dataset.mitosisStep=String(mitosisStep);
  sequence.innerHTML='';
  if(mitosisStep===0){
   const li=document.createElement('li');li.textContent=lang==='ar'?'ابدأ باختيار الطور التمهيدي.':lang==='fr'?'Commencez par choisir la prophase.':'Start by choosing prophase.';sequence.appendChild(li);
@@ -961,14 +962,16 @@ function renderMitosis(){
  else if(mitosisStep===0)feedback.textContent=lang==='ar'?'اختر المرحلة التي تأتي مباشرة بعد الطور البيني.':lang==='fr'?'Choisissez la phase qui suit directement l’interphase.':'Choose the phase that follows interphase.';
  else feedback.textContent=lang==='ar'?'صحيح! المرحلة التالية هي '+mitosisNames[mitosisOrder[mitosisStep]][lang]+'.':lang==='fr'?'Correct ! La phase suivante est '+mitosisNames[mitosisOrder[mitosisStep]][lang]+'.':'Correct! The next phase is '+mitosisNames[mitosisOrder[mitosisStep]][lang]+'.';
 }
-document.querySelectorAll('[data-mitosis-stage]').forEach(button=>button.addEventListener('click',()=>{
- const stage=button.dataset.mitosisStage;
+$('mitosis-lab')?.addEventListener('click',event=>{
+ const button=event.target.closest('[data-mitosis-stage]');
+ if(!button||!event.currentTarget.contains(button))return;
+ const stage=button.getAttribute('data-mitosis-stage');
  if(stage!==mitosisOrder[mitosisStep]){
   $('mitosis-feedback').textContent=lang==='ar'?'ليس هذا الترتيب الصحيح بعد. تذكّر أن الصبغيات تصطف قبل انفصال الكروماتيدات.':lang==='fr'?'Ce n’est pas encore le bon ordre. Rappelez-vous que les chromosomes s’alignent avant la séparation des chromatides.':'Not the correct order yet. Remember that chromosomes align before sister chromatids separate.';
   button.classList.add('is-mistake');setTimeout(()=>button.classList.remove('is-mistake'),500);return;
  }
  mitosisStep++;renderMitosis();
-}));
+});
 $('mitosis-reset')?.addEventListener('click',()=>{mitosisStep=0;renderMitosis();});
 renderMitosis();
 
