@@ -86,3 +86,25 @@ test('microscope and photosynthesis explainers use explicit English translations
   await page.locator('#lab-language').click();
   await expect(page.locator('#photosynthesis-lab .gs-photo-note')).toContainText('Modèle pédagogique qualitatif simplifié');
 });
+
+test('mitosis and meiosis activities render and explain correctly in English',async({page})=>{
+ await page.evaluate(()=>window.GOSVTLanguage.set('en'));
+ await expect(page.locator('html')).toHaveAttribute('lang','en');
+ await expect(page.locator('#mitosis-sequence')).toContainText('Start by choosing prophase.');
+ await page.locator('[data-mitosis-stage="prophase"]').click();
+ await expect(page.locator('#mitosis-sequence')).toContainText('Prophase: Chromosomes condense and become visible');
+ await expect(page.locator('#mitosis-feedback')).toHaveText('Correct! The next phase is Metaphase.');
+ await expect(page.locator('#meiosis-question-list .gs-meiosis-question').first()).toContainText('Usually produces two daughter cells');
+ await page.locator('#meiosis-question-list [data-meiosis-index="0"][data-meiosis-type="mitosis"]').click();
+ await expect(page.locator('#meiosis-question-list .gs-meiosis-question').first()).toContainText('This is a typical outcome of mitosis');
+ await expect(page.locator('#meiosis-progress')).toHaveText('Correctly classified: 1 / 6');
+ await expect(page.locator('#meiosis-feedback')).toHaveText('Classify feature 2 of 6.');
+});
+
+test('mitosis and meiosis static labels include English translations',async({page})=>{
+ await page.evaluate(()=>window.GOSVTLanguage.set('en'));
+ await expect(page.locator('#mitosis-lab h3')).toHaveText('Order the stages of mitosis');
+ await expect(page.locator('#meiosis-compare-lab h3')).toHaveText('Distinguish mitosis from meiosis');
+ await expect(page.locator('#mitosis-reset')).toHaveText('Reset phase order');
+ await expect(page.locator('#meiosis-reset')).toHaveText('Restart activity');
+});
