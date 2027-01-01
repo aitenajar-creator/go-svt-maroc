@@ -7,6 +7,9 @@ test.beforeEach(async({page})=>{
   });
   await page.addInitScript(()=>{localStorage.removeItem('gosvt-language');localStorage.removeItem('gosvt-lang');localStorage.removeItem('gosvt-app-language');});
   await page.goto('/laboratory.html');
+  await page.waitForFunction(()=>window.GOSVTLanguage&&typeof window.GOSVTLanguage.set==='function');
+  await page.evaluate(()=>window.GOSVTLanguage.set('ar'));
+  await expect(page.locator('html')).toHaveAttribute('lang','ar');
   await expect(page.locator('#lab-hub-total')).toHaveText('21');
 });
 
