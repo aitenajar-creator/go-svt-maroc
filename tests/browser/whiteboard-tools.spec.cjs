@@ -48,6 +48,7 @@ test('select, resize, zoom, shapes, lesson file and mirrored aids', async ({ pag
   const canvas = board.locator('canvas');
   const pixels = () => canvas.evaluate(c => c.toDataURL());
   const empty = await pixels();
+  await board.locator('[data-x="library"]').click();
   await board.locator('[data-x="shape-cell"]').click();
   await expect.poll(pixels).not.toBe(empty);
   await expect(board).not.toContainText('تعذرت مزامنة');
@@ -91,4 +92,25 @@ test('learner sees mirrored aids, and every page goes into the PDF', async ({ pa
   await expect(board.locator('[data-x="save-lesson"]')).toHaveCount(0);
   await board.locator('[data-x="pdf"]').click();
   await expect.poll(() => page.evaluate(() => window.pdfName)).toBe('lesson.pdf');
+});
+
+test('a learner sees the teacher stroke while it is still being drawn', async ({ page }) => {
+  await page.goto('/test-runner.html');
+  await page.addScriptTag({ url: '/interactive-whiteboard.js' });
+  await page.evaluate(() => {
+    window.sent = [];
+    const room = { localParticipant: { identity: 'teacher', publishData: async data => window.sent.push(JSON.parse(new TextDecoder().decode(data))) }, remoteParticipants: new Map(), on() {}, off() {} };
+    window.GOSVTWhiteboard.open({ isHost: true, room });
+  });
+  const box = await page.locator('.gsvt-board canvas').boundingBox();
+  await page.mouse.move(box.x + 50, box.y + 50);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 200, box.y + 120, { steps: 8 });
+  await expect.poll(() => page.evaluate(() => window.sent.filter(m => /live$/.test(m.type)).length)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => window.sent.some(m => /stroke$/.test(m.type)))).toBe(false);
+  await page.mouse.up();
+  await expect.poll(() => page.evaluate(() => window.sent.some(m => /stroke$/.test(m.type)))).toBe(true);
+  await page.keyboard.press('a');
+  await expect(page.locator('.gsvt-board [data-tool="arrow"]')).toHaveClass(/active/);
+  await page.screenshot({ path: '/tmp/board.png' });
 });
