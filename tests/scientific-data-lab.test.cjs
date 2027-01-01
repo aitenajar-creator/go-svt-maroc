@@ -5,7 +5,7 @@ const {source}=require('./helpers.cjs');
 test('scientific data analysis workspace is integrated into the laboratory without external services',()=>{
  const html=source('laboratory.html'),js=source('scientific-data-lab.js'),css=source('scientific-data-lab.css'),hub=source('laboratory-hub.js');
  for(const id of ['scientific-data-lab','science-data-input','science-data-calculate','science-data-sample','science-data-export','science-data-table','science-data-stats','science-data-chart','science-data-summary','science-data-status']) assert.ok(html.includes('id="'+id+'"'),'missing data analysis control '+id);
- assert.match(html,/scientific-data-lab\.js\?v=20270101-data-v1/);
+ assert.match(html,/scientific-data-lab\.js\?v=20270102-data-v2/);
  assert.match(html,/scientific-data-lab\.css\?v=20270101-data-v1/);
  assert.ok(hub.includes("'scientific-data-lab':['data','investigation','assessment']"));
  assert.ok(html.includes('data-hub-topic="data"'));
