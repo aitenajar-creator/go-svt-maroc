@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#176b4b">
+<meta name="description" content="محاكاة تعليمية تفاعلية للأسموزية وانتقال الماء عبر غشاء شبه منفذ.">
+<title>مختبر النقل عبر الغشاء | GO SVT Maroc</title>
+<link rel="stylesheet" href="/platform-accessibility.css?v=20261226-workspace-a11y-v1">
+<link rel="stylesheet" href="student-membrane-transport-lab.css?v=20270101-osmosis-v1">
+<script src="student-membrane-transport.js?v=20270101-osmosis-v1" defer></script>
+</head>
+<body>
+<a class="a11y-skip-link" href="#main" data-ar="تجاوز إلى المحتوى الرئيسي" data-fr="Aller au contenu principal" data-en="Skip to main content">تجاوز إلى المحتوى الرئيسي</a>
+<main id="main" class="wrap">
+<header class="topbar">
+<a class="back" href="student-physiology-lab.html">← <span data-ar="العودة إلى مختبر وظائف الأعضاء" data-fr="Retour au laboratoire de physiologie" data-en="Back to physiology lab">العودة إلى مختبر وظائف الأعضاء</span></a>
+<div class="languages" role="group" aria-label="Language">
+<button type="button" data-language="ar" aria-pressed="true">العربية</button>
+<button type="button" data-language="fr" aria-pressed="false">Français</button>
+<button type="button" data-language="en" aria-pressed="false">English</button>
+</div>
+</header>
+<section class="hero">
+<p class="eyebrow">GO SVT MAROC · LABORATOIRE VIRTUEL</p>
+<h1 data-ar="النقل عبر الغشاء: الأسموزية" data-fr="Transport membranaire : osmose" data-en="Membrane transport: osmosis">النقل عبر الغشاء: الأسموزية</h1>
+<p data-ar="استكشف كيف ينتقل الماء عبر غشاء شبه منفذ استجابةً لاختلاف تركيز المذاب بين حجرتين." data-fr="Explorez le déplacement de l’eau à travers une membrane semi-perméable selon la différence de concentration en soluté entre deux compartiments." data-en="Explore how water moves across a selectively permeable membrane in response to differences in solute concentration between two compartments.">استكشف كيف ينتقل الماء عبر غشاء شبه منفذ استجابةً لاختلاف تركيز المذاب بين حجرتين.</p>
+</section>
+<section class="learning-grid" aria-label="Learning objectives">
+<article><strong data-ar="الإشكالية" data-fr="Problématique" data-en="Question">الإشكالية</strong><p data-ar="لماذا يتغير حجم الحجرتين رغم أن جزيئات المذاب لا تعبر الغشاء في هذا النموذج؟" data-fr="Pourquoi le volume des compartiments change-t-il si le soluté ne traverse pas la membrane dans ce modèle ?" data-en="Why do the compartment volumes change if solute particles cannot cross the membrane in this model?">لماذا يتغير حجم الحجرتين رغم أن جزيئات المذاب لا تعبر الغشاء في هذا النموذج؟</p></article>
+<article><strong data-ar="الهدف" data-fr="Objectif" data-en="Learning goal">الهدف</strong><p data-ar="ربط اتجاه انتقال الماء بفرق التركيز، وتتبع تغير الحجم والتركيز مع الزمن." data-fr="Relier le sens du déplacement de l’eau au gradient de concentration et suivre l’évolution du volume et de la concentration." data-en="Relate water movement to the concentration gradient and track changes in volume and concentration over time.">ربط اتجاه انتقال الماء بفرق التركيز، وتتبع تغير الحجم والتركيز مع الزمن.</p></article>
+<article><strong data-ar="نوع النشاط" data-fr="Type d’activité" data-en="Activity type">نوع النشاط</strong><p data-ar="محاكاة رقمية تعليمية ببيانات افتراضية، وليست تجربة مخبرية أو قياساً حقيقياً." data-fr="Simulation numérique pédagogique avec données fictives ; ce n’est ni une expérience réelle ni une mesure." data-en="An educational digital simulation using illustrative data, not a physical experiment or real measurement.">محاكاة رقمية تعليمية ببيانات افتراضية، وليست تجربة مخبرية أو قياساً حقيقياً.</p></article>
+</section>
+<section class="lab-panel" aria-labelledby="controls-title">
+<div class="section-heading"><div><p class="eyebrow" data-ar="استقصاء تفاعلي" data-fr="Investigation interactive" data-en="Interactive inquiry">استقصاء تفاعلي</p><h2 id="controls-title" data-ar="اضبط شروط البداية" data-fr="Définir les conditions initiales" data-en="Set the initial conditions">اضبط شروط البداية</h2></div><span class="model-tag" data-ar="نموذج مبسط" data-fr="Modèle simplifié" data-en="Simplified model">نموذج مبسط</span></div>
+<div class="controls-grid">
+<label><span data-ar="تركيز المذاب في الحجرة A" data-fr="Concentration du soluté — compartiment A" data-en="Solute concentration — compartment A">تركيز المذاب في الحجرة A</span><output id="left-concentration-label">100 mOsm/L</output><input id="left-concentration" type="range" min="50" max="400" step="25" value="100"></label>
+<label><span data-ar="تركيز المذاب في الحجرة B" data-fr="Concentration du soluté — compartiment B" data-en="Solute concentration — compartment B">تركيز المذاب في الحجرة B</span><output id="right-concentration-label">250 mOsm/L</output><input id="right-concentration" type="range" min="50" max="400" step="25" value="250"></label>
+</div>
+<div class="actions">
+<button type="button" class="primary" id="step-water" data-ar="خطوة واحدة" data-fr="Un pas" data-en="Advance one step">خطوة واحدة</button>
+<button type="button" id="run-water" data-ar="تشغيل تلقائي" data-fr="Démarrer" data-en="Run">تشغيل تلقائي</button>
+<button type="button" id="reset-water" data-ar="إعادة الضبط" data-fr="Réinitialiser" data-en="Reset">إعادة الضبط</button>
+</div>
+<div class="simulation" aria-label="Two compartments separated by a semipermeable membrane">
+<div class="compartment" id="compartment-a">
+<div class="compartment-title"><strong>A</strong><span data-ar="الحجرة A" data-fr="Compartiment A" data-en="Compartment A">الحجرة A</span></div>
+<div class="vessel"><div class="liquid liquid-a" id="liquid-a" style="height:50%"></div><div class="particles" id="particles-a" aria-hidden="true"></div></div>
+<p><strong id="volume-a">50.0 mL</strong><span data-ar="حجم الماء" data-fr="Volume d’eau" data-en="Water volume">حجم الماء</span></p>
+<p><strong id="concentration-a">100 mOsm/L</strong><span data-ar="تركيز المذاب الحالي" data-fr="Concentration actuelle" data-en="Current concentration">تركيز المذاب الحالي</span></p>
+</div>
+<div class="membrane">
+<div class="membrane-line"></div>
+<div class="water-arrow" id="water-direction" aria-hidden="true">← H₂O</div>
+<strong data-ar="غشاء شبه منفذ" data-fr="Membrane semi-perméable" data-en="Selectively permeable membrane">غشاء شبه منفذ</strong>
+<small data-ar="يمر الماء في هذا النموذج، ولا يمر المذاب" data-fr="L’eau passe dans ce modèle, pas le soluté" data-en="Water passes in this model; solute does not">يمر الماء في هذا النموذج، ولا يمر المذاب</small>
+</div>
+<div class="compartment" id="compartment-b">
+<div class="compartment-title"><strong>B</strong><span data-ar="الحجرة B" data-fr="Compartiment B" data-en="Compartment B">الحجرة B</span></div>
+<div class="vessel"><div class="liquid liquid-b" id="liquid-b" style="height:50%"></div><div class="particles" id="particles-b" aria-hidden="true"></div></div>
+<p><strong id="volume-b">50.0 mL</strong><span data-ar="حجم الماء" data-fr="Volume d’eau" data-en="Water volume">حجم الماء</span></p>
+<p><strong id="concentration-b">250 mOsm/L</strong><span data-ar="تركيز المذاب الحالي" data-fr="Concentration actuelle" data-en="Current concentration">تركيز المذاب الحالي</span></p>
+</div>
+</div>
+<div class="status-row"><span id="step-count" data-ar="الخطوة: 0" data-fr="Étape : 0" data-en="Step: 0">الخطوة: 0</span><p id="model-status" role="status" aria-live="polite" data-ar="ابدأ بخطوة واحدة لملاحظة اتجاه انتقال الماء." data-fr="Avancez d’un pas pour observer le sens du déplacement de l’eau." data-en="Advance one step to observe the direction of water movement.">ابدأ بخطوة واحدة لملاحظة اتجاه انتقال الماء.</p></div>
+</section>
+<section class="lab-panel analysis-panel">
+<h2 data-ar="فسّر النتائج" data-fr="Interpréter les résultats" data-en="Interpret the results">فسّر النتائج</h2>
+<div class="results-grid">
+<div><span data-ar="فرق التركيز الحالي (A − B)" data-fr="Écart de concentration actuel (A − B)" data-en="Current concentration difference (A − B)">فرق التركيز الحالي (A − B)</span><strong id="gradient-value">−150 mOsm/L</strong></div>
+<div><span data-ar="صافي انتقال الماء" data-fr="Déplacement net de l’eau" data-en="Net water movement">صافي انتقال الماء</span><strong id="movement-value">—</strong></div>
+<div><span data-ar="حالة النموذج" data-fr="État du modèle" data-en="Model state">حالة النموذج</span><strong id="equilibrium-value" data-ar="غير متوازن" data-fr="Hors équilibre" data-en="Not at equilibrium">غير متوازن</strong></div>
+</div>
+<p class="interpretation" id="interpretation" data-ar="ينتقل الماء إجمالاً نحو الحجرة ذات التركيز الأعلى للمذاب غير النافذ، ما يؤدي إلى تخفيفها." data-fr="L’eau se déplace globalement vers le compartiment où la concentration du soluté non diffusible est la plus élevée, ce qui le dilue." data-en="Water moves overall toward the compartment with the higher concentration of non-permeating solute, diluting it.">ينتقل الماء إجمالاً نحو الحجرة ذات التركيز الأعلى للمذاب غير النافذ، ما يؤدي إلى تخفيفها.</p>
+</section>
+<section class="lab-panel">
+<h2 data-ar="حدود النموذج والأمانة العلمية" data-fr="Limites du modèle et rigueur scientifique" data-en="Model limitations and scientific accuracy">حدود النموذج والأمانة العلمية</h2>
+<ul class="limits">
+<li data-ar="يفترض النموذج أن الغشاء يسمح بمرور الماء فقط، وأن كمية المذاب في كل حجرة ثابتة." data-fr="Le modèle suppose que la membrane laisse passer uniquement l’eau et que la quantité de soluté de chaque compartiment reste constante." data-en="The model assumes that only water crosses the membrane and that the amount of solute in each compartment remains constant.">يفترض النموذج أن الغشاء يسمح بمرور الماء فقط، وأن كمية المذاب في كل حجرة ثابتة.</li>
+<li data-ar="الحركة الحسابية متقطعة ومبسطة؛ لا تمثل سرعة الأسموزية الحقيقية أو الضغط الأسموزي كمياً." data-fr="Le déplacement calculé est discret et simplifié ; il ne quantifie ni la vitesse réelle de l’osmose ni la pression osmotique." data-en="The calculated movement is discrete and simplified; it does not quantitatively represent real osmosis rates or osmotic pressure.">الحركة الحسابية متقطعة ومبسطة؛ لا تمثل سرعة الأسموزية الحقيقية أو الضغط الأسموزي كمياً.</li>
+<li data-ar="الأغشية الحيوية انتقائية وتضم قنوات وناقلات؛ لذلك لا يجوز تعميم فرضية مرور الماء وحده على جميع أنواع النقل الغشائي." data-fr="Les membranes biologiques sont sélectives et comportent des canaux et des transporteurs ; l’hypothèse du passage de l’eau seule ne décrit donc pas tous les transports membranaires." data-en="Biological membranes are selective and contain channels and transporters; the water-only assumption must not be generalized to all membrane transport.">الأغشية الحيوية انتقائية وتضم قنوات وناقلات؛ لذلك لا يجوز تعميم فرضية مرور الماء وحده على جميع أنواع النقل الغشائي.</li>
+<li data-ar="القيم المعروضة افتراضية لأغراض التعلم، وليست بيانات مقاسة من خلايا أو أنسجة." data-fr="Les valeurs affichées sont fictives et pédagogiques ; elles ne proviennent pas de cellules ou de tissus mesurés." data-en="Displayed values are illustrative learning data, not measurements from cells or tissues.">القيم المعروضة افتراضية لأغراض التعلم، وليست بيانات مقاسة من خلايا أو أنسجة.</li>
+</ul>
+</section>
+<footer><p data-ar="GO SVT Maroc · محاكاة علمية تعليمية" data-fr="GO SVT Maroc · Simulation scientifique pédagogique" data-en="GO SVT Maroc · Educational scientific simulation">GO SVT Maroc · محاكاة علمية تعليمية</p></footer>
+</main>
+</body>
+</html>
