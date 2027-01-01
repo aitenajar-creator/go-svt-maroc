@@ -50,6 +50,12 @@ jobs:
         run: python3 -m unittest discover -s tests -p 'test_education_updates_discovery.py' -v
       - name: Test education updates page empty-state guidance
         run: python3 -m unittest discover -s tests -p 'test_education_updates_page.py' -v
+      - name: Test education source connectivity diagnostics
+        run: python3 -m unittest discover -s tests -p 'test_education_source_diagnostics.py' -v
+      - name: Test legacy PDF enrichment safeguards
+        run: python3 -m unittest discover -s tests -p 'test_legacy_pdf_enrichment.py' -v
+      - name: Test manual education update URL safeguards
+        run: python3 -m unittest discover -s tests -p 'test_manual_education_update_urls.py' -v
 
       - name: Verify RLS coverage in database migrations
         run: python3 scripts/check-migration-rls.py
