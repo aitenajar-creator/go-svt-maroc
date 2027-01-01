@@ -24,7 +24,7 @@ test('laboratory exposes its complete set of uniquely addressable learning modul
 test('microscope zoom control updates the displayed magnification and specimen scale',async({page})=>{
   await openLaboratory(page);
   const zoom=page.locator('#lab-zoom');
-  await zoom.fill('240');
+  await zoom.evaluate(el=>{el.value='240';el.dispatchEvent(new Event('input',{bubbles:true}));});
   await expect(page.locator('#lab-zoom-label')).toHaveText('×240');
   const scale=await page.locator('#micro-specimen').evaluate(el=>getComputedStyle(el).transform);
   expect(scale).not.toBe('none');
@@ -47,7 +47,7 @@ test('mitosis activity rejects an incorrect first stage and accepts the correct 
 
 test('water-quality scenario recalculates indicators and explains its limitations',async({page})=>{
   await openLaboratory(page);
-  await page.locator('#water-quality-ph').fill('5.5');
+  await page.locator('#water-quality-ph').evaluate(el=>{el.value='5.5';el.dispatchEvent(new Event('input',{bubbles:true}));});
   await expect(page.locator('#water-quality-ph-value')).toHaveText('5.5');
   await expect(page.locator('#water-quality-focus')).toContainText('درجة الحموضة');
   await expect(page.locator('#water-quality-status')).toContainText('مؤشر');
@@ -56,8 +56,8 @@ test('water-quality scenario recalculates indicators and explains its limitation
 
 test('pollution scenario recomputes residual pressure from both user-controlled inputs',async({page})=>{
   await openLaboratory(page);
-  await page.locator('#pollution-load').fill('80');
-  await page.locator('#pollution-response').fill('50');
+  await page.locator('#pollution-load').evaluate(el=>{el.value='80';el.dispatchEvent(new Event('input',{bubbles:true}));});
+  await page.locator('#pollution-response').evaluate(el=>{el.value='50';el.dispatchEvent(new Event('input',{bubbles:true}));});
   await expect(page.locator('#pollution-residual')).toHaveText('40%');
   await expect(page.locator('#pollution-improvement')).toHaveText('60%');
   await page.locator('#pollution-sim-reset').click();
