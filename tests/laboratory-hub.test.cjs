@@ -12,8 +12,8 @@ test('laboratory discovery hub is integrated without replacing existing science 
 
 test('laboratory catalogue maps every declared activity to an existing section and scientific domain',()=>{
  const html=source('laboratory.html'),js=source('laboratory-hub.js');
- const ids=[...js.matchAll(/^ '([^']+)':\['(cell|molecular|physiology|geology|ecology|data)','(simulation|investigation|assessment)'/gm)].map(m=>m[1]);
- assert.equal(ids.length,24,'catalogue should explicitly classify all 24 existing modules');
+ const ids=[...js.matchAll(/^ '([^']+)':\['(cell|molecular|physiology|geology|ecology|data|innovation)','(simulation|investigation|assessment)'/gm)].map(m=>m[1]);
+ assert.equal(ids.length,25,'catalogue should explicitly classify all 25 existing modules');
  for(const id of ids) assert.match(html,new RegExp('id="'+id+'"'),'catalogue target must exist: '+id);
  assert.match(js,/const catalog=Object\.keys\(meta\)\.map/);
  assert.match(js,/if\(!heading\)return null/);
