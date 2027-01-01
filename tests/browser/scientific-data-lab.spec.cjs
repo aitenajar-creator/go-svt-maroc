@@ -61,7 +61,7 @@ test('analysis controls and indicator labels follow the shared English language 
 
 test('semicolon tables accept decimal commas and retain variable labels',async({page})=>{
  await page.evaluate(()=>window.GOSVTLanguage.set('en'));
- await page.locator('#science-data-input').fill(['Day;Length (mm)','1;3,2','2;4,5','3;5,1'].join('\\n'));
+ await page.locator('#science-data-input').fill(['Day;Length (mm)','1;3,2','2;4,5','3;5,1'].join('\n'));
  await page.locator('#science-data-calculate').click();
  await expect(page.locator('#science-data-status')).toHaveAttribute('data-state','success');
  await expect(page.locator('#science-data-table thead')).toContainText('Day');
@@ -72,7 +72,7 @@ test('semicolon tables accept decimal commas and retain variable labels',async({
 
 test('malformed rows are rejected instead of silently omitted from the analysis',async({page})=>{
  await page.evaluate(()=>window.GOSVTLanguage.set('en'));
- await page.locator('#science-data-input').fill(['Day;Value','1;2,5','2;not-a-number','3;4,0'].join('\\n'));
+ await page.locator('#science-data-input').fill(['Day;Value','1;2,5','2;not-a-number','3;4,0'].join('\n'));
  await page.locator('#science-data-calculate').click();
  await expect(page.locator('#science-data-status')).toHaveAttribute('data-state','warning');
  await expect(page.locator('#science-data-status')).toContainText('missing or non-numeric');
