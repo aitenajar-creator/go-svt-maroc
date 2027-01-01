@@ -17,7 +17,7 @@ test('built-in synthetic dataset produces seven observations and descriptive sta
  await expect(page.locator('#science-data-stats .gs-data-stat').first()).toContainText('7');
  await expect(page.locator('#science-data-chart svg circle')).toHaveCount(7);
  await expect(page.locator('#science-data-status')).toContainText('بيانات توضيحية افتراضية');
- await expect(page.locator('#science-data-summary')).toContainText('قوية');
+ await expect(page.locator('#science-data-summary')).toContainText('قوي');
 });
 
 test('custom two-column data recalculates mean, median, slope and correlation',async({page})=>{
