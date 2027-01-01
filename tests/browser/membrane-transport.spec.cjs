@@ -22,8 +22,8 @@ test('osmosis model moves water toward the higher concentration and conserves to
 });
 
 test('changing initial concentrations takes effect after reset',async({page})=>{
- await page.locator('#left-concentration').fill('300');
- await page.locator('#right-concentration').fill('75');
+ await page.locator('#left-concentration').evaluate(el=>{el.value='300';el.dispatchEvent(new Event('input',{bubbles:true}));});
+ await page.locator('#right-concentration').evaluate(el=>{el.value='75';el.dispatchEvent(new Event('input',{bubbles:true}));});
  await page.locator('#reset-water').click();
  await page.locator('#step-water').click();
  await expect(page.locator('#volume-a')).toHaveText('52.5 mL');
