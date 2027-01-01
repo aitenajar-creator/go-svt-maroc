@@ -47,7 +47,6 @@ test('catalogue re-renders its labels after the shared document language changes
   await expect(page.locator('#lab-hub-search')).toHaveAttribute('placeholder','Rechercher une expérience ou une notion...');
   await expect(page.locator('.gs-lab-card-link').first()).toContainText('Ouvrir l’activité');
   await page.locator('#lab-language').click();
-  await page.locator('#lab-language').click();
   await expect(page.locator('#lab-hub-search')).toHaveAttribute('placeholder','Search an experiment or concept...');
   await expect(page.locator('.gs-lab-card-link').first()).toContainText('Open activity');
 });
@@ -79,10 +78,12 @@ test('microscope explanation distinguishes digital display zoom from optical mag
 });
 
 test('microscope and photosynthesis explainers use explicit English translations',async({page})=>{
-  await page.evaluate(()=>{document.documentElement.lang='en';});
+  await page.locator('#lab-language').click();
+  await page.locator('#lab-language').click();
   await expect(page.locator('#microscope-lab .gs-lab-section-heading p')).toContainText('digital zoom');
   await expect(page.locator('#photosynthesis-lab .gs-lab-section-heading p')).toContainText('limiting factors');
   await expect(page.locator('#photosynthesis-lab .gs-photo-note')).toContainText('not an experimental measurement');
-  await page.evaluate(()=>{document.documentElement.lang='fr';});
+  await page.locator('#lab-language').click();
+  await page.locator('#lab-language').click();
   await expect(page.locator('#photosynthesis-lab .gs-photo-note')).toContainText('Modèle pédagogique qualitatif simplifié');
 });
