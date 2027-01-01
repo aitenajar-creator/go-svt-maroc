@@ -25,7 +25,7 @@ test('microscope zoom control updates the displayed magnification and specimen s
   await openLaboratory(page);
   const zoom=page.locator('#lab-zoom');
   await zoom.evaluate(el=>{el.value='240';el.dispatchEvent(new Event('input',{bubbles:true}));});
-  await expect(page.locator('#lab-zoom-label')).toHaveText('×240');
+  await expect(page.locator('#lab-zoom-label')).toHaveText('×2.4');
   // The legacy microscope scale is a visual zoom factor, not a physical magnification claim.
   await expect(page.locator('#micro-specimen')).toHaveCSS('transform',/matrix\(2\.4,\s*0,\s*0,\s*2\.4,\s*0,\s*0\)/);
   const scale=await page.locator('#micro-specimen').evaluate(el=>getComputedStyle(el).transform);
