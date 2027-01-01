@@ -46,13 +46,19 @@ def allowed_hosts_for(item, config):
     return hosts
 
 
-def needs_enrichment(item):
+def needs_enrichment(item, now=None):
     if not isinstance(item, dict):
         return False
+    current = now or datetime.now(timezone.utc)
+    if current.tzinfo is None:
+        current = current.replace(tzinfo=timezone.utc)
     retry_after = item.get("content_extraction_retry_after")
     if retry_after:
         try:
-            if datetime.now(timezone.utc) < datetime.fromisoformat(retry_after.replace("Z", "+00:00")):
+            retry_at = datetime.fromisoformat(str(retry_after).replace("Z", "+00:00"))
+            if retry_at.tzinfo is None:
+                retry_at = retry_at.replace(tzinfo=timezone.utc)
+            if current < retry_at:
                 return False
         except (TypeError, ValueError):
             pass
@@ -110,7 +116,7 @@ def enrich_items(items, config, now=None):
     changed = 0
     attempted = 0
     for item in items:
-        if not needs_enrichment(item):
+        if not needs_enrichment(item, now):
             continue
         hosts = allowed_hosts_for(item, config)
         parsed = urlparse(item.get("url", ""))

@@ -105,7 +105,10 @@ class LegacyPdfEnrichmentTests(unittest.TestCase):
     def test_recent_ocr_no_text_result_is_not_retried_every_four_hours(self):
         self.item["content_extraction_retry_after"] = "2026-12-28T00:00:00Z"
         with mock.patch.object(ENRICH.COLLECTOR, "get") as get:
-            changed = ENRICH.enrich_items([self.item], self.config)
+            changed = ENRICH.enrich_items(
+                [self.item], self.config,
+                datetime(2026, 12, 27, tzinfo=timezone.utc),
+            )
         self.assertEqual(changed, 0)
         get.assert_not_called()
 

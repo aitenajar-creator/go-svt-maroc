@@ -18,8 +18,10 @@ PHASE_TIMEOUT = 4
 DNS_TIMEOUT = 5
 
 
-def resolve_with_timeout(host, timeout=DNS_TIMEOUT):
+def resolve_with_timeout(host, timeout=None):
     """Run getaddrinfo in a daemon thread so a stuck resolver cannot hang CI."""
+    if timeout is None:
+        timeout = DNS_TIMEOUT
     result_queue = queue.Queue(maxsize=1)
 
     def resolve():
@@ -41,13 +43,15 @@ def resolve_with_timeout(host, timeout=DNS_TIMEOUT):
     return value
 
 
-def diagnose_host(host, timeout=PHASE_TIMEOUT):
+def diagnose_host(host, timeout=None):
+    if timeout is None:
+        timeout = PHASE_TIMEOUT
     result = {"host": host, "dns": "not_run", "tcp": "not_run",
               "tls": "not_run", "http": "not_run"}
     started = time.monotonic()
     try:
         addresses = resolve_with_timeout(host)
-        ips = list(dict.fromkeys(item[4][0] for item in addresses))
+        ips = list(dict.fromkeys(item[4][0] for item in (addresses or [])))
         if not ips:
             raise OSError("DNS lookup returned no usable addresses")
         result["dns"] = "ok"
