@@ -36,7 +36,7 @@ jobs:
             python3 << 'PYEOF'
           import os, json, datetime
 
-          CONTENT_DIRS = ["cours", "exercices", "examens", "fiches", "ressources", "divers"]
+          CONTENT_DIRS = ["cours", "exercices", "examens", "ressources", "divers"]  # fiches/ is teacher-only: never list it in the public manifest
           SKIP = {"readme.md", "thumbs.db", "desktop.ini"}
           tree = {}
 
@@ -60,6 +60,7 @@ jobs:
           manifest = {
               "generated": datetime.datetime.now(datetime.timezone.utc).isoformat(),
               "tree": tree,
+              "excluded_from_public_manifest": ["fiches"],
           }
 
           with open("manifest.json", "w", encoding="utf-8") as fh:
