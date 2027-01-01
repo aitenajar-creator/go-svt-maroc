@@ -15,7 +15,7 @@ test.beforeEach(async({page})=>{
 
 test('scientific catalogue renders all existing modules and navigates to the real activity',async({page})=>{
   const cards=page.locator('.gs-lab-catalog-card');
-  await expect(cards).toHaveCount(21);
+  await expect(cards).toHaveCount(22);
   const cell=page.locator('.gs-lab-catalog-card').filter({has:page.getByRole('heading',{name:'استكشاف الخلية'})});
   await expect(cell).toHaveCount(1);
   await cell.getByRole('link',{name:/فتح النشاط/}).click();
@@ -114,4 +114,25 @@ test('mitosis and meiosis static labels include English translations',async({pag
  await expect(page.locator('#meiosis-compare-lab h3')).toHaveText('Distinguish mitosis from meiosis');
  await expect(page.locator('#mitosis-reset')).toHaveText('Reset phase order');
  await expect(page.locator('#meiosis-reset')).toHaveText('Restart activity');
+});
+
+
+test('osmosis model updates direction, supports equilibrium, reset and English localization',async({page})=>{
+ const left=page.locator('#membrane-left-concentration'),right=page.locator('#membrane-right-concentration');
+ await expect(page.locator('#membrane-transport-simulation')).toHaveAttribute('data-direction','left');
+ await expect(page.locator('#membrane-direction')).toContainText('الجانب الأيسر');
+ await left.fill('2');
+ await right.fill('7');
+ await expect(page.locator('#membrane-transport-simulation')).toHaveAttribute('data-direction','right');
+ await expect(page.locator('#membrane-direction')).toContainText('الجانب الأيمن');
+ await page.locator('#membrane-equalize').click();
+ await expect(page.locator('#membrane-transport-simulation')).toHaveAttribute('data-direction','balanced');
+ await expect(page.locator('#membrane-direction')).toContainText('لا يوجد اتجاه صافٍ');
+ await page.locator('#membrane-reset').click();
+ await expect(left).toHaveValue('8');
+ await expect(right).toHaveValue('3');
+ await expect(page.locator('#membrane-transport-simulation')).toHaveAttribute('data-direction','left');
+ await page.evaluate(()=>window.GOSVTLanguage.set('en'));
+ await expect(page.locator('#membrane-direction')).toHaveText('Water tends to move toward the left side');
+ await expect(page.locator('#membrane-explanation')).toContainText('higher solute concentration');
 });
