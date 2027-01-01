@@ -48,7 +48,7 @@ function setLang(next,syncGlobal=true){
  if(syncGlobal&&window.GOSVTLanguage&&typeof window.GOSVTLanguage.set==='function'&&window.GOSVTLanguage.get()!==next)window.GOSVTLanguage.set(next);
  document.documentElement.lang=lang;
  document.documentElement.dir=lang==='ar'?'rtl':'ltr';
- document.querySelectorAll('[data-ar][data-fr]').forEach(el=>el.textContent=el.dataset[lang==='ar'?'ar':'fr']);
+ document.querySelectorAll('[data-ar][data-fr]').forEach(el=>el.textContent=el.dataset[lang]||el.dataset.fr);
  if($('lab-language'))$('lab-language').textContent=lang==='ar'?'Français':lang==='fr'?'English':'العربية';const active=document.querySelector('.gs-cell-type.is-active');if(active)active.textContent=active.dataset[lang];if(cell==='animal'){$('organelle-title').textContent=lang==='ar'?'الخلية الحيوانية':'Cellule animale';$('organelle-description').textContent=lang==='ar'?'تتميز بغياب الجدار الخلوي والبلاستيدات الخضراء، وتكون فجواتها صغيرة عادة.':'Elle ne possède ni paroi cellulosique ni chloroplastes ; ses vacuoles sont généralement petites.';$('organelle-tip').textContent=lang==='ar'?'اختر أحد المكونات المشتركة للتعرف على وظيفته.':'Choisissez une structure commune pour découvrir son rôle.';}else showOrganelle('nucleus');if($('lab-light'))updatePhotosynthesis();if($('gen-parent-one'))updateGenetics();if($('geo-explanation'))setGeology(document.querySelector('.gs-geology-choice.is-active')?.dataset.geology||'horizontal');if(selectedRockProcess)showRockProcess(selectedRockProcess);renderRockPath();if($('eco-level-detail'))showEcoLevel(selectedEcoLevel);if($('energy-input'))updateEnergyTransfer();if($('digestive-journey'))renderDigestiveLab();if($('eco-population-feedback'))updateEcoPopulation();if(removedSpecies)showBalanceResult(removedSpecies);if(selectedFoodWeb)showFoodWeb(selectedFoodWeb);if(selectedHabitat)showHabitat(selectedHabitat);if(selectedPressure)showPressure(selectedPressure);if(selectedPollution)showPollution(selectedPollution);if(selectedPollutionAction)showPollutionAction(selectedPollutionAction);if($('pollution-load'))updatePollutionSimulator();if($('water-quality-ph'))updateWaterQualityLab();if($('water-treatment-lab'))renderWaterTreatmentLab();if($('biodiv-sampling'))updateBiodiversitySampling();if($('biodiv-abundance'))updateBiodiversityAbundance();if($('enzyme-activity'))renderEnzymeLab();if($('enzyme-factors-activity'))updateEnzymeFactors();if($('transcription-activity'))renderTranscription();if($('mitosis-lab'))renderMitosis();if($('meiosis-compare-lab'))renderMeiosisCompare();if($('dna-pairing'))renderDnaPairing();if($('food-chain-builder')){foodChainStep=Math.min(foodChainStep,4);renderFoodChain();}if($('water-quality-quiz-result'))updateWaterQualityQuiz();renderWaterManagementQuiz();renderBiodiversityQuiz();renderRelativeDatingQuiz();if(selectedWaterCycle)showWaterCycle(selectedWaterCycle);updateWaterCycleScore();}
 function showOrganelle(key){const v=dict[key][lang==='ar'?'ar':'fr'];$('organelle-title').textContent=v[0];$('organelle-description').textContent=v[1];$('organelle-tip').textContent=v[2];}
 
@@ -180,10 +180,15 @@ $('lab-co2').addEventListener('input',updatePhotosynthesis);
 $('lab-water').addEventListener('input',updatePhotosynthesis);
 $('lab-temperature').addEventListener('input',updatePhotosynthesis);
 
-if($('lab-language'))$('lab-language').addEventListener('click',()=>{const next=lang==='ar'?'fr':lang==='fr'?'en':'ar';if(window.GOSVTLanguage&&typeof window.GOSVTLanguage.set==='function')window.GOSVTLanguage.set(next);else setLang(next,false);});
+// The shared language system owns the existing .lang-switcher button; avoid a second click handler.
 document.addEventListener('gosvt:languagechange',event=>{const next=event.detail&&event.detail.language;if(['ar','fr','en'].includes(next)&&next!==lang)setLang(next,false);});
-// Language initialization is deferred until every interactive module and state store is ready.
-$('lab-zoom').addEventListener('input',e=>{const n=Number(e.target.value);$('lab-zoom-label').textContent='×'+n;$('micro-specimen').style.transform='scale('+Math.max(1,n/100)+')';});
+const zoomControl=$('lab-zoom'),zoomSpecimen=$('micro-specimen'),zoomLabel=$('lab-zoom-label');
+if(zoomControl&&zoomSpecimen&&zoomLabel){
+ const applyDigitalZoom=value=>{const n=Number(value),factor=Math.max(.4,Math.min(4,n/100)),label='×'+factor.toFixed(1);zoomLabel.textContent=label;zoomControl.setAttribute('aria-valuetext',label);zoomSpecimen.style.transform='scale('+factor+')';};
+ zoomControl.addEventListener('input',event=>applyDigitalZoom(event.target.value));
+ applyDigitalZoom(zoomControl.value);
+}
+// Initial language rendering is deferred until all lab activity state and data have initialized.
 document.querySelectorAll('.gs-organelle-hit').forEach(btn=>btn.addEventListener('click',()=>showOrganelle(btn.dataset.organelle)));
 document.querySelectorAll('.gs-cell-type').forEach(btn=>btn.addEventListener('click',()=>{
  cell=btn.dataset.cell;
@@ -920,24 +925,25 @@ $('biodiv-quiz-reset').addEventListener('click',()=>{
 
 const mitosisOrder=['prophase','metaphase','anaphase','telophase'];
 const mitosisDetails={
- prophase:{ar:'تتكثف الصبغيات وتصبح أوضح، ويتشكل مغزل الانقسام تدريجياً.',fr:'Les chromosomes se condensent et deviennent visibles ; le fuseau mitotique se met progressivement en place.'},
- metaphase:{ar:'تصطف الصبغيات على المستوى الاستوائي للخلية.',fr:'Les chromosomes s’alignent sur le plan équatorial de la cellule.'},
- anaphase:{ar:'تنفصل الكروماتيدات الشقيقة وتتجه نحو قطبي الخلية.',fr:'Les chromatides sœurs se séparent et migrent vers les deux pôles de la cellule.'},
- telophase:{ar:'تتكون نواتان جديدتان وتبدأ الصبغيات في التفكك.',fr:'Deux nouveaux noyaux se reforment et les chromosomes commencent à se décondenser.'}
+ prophase:{ar:'تتكثف الصبغيات وتصبح أوضح، ويتشكل مغزل الانقسام تدريجياً.',fr:'Les chromosomes se condensent et deviennent visibles ; le fuseau mitotique se met progressivement en place.',en:'Chromosomes condense and become visible; the mitotic spindle begins to form.'},
+ metaphase:{ar:'تصطف الصبغيات على المستوى الاستوائي للخلية.',fr:'Les chromosomes s’alignent sur le plan équatorial de la cellule.',en:'Chromosomes align at the equatorial plane of the cell.'},
+ anaphase:{ar:'تنفصل الكروماتيدات الشقيقة وتتجه نحو قطبي الخلية.',fr:'Les chromatides sœurs se séparent et migrent vers les deux pôles de la cellule.',en:'Sister chromatids separate and move toward opposite poles of the cell.'},
+ telophase:{ar:'تتكون نواتان جديدتان وتبدأ الصبغيات في التفكك.',fr:'Deux nouveaux noyaux se reforment et les chromosomes commencent à se décondenser.',en:'Two new nuclei form and chromosomes begin to decondense.'}
 };
 const mitosisNames={
- prophase:{ar:'الطور التمهيدي',fr:'Prophase'},
- metaphase:{ar:'الطور الاستوائي',fr:'Métaphase'},
- anaphase:{ar:'الطور الانفصالي',fr:'Anaphase'},
- telophase:{ar:'الطور النهائي',fr:'Télophase'}
+ prophase:{ar:'الطور التمهيدي',fr:'Prophase',en:'Prophase'},
+ metaphase:{ar:'الطور الاستوائي',fr:'Métaphase',en:'Metaphase'},
+ anaphase:{ar:'الطور الانفصالي',fr:'Anaphase',en:'Anaphase'},
+ telophase:{ar:'الطور النهائي',fr:'Télophase',en:'Telophase'}
 };
 let mitosisStep=0;
 function renderMitosis(){
  const sequence=$('mitosis-sequence'),feedback=$('mitosis-feedback');
  if(!sequence||!feedback)return;
+ $('mitosis-lab').dataset.mitosisStep=String(mitosisStep);
  sequence.innerHTML='';
  if(mitosisStep===0){
-  const li=document.createElement('li');li.textContent=lang==='ar'?'ابدأ باختيار الطور التمهيدي.':'Commencez par choisir la prophase.';sequence.appendChild(li);
+  const li=document.createElement('li');li.textContent=lang==='ar'?'ابدأ باختيار الطور التمهيدي.':lang==='fr'?'Commencez par choisir la prophase.':'Start by choosing prophase.';sequence.appendChild(li);
  }else{
   mitosisOrder.slice(0,mitosisStep).forEach((stage,index)=>{
    const li=document.createElement('li');
@@ -950,32 +956,34 @@ function renderMitosis(){
   button.disabled=done||mitosisStep===4;
   button.classList.toggle('is-selected',done);
  });
- $('mitosis-progress-label').textContent=lang==='ar'?'المراحل المرتبة: '+mitosisStep+' / 4':'Étapes ordonnées : '+mitosisStep+' / 4';
+ $('mitosis-progress-label').textContent=lang==='ar'?'المراحل المرتبة: '+mitosisStep+' / 4':lang==='fr'?'Étapes ordonnées : '+mitosisStep+' / 4':'Ordered phases: '+mitosisStep+' / 4';
  $('mitosis-progress-bar').style.width=(mitosisStep/4*100)+'%';
- if(mitosisStep===4)feedback.textContent=lang==='ar'?'أحسنت! رتبت مراحل الانقسام الخيطي الأربع ترتيباً صحيحاً.':'Bravo ! Vous avez ordonné correctement les quatre phases de la mitose.';
- else if(mitosisStep===0)feedback.textContent=lang==='ar'?'اختر المرحلة التي تأتي مباشرة بعد الطور البيني.':'Choisissez la phase qui suit directement l’interphase.';
- else feedback.textContent=lang==='ar'?'صحيح! المرحلة التالية هي '+mitosisNames[mitosisOrder[mitosisStep]][lang]+'.':'Correct ! La phase suivante est '+mitosisNames[mitosisOrder[mitosisStep]][lang]+'.';
+ if(mitosisStep===4)feedback.textContent=lang==='ar'?'أحسنت! رتبت مراحل الانقسام الخيطي الأربع ترتيباً صحيحاً.':lang==='fr'?'Bravo ! Vous avez ordonné correctement les quatre phases de la mitose.':'Well done! You ordered the four phases of mitosis correctly.';
+ else if(mitosisStep===0)feedback.textContent=lang==='ar'?'اختر المرحلة التي تأتي مباشرة بعد الطور البيني.':lang==='fr'?'Choisissez la phase qui suit directement l’interphase.':'Choose the phase that follows interphase.';
+ else feedback.textContent=lang==='ar'?'صحيح! المرحلة التالية هي '+mitosisNames[mitosisOrder[mitosisStep]][lang]+'.':lang==='fr'?'Correct ! La phase suivante est '+mitosisNames[mitosisOrder[mitosisStep]][lang]+'.':'Correct! The next phase is '+mitosisNames[mitosisOrder[mitosisStep]][lang]+'.';
 }
-document.querySelectorAll('[data-mitosis-stage]').forEach(button=>button.addEventListener('click',()=>{
- const stage=button.dataset.mitosisStage;
+$('mitosis-lab')?.addEventListener('click',event=>{
+ const button=event.target.closest('[data-mitosis-stage]');
+ if(!button||!event.currentTarget.contains(button))return;
+ const stage=button.getAttribute('data-mitosis-stage');
  if(stage!==mitosisOrder[mitosisStep]){
-  $('mitosis-feedback').textContent=lang==='ar'?'ليس هذا الترتيب الصحيح بعد. تذكّر أن الصبغيات تصطف قبل انفصال الكروماتيدات.':'Ce n’est pas encore le bon ordre. Rappelez-vous que les chromosomes s’alignent avant la séparation des chromatides.';
+  $('mitosis-feedback').textContent=lang==='ar'?'ليس هذا الترتيب الصحيح بعد. تذكّر أن الصبغيات تصطف قبل انفصال الكروماتيدات.':lang==='fr'?'Ce n’est pas encore le bon ordre. Rappelez-vous que les chromosomes s’alignent avant la séparation des chromatides.':'Not the correct order yet. Remember that chromosomes align before sister chromatids separate.';
   button.classList.add('is-mistake');setTimeout(()=>button.classList.remove('is-mistake'),500);return;
  }
  mitosisStep++;renderMitosis();
-}));
+});
 $('mitosis-reset')?.addEventListener('click',()=>{mitosisStep=0;renderMitosis();});
 renderMitosis();
 
 
 
 const meiosisItems=[
- {type:'mitosis',ar:'ينتج غالباً خليتين بنتين لهما العدد نفسه من الصبغيات كالخلية الأم.',fr:'Produit généralement deux cellules filles ayant le même nombre de chromosomes que la cellule mère.',whyAr:'هذا من نتائج الانقسام الخيطي الذي يحافظ على عدد الصبغيات.',whyFr:'C’est un résultat de la mitose, qui conserve le nombre de chromosomes.'},
- {type:'meiosis',ar:'يتضمن انقسامين متتاليين بعد تضاعف المادة الوراثية مرة واحدة.',fr:'Comporte deux divisions successives après une seule réplication de l’ADN.',whyAr:'يمر الانقسام المنصف الأول ثم الثاني دون تضاعف جديد للـADN بينهما.',whyFr:'La méiose comprend une première puis une deuxième division, sans nouvelle réplication de l’ADN entre les deux.'},
- {type:'mitosis',ar:'يساهم في نمو الكائن الحي وتجديد بعض خلاياه.',fr:'Contribue à la croissance de l’organisme et au renouvellement de certaines cellules.',whyAr:'تسمح الانقسامات الخيطية بزيادة عدد الخلايا وتجديدها.',whyFr:'Les mitoses permettent d’augmenter le nombre de cellules et d’en renouveler certaines.'},
- {type:'meiosis',ar:'يخفض عدد الصبغيات إلى النصف، وينتج خلايا أحادية الصيغة الصبغية.',fr:'Réduit de moitié le nombre de chromosomes et produit des cellules haploïdes.',whyAr:'يساهم ذلك في الحفاظ على عدد الصبغيات بعد الإخصاب في دورات التكاثر الجنسي.',whyFr:'Cela contribue au maintien du nombre de chromosomes après la fécondation dans les cycles sexués.'},
- {type:'meiosis',ar:'يحدث اقتران الصبغيات المتماثلة والعبور خلال الطور التمهيدي الأول.',fr:'L’appariement des chromosomes homologues et le crossing-over ont lieu en prophase I.',whyAr:'هذه أحداث مميزة للانقسام المنصف الأول وتساهم في التنوع الوراثي.',whyFr:'Ces événements caractéristiques de la méiose I contribuent à la diversité génétique.'},
- {type:'mitosis',ar:'تنفصل الكروماتيدات الشقيقة خلال مرحلة واحدة من الانقسام.',fr:'Les chromatides sœurs se séparent au cours d’une seule division.',whyAr:'في الانقسام الخيطي تنفصل الكروماتيدات الشقيقة خلال الانقسام نفسه.',whyFr:'En mitose, les chromatides sœurs se séparent au cours de cette division unique.'}
+ {type:'mitosis',ar:'ينتج غالباً خليتين بنتين لهما العدد نفسه من الصبغيات كالخلية الأم.',fr:'Produit généralement deux cellules filles ayant le même nombre de chromosomes que la cellule mère.',en:'Usually produces two daughter cells with the same chromosome number as the parent cell.',whyAr:'هذا من نتائج الانقسام الخيطي الذي يحافظ على عدد الصبغيات.',whyFr:'C’est un résultat de la mitose, qui conserve le nombre de chromosomes.',whyEn:'This is a typical outcome of mitosis, which preserves chromosome number.'},
+ {type:'meiosis',ar:'يتضمن انقسامين متتاليين بعد تضاعف المادة الوراثية مرة واحدة.',fr:'Comporte deux divisions successives après une seule réplication de l’ADN.',en:'Includes two successive divisions after a single round of DNA replication.',whyAr:'يمر الانقسام المنصف الأول ثم الثاني دون تضاعف جديد للـADN بينهما.',whyFr:'La méiose comprend une première puis une deuxième division, sans nouvelle réplication de l’ADN entre les deux.',whyEn:'Meiosis I is followed by meiosis II without another round of DNA replication between them.'},
+ {type:'mitosis',ar:'يساهم في نمو الكائن الحي وتجديد بعض خلاياه.',fr:'Contribue à la croissance de l’organisme et au renouvellement de certaines cellules.',en:'Contributes to organismal growth and the renewal of some cells.',whyAr:'تسمح الانقسامات الخيطية بزيادة عدد الخلايا وتجديدها.',whyFr:'Les mitoses permettent d’augmenter le nombre de cellules et d’en renouveler certaines.',whyEn:'Mitosis increases cell number and replaces certain cells.'},
+ {type:'meiosis',ar:'يخفض عدد الصبغيات إلى النصف، وينتج خلايا أحادية الصيغة الصبغية.',fr:'Réduit de moitié le nombre de chromosomes et produit des cellules haploïdes.',en:'Halves the chromosome number and produces haploid cells.',whyAr:'يساهم ذلك في الحفاظ على عدد الصبغيات بعد الإخصاب في دورات التكاثر الجنسي.',whyFr:'Cela contribue au maintien du nombre de chromosomes après la fécondation dans les cycles sexués.',whyEn:'This helps restore the diploid chromosome number after fertilization in sexual life cycles.'},
+ {type:'meiosis',ar:'يحدث اقتران الصبغيات المتماثلة والعبور خلال الطور التمهيدي الأول.',fr:'L’appariement des chromosomes homologues et le crossing-over ont lieu en prophase I.',en:'Homologous chromosomes pair and crossing-over occurs during prophase I.',whyAr:'هذه أحداث مميزة للانقسام المنصف الأول وتساهم في التنوع الوراثي.',whyFr:'Ces événements caractéristiques de la méiose I contribuent à la diversité génétique.',whyEn:'These meiosis I events contribute to genetic variation.'},
+ {type:'mitosis',ar:'تنفصل الكروماتيدات الشقيقة خلال مرحلة واحدة من الانقسام.',fr:'Les chromatides sœurs se séparent au cours d’une seule division.',en:'Sister chromatids separate during the single division.',whyAr:'في الانقسام الخيطي تنفصل الكروماتيدات الشقيقة خلال الانقسام نفسه.',whyFr:'En mitose, les chromatides sœurs se séparent au cours de cette division unique.',whyEn:'In mitosis, sister chromatids separate during the one cell division.'}
 ];
 let meiosisStep=0;
 function renderMeiosisCompare(){
@@ -986,26 +994,26 @@ function renderMeiosisCompare(){
   const card=document.createElement('article');card.className='gs-meiosis-question';
   const prompt=document.createElement('p');prompt.textContent=(index+1)+'. '+item[lang];card.appendChild(prompt);
   const actions=document.createElement('div');actions.className='gs-meiosis-options';
-  [['mitosis',lang==='ar'?'الانقسام الخيطي':'Mitose'],['meiosis',lang==='ar'?'الانقسام المنصف':'Méiose']].forEach(([value,label])=>{
+  [['mitosis',lang==='ar'?'الانقسام الخيطي':lang==='fr'?'Mitose':'Mitosis'],['meiosis',lang==='ar'?'الانقسام المنصف':lang==='fr'?'Méiose':'Meiosis']].forEach(([value,label])=>{
    const button=document.createElement('button');button.type='button';button.textContent=label;button.dataset.meiosisIndex=String(index);button.dataset.meiosisType=value;
    button.disabled=index<meiosisStep; if(index<meiosisStep&&value===item.type)button.classList.add('is-correct');
    actions.appendChild(button);
   });
   card.appendChild(actions);
-  if(index<meiosisStep){const explanation=document.createElement('small');explanation.textContent=item[lang==='ar'?'whyAr':'whyFr'];card.appendChild(explanation);}
+  if(index<meiosisStep){const explanation=document.createElement('small');explanation.textContent=item[lang==='ar'?'whyAr':lang==='fr'?'whyFr':'whyEn'];card.appendChild(explanation);}
   list.appendChild(card);
  });
- progress.textContent=lang==='ar'?'الخصائص الصحيحة: '+meiosisStep+' / '+meiosisItems.length:'Caractéristiques correctes : '+meiosisStep+' / '+meiosisItems.length;
+ progress.textContent=lang==='ar'?'الخصائص الصحيحة: '+meiosisStep+' / '+meiosisItems.length:lang==='fr'?'Caractéristiques correctes : '+meiosisStep+' / '+meiosisItems.length:'Correctly classified: '+meiosisStep+' / '+meiosisItems.length;
  bar.style.width=(meiosisStep/meiosisItems.length*100)+'%';
- if(meiosisStep===meiosisItems.length)feedback.textContent=lang==='ar'?'أحسنت! أكملت المقارنة بنجاح. تذكّر الفرق بين انقسام واحد وانقسامين متتاليين.':'Bravo ! Vous avez terminé la comparaison. Retenez la différence entre une division et deux divisions successives.';
- else feedback.textContent=lang==='ar'?'صنّف الخاصية رقم '+(meiosisStep+1)+' من أصل '+meiosisItems.length+'.':'Classez la caractéristique '+(meiosisStep+1)+' sur '+meiosisItems.length+'.';
+ if(meiosisStep===meiosisItems.length)feedback.textContent=lang==='ar'?'أحسنت! أكملت المقارنة بنجاح. تذكّر الفرق بين انقسام واحد وانقسامين متتاليين.':lang==='fr'?'Bravo ! Vous avez terminé la comparaison. Retenez la différence entre une division et deux divisions successives.':'Well done! You completed the comparison. Remember the difference between one division and two successive divisions.';
+ else feedback.textContent=lang==='ar'?'صنّف الخاصية رقم '+(meiosisStep+1)+' من أصل '+meiosisItems.length+'.':lang==='fr'?'Classez la caractéristique '+(meiosisStep+1)+' sur '+meiosisItems.length+'.':'Classify feature '+(meiosisStep+1)+' of '+meiosisItems.length+'.';
 }
 $('meiosis-question-list')?.addEventListener('click',event=>{
  const button=event.target.closest('[data-meiosis-index]');if(!button)return;
  const index=Number(button.dataset.meiosisIndex);if(index!==meiosisStep)return;
  const item=meiosisItems[index];
  if(button.dataset.meiosisType!==item.type){
-  $('meiosis-feedback').textContent=lang==='ar'?'حاول مجدداً. فكّر في عدد الانقسامات والنتيجة على عدد الصبغيات.':'Réessayez. Pensez au nombre de divisions et à leur effet sur le nombre de chromosomes.';
+  $('meiosis-feedback').textContent=lang==='ar'?'حاول مجدداً. فكّر في عدد الانقسامات والنتيجة على عدد الصبغيات.':lang==='fr'?'Réessayez. Pensez au nombre de divisions et à leur effet sur le nombre de chromosomes.':'Try again. Think about the number of divisions and their effect on chromosome number.';
   button.classList.add('is-wrong');return;
  }
  meiosisStep++;renderMeiosisCompare();
@@ -1278,6 +1286,7 @@ $('digestive-next').addEventListener('click',()=>{
 $('digestive-reset').addEventListener('click',()=>{digestiveIndex=0;digestiveScore=0;digestiveAnswered=false;renderDigestiveLab();});
 renderDigestiveLab();
 
+// Render the saved language only after every activity state and dataset has initialized.
 setLang(['ar','fr','en'].includes(lang)?lang:'ar',false);
 loadCommonsPhotos();
 })();
