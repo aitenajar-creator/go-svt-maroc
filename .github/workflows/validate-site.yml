@@ -61,6 +61,8 @@ jobs:
         run: python3 -m unittest discover -s tests -p 'test_manual_education_update_urls.py' -v
       - name: Test committed-secret rejection safeguards
         run: python3 -m unittest discover -s tests -p 'test_secrets_check.py' -v
+      - name: Test CDN pinning and SRI guard safeguards
+        run: python3 -m unittest discover -s tests -p 'test_check_site_cdn_guard.py' -v
 
       - name: Verify RLS coverage in database migrations
         run: python3 scripts/check-migration-rls.py
