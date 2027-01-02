@@ -13,15 +13,14 @@ from site_files import site_files
 FLOATING_CDN_RE = re.compile(r"cdn\.jsdelivr\.net/npm/\S+?@(\d+)(?!\.\d+\.\d+)")
 SRI_TOKEN_RE = re.compile(r"sha(256|384|512)-[A-Za-z0-9+/]+={0,2}")
 
-# Deployed application pages carrying the strict wave-3 policy.
-# This set mirrors CSP_PAGES in tests/browser/csp.spec.cjs (a unit
-# test keeps the two in sync). Content pages generated at build time
-# by _tools generators / Jekyll README conversion (~145 pages) are
-# deployed without CSP today and are inventoried as a follow-up
-# wave — except _tools/build_seo.py output under svt/, enforced
-# below by prefix (its shared head() template carries the strict
-# meta; Jekyll-converted pages still await the primer-layout
-# override wave).
+# Application pages carrying the strict wave-3 policy; this set
+# mirrors CSP_PAGES in tests/browser/csp.spec.cjs (a unit test
+# keeps the two in sync) and is what source scans enforce.
+# Built scans enforce the same rules on EVERY deployed page in
+# _site: application pages, build_seo.py output under svt/
+# (CSP_GENERATED_PREFIXES), and Jekyll-converted pages whose
+# strict meta comes from the site-local _layouts/default.html
+# override of the primer theme (CSP wave 4b).
 CSP_APP_PAGES = frozenset({
     "admin.html",
     "chat.html",
@@ -215,23 +214,25 @@ def check(root, built=False):
             if "cdn.jsdelivr.net" in text and "integrity" not in text:
                 failures.append(f"{path.relative_to(root)}: jsDelivr loader without SRI integrity")
     for page in (path for path in files if path.suffix == ".html"):
+        if page.relative_to(root).parts[0] == "_layouts":
+            continue  # Liquid templates; their assets resolve via the theme at build time
         parser = PageParser()
         page_text = page.read_text(encoding="utf-8")
         parser.feed(page_text)
-        # The CSP meta legitimately names jsDelivr as an allowed source;
-        # it is a policy declaration, not a script load, so exclude it.
-        scan_text = re.sub(
-            r'<meta[^>]*http-equiv\s*=\s*["\']Content-Security-Policy["\'][^>]*>',
-            "", page_text, flags=re.I,
-        )
-        if FLOATING_CDN_RE.search(scan_text):
-            failures.append(f"{page.relative_to(root)}: floating CDN version; pin exact x.y.z jsDelivr URLs")
-        if "cdn.jsdelivr.net" in scan_text and "integrity" not in scan_text:
-            failures.append(f"{page.relative_to(root)}: jsDelivr loader without SRI integrity")
+        # jsDelivr pinning is enforced on parsed script URLs below,
+        # not raw text: documentation pages legitimately mention the
+        # CDN in prose (and name it in their CSP meta), which a text
+        # scan cannot tell apart from an actual loader.
         for tag, attr in parser.inline_handlers:
             failures.append(f"{page.relative_to(root)}: inline event handler <{tag} {attr}=...>; use addEventListener")
         rel = page.relative_to(root).as_posix()
-        if rel in CSP_APP_PAGES or rel.startswith(CSP_GENERATED_PREFIXES):
+        # Built scans enforce the lock-in on every deployed page (the
+        # exact artifact that ships); source scans enforce it on the
+        # application set and generated svt/ pages. The Google
+        # verification file must stay byte-exact and is exempt.
+        if rel != "googlea1bf7f405b31cf81.html" and (
+            built or rel in CSP_APP_PAGES or rel.startswith(CSP_GENERATED_PREFIXES)
+        ):
             for kind, code in parser.inline:
                 if code.strip():
                     failures.append(f"{page.relative_to(root)}: executable inline script (type={kind or 'classic'}); extract it to a same-origin file")
@@ -245,6 +246,8 @@ def check(root, built=False):
                             if bad in tokens:
                                 failures.append(f"{page.relative_to(root)}: CSP script-src must not allow {bad}")
         for src, integrity, crossorigin in parser.external_scripts:
+            if FLOATING_CDN_RE.search(src):
+                failures.append(f"{page.relative_to(root)}: floating CDN version; pin exact x.y.z jsDelivr URLs")
             tokens = integrity.split()
             if not tokens or any(SRI_TOKEN_RE.fullmatch(token) is None for token in tokens):
                 failures.append(f"{page.relative_to(root)}: external script without valid SRI integrity: {src}")
