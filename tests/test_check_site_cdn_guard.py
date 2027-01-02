@@ -3,8 +3,10 @@
 import importlib.util
 import sys
 import tempfile
+import re
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -41,7 +43,10 @@ class CdnGuardTests(unittest.TestCase):
     def failures(self, **kwargs):
         tmp, root = build_tree(**kwargs)
         self.addCleanup(tmp.cleanup)
-        return CHECK_SITE.check(root)
+        # The fixture page (page.html) stands in for an application
+        # page; index.html is already in the real set.
+        with patch.object(CHECK_SITE, "CSP_APP_PAGES", CHECK_SITE.CSP_APP_PAGES | {"page.html"}):
+            return CHECK_SITE.check(root)
 
     def test_clean_tree_passes(self):
         self.assertEqual(self.failures(app_js="const x = 1;\n"), [])
@@ -134,6 +139,13 @@ class CdnGuardTests(unittest.TestCase):
             page_relpath="googlea1bf7f405b31cf81.html",
         )
         self.assertEqual(failures, [])
+
+    def test_app_page_set_matches_browser_gate(self):
+        spec = (ROOT / "tests" / "browser" / "csp.spec.cjs").read_text(encoding="utf-8")
+        match = re.search(r"const CSP_PAGES = \[(.*?)\];", spec, re.S)
+        self.assertIsNotNone(match)
+        listed = set(re.findall(r"'([^']+\.html)'", match.group(1)))
+        self.assertEqual(listed, set(CHECK_SITE.CSP_APP_PAGES))
 
 
 if __name__ == "__main__":
