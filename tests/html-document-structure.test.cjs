@@ -8,7 +8,7 @@ const path = require('node:path');
 const ROOT = path.resolve(__dirname, '..');
 const EXCLUDED_DIRS = new Set([
   '.git', 'node_modules', 'design-upgrade-v2', 'test-results',
-  'playwright-report', '_site', '.jekyll-cache'
+  'playwright-report', '_site', '.jekyll-cache', '_layouts'
 ]);
 
 function collectHtmlDocuments(directory) {

@@ -3,6 +3,7 @@
 import importlib.util
 import sys
 import tempfile
+import json
 import re
 import unittest
 from pathlib import Path
@@ -25,7 +26,7 @@ INDEX = """<!doctype html>
 """
 
 
-def build_tree(extra_index="", app_js="", page_html="", page_relpath="page.html"):
+def build_tree(extra_index="", app_js="", page_html="", page_relpath="page.html", built_files=False):
     tmp = tempfile.TemporaryDirectory()
     root = Path(tmp.name)
     (root / "index.html").write_text(INDEX.format(extra=extra_index), encoding="utf-8")
@@ -36,17 +37,21 @@ def build_tree(extra_index="", app_js="", page_html="", page_relpath="page.html"
         target = root / page_relpath
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(page_html, encoding="utf-8")
+    if built_files:
+        (root / "sitemap.xml").write_text('<?xml version="1.0"?><urlset></urlset>', encoding="utf-8")
+        (root / "manifest.json").write_text(
+            json.dumps({"tree": {}, "excluded_from_public_manifest": ["fiches"]}), encoding="utf-8")
     return tmp, root
 
 
 class CdnGuardTests(unittest.TestCase):
-    def failures(self, **kwargs):
-        tmp, root = build_tree(**kwargs)
+    def failures(self, built=False, **kwargs):
+        tmp, root = build_tree(built_files=built, **kwargs)
         self.addCleanup(tmp.cleanup)
         # The fixture page (page.html) stands in for an application
         # page; index.html is already in the real set.
         with patch.object(CHECK_SITE, "CSP_APP_PAGES", CHECK_SITE.CSP_APP_PAGES | {"page.html"}):
-            return CHECK_SITE.check(root)
+            return CHECK_SITE.check(root, built=built)
 
     def test_clean_tree_passes(self):
         self.assertEqual(self.failures(app_js="const x = 1;\n"), [])
@@ -154,6 +159,45 @@ class CdnGuardTests(unittest.TestCase):
         )
         self.assertTrue(any("executable inline script" in f for f in failures), failures)
         self.assertTrue(any("exactly one Content-Security-Policy meta" in f for f in failures), failures)
+
+    def test_built_scan_enforces_converted_pages(self):
+        failures = self.failures(
+            built=True,
+            page_html="<script>var x = 1;</script>",
+            page_relpath="docs/example/index.html",
+        )
+        self.assertTrue(any("executable inline script" in f for f in failures), failures)
+        self.assertTrue(any("exactly one Content-Security-Policy meta" in f for f in failures), failures)
+
+    def test_built_scan_allows_compliant_converted_page(self):
+        failures = self.failures(
+            built=True,
+            page_html=(
+                '<meta http-equiv="Content-Security-Policy" content="script-src \'self\'">'
+                '<script src="/app.js"></script>'
+            ),
+            page_relpath="docs/example/index.html",
+        )
+        self.assertEqual(failures, [])
+
+    def test_markdown_sources_have_no_raw_inline_scripts(self):
+        excluded = {"design-upgrade-v2", "node_modules", "_tools", "tests",
+                    "scripts", "supabase", "documents", "fiches", ".git"}
+        offenders = []
+        for md in sorted(ROOT.rglob("*.md")):
+            if excluded.intersection(md.relative_to(ROOT).parts):
+                continue
+            in_fence = False
+            for line in md.read_text(encoding="utf-8", errors="replace").splitlines():
+                if line.lstrip().startswith("```"):
+                    in_fence = not in_fence
+                    continue
+                if in_fence:
+                    continue
+                if re.search(r"<script[\s>]", re.sub(r"`[^`]*`", "", line), re.I):
+                    offenders.append(str(md.relative_to(ROOT)))
+                    break
+        self.assertEqual(offenders, [])
 
 
 if __name__ == "__main__":
