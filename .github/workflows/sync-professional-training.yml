@@ -39,7 +39,8 @@ jobs:
             <script src="../training-auth-pending.js"></script>
             <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
             <script src="../supabase-config.js?v=20261206-private-training"></script>
-            <script defer src="../training-access.js?v=20261210-private-training-language-v10"></script>
+            <script src="../language-system.js?v=20261210-english-dictionary-v14"></script>
+            <script defer src="../training-access.js?v=20270102-private-training-dom-restore-v11"></script>
           </head>
           <body><main style="max-width:680px;margin:10vh auto;padding:28px;text-align:center">فضاء المراجعة المهنية — يلزم تسجيل الدخول.</main></body>
           </html>
