@@ -11,7 +11,7 @@
 <section id="login" class="login"><h2 style="font-size:16px;margin:0">تسجيل الدخول</h2><p class="muted">استعمل حساب ولي الأمر المرتبط بالمؤسسة.</p><form id="form"><label class="field"><span>البريد الإلكتروني</span><input id="email" type="email" autocomplete="username" required></label><label class="field"><span>كلمة المرور</span><input id="password" type="password" autocomplete="current-password" required></label><button class="primary">دخول</button></form><p id="login-status" class="status"></p></section>
 <section id="content" class="section hidden"><h2 id="hello">أبنائي</h2><p class="muted">لا تظهر إلا الروابط النشطة التي تحققت منها المؤسسة.</p><div id="children"><div class="empty">جارٍ تحميل البيانات...</div></div><div id="notice"></div><p id="status" class="status"></p></section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/supabase-config.js?v=20261125-review1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script><script src="/supabase-config.js?v=20261125-review1"></script>
 <script>
 (()=>{'use strict';const $=id=>document.getElementById(id),db=window.supabaseClient;let user=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

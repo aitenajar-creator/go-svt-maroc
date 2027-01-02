@@ -75,7 +75,7 @@ window.addEventListener('error',event=>showChatBootError(event.message||'تعذ�
 window.addEventListener('unhandledrejection',event=>showChatBootError(event.reason?.message||String(event.reason||'فشل طلب غير متوقع')));
 })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/supabase-config.js?v=20261125-review1"></script><script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script><script src="/language-system.js?v=20261224-unified-language-v1" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script><script src="/supabase-config.js?v=20261125-review1"></script><script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js" integrity="sha384-UlHjK3F7TCQCEUpnoa1ohMbP2oaWB3Aypv4gMo511vaZ86uUZ0Zv7UzZ0J1zRUT1" crossorigin="anonymous"></script><script src="/language-system.js?v=20261224-unified-language-v1" defer></script>
 <script>
 (()=>{'use strict';const $=id=>document.getElementById(id),db=window.supabaseClient;let user=null,sessionEpoch=0,sendingMessage=false,active=null,activeGroup=null,channel=null,channelSubscribed=false,threadLoadToken=0,conversations=[],groups=[],searchTerm='',typingStopTimer=null,remoteTypingTimer=null,lastTypingAt=0,remoteTyping=false,currentMessageRows=[],messageSearch='',contactsMode=false,availableContacts=[],hasOlderMessages=false,loadingOlderMessages=false,currentReadIds=new Set();
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

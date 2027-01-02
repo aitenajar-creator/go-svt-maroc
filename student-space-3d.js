@@ -21,6 +21,7 @@ if(threeLoadPromise)return threeLoadPromise;
 threeLoadPromise=new Promise((resolve,reject)=>{
 const script=document.createElement('script');
 script.src='https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js';
+script.integrity='sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O';
 script.crossOrigin='anonymous';
 script.async=true;
 script.onload=()=>window.THREE?resolve(window.THREE):reject(new Error('Three.js loaded without exposing THREE'));
