@@ -2,7 +2,18 @@ const {test,expect}=require('@playwright/test');
 const {source,between}=require('../helpers.cjs');
 
 test('all 151 submissions remain reachable and pending filtering runs before paging',async({page})=>{
-  await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+  const classroom=source('teacher-classroom.js');
+  const code='const client=window.fixtureClient;const tr=(ar,fr)=>fr;const esc=value=>String(value);\n'+
+    between(classroom,'  let submissionPageLoader = null;','  async function loadTeacherExtras')+
+    between(classroom,'  function applySubmissionFilters(){','  function applyRosterFilters(){');
+  // offline.html carries a strict CSP (Wave 1): inline injection via
+  // addScriptTag({content}) is blocked, so serve the extracted code as a
+  // same-origin script ('self' is allowed by the policy) through routing.
+  await page.route('**/*',route=>{
+    const url=new URL(route.request().url());
+    if(url.pathname==='/pagination-inject.js')return route.fulfill({contentType:'application/javascript',body:code});
+    return url.origin==='http://127.0.0.1:8765'?route.continue():route.abort();
+  });
   await page.goto('/offline.html');
   await page.evaluate(()=>{
     document.body.innerHTML='<div id="fixture-submissions"></div>';
@@ -16,11 +27,7 @@ test('all 151 submissions remain reachable and pending filtering runs before pag
       }};return q;
     }};
   });
-  const classroom=source('teacher-classroom.js');
-  const code='const client=window.fixtureClient;const tr=(ar,fr)=>fr;const esc=value=>String(value);\n'+
-    between(classroom,'  let submissionPageLoader = null;','  async function loadTeacherExtras')+
-    between(classroom,'  function applySubmissionFilters(){','  function applyRosterFilters(){');
-  await page.addScriptTag({content:code});
+  await page.addScriptTag({url:'http://127.0.0.1:8765/pagination-inject.js'});
   await page.evaluate(()=>renderTeacherSubmissions(document.getElementById('fixture-submissions'),['class-1'],{id:'teacher'}));
   await expect(page.locator('[data-submission-card]')).toHaveCount(50);
   await page.locator('#gs-cl-submission-status').selectOption('pending');
