@@ -405,6 +405,23 @@ def e(s):
     return html.escape(str(s), quote=True)
 
 
+# Strict CSP for every generated page (CSP wave 4a): the templates
+# emit no executable inline scripts and no external scripts; the
+# only external loads are Google Fonts (CSS + font files) and the
+# same-origin language runtime injected at build time. The inline
+# <style> block keeps style-src 'unsafe-inline' until the shared
+# CSS is extracted to a file.
+SEO_CSP = (
+    "default-src 'self'; script-src 'self'; "
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+    "font-src 'self' data: https://fonts.gstatic.com; "
+    "img-src 'self' data: blob:; connect-src 'self'; "
+    "worker-src 'self' blob:; media-src 'self' blob: data:; "
+    "object-src 'none'; base-uri 'self'; form-action 'self'; "
+    "frame-src 'none'; manifest-src 'self'"
+)
+
+
 def head(title, desc, canonical, lang, alternates=None, robots="index,follow,max-image-preview:large", jsonld=None):
     alt = ""
     if alternates and len(alternates) > 1:
@@ -419,6 +436,7 @@ def head(title, desc, canonical, lang, alternates=None, robots="index,follow,max
 <html lang="{lang}" dir="{'rtl' if lang == 'ar' else 'ltr'}">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="{SEO_CSP}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">

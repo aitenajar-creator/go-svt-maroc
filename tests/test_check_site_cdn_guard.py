@@ -126,10 +126,10 @@ class CdnGuardTests(unittest.TestCase):
         ))
         self.assertEqual(failures, [])
 
-    def test_generated_content_page_outside_app_scope_is_not_enforced(self):
+    def test_jekyll_converted_page_outside_app_scope_is_not_enforced(self):
         failures = self.failures(
             page_html="<script>var x = 1;</script>",
-            page_relpath="svt/quiz/index.html",
+            page_relpath="exercices/arabe/index.html",
         )
         self.assertEqual(failures, [])
 
@@ -146,6 +146,14 @@ class CdnGuardTests(unittest.TestCase):
         self.assertIsNotNone(match)
         listed = set(re.findall(r"'([^']+\.html)'", match.group(1)))
         self.assertEqual(listed, set(CHECK_SITE.CSP_APP_PAGES))
+
+    def test_generated_svt_page_is_enforced_by_prefix(self):
+        failures = self.failures(
+            page_html="<script>var x = 1;</script>",
+            page_relpath="svt/quiz/index.html",
+        )
+        self.assertTrue(any("executable inline script" in f for f in failures), failures)
+        self.assertTrue(any("exactly one Content-Security-Policy meta" in f for f in failures), failures)
 
 
 if __name__ == "__main__":
