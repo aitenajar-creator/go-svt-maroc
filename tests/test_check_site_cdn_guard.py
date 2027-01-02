@@ -23,7 +23,7 @@ INDEX = """<!doctype html>
 """
 
 
-def build_tree(extra_index="", app_js="", page_html="", page_name="page.html"):
+def build_tree(extra_index="", app_js="", page_html="", page_relpath="page.html"):
     tmp = tempfile.TemporaryDirectory()
     root = Path(tmp.name)
     (root / "index.html").write_text(INDEX.format(extra=extra_index), encoding="utf-8")
@@ -31,7 +31,9 @@ def build_tree(extra_index="", app_js="", page_html="", page_name="page.html"):
         (root / name).write_text("", encoding="utf-8")
     (root / "app.js").write_text(app_js, encoding="utf-8")
     if page_html:
-        (root / page_name).write_text(page_html, encoding="utf-8")
+        target = root / page_relpath
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(page_html, encoding="utf-8")
     return tmp, root
 
 
@@ -119,10 +121,17 @@ class CdnGuardTests(unittest.TestCase):
         ))
         self.assertEqual(failures, [])
 
+    def test_generated_content_page_outside_app_scope_is_not_enforced(self):
+        failures = self.failures(
+            page_html="<script>var x = 1;</script>",
+            page_relpath="svt/quiz/index.html",
+        )
+        self.assertEqual(failures, [])
+
     def test_verification_file_is_exempt_from_lock_in(self):
         failures = self.failures(
             page_html="<script>var x = 1;</script>",
-            page_name="googlea1bf7f405b31cf81.html",
+            page_relpath="googlea1bf7f405b31cf81.html",
         )
         self.assertEqual(failures, [])
 

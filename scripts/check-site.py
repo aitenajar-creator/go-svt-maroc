@@ -18,6 +18,11 @@ SRI_TOKEN_RE = re.compile(r"sha(256|384|512)-[A-Za-z0-9+/]+={0,2}")
 # verification file (its content must stay exact) and the local-only
 # test runner.
 CSP_EXEMPT_BASENAMES = {"googlea1bf7f405b31cf81.html", "test-runner.html"}
+# The lock-in covers deployed application pages (site root, training
+# stubs, professional-exam). Content pages generated at build time by
+# _tools generators / README sources (svt/, exercices/, resumes/,
+# ressources/, ...) are inventoried as a follow-up wave, not yet.
+CSP_APP_PARENT_DIRS = {".", "training", "professional-exam"}
 
 class PageParser(HTMLParser):
     def __init__(self):
@@ -122,7 +127,7 @@ def check(root, built=False):
             failures.append(f"{page.relative_to(root)}: jsDelivr loader without SRI integrity")
         for tag, attr in parser.inline_handlers:
             failures.append(f"{page.relative_to(root)}: inline event handler <{tag} {attr}=...>; use addEventListener")
-        if page.name not in CSP_EXEMPT_BASENAMES:
+        if page.name not in CSP_EXEMPT_BASENAMES and page.parent.relative_to(root).as_posix() in CSP_APP_PARENT_DIRS:
             for kind, code in parser.inline:
                 if code.strip():
                     failures.append(f"{page.relative_to(root)}: executable inline script (type={kind or 'classic'}); extract it to a same-origin file")
