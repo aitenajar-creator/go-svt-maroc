@@ -4,7 +4,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
-const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+const read = file => {
+  let text = fs.readFileSync(path.join(root, file), 'utf8');
+  if (file === 'mobile-app.html') text += '\n<script>' + fs.readFileSync(path.join(root, 'mobile-app-inline.js'), 'utf8') + '</script>';
+  return text;
+};
 
 test('unified app routes school administrators to a standalone, role-scoped direction workspace', () => {
   const app = read('mobile-app.html');

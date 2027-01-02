@@ -5,7 +5,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const html = fs.readFileSync(path.resolve(__dirname, '..', 'mobile-app.html'), 'utf8');
+const html = fs.readFileSync(path.resolve(__dirname, '..', 'mobile-app.html'), 'utf8')
+  + '<script>' + fs.readFileSync(path.resolve(__dirname, '..', 'mobile-app-inline.js'), 'utf8') + '</script>';
 
 test('profile-only school roles resolve to the same workspace as school memberships', () => {
   const mappings = [

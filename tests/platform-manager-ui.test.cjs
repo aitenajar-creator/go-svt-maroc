@@ -8,6 +8,8 @@ const html = fs.readFileSync(path.join(root, 'platform-management.html'), 'utf8'
 const js = fs.readFileSync(path.join(root, 'platform-management.js'), 'utf8');
 const migration = fs.readFileSync(path.join(root, 'supabase/migrations/20261223214407_platform_manager_governance.sql'), 'utf8');
 const languageSystem = fs.readFileSync(path.join(root, 'language-system.js'), 'utf8');
+const INLINE_PAGES = { 'mobile-app.html': ['mobile-app-inline.js'], 'platform-messages.html': ['platform-messages-inline.js'] };
+const pageCode = name => { let t = fs.readFileSync(path.join(root, name), 'utf8'); for (const f of INLINE_PAGES[name] || []) t += '\n<script>' + fs.readFileSync(path.join(root, f), 'utf8') + '</script>'; return t; };
 
 test('platform command centre uses the site-wide Arabic, French and English language system', () => {
   assert.match(html, /language-system\.js/);
@@ -42,7 +44,7 @@ test('manager administration is owner-only and the interface does not grant clie
 });
 
 test('mobile app shows the platform command centre entry only after a permission RPC authorizes the account', () => {
-  const mobile = fs.readFileSync(path.join(root, 'mobile-app.html'), 'utf8');
+  const mobile = pageCode('mobile-app.html');
   assert.match(mobile, /async function loadPlatformManagementEntry\(user\)/);
   assert.match(mobile, /gosvt_platform_my_permissions/);
   assert.match(mobile, /currentProfile\?\.role/);
@@ -152,7 +154,7 @@ test('announcement archive is permission-gated, paginated, multilingual and aggr
 
 
 test('private manager messaging is linked from the permission-gated communications centre', () => {
-  const page = fs.readFileSync(path.join(root, 'platform-messages.html'), 'utf8');
+  const page = pageCode('platform-messages.html');
   assert.match(html, /href="\/platform-messages\.html"/);
   assert.match(page, /language-system\.js/);
   assert.match(page, /data-lang-ar=/);
@@ -179,7 +181,7 @@ test('private messaging SQL isolates recipients and restricts every data operati
 
 
 test('signed-in mobile app provides a direct path to private platform management messaging', () => {
-  const mobile = fs.readFileSync(path.join(root, 'mobile-app.html'), 'utf8');
+  const mobile = pageCode('mobile-app.html');
   assert.match(mobile, /platform-messages-entry/);
   assert.match(mobile, /link\.href='\/platform-messages\.html'/);
   assert.match(mobile, /permissions\.includes\('communications\.send'\)/);
@@ -188,7 +190,7 @@ test('signed-in mobile app provides a direct path to private platform management
 
 
 test('platform messaging opens only a thread already returned by the authenticated inbox RPC',()=>{
- const page=fs.readFileSync(path.join(root,'platform-messages.html'),'utf8');
+ const page=pageCode('platform-messages.html');
  assert.match(page,/new URLSearchParams\(window\.location\.search\)\.get\('thread'\)/);
  assert.match(page,/threads\.some\(t=>t\.thread_id===requestedThread\)/);
  assert.match(page,/gosvt_platform_contact_list_messages/);

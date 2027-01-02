@@ -46,7 +46,9 @@ test('education updates page skip link moves keyboard focus to its main region',
 });
 
 test('professional exam skip link follows the visible authentication state', () => {
-  const source = fs.readFileSync(path.join(ROOT, 'professional-exam', 'index.html'), 'utf8');
+  const source = fs.readFileSync(path.join(ROOT, 'professional-exam', 'index.html'), 'utf8')
+    + '<script>' + fs.readFileSync(path.join(ROOT, 'professional-exam', 'index-inline-1.js'), 'utf8') + '</script>'
+    + '<script>' + fs.readFileSync(path.join(ROOT, 'professional-exam', 'index-inline-2.js'), 'utf8') + '</script>';
   assert.ok(source.includes('<a class="a11y-skip-link" href="#pexam-auth-title">'), 'initial skip link must target the visible authentication heading');
   assert.match(source, /<h1[^>]*id=["']pexam-auth-title["'][^>]*tabindex=["']-1["']/i, 'authentication heading must accept programmatic focus');
   assert.match(source, /<main[^>]*id=["']overview["'][^>]*tabindex=["']-1["']/i, 'authenticated main region must accept programmatic focus');
@@ -55,7 +57,9 @@ test('professional exam skip link follows the visible authentication state', () 
 });
 
 test('professional exam login and registration controls use button-group semantics', () => {
-  const source = fs.readFileSync(path.join(ROOT, 'professional-exam', 'index.html'), 'utf8');
+  const source = fs.readFileSync(path.join(ROOT, 'professional-exam', 'index.html'), 'utf8')
+    + '<script>' + fs.readFileSync(path.join(ROOT, 'professional-exam', 'index-inline-1.js'), 'utf8') + '</script>'
+    + '<script>' + fs.readFileSync(path.join(ROOT, 'professional-exam', 'index-inline-2.js'), 'utf8') + '</script>';
   assert.match(source, /class=["']pexam-auth-tabs["'] role=["']group["']/, 'login/register controls are a button group, not a tablist');
   assert.doesNotMatch(source, /role=["']tablist["']|aria-selected=/, 'the page must not expose incomplete tab semantics');
   assert.ok(source.includes("button.setAttribute('aria-pressed',String(active))"), 'pressed state must follow the selected authentication view');

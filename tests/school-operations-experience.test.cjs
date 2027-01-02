@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
-const read=file=>fs.readFileSync(path.join(root,file),'utf8');
+const read=file=>{let text=fs.readFileSync(path.join(root,file),'utf8');if(file==='chat.html')text+='\n<script>'+fs.readFileSync(path.join(root,'chat-inline-1.js'),'utf8')+'</script><script>'+fs.readFileSync(path.join(root,'chat-inline-2.js'),'utf8')+'</script>';return text;};
 
 test('school administration, teacher workspace and messaging share one responsive operations design',()=>{
  const css=read('school-operations-experience.css');

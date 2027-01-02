@@ -1,0 +1,28 @@
+(()=>{'use strict';const $=id=>document.getElementById(id),db=window.supabaseClient;let user=null;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const say=(id,s)=>$(id).textContent=s||'';
+function renderChild(c){const a=c.attendance||[],present=a.filter(x=>x.attendance_status==='present').length,absent=a.filter(x=>x.attendance_status==='absent').length;const results=(c.scores||[]).slice(0,4).map(x=>'<div class="entry"><span>'+esc(x.title||'تقويم منشور')+'</span><span>'+esc(x.score)+' / '+esc(x.max_score)+'</span></div>').join('')||'<div class="empty">لا توجد نتائج منشورة حالياً.</div>';const home=(c.homework||[]).slice(0,4).map(x=>'<div class="entry"><span>'+esc(x.title)+'</span><span>'+esc(x.state||'منشور')+'</span></div>').join('')||'<div class="empty">لا توجد واجبات منشورة.</div>';return '<article class="child"><div class="child-head"><h3>'+esc(c.name||'التلميذ')+'</h3><span class="tag">'+esc(c.className||'القسم غير محدد')+'</span></div><div class="stats"><div class="stat"><strong>'+a.length+'</strong><small>سجلات الحضور</small></div><div class="stat"><strong>'+present+'</strong><small>حضور</small></div><div class="stat"><strong>'+absent+'</strong><small>غياب</small></div></div><div class="subhead">آخر النتائج المنشورة</div>'+results+'<div class="subhead">الواجبات المنشورة</div>'+home+'</article>';}
+async function load(){if(!db||!user)return;const {data:links,error}=await db.from('school_guardian_students').select('school_id,student_id,relationship,status,verified_at').eq('guardian_id',user.id).eq('status','active').not('verified_at','is',null);if(error)throw error;
+if(!links?.length){$('children').innerHTML='<div class="empty">لا يوجد تلميذ مرتبط بهذا الحساب بعلاقة ولاية مؤكدة بعد.</div>';$('notice').innerHTML='<div class="notice">لأسباب تتعلق بحماية بيانات القاصرين، لا يمكن إضافة الأبناء ذاتياً دون تحقق المؤسسة. يرجى التواصل مع إدارة المدرسة لإتمام الربط.</div>';return;}
+const ids=[...new Set(links.map(x=>x.student_id))],schoolIds=[...new Set(links.map(x=>x.school_id))];
+const [{data:profiles,error:pe},{data:roster,error:re}]=await Promise.all([db.from('profiles').select('id,display_name').in('id',ids),db.from('school_class_members').select('school_id,class_id,student_id,status').in('student_id',ids).in('school_id',schoolIds).eq('status','active')]);if(pe)throw pe;if(re)throw re;
+const classIds=[...new Set((roster||[]).map(x=>x.class_id))];
+const [{data:classes,error:ce},{data:schools,error:se}]=await Promise.all([db.from('school_classes').select('id,name,study_level,study_track').in('id',classIds.length?classIds:['00000000-0000-0000-0000-000000000000']),db.from('virtual_schools').select('id,name').in('id',schoolIds)]);if(ce)throw ce;if(se)throw se;
+const children=[];
+for(const link of links){const profile=(profiles||[]).find(x=>x.id===link.student_id),member=(roster||[]).find(x=>x.student_id===link.student_id&&x.school_id===link.school_id),cl=(classes||[]).find(x=>x.id===member?.class_id);
+const [{data:attendance,error:ae},{data:scores,error:se2},{data:assessments,error:xe},{data:homework,error:he},{data:submissions,error:sbe}]=await Promise.all([
+db.from('school_attendance_records').select('attendance_status,session_date').eq('school_id',link.school_id).eq('student_id',link.student_id).order('session_date',{ascending:false}).limit(20),
+db.from('school_assessment_scores').select('assessment_id,score,updated_at').eq('school_id',link.school_id).eq('student_id',link.student_id).order('updated_at',{ascending:false}).limit(10),
+db.from('school_assessments').select('id,title,max_score').eq('school_id',link.school_id).eq('class_id',member?.class_id||'00000000-0000-0000-0000-000000000000').eq('is_published',true),
+db.from('school_homework').select('id,title').eq('school_id',link.school_id).eq('class_id',member?.class_id||'00000000-0000-0000-0000-000000000000').eq('is_published',true).order('created_at',{ascending:false}).limit(10),
+db.from('school_homework_submissions').select('homework_id,status,score').eq('school_id',link.school_id).eq('student_id',link.student_id)
+]);if(ae)throw ae;if(se2)throw se2;if(xe)throw xe;if(he)throw he;if(sbe)throw sbe;
+const scoreRows=(scores||[]).map(s=>({...s,...(assessments||[]).find(a=>a.id===s.assessment_id)})).filter(s=>s.title);
+const homeworkRows=(homework||[]).map(h=>({...h,state:(submissions||[]).find(s=>s.homework_id===h.id)?.status||'لم يسلّم'}));
+children.push({name:profile?.display_name||'التلميذ',className:cl?.name||'القسم غير محدد',attendance:attendance||[],scores:scoreRows,homework:homeworkRows});}
+$('children').innerHTML=children.map(renderChild).join('');$('notice').innerHTML='';}
+async function session(u){user=u||null;if(!u){$('login').classList.remove('hidden');$('content').classList.add('hidden');$('logout').hidden=true;return;}$('login').classList.add('hidden');$('content').classList.remove('hidden');$('logout').hidden=false;const {data:p}=await db.from('profiles').select('display_name').eq('id',u.id).maybeSingle();$('hello').textContent='مرحباً، '+(p?.display_name||'ولي الأمر');await load();}
+$('form').addEventListener('submit',async e=>{e.preventDefault();try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await session(data.user);}catch(e){say('login-status',e.message||'تعذر تسجيل الدخول.');}});
+$('logout').addEventListener('click',async()=>{await db.auth.signOut();await session(null);});
+if(db)db.auth.getSession().then(({data,error})=>{if(error)throw error;return session(data.session?.user||null);}).catch(e=>say('login-status',e.message));else say('login-status','تعذر الاتصال بخدمة الحسابات.');
+})();
