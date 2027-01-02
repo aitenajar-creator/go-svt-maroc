@@ -351,6 +351,8 @@ function loadPdfJs() {
         pdfJsPromise = new Promise((resolve, reject) => {
             const script = document.createElement('script');
             script.src = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
+            script.integrity = 'sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e';
+            script.crossOrigin = 'anonymous';
             script.async = true;
             script.onload = () => {
                 if (!window.pdfjsLib) { reject(new Error('PDF.js unavailable')); return; }

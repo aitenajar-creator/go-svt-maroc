@@ -1034,7 +1034,9 @@
               // Load a pinned client-side converter. The uploaded document remains
               // isolated in a script-disabled iframe; only its DOM is read for rendering.
               const converter = previewTab.document.createElement('script');
-              converter.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+              converter.src = 'https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js';
+              converter.integrity = 'sha384-Yv5O+t3uE3hunW8uyrbpPW3iw6/5/Y7HitWJBLgqfMoA36NogMmy+8wWZMpn3HWc';
+              converter.crossOrigin = 'anonymous';
               converter.async = true;
               await new Promise((resolve, reject) => {
                 converter.onload = resolve;

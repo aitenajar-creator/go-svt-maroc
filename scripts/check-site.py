@@ -4,14 +4,20 @@ import argparse
 from html.parser import HTMLParser
 import json
 from pathlib import Path
+import re
 import subprocess
 from urllib.parse import unquote, urlsplit
 from site_files import site_files
+
+# Floating jsDelivr versions (@2, @latest) silently upgrade production code.
+FLOATING_CDN_RE = re.compile(r"cdn\.jsdelivr\.net/npm/\S+?@(\d+)(?!\.\d+\.\d+)")
+SRI_TOKEN_RE = re.compile(r"sha(256|384|512)-[A-Za-z0-9+/]+={0,2}")
 
 class PageParser(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=False)
         self.assets = []
+        self.external_scripts = []
         self.inline = []
         self.script = None
     def handle_starttag(self, tag, attrs):
@@ -19,6 +25,12 @@ class PageParser(HTMLParser):
         if tag == "script":
             if attrs.get("src"):
                 self.assets.append(("script", attrs["src"]))
+                if urlsplit(attrs["src"]).scheme in ("http", "https"):
+                    self.external_scripts.append((
+                        attrs["src"],
+                        attrs.get("integrity") or "",
+                        attrs.get("crossorigin") or "",
+                    ))
             elif attrs.get("type", "").lower() in ("", "text/javascript", "application/javascript", "module"):
                 self.script = [attrs.get("type", ""), ""]
         elif tag == "link" and "stylesheet" in attrs.get("rel", "").split() and attrs.get("href"):
@@ -76,9 +88,25 @@ def check(root, built=False):
             result = subprocess.run(["node", "--check", str(path)], capture_output=True, text=True)
             if result.returncode:
                 failures.append(f"{path.relative_to(root)}: {result.stderr.strip()}")
+            text = path.read_text(encoding="utf-8", errors="replace")
+            if FLOATING_CDN_RE.search(text):
+                failures.append(f"{path.relative_to(root)}: floating CDN version; pin exact x.y.z jsDelivr URLs")
+            if "cdn.jsdelivr.net" in text and "integrity" not in text:
+                failures.append(f"{path.relative_to(root)}: jsDelivr loader without SRI integrity")
     for page in (path for path in files if path.suffix == ".html"):
         parser = PageParser()
-        parser.feed(page.read_text(encoding="utf-8"))
+        page_text = page.read_text(encoding="utf-8")
+        parser.feed(page_text)
+        if FLOATING_CDN_RE.search(page_text):
+            failures.append(f"{page.relative_to(root)}: floating CDN version; pin exact x.y.z jsDelivr URLs")
+        if "cdn.jsdelivr.net" in page_text and "integrity" not in page_text:
+            failures.append(f"{page.relative_to(root)}: jsDelivr loader without SRI integrity")
+        for src, integrity, crossorigin in parser.external_scripts:
+            tokens = integrity.split()
+            if not tokens or any(SRI_TOKEN_RE.fullmatch(token) is None for token in tokens):
+                failures.append(f"{page.relative_to(root)}: external script without valid SRI integrity: {src}")
+            if crossorigin != "anonymous":
+                failures.append(f"{page.relative_to(root)}: external script without crossorigin=anonymous: {src}")
         for kind, url in parser.assets:
             parsed = urlsplit(url)
             if parsed.scheme or parsed.netloc or not parsed.path:
