@@ -11,6 +11,16 @@
     root.classList.remove('training-auth-pending');
     document.body.innerHTML = '<main style="max-width:680px;margin:10vh auto;padding:28px;font:18px/1.9 Times New Roman,serif;color:#203243;background:#fff;border:1px solid #dbe4e8;border-radius:14px"><h2 style="color:#155b70">تعذر فتح مادة المراجعة</h2><p>' + message + '</p><p><a href="/training/">العودة إلى مكتبة المراجعة</a></p></main>';
   }
+  function waitForScript(element) {
+    // Resolves on load/error (or after a generous safety timeout) so a slow
+    // or hanging CDN script can never stall restoration of the lesson.
+    return new Promise(function (resolve) {
+      const done = function () { resolve(); };
+      element.addEventListener('load', done, { once: true });
+      element.addEventListener('error', done, { once: true });
+      setTimeout(done, 10000);
+    });
+  }
   if (!client || !client.auth || !client.functions) {
     window.location.replace(login);
     return;
@@ -53,13 +63,60 @@
     languageScript.src = '/language-system.js?v=20261210-english-dictionary-v14';
     languageScript.defer = true;
     doc.head.appendChild(languageScript);
-    doc.documentElement.classList.remove('training-auth-pending');
     const requestedHash = window.location.hash;
-    document.open();
-    document.write('<!doctype html>\n' + doc.documentElement.outerHTML);
-    document.close();
-    // Ensure no legacy inline gate can leave the restored document obscured.
-    document.documentElement.classList.remove('training-auth-pending');
+    // Fallback only: if DOM adoption below ever fails, navigate to a blob
+    // copy of the cleaned lesson (with its original scripts intact) rather
+    // than failing closed. The normal path never uses document.write,
+    // which async code after parsing may not safely rely on.
+    const fallbackHtml = '<!doctype html>\n' + doc.documentElement.outerHTML;
+    // Swap the surviving scripts for placeholders. Scripts created by the
+    // HTML parser inside a DOMParser document never execute when inserted
+    // into the live document, so after adoption each placeholder is
+    // replaced by a freshly created script element (same attributes and
+    // text, in the original document order).
+    const restoredScripts = [];
+    doc.querySelectorAll('script').forEach(function (script) {
+      if (script === languageScript) return;
+      const placeholder = doc.createComment('gosvt-restored-script');
+      restoredScripts.push({
+        attributes: Array.from(script.attributes).map(function (attr) { return [attr.name, attr.value]; }),
+        text: script.textContent || ''
+      });
+      script.replaceWith(placeholder);
+    });
+    try {
+      doc.documentElement.classList.remove('training-auth-pending');
+      const newRoot = document.importNode(doc.documentElement, true);
+      document.replaceChild(newRoot, document.documentElement);
+      // Ensure no legacy inline gate can leave the restored document obscured.
+      document.documentElement.classList.remove('training-auth-pending');
+      const placeholders = [];
+      const walker = document.createTreeWalker(newRoot, NodeFilter.SHOW_COMMENT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (node.data === 'gosvt-restored-script') placeholders.push(node);
+      }
+      const liveLanguageScript = document.createElement('script');
+      liveLanguageScript.src = '/language-system.js?v=20261210-english-dictionary-v14';
+      document.head.appendChild(liveLanguageScript);
+      await waitForScript(liveLanguageScript);
+      for (let i = 0; i < placeholders.length && i < restoredScripts.length; i++) {
+        const spec = restoredScripts[i];
+        const script = document.createElement('script');
+        spec.attributes.forEach(function (pair) { script.setAttribute(pair[0], pair[1]); });
+        if (spec.text) script.textContent = spec.text;
+        placeholders[i].replaceWith(script);
+        const type = (script.getAttribute('type') || '').toLowerCase();
+        const executableType = type === '' || /^(text|application)\/(x-)?(java|ecma)script$/.test(type);
+        // Wait for classic external scripts so the original execution
+        // order is preserved (module/data scripts are not awaited).
+        if (executableType && script.getAttribute('src')) await waitForScript(script);
+      }
+    } catch (adoptionError) {
+      console.warn('Private training DOM restore failed; falling back to blob navigation.', adoptionError);
+      const fallbackUrl = URL.createObjectURL(new Blob([fallbackHtml], { type: 'text/html' }));
+      window.location.replace(fallbackUrl);
+      return;
+    }
     if (requestedHash && window.location.hash !== requestedHash) {
       window.location.hash = requestedHash;
     }
