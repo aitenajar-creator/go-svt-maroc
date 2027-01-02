@@ -199,6 +199,21 @@ class CdnGuardTests(unittest.TestCase):
                     break
         self.assertEqual(offenders, [])
 
+    def test_prose_jsdelivr_mention_is_not_a_loader(self):
+        failures = self.failures(page_html=(
+            '<meta http-equiv="Content-Security-Policy" content="script-src \'self\'">'
+            "<p>Scripts are loaded from cdn.jsdelivr.net with pinned versions.</p>"
+        ))
+        self.assertEqual(failures, [])
+
+    def test_floating_jsdelivr_script_in_html_is_rejected(self):
+        failures = self.failures(page_html=(
+            '<meta http-equiv="Content-Security-Policy" content="script-src \'self\'">'
+            '<script src="https://cdn.jsdelivr.net/npm/some-lib@2/lib.js" '
+            'integrity="sha384-abcDEF123+/=" crossorigin="anonymous"></script>'
+        ))
+        self.assertTrue(any("floating CDN version" in f for f in failures), failures)
+
 
 if __name__ == "__main__":
     unittest.main()

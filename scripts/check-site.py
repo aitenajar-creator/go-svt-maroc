@@ -219,16 +219,10 @@ def check(root, built=False):
         parser = PageParser()
         page_text = page.read_text(encoding="utf-8")
         parser.feed(page_text)
-        # The CSP meta legitimately names jsDelivr as an allowed source;
-        # it is a policy declaration, not a script load, so exclude it.
-        scan_text = re.sub(
-            r'<meta[^>]*http-equiv\s*=\s*["\']Content-Security-Policy["\'][^>]*>',
-            "", page_text, flags=re.I,
-        )
-        if FLOATING_CDN_RE.search(scan_text):
-            failures.append(f"{page.relative_to(root)}: floating CDN version; pin exact x.y.z jsDelivr URLs")
-        if "cdn.jsdelivr.net" in scan_text and "integrity" not in scan_text:
-            failures.append(f"{page.relative_to(root)}: jsDelivr loader without SRI integrity")
+        # jsDelivr pinning is enforced on parsed script URLs below,
+        # not raw text: documentation pages legitimately mention the
+        # CDN in prose (and name it in their CSP meta), which a text
+        # scan cannot tell apart from an actual loader.
         for tag, attr in parser.inline_handlers:
             failures.append(f"{page.relative_to(root)}: inline event handler <{tag} {attr}=...>; use addEventListener")
         rel = page.relative_to(root).as_posix()
@@ -252,6 +246,8 @@ def check(root, built=False):
                             if bad in tokens:
                                 failures.append(f"{page.relative_to(root)}: CSP script-src must not allow {bad}")
         for src, integrity, crossorigin in parser.external_scripts:
+            if FLOATING_CDN_RE.search(src):
+                failures.append(f"{page.relative_to(root)}: floating CDN version; pin exact x.y.z jsDelivr URLs")
             tokens = integrity.split()
             if not tokens or any(SRI_TOKEN_RE.fullmatch(token) is None for token in tokens):
                 failures.append(f"{page.relative_to(root)}: external script without valid SRI integrity: {src}")
