@@ -2,7 +2,7 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
-const read=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');
+const read=name=>{let text=fs.readFileSync(path.join(__dirname,'..',name),'utf8');if(name==='mobile-app.html')text+='\n<script>'+fs.readFileSync(path.join(__dirname,'..','mobile-app-inline.js'),'utf8')+'</script>';return text;};
 const html=read('mobile-app.html');
 
 test('mobile notifications merge local alerts, platform announcements and private platform messages',()=>{

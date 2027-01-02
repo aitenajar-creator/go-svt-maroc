@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://esm.sh; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://images.unsplash.com https://commons.wikimedia.org https://upload.wikimedia.org https://*.supabase.co https://www.men.gov.ma; connect-src 'self' https://commons.wikimedia.org https://*.supabase.co wss://*.supabase.co wss: https://cdn.jsdelivr.net https://raw.githubusercontent.com; worker-src 'self' blob: https://cdn.jsdelivr.net; frame-src 'self' 'srcdoc' https://www.youtube-nocookie.com https://www.youtube.com https://docs.google.com; media-src 'self' blob: data: https://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://esm.sh; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://images.unsplash.com https://commons.wikimedia.org https://upload.wikimedia.org https://*.supabase.co https://www.men.gov.ma; connect-src 'self' https://commons.wikimedia.org https://*.supabase.co wss://*.supabase.co wss: https://cdn.jsdelivr.net https://raw.githubusercontent.com; worker-src 'self' blob: https://cdn.jsdelivr.net; frame-src 'self' 'srcdoc' https://www.youtube-nocookie.com https://www.youtube.com https://docs.google.com; media-src 'self' blob: data: https://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#205c3b">
 <meta name="description" content="مختبر تفاعلي لعلوم الحياة والأرض: استكشف الخلية والمجهر وأنجز أنشطة علمية. Laboratoire interactif de SVT.">
@@ -834,23 +834,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
 <script src="supabase-config.js?v=20261123-review"></script>
 <script src="review-system.js?v=20261123-1"></script>
-<script>
- document.addEventListener('DOMContentLoaded', () => {
-   if (!window.GoSVTReview) return;
-   document.querySelectorAll('.gs-lab-section[id]').forEach(section => {
-     let host = section.querySelector(':scope > #review-container');
-     if (!host) {
-       host = document.createElement('div');
-       host.className = 'gs-lab-review-host';
-       host.id = 'review-' + section.id;
-       host.setAttribute('aria-live', 'polite');
-       section.appendChild(host);
-     }
-     const labId = section.id.replace(/-/g, '_');
-     window.GoSVTReview.reviewUI.renderReviewSection(labId, host.id);
-   });
- });
-</script>
+<script src="laboratory-inline.js"></script>
 <script src="laboratory-hub.js?v=20270101-scientific-hub-v1" defer></script>
 <script src="scientific-data-lab.js?v=20270102-scatter-v3" defer></script>
 <script src="innovation-studio.js?v=20270101-innovation-v1" defer></script>

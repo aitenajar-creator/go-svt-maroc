@@ -3,7 +3,23 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { randomUUID } = require('node:crypto');
 const root = path.resolve(__dirname, '..');
-const source = name => fs.readFileSync(path.join(root, name), 'utf8');
+// CSP wave 3 extracted the executable inline blocks of some pages into
+// same-origin files. source() re-appends them (wrapped as inline blocks,
+// reproducing the pre-extraction text) so assertions keep covering the
+// code each page actually delivers.
+const INLINE_SCRIPT_PAGES = {
+  'chat.html': ['chat-inline-1.js', 'chat-inline-2.js'],
+  'mobile-app.html': ['mobile-app-inline.js'],
+  'platform-messages.html': ['platform-messages-inline.js'],
+  'school-invite.html': ['school-invite-inline.js'],
+};
+const source = name => {
+  let text = fs.readFileSync(path.join(root, name), 'utf8');
+  for (const extra of INLINE_SCRIPT_PAGES[name] || []) {
+    text += '\n<script>' + fs.readFileSync(path.join(root, extra), 'utf8') + '</script>';
+  }
+  return text;
+};
 function between(text, start, end) {
   const first = text.indexOf(start), last = text.indexOf(end, first + start.length);
   if (first < 0 || last < 0) throw new Error('Source boundary not found: ' + start);

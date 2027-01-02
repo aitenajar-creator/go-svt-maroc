@@ -1,0 +1,1 @@
+const p=new URLSearchParams(location.search);const category=p.get('category')||'other';const url='teacher-community.html?category='+encodeURIComponent(category)+'#library';document.getElementById('open-category').href=url;location.replace(url);

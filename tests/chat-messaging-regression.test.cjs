@@ -2,7 +2,9 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
-const html=fs.readFileSync(path.resolve(__dirname,'../chat.html'),'utf8');
+const html=fs.readFileSync(path.resolve(__dirname,'../chat.html'),'utf8')
+ +'<script>'+fs.readFileSync(path.resolve(__dirname,'../chat-inline-1.js'),'utf8')+'</script>'
+ +'<script>'+fs.readFileSync(path.resolve(__dirname,'../chat-inline-2.js'),'utf8')+'</script>';
 
 test('messaging composer prevents draft loss while a message or attachment is being sent',()=>{
  assert.match(html,/body\.disabled=!threadOpen\|\|sendingMessage/);

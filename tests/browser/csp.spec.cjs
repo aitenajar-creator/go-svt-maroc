@@ -1,11 +1,18 @@
 const { test, expect } = require('@playwright/test');
 
-// CSP Wave 2 (transitional): every remaining deployed page carries the
-// Wave-2 meta policy (script-src adds temporary 'unsafe-inline' for the
-// legacy inline blocks). See docs/security/CSP-STAGED-ROLLOUT-PLAN.md.
-// External network is aborted (no fake SRI bodies); each page is its own
-// test so the 30s per-test timeout stays comfortable.
-const WAVE2_PAGES = [
+// CSP strict gate (waves 1-3 complete; see
+// docs/security/CSP-STAGED-ROLLOUT-PLAN.md and PHASE0-STATUS.md):
+// every deployed page carries the CSP meta with NO 'unsafe-inline' in
+// script-src (all executable inline blocks were extracted to
+// same-origin files), and each page loads with zero
+// securitypolicyviolation events. External network is aborted (only
+// the local origin is served); aborting avoids fake SRI-mismatch
+// violations for stubbed CDN responses. Exceptions not covered:
+// googlea1bf7f405b31cf81.html (search-engine verification file; its
+// content must stay exact), test-runner.html (local-only), and the
+// non-deployed design-upgrade-v2/ drafts.
+const CSP_PAGES = [
+  'admin.html',
   'chat.html',
   'education-update.html',
   'education-updates.html',
@@ -13,17 +20,28 @@ const WAVE2_PAGES = [
   'laboratory.html',
   'lesson-reader.html',
   'mobile-app.html',
+  'offline.html',
   'parent-portal.html',
+  'platform-management.html',
   'platform-messages.html',
   'platform.html',
+  'professional-exam/index.html',
+  'school-admin.html',
+  'school-direction.html',
+  'school-finance.html',
+  'school-guardian.html',
   'school-invite.html',
+  'school-student.html',
+  'student-membrane-transport-lab.html',
+  'student-molecular-lab.html',
   'student-physiology-lab.html',
   'student-task-categories.html',
   'student-task-view.html',
   'teacher-community.html',
   'teacher-public-library.html',
+  'teacher-publication-admin.html',
   'teacher-resource-category.html',
-  'professional-exam/index.html',
+  'teacher-school.html',
   'training/active-methods-svt.html',
   'training/assessment-support-remediation-svt.html',
   'training/case-study-communication-conflict-partnership.html',
@@ -92,6 +110,7 @@ const WAVE2_PAGES = [
   'training/situation-problem-scientific-approaches.html',
   'training/teaching-methods-groupwork-environmental.html',
   'training/textbook-documents-tice-svt.html',
+  'virtual-school.html',
 ];
 
 test.beforeEach(async ({ page }) => {
@@ -110,15 +129,21 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-for (const pagePath of WAVE2_PAGES) {
-  test(`CSP wave2: ${pagePath} loads with zero policy violations`, async ({ page }) => {
+for (const pagePath of CSP_PAGES) {
+  test(`CSP strict: ${pagePath} loads with zero policy violations`, async ({ page }) => {
     const response = await page.goto('/' + pagePath, { waitUntil: 'domcontentloaded' });
     expect(response?.status(), pagePath).toBe(200);
-    await expect(
-      page.locator('meta[http-equiv="Content-Security-Policy"]')
-    ).toHaveCount(1);
+    const meta = page.locator('meta[http-equiv="Content-Security-Policy"]');
+    await expect(meta).toHaveCount(1);
+    const content = await meta.getAttribute('content');
+    const scriptSrc = (content || '')
+      .split(';')
+      .map(part => part.trim())
+      .find(part => part.startsWith('script-src')) || '';
+    expect(scriptSrc, `${pagePath} script-src must not allow inline scripts`)
+      .not.toContain("'unsafe-inline'");
     await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(500);
     const violations = await page.evaluate(() => window.__cspViolations || []);
     expect(violations, `${pagePath}: ${JSON.stringify(violations)}`).toEqual([]);
   });

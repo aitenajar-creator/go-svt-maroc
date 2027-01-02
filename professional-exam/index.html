@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://esm.sh; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://images.unsplash.com https://commons.wikimedia.org https://upload.wikimedia.org https://*.supabase.co https://www.men.gov.ma; connect-src 'self' https://commons.wikimedia.org https://*.supabase.co wss://*.supabase.co wss: https://cdn.jsdelivr.net https://raw.githubusercontent.com; worker-src 'self' blob: https://cdn.jsdelivr.net; frame-src 'self' 'srcdoc' https://www.youtube-nocookie.com https://www.youtube.com https://docs.google.com; media-src 'self' blob: data: https://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://esm.sh; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://images.unsplash.com https://commons.wikimedia.org https://upload.wikimedia.org https://*.supabase.co https://www.men.gov.ma; connect-src 'self' https://commons.wikimedia.org https://*.supabase.co wss://*.supabase.co wss: https://cdn.jsdelivr.net https://raw.githubusercontent.com; worker-src 'self' blob: https://cdn.jsdelivr.net; frame-src 'self' 'srcdoc' https://www.youtube-nocookie.com https://www.youtube.com https://docs.google.com; media-src 'self' blob: data: https://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="فضاء منظم للتحضير لامتحان الكفاءة المهنية في علوم الحياة والأرض: الديداكتيك وعلوم التربية والوضعية المهنية والاختبارات التفاعلية.">
 <link rel="canonical" href="https://gosvtmaroc.com/professional-exam/">
 <meta name="theme-color" content="#174a35">
@@ -196,109 +196,11 @@ body.pexam-auth-pending .pexam-shell{display:none!important}
 </div></section>
 <footer class="pexam-footer">GO SVT Maroc · فضاء التحضير لامتحان الكفاءة المهنية</footer>
 </main></div></div>
-<script>
-(function(){
- const search=document.getElementById('pexam-search');
- if(search){const empty=document.getElementById('pexam-empty-state');search.addEventListener('input',function(){const q=this.value.trim().toLocaleLowerCase();const cards=Array.from(document.querySelectorAll('.pexam-resource'));cards.forEach(card=>{card.hidden=!!q&&!card.textContent.toLocaleLowerCase().includes(q)});const sections=Array.from(document.querySelectorAll('.pexam-section'));sections.forEach(section=>{section.hidden=!!q&&!Array.from(section.querySelectorAll('.pexam-resource')).some(card=>!card.hidden)});if(empty)empty.hidden=!q||cards.some(card=>!card.hidden);});}
- const platform=document.querySelector('.pexam-shell'),backdrop=document.querySelector('.sp-nav-backdrop');
- const toggle=document.createElement('button');toggle.className='sp-icon-button sp-mobile-menu';toggle.type='button';toggle.setAttribute('aria-label','فتح قائمة التنقل');toggle.textContent='☰';document.querySelector('.pexam-topbar').prepend(toggle);
- function close(){platform.classList.remove('sp-sidebar-open')}
- toggle.addEventListener('click',()=>platform.classList.toggle('sp-sidebar-open'));
- backdrop.addEventListener('click',close);
- document.querySelectorAll('.pexam-sidebar a').forEach(a=>a.addEventListener('click',close));
-})();
-</script>
+<script src="index-inline-1.js"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
 <script src="../supabase-config.js?v=20261206-professional-exam-auth"></script>
-<script>
-(function(){
- 'use strict';
- document.body.classList.add('pexam-auth-pending');
- const gate=document.getElementById('pexam-auth-gate');
- const skipLink=document.querySelector('.a11y-skip-link');
- const form=document.getElementById('pexam-auth-form');
- const nameWrap=document.getElementById('pexam-name-wrap');
- const confirmWrap=document.getElementById('pexam-confirm-wrap');
- const nameInput=document.getElementById('pexam-name');
- const emailInput=document.getElementById('pexam-email');
- const passwordInput=document.getElementById('pexam-password');
- const confirmInput=document.getElementById('pexam-confirm');
- const submit=document.getElementById('pexam-auth-submit');
- const message=document.getElementById('pexam-auth-message');
- const client=window.supabaseClient;
- let view='login';
- function say(text,error){message.textContent=text||'';message.classList.toggle('error',!!error)}
- function setView(next){
-  view=next;
-  const registering=view==='register';
-  nameWrap.hidden=!registering;confirmWrap.hidden=!registering;
-  nameInput.required=registering;confirmInput.required=registering;
-  if(!registering){nameInput.value='';confirmInput.value='';}
-  passwordInput.autocomplete=registering?'new-password':'current-password';
-  document.querySelectorAll('[data-pexam-view]').forEach(button=>{
-   const active=button.dataset.pexamView===view;
-   button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));
-  });
-  submit.textContent=view==='register'?'إنشاء الحساب والدخول':'دخول إلى الفضاء';
-  say('');
- }
- function showGate(){
-  if(skipLink)skipLink.setAttribute('href','#pexam-auth-title');
-  document.body.classList.add('pexam-auth-pending');
-  gate.hidden=false;
-  // Every return to the gate starts from a clean sign-in form.
-  setView('login');
-  passwordInput.value='';
-  confirmInput.value='';
-  nameInput.value='';
-}
- function enter(session){
-  if(!session||!session.user){showGate();return}
-  const requestedNext=new URLSearchParams(window.location.search).get('next');
-  if(requestedNext){try{const destination=new URL(requestedNext,window.location.origin);if(destination.origin===window.location.origin&&destination.pathname.startsWith('/training/')){window.location.replace(destination.href);return}}catch(_){}}
-  gate.hidden=true;document.body.classList.remove('pexam-auth-pending');
-  if(skipLink)skipLink.setAttribute('href','#overview');
-  const topbar=document.querySelector('.pexam-topbar');
-  if(topbar&&!topbar.querySelector('.pexam-logout')){
-   const logout=document.createElement('button');logout.type='button';logout.className='pexam-logout';logout.textContent='تسجيل الخروج';
-   logout.addEventListener('click',async()=>{logout.disabled=true;const result=await client.auth.signOut();if(result.error){logout.disabled=false;alert('تعذر تسجيل الخروج. حاول مرة أخرى.');}});
-   topbar.appendChild(logout);
-  }
- }
- document.querySelectorAll('[data-pexam-view]').forEach(button=>button.addEventListener('click',()=>setView(button.dataset.pexamView)));
- form.addEventListener('submit',async event=>{
-  event.preventDefault();say('');
-  if(!client){say('تعذر الاتصال بخدمة التسجيل. يرجى إعادة تحميل الصفحة أو المحاولة لاحقاً.',true);return}
-  if(!form.reportValidity())return;
-  submit.disabled=true;
-  try{
-   const email=emailInput.value.trim().toLowerCase(),password=passwordInput.value;
-   if(view==='register'){
-    const name=nameInput.value.trim();
-    if(name.length<2||name.length>80)throw new Error('يرجى إدخال الاسم الكامل (من حرفين إلى 80 حرفاً).');
-    if(password.length<8)throw new Error('كلمة المرور يجب أن تتكون من 8 أحرف على الأقل.');
-    if(password!==confirmInput.value)throw new Error('كلمتا المرور غير متطابقتين.');
-    const {data,error}=await client.auth.signUp({email,password,options:{data:{display_name:name,account_area:'professional_exam',account_type:'teacher'},emailRedirectTo:window.location.origin+window.location.pathname}});
-    if(error)throw error;
-    if(data.session){enter(data.session);say('تم إنشاء الحساب بنجاح.');}
-    else{say('تم إنشاء الحساب. تحقق من بريدك الإلكتروني واضغط رابط التأكيد، ثم عد إلى هنا وسجّل الدخول.');setView('login');}
-   }else{
-    const {data,error}=await client.auth.signInWithPassword({email,password});
-    if(error)throw error;enter(data.session);say('تم تسجيل الدخول بنجاح.');
-   }
-  }catch(error){
-   const raw=String(error&&error.message||'');
-   const friendly=/already registered|already exists/i.test(raw)?'هذا البريد الإلكتروني مسجل من قبل. سجّل الدخول بدلاً من إنشاء حساب جديد.':/invalid login credentials/i.test(raw)?'البريد الإلكتروني أو كلمة المرور غير صحيحة.':/email not confirmed/i.test(raw)?'يرجى تأكيد بريدك الإلكتروني أولاً.':raw||'حدث خطأ. تحقق من البيانات وحاول مجدداً.';
-   say(friendly,true);
-  }finally{submit.disabled=false}
- });
- if(client&&client.auth){
-  client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||!session)showGate();else enter(session)});
-  client.auth.getSession().then(({data,error})=>{if(error)throw error;enter(data&&data.session)}).catch(error=>{console.warn('[Professional exam auth]',error);showGate();say('تعذر التحقق من الجلسة. يمكنك تسجيل الدخول من جديد.',true)});
- }else{showGate();say('خدمة التسجيل غير متاحة حالياً. يرجى إعادة تحميل الصفحة.',true)}
-})();
-</script>
+<script src="index-inline-2.js"></script>
 
 
 <script src="../live-meetings.js?v=20261212-chat-packet-filter-recording-guard-v5"></script>
