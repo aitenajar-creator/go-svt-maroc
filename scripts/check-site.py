@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check source/built JSON, script syntax, asset paths and mandatory load order."""
+"""Check source/built JSON, script syntax, asset paths, mandatory load order and the strict CSP lock-in."""
 import argparse
 from html.parser import HTMLParser
 import json
@@ -13,6 +13,115 @@ from site_files import site_files
 FLOATING_CDN_RE = re.compile(r"cdn\.jsdelivr\.net/npm/\S+?@(\d+)(?!\.\d+\.\d+)")
 SRI_TOKEN_RE = re.compile(r"sha(256|384|512)-[A-Za-z0-9+/]+={0,2}")
 
+# Deployed application pages carrying the strict wave-3 policy.
+# This set mirrors CSP_PAGES in tests/browser/csp.spec.cjs (a unit
+# test keeps the two in sync). Content pages generated at build time
+# by _tools generators / Jekyll README conversion (svt/, exercices/,
+# resumes/, ressources/, root *.md docs; ~145 pages) are deployed
+# without CSP today and are inventoried as a follow-up wave on the
+# generator templates.
+CSP_APP_PAGES = frozenset({
+    "admin.html",
+    "chat.html",
+    "education-update.html",
+    "education-updates.html",
+    "index.html",
+    "laboratory.html",
+    "lesson-reader.html",
+    "mobile-app.html",
+    "offline.html",
+    "parent-portal.html",
+    "platform-management.html",
+    "platform-messages.html",
+    "platform.html",
+    "professional-exam/index.html",
+    "school-admin.html",
+    "school-direction.html",
+    "school-finance.html",
+    "school-guardian.html",
+    "school-invite.html",
+    "school-student.html",
+    "student-membrane-transport-lab.html",
+    "student-molecular-lab.html",
+    "student-physiology-lab.html",
+    "student-task-categories.html",
+    "student-task-view.html",
+    "teacher-community.html",
+    "teacher-public-library.html",
+    "teacher-publication-admin.html",
+    "teacher-resource-category.html",
+    "teacher-school.html",
+    "training/active-methods-svt.html",
+    "training/assessment-support-remediation-svt.html",
+    "training/case-study-communication-conflict-partnership.html",
+    "training/case-study-councils-governance.html",
+    "training/case-study-ethics-legislation-responsibility.html",
+    "training/case-study-integrated-school-project.html",
+    "training/conflict-management-mediation-school.html",
+    "training/continuous-professional-development-reflective-practice.html",
+    "training/education-governance-institutional-actors.html",
+    "training/educational-clubs-integrated-activities.html",
+    "training/educational-reform-inclusive-education.html",
+    "training/educational-support-student-participation.html",
+    "training/equity-inclusive-education-quality.html",
+    "training/exam-center.html",
+    "training/experimental-lab-field-environment-svt.html",
+    "training/family-community-partnership-professional-relations.html",
+    "training/foundations-transposition-epistemology-models.html",
+    "training/full-three-hour-professional-situation-mock-exam.html",
+    "training/group-dynamics-classroom-communication-animation.html",
+    "training/growth-development-psychology.html",
+    "training/index.html",
+    "training/institutional-communication-coordination-change.html",
+    "training/institutional-coordination-teamwork.html",
+    "training/integrated-school-project-planning.html",
+    "training/learning-barriers-classroom-support.html",
+    "training/learning-difficulties-diagnostic-remediation.html",
+    "training/learning-theories-comparative-guide.html",
+    "training/mock-exam-01-school-governance-project.html",
+    "training/mock-exam-02-professional-practice-ethics.html",
+    "training/mock-exam-03-communication-school-relations.html",
+    "training/mock-exam-comprehensive-three-descriptors.html",
+    "training/mock-exam-didactics-svt.html",
+    "training/mock-exam-educational-sciences.html",
+    "training/mock-exam-final-strategy-correction.html",
+    "training/mock-exam-official-weighted-svt.html",
+    "training/moroccan-education-reform-referentials.html",
+    "training/moroccan-education-system-history.html",
+    "training/motivation-self-regulated-learning.html",
+    "training/objective-obstacle-svt.html",
+    "training/planning-scenario-management-svt.html",
+    "training/professional-case-answer-qcm-strategy.html",
+    "training/professional-case-diagnosis-evidence.html",
+    "training/professional-case-intervention-action-plan.html",
+    "training/professional-case-reading-decomposition.html",
+    "training/professional-case-stakeholders-responsibility.html",
+    "training/professional-communication-listening-feedback.html",
+    "training/professional-competencies-teacher.html",
+    "training/professional-legislation-ethics-teacher.html",
+    "training/professional-situation-interactive-lab.html",
+    "training/question-bank-01-professional-practices.html",
+    "training/question-bank-02-school-governance.html",
+    "training/question-bank-03-communication-relations.html",
+    "training/question-bank-04-professional-case-method.html",
+    "training/question-bank-05-didactics-svt.html",
+    "training/question-bank-06-educational-sciences.html",
+    "training/question-bank-performance-dashboard.html",
+    "training/representations-svt.html",
+    "training/school-councils-clubs-partnerships.html",
+    "training/school-failure-dropout-prevention.html",
+    "training/school-family-community-partnership.html",
+    "training/school-inequality-cultural-capital-equity.html",
+    "training/school-life-concept-climate-organization.html",
+    "training/school-life-professional-analysis-psychology.html",
+    "training/school-sociology-institution-functions.html",
+    "training/school-vocational-guidance-student-project.html",
+    "training/situation-problem-scientific-approaches.html",
+    "training/teaching-methods-groupwork-environmental.html",
+    "training/textbook-documents-tice-svt.html",
+    "virtual-school.html",
+})
+
 class PageParser(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=False)
@@ -20,12 +129,15 @@ class PageParser(HTMLParser):
         self.external_scripts = []
         self.inline_handlers = []
         self.inline = []
+        self.csp_metas = []
         self.script = None
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         for attr in attrs:
             if re.fullmatch(r"on[a-zA-Z]+", attr):
                 self.inline_handlers.append((tag, attr))
+        if tag == "meta" and attrs.get("http-equiv", "").lower() == "content-security-policy":
+            self.csp_metas.append(attrs.get("content", ""))
         if tag == "script":
             if attrs.get("src"):
                 self.assets.append(("script", attrs["src"]))
@@ -113,6 +225,19 @@ def check(root, built=False):
             failures.append(f"{page.relative_to(root)}: jsDelivr loader without SRI integrity")
         for tag, attr in parser.inline_handlers:
             failures.append(f"{page.relative_to(root)}: inline event handler <{tag} {attr}=...>; use addEventListener")
+        if page.relative_to(root).as_posix() in CSP_APP_PAGES:
+            for kind, code in parser.inline:
+                if code.strip():
+                    failures.append(f"{page.relative_to(root)}: executable inline script (type={kind or 'classic'}); extract it to a same-origin file")
+            if len(parser.csp_metas) != 1:
+                failures.append(f"{page.relative_to(root)}: expected exactly one Content-Security-Policy meta, found {len(parser.csp_metas)}")
+            else:
+                for directive in parser.csp_metas[0].split(";"):
+                    tokens = directive.split()
+                    if tokens and tokens[0].lower() == "script-src":
+                        for bad in ("'unsafe-inline'", "'unsafe-eval'"):
+                            if bad in tokens:
+                                failures.append(f"{page.relative_to(root)}: CSP script-src must not allow {bad}")
         for src, integrity, crossorigin in parser.external_scripts:
             tokens = integrity.split()
             if not tokens or any(SRI_TOKEN_RE.fullmatch(token) is None for token in tokens):
