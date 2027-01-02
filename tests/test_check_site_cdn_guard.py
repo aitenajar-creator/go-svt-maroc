@@ -69,6 +69,10 @@ class CdnGuardTests(unittest.TestCase):
         ))
         self.assertTrue(any("crossorigin=anonymous" in f for f in failures), failures)
 
+    def test_inline_event_handler_attribute_is_rejected(self):
+        failures = self.failures(page_html='<button type="button" onclick="go()">x</button>')
+        self.assertTrue(any("inline event handler" in f for f in failures), failures)
+
     def test_pinned_script_with_sri_passes(self):
         failures = self.failures(page_html=(
             '<script src="https://cdn.jsdelivr.net/npm/some-lib@1.2.3/lib.js" '
