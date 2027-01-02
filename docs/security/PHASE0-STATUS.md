@@ -14,7 +14,8 @@
 | #840 | إلغاء تحميل Supabase العائم نهائيًا: 93 وسمًا + 3 محمّلات ديناميكية على البناء الدقيق `2.121.0/dist/umd/supabase.js` مع SRI‏ (`sha384`) و`crossorigin`، بما فيه مولّد صفحات التدريب؛ وأُضيفت البصمة لـ`three@0.160.0` و`tus-js-client@4.3.1` |
 | #841 | فاحص أسرار CI (`scripts/check-secrets.py`): يرفض مفاتيح `sb_secret_`، وJWTs بدور `service_role` المفكك، وترويسات المفاتيح الخاصة، وأنماط AWS/GitHub/`sk-` عالية الثقة. المفاتيح العامة `sb_publishable_` وJWTs بـ`anon` تمرّ عمدًا، والنتائج لا تطبع القيم أبدًا |
 | #843 | سدّ المحمّلات الديناميكية المتبقية (PDF.js في `script.js` و`interactive-whiteboard.js`، وhtml2pdf في `teacher-community.js`، وjsPDF في تصدير السبورة) بـSRI، وحارس انحدار في `scripts/check-site.py` يرفض: إصدارات jsDelivr العائمة، ومحمّلات jsDelivr بلا بصمة، وأي وسم `<script>` خارجي ثابت بلا SRI صالح أو بلا `crossorigin="anonymous"` |
-| (قيد هذا الـPR) | تصميم طرح CSP متدرج: `CSP-STAGED-ROLLOUT-PLAN.md` مبني على جرد فعلي (88 كتلة داخلية، 5 معالجات أحداث، 0 ‏`eval`) — وثيقة تصميم فقط، لا سياسة مفروضة بعد |
+| #845 | تصميم طرح CSP متدرج: `CSP-STAGED-ROLLOUT-PLAN.md` مبني على جرد فعلي (88 كتلة داخلية، 0 ‏`eval`)، مع SRI لمحمّل jsPDF الأخير في تصدير السبورة |
+| (قيد هذا الـPR) | تحويل معالجات الأحداث الداخلية الثلاثة الأخيرة (`index`/`offline`/`test-runner`) إلى `addEventListener` — صفر معالجات داخلية متبقية في كل الصفحات المنشورة، وحارس في `check-site.py` يمنع عودتها |
 
 التحقق وقت كتابة هذا الملحق: Python ‏134/134، Node ‏521/521،
 `check-site.py` و`check-secrets.py` نظيفان على المستودع كاملًا

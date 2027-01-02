@@ -18,10 +18,14 @@ class PageParser(HTMLParser):
         super().__init__(convert_charrefs=False)
         self.assets = []
         self.external_scripts = []
+        self.inline_handlers = []
         self.inline = []
         self.script = None
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        for attr in attrs:
+            if re.fullmatch(r"on[a-zA-Z]+", attr):
+                self.inline_handlers.append((tag, attr))
         if tag == "script":
             if attrs.get("src"):
                 self.assets.append(("script", attrs["src"]))
@@ -101,6 +105,8 @@ def check(root, built=False):
             failures.append(f"{page.relative_to(root)}: floating CDN version; pin exact x.y.z jsDelivr URLs")
         if "cdn.jsdelivr.net" in page_text and "integrity" not in page_text:
             failures.append(f"{page.relative_to(root)}: jsDelivr loader without SRI integrity")
+        for tag, attr in parser.inline_handlers:
+            failures.append(f"{page.relative_to(root)}: inline event handler <{tag} {attr}=...>; use addEventListener")
         for src, integrity, crossorigin in parser.external_scripts:
             tokens = integrity.split()
             if not tokens or any(SRI_TOKEN_RE.fullmatch(token) is None for token in tokens):

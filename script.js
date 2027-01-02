@@ -1111,6 +1111,18 @@ function toggleMobileMenu() {
     if (!isOpen) closeNavigationMenus();
 }
 
+// Registered here (not via an inline onclick attribute) so production
+// pages carry no inline event handlers; scoped to the primary navigation.
+function registerPrimaryMobileMenuToggle() {
+    document.querySelectorAll('.mobile-menu-btn[aria-controls="primary-navigation"]')
+        .forEach(button => button.addEventListener('click', toggleMobileMenu));
+}
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', registerPrimaryMobileMenuToggle);
+} else {
+    registerPrimaryMobileMenuToggle();
+}
+
 function setupTabs() {
     document.querySelectorAll('.tab-btn, .level-tab-btn').forEach(btn => {
         btn.addEventListener('click', function () {

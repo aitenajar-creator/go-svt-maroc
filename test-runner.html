@@ -58,7 +58,7 @@
         <h1>🧪 Go SVT Maroc - Audit Test Runner</h1>
         <p>Cette page exécute tous les tests fonctionnels de l'audit du système Espace Élève.</p>
         
-        <button class="btn-run" onclick="runTests()">▶️ Exécuter tous les tests</button>
+        <button class="btn-run" type="button">▶️ Exécuter tous les tests</button>
         
         <div id="test-output" aria-live="polite" aria-atomic="false">
             Cliquez sur "Exécuter tous les tests" pour commencer...
@@ -126,6 +126,7 @@
                 output.innerHTML = html;
             }, 100);
         }
+        document.querySelector('.btn-run')?.addEventListener('click', runTests);
     </script>
 
 <script src="/language-system.js?v=20261210-english-dictionary-v14" defer></script>
