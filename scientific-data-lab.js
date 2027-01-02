@@ -39,7 +39,7 @@ let columnLabels={x:'X',y:'Y'},parseError='';
 function parse(){
  const raw=input.value.trim();parseError='';columnLabels={x:locale().x,y:locale().y};if(!raw)return [];
  const lines=raw.split(/\r?\n/).filter(line=>line.trim()),first=lines[0];
- const delimiter=first.includes('\t')?'\t':(first.includes(';')?';':',');const decimalComma=delimiter==='\t'||delimiter===';';
+ const delimiter=detectDelimiter(first);const decimalComma=delimiter==='\t'||delimiter===';';
  const parsed=[],firstRow=splitRow(first,delimiter);if(firstRow.error){parseError=locale().quoteError;return [];}
  if(firstRow.cells.length!==2){parseError=locale().columnError;return [];}
  const firstX=numericCell(firstRow.cells[0],decimalComma),firstY=numericCell(firstRow.cells[1],decimalComma);let start=0;
