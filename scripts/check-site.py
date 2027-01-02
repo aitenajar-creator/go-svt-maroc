@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check source/built JSON, script syntax, asset paths and mandatory load order."""
+"""Check source/built JSON, script syntax, asset paths, mandatory load order and the strict CSP lock-in."""
 import argparse
 from html.parser import HTMLParser
 import json
@@ -13,6 +13,12 @@ from site_files import site_files
 FLOATING_CDN_RE = re.compile(r"cdn\.jsdelivr\.net/npm/\S+?@(\d+)(?!\.\d+\.\d+)")
 SRI_TOKEN_RE = re.compile(r"sha(256|384|512)-[A-Za-z0-9+/]+={0,2}")
 
+# CSP wave-3 lock-in: deployed pages keep a strict policy with no
+# executable inline scripts. Exempt basenames: the search-engine
+# verification file (its content must stay exact) and the local-only
+# test runner.
+CSP_EXEMPT_BASENAMES = {"googlea1bf7f405b31cf81.html", "test-runner.html"}
+
 class PageParser(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=False)
@@ -20,12 +26,15 @@ class PageParser(HTMLParser):
         self.external_scripts = []
         self.inline_handlers = []
         self.inline = []
+        self.csp_metas = []
         self.script = None
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         for attr in attrs:
             if re.fullmatch(r"on[a-zA-Z]+", attr):
                 self.inline_handlers.append((tag, attr))
+        if tag == "meta" and attrs.get("http-equiv", "").lower() == "content-security-policy":
+            self.csp_metas.append(attrs.get("content", ""))
         if tag == "script":
             if attrs.get("src"):
                 self.assets.append(("script", attrs["src"]))
@@ -113,6 +122,19 @@ def check(root, built=False):
             failures.append(f"{page.relative_to(root)}: jsDelivr loader without SRI integrity")
         for tag, attr in parser.inline_handlers:
             failures.append(f"{page.relative_to(root)}: inline event handler <{tag} {attr}=...>; use addEventListener")
+        if page.name not in CSP_EXEMPT_BASENAMES:
+            for kind, code in parser.inline:
+                if code.strip():
+                    failures.append(f"{page.relative_to(root)}: executable inline script (type={kind or 'classic'}); extract it to a same-origin file")
+            if len(parser.csp_metas) != 1:
+                failures.append(f"{page.relative_to(root)}: expected exactly one Content-Security-Policy meta, found {len(parser.csp_metas)}")
+            else:
+                for directive in parser.csp_metas[0].split(";"):
+                    tokens = directive.split()
+                    if tokens and tokens[0].lower() == "script-src":
+                        for bad in ("'unsafe-inline'", "'unsafe-eval'"):
+                            if bad in tokens:
+                                failures.append(f"{page.relative_to(root)}: CSP script-src must not allow {bad}")
         for src, integrity, crossorigin in parser.external_scripts:
             tokens = integrity.split()
             if not tokens or any(SRI_TOKEN_RE.fullmatch(token) is None for token in tokens):
