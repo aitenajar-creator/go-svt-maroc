@@ -19,6 +19,16 @@ function splitRow(line,delimiter){
  for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'&&quoted&&line[i+1]==='"'){cell+='"';i++;continue;}if(ch==='"'){quoted=!quoted;continue;}if(ch===delimiter&&!quoted){cells.push(cell.trim());cell='';continue;}cell+=ch;}
  if(quoted)return {error:'quote'};cells.push(cell.trim());return {cells};
 }
+function detectDelimiter(line){
+ const counts={'\\t':0,';':0,',':0};let quoted=false;
+ for(let i=0;i<line.length;i++){
+  const ch=line[i];
+  if(ch==='"'&&quoted&&line[i+1]==='"'){i++;continue;}
+  if(ch==='"'){quoted=!quoted;continue;}
+  if(!quoted&&Object.prototype.hasOwnProperty.call(counts,ch))counts[ch]++;
+ }
+ return ['\\t',';',','].reduce((best,key)=>counts[key]>counts[best]?key:best,',');
+}
 function numericCell(raw,decimalComma){
  const value=String(raw).trim();if(!value)return NaN;
  if(decimalComma&&/^[+-]?\d+(,\d+)?$/.test(value))return Number(value.replace(',','.'));
