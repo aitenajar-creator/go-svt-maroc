@@ -84,3 +84,16 @@ test('malformed rows are rejected instead of silently omitted from the analysis'
  await expect(page.locator('#science-data-status')).toContainText('missing or non-numeric');
  await expect(page.locator('#science-data-table tbody tr')).toHaveCount(0);
 });
+
+
+test('data relationship is shown as an accessible scatter plot, not a connected category line',async({page})=>{
+ await page.evaluate(()=>window.GOSVTLanguage.set('en'));
+ await page.locator('#science-data-input').fill(['Time (h)\tRate (mm)','0\t2','3\t7','1\t4'].join('\n'));
+ await page.locator('#science-data-calculate').click();
+ const svg=page.locator('#science-data-chart svg');
+ await expect(svg.locator('circle.gs-data-point')).toHaveCount(3);
+ await expect(svg.locator('polyline')).toHaveCount(0);
+ await expect(svg.locator('circle title').first()).toContainText('Time (h)');
+ await expect(svg.locator('text.gs-data-tick')).toHaveCount(10);
+ await expect(page.locator('#science-data-summary')).toContainText('Correlation does not establish causation');
+});
