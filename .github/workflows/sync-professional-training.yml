@@ -36,7 +36,7 @@ jobs:
               body{margin:0;background:#f4f7f2;color:#263746;font:18px/1.9 "Times New Roman",serif}
             </style>
             <script>document.documentElement.classList.add('training-auth-pending');</script>
-            <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+            <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
             <script src="../supabase-config.js?v=20261206-private-training"></script>
             <script defer src="../training-access.js?v=20261210-private-training-language-v10"></script>
           </head>
