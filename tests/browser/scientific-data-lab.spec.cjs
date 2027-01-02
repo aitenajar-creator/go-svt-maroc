@@ -101,7 +101,7 @@ test('data relationship is shown as an accessible scatter plot, not a connected 
  
 test('quoted delimiters inside headers do not override the actual table separator',async({page})=>{
  await page.evaluate(()=>window.GOSVTLanguage.set('en'));
- await page.locator('#science-data-input').fill(['"Growth; stage"\t"Rate, mm"','1\t2.5','2\t3.5','3\t4.5'].join('\\n'));
+ await page.locator('#science-data-input').fill(['"Growth; stage"\t"Rate, mm"','1\t2.5','2\t3.5','3\t4.5'].join('\n'));
  await page.locator('#science-data-calculate').click();
  await expect(page.locator('#science-data-status')).toHaveAttribute('data-state','success');
  await expect(page.locator('#science-data-table thead')).toContainText('Growth; stage');
