@@ -68,3 +68,11 @@ test('scientific data parser validates every row and supports decimal-comma tabl
  assert.match(js,/# provenance:/);
  assert.match(js,/user-provided data; source and collection method not verified/);
 });
+
+ 
+test('delimiter detection ignores separators inside quoted column labels',()=>{
+ const js=source('scientific-data-lab.js');
+ assert.match(js,/function detectDelimiter\(line\)/);
+ assert.match(js,/const delimiter=detectDelimiter\(first\)/);
+ assert.match(js,/if\(!quoted&&Object\.prototype\.hasOwnProperty\.call\(counts,ch\)\)counts\[ch\]\+\+/);
+});

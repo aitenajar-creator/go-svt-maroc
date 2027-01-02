@@ -19,6 +19,16 @@ function splitRow(line,delimiter){
  for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'&&quoted&&line[i+1]==='"'){cell+='"';i++;continue;}if(ch==='"'){quoted=!quoted;continue;}if(ch===delimiter&&!quoted){cells.push(cell.trim());cell='';continue;}cell+=ch;}
  if(quoted)return {error:'quote'};cells.push(cell.trim());return {cells};
 }
+function detectDelimiter(line){
+ const counts={'\t':0,';':0,',':0};let quoted=false;
+ for(let i=0;i<line.length;i++){
+  const ch=line[i];
+  if(ch==='"'&&quoted&&line[i+1]==='"'){i++;continue;}
+  if(ch==='"'){quoted=!quoted;continue;}
+  if(!quoted&&Object.prototype.hasOwnProperty.call(counts,ch))counts[ch]++;
+ }
+ return ['\t',';',','].reduce((best,key)=>counts[key]>counts[best]?key:best,',');
+}
 function numericCell(raw,decimalComma){
  const value=String(raw).trim();if(!value)return NaN;
  if(decimalComma&&/^[+-]?\d+(,\d+)?$/.test(value))return Number(value.replace(',','.'));
@@ -29,7 +39,7 @@ let columnLabels={x:'X',y:'Y'},parseError='';
 function parse(){
  const raw=input.value.trim();parseError='';columnLabels={x:locale().x,y:locale().y};if(!raw)return [];
  const lines=raw.split(/\r?\n/).filter(line=>line.trim()),first=lines[0];
- const delimiter=first.includes('\t')?'\t':(first.includes(';')?';':',');const decimalComma=delimiter==='\t'||delimiter===';';
+ const delimiter=detectDelimiter(first);const decimalComma=delimiter==='\t'||delimiter===';';
  const parsed=[],firstRow=splitRow(first,delimiter);if(firstRow.error){parseError=locale().quoteError;return [];}
  if(firstRow.cells.length!==2){parseError=locale().columnError;return [];}
  const firstX=numericCell(firstRow.cells[0],decimalComma),firstY=numericCell(firstRow.cells[1],decimalComma);let start=0;
