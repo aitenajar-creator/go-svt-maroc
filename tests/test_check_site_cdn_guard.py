@@ -73,6 +73,13 @@ class CdnGuardTests(unittest.TestCase):
         failures = self.failures(page_html='<button type="button" onclick="go()">x</button>')
         self.assertTrue(any("inline event handler" in f for f in failures), failures)
 
+    def test_csp_meta_naming_jsdelivr_is_not_a_loader(self):
+        failures = self.failures(page_html=(
+            '<meta http-equiv="Content-Security-Policy" '
+            'content="script-src \'self\' https://cdn.jsdelivr.net">'
+        ))
+        self.assertEqual(failures, [])
+
     def test_pinned_script_with_sri_passes(self):
         failures = self.failures(page_html=(
             '<script src="https://cdn.jsdelivr.net/npm/some-lib@1.2.3/lib.js" '

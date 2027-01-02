@@ -15,7 +15,8 @@
 | #841 | فاحص أسرار CI (`scripts/check-secrets.py`): يرفض مفاتيح `sb_secret_`، وJWTs بدور `service_role` المفكك، وترويسات المفاتيح الخاصة، وأنماط AWS/GitHub/`sk-` عالية الثقة. المفاتيح العامة `sb_publishable_` وJWTs بـ`anon` تمرّ عمدًا، والنتائج لا تطبع القيم أبدًا |
 | #843 | سدّ المحمّلات الديناميكية المتبقية (PDF.js في `script.js` و`interactive-whiteboard.js`، وhtml2pdf في `teacher-community.js`، وjsPDF في تصدير السبورة) بـSRI، وحارس انحدار في `scripts/check-site.py` يرفض: إصدارات jsDelivr العائمة، ومحمّلات jsDelivr بلا بصمة، وأي وسم `<script>` خارجي ثابت بلا SRI صالح أو بلا `crossorigin="anonymous"` |
 | #845 | تصميم طرح CSP متدرج: `CSP-STAGED-ROLLOUT-PLAN.md` مبني على جرد فعلي (88 كتلة داخلية، 0 ‏`eval`)، مع SRI لمحمّل jsPDF الأخير في تصدير السبورة |
-| (قيد هذا الـPR) | تحويل معالجات الأحداث الداخلية الثلاثة الأخيرة (`index`/`offline`/`test-runner`) إلى `addEventListener` — صفر معالجات داخلية متبقية في كل الصفحات المنشورة، وحارس في `check-site.py` يمنع عودتها |
+| #846 | تحويل معالجات الأحداث الداخلية الثلاثة الأخيرة (`index`/`offline`/`test-runner`) إلى `addEventListener` — صفر معالجات داخلية متبقية في كل الصفحات المنشورة، وحارس في `check-site.py` يمنع عودتها |
+| (قيد هذا الـPR) | تنفيذ موجة CSP‑1: سياسة meta تنفيذية صارمة على الصفحات الـ13 صفر-الداخلية المؤهلة (بلا `unsafe-inline` للسكربتات؛ `wss:` عامة مؤقتة إلى حين جرد نطاقات LiveKit)، مع اختبار متصفح يفرض صفر انتهاكات، واستثناء وسم CSP نفسه من حارس jsDelivr النصي |
 
 التحقق وقت كتابة هذا الملحق: Python ‏134/134، Node ‏521/521،
 `check-site.py` و`check-secrets.py` نظيفان على المستودع كاملًا
